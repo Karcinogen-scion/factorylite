@@ -830,6 +830,7 @@ ICON_T = {
     "leaf": [".....kk.", "...kk33k", "..k3332k", ".k3322k.", ".k3221k.", "k.k11k..", ".kkkk...", "k......."],
     "crystal": ["...k....", "..k3k...", ".k332k..", ".k332k..", "k33221k.", ".k321k..", "..k1k...", "...k...."],
     "wire": ["........", ".kkk....", "k232k.kk", "k2k2kk3k", ".kk.k32k", "....k22k", ".....kk.", "........"],
+    "seed": ["....hh..", "...hHg..", "..kkgkk.", ".k3322k.", "k333221k", "k322211k", ".k2111k.", "..kkkk.."],
     "chip": ["kkkkkkkk", "k221222k", "k2kkk23k", "k3k1k22k", "k2kkk22k", "k223212k", "kkkkkkkk", "........"],
 }
 
@@ -853,7 +854,8 @@ ITEMS = {
     "circuit": ("chip", "leaf", (2, 3, 4)),
     "biomass": ("leaf", "leaf", (1, 2, 3)),
     "lifewater": ("drop", "teal", (1, 2, 3)),
-    "sprout seed": ("flask", "leaf", (1, 2, 3)),
-    "gear seed": ("flask", "sun", (1, 2, 3)),
-    "bloom seed": ("flask", "bloom", (0, 1, 2)),
+    "pip seed": ("seed", "earth", (1, 2, 3)),
+    "sprout seed": ("seed", "leaf", (1, 2, 3)),
+    "gear seed": ("seed", "sun", (1, 2, 3)),
+    "bloom seed": ("seed", "bloom", (0, 1, 2)),
 }
