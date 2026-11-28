@@ -7,7 +7,7 @@ Decisions D50–D54 in [DECISIONS.md](DECISIONS.md). Status: **built (Stage 6).*
 - **Not chiptune.** Chill, light and **forward moving** (D51).
 - What to take from the references: **bright woodwinds and brass**, a **driving rhythm** and a **soaring melody** (from *Shimmering Sunshine*, Kevin Day), plus Forager's easy, light mood.
 - **Palette: a blend.** Acoustic instruments (woodwinds, brass, mallets, piano) over soft synth pads and gentle beats.
-- **A soft piano pulse carries the tempo:** 8th-note **pairs on beats 1 and 3**, resting on 2 and 4 (X X . . X X . .), so it drives without droning (your change).
+- **A soft piano pulse carries the tempo:** a quiet chord on **every beat as quarter notes** (X . X . X . X .), with a gentle lift on 1 and 3 (your change).
 - GBA flavour comes from texture (slightly lo-fi samples, gentle filtering), not square waves.
 
 ## The factory is the ensemble (D52)

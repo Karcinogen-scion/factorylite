@@ -71,7 +71,7 @@ Where an entry has been revised, it shows the current answer and notes what chan
 | D53 | Feedback timing | You'll give feedback once **all of Level 1's stages are complete**, to judge everything in context. | Matches D27 |
 | D54 | Music specifics | Take from *Shimmering Sunshine*: **bright woodwinds/brass, driving rhythm, soaring melody**. **Soft piano pulse** carries the tempo. **Blend palette** (acoustic over soft synth). Random parts chosen **per building type** (one per run, seeded). | See [MUSIC.md](MUSIC.md) |
 | D55 | Effects in the music | **All sounds snap to the next 16th note** of the music (119 ms at 126 BPM): factory, your actions and menus. Pitched ones follow the current chord. | Your decision |
-| D56 | Tempo & piano | **126 BPM** (was 108). Piano plays 8th-note **pairs on beats 1 and 3** only; **piano quieter, bass a little louder**. | From your first listen |
+| D56 | Tempo & piano | **126 BPM** (was 108). Piano plays **quarter notes on every beat**, **much quieter** (gain 0.35); **bass a little louder** (0.78). | From your first listen |
 | D9 | Tile size | 16×16 px | |
 | D10 | Screen size | Dynamic: view = screen ÷ integer scale | |
 | D11 | Art references | Golden Sun + Advance Wars | |

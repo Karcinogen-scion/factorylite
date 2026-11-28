@@ -3,7 +3,7 @@ return {
   bpm = 126, beats = 32, loopSamples = 336000, sampleRate = 22050,
   variants = 3,
   layers = {
-    { id = "piano", gain = 0.50, building = nil },
+    { id = "piano", gain = 0.35, building = nil },
     { id = "core", gain = 0.55, building = "core" },
     { id = "belt", gain = 0.45, building = "conveyor" },
     { id = "drill", gain = 0.55, building = "burner_drill" },

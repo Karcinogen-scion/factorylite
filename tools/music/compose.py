@@ -81,23 +81,23 @@ def bass_root(bar):
 # Patterns: lists of (start_beat, length_beats, midi_note, velocity)
 # ---------------------------------------------------------------------------
 def piano(v):
-    """The pulse that carries the tempo: 8th-note PAIRS on beats 1 and 3 only,
-    resting on 2 and 4 (X X . . X X . .), so it drives without droning."""
+    """The pulse that carries the tempo: a chord on every beat, as quarter
+    notes (X . X . X . X .). Three variants change the voicing, not the rhythm."""
     ev = []
     for bar in range(BARS):
         b0 = bar * 4
         vo = CHORDS[bar][3]
-        for beat in (0, 2):
-            on, off = b0 + beat, b0 + beat + 0.5
-            if v == 0:      # block chord pairs, the second a touch softer
-                for n in vo: ev.append((on, 0.45, n, 60))
-                for n in vo: ev.append((off, 0.45, n, 48))
-            elif v == 1:    # rocking: full chord, then the top two voices an octave up
-                for n in vo: ev.append((on, 0.45, n, 60))
-                for n in vo[-2:]: ev.append((off, 0.45, n + 12, 46))
-            else:           # broken pair: low half, then high half of the chord
-                for n in vo[:2]: ev.append((on, 0.45, n, 58))
-                for n in vo[1:] + [vo[0] + 12]: ev.append((off, 0.45, n, 50))
+        for beat in range(4):
+            on = b0 + beat
+            accent = 58 if beat in (0, 2) else 48          # gentle lift on 1 and 3
+            if v == 0:      # block chords
+                for n in vo: ev.append((on, 0.9, n, accent))
+            elif v == 1:    # rocking: full chord on 1 and 3, top voices an octave up on 2 and 4
+                notes = vo if beat in (0, 2) else [n + 12 for n in vo[-2:]]
+                for n in notes: ev.append((on, 0.9, n, accent))
+            else:           # broken: low half on 1 and 3, high half on 2 and 4
+                notes = vo[:2] if beat in (0, 2) else vo[1:] + [vo[0] + 12]
+                for n in notes: ev.append((on, 0.9, n, accent))
         ev.append((b0, 2.0, bass_root(bar) + 24, 40))       # soft left-hand root
     return ev
 
@@ -254,7 +254,7 @@ LAYERS = {
     "lead":    [(lead, 73, False, 95)],     # flute (variant B swaps to clarinet below)
 }
 GAIN = {  # mix level per layer (applied in game, on top of normalisation)
-    "piano": 0.50, "core": 0.55, "belt": 0.45, "drill": 0.55,     # piano quieter (your note)
+    "piano": 0.35, "core": 0.55, "belt": 0.45, "drill": 0.55,     # piano quieter still (your notes)
     "bass": 0.78, "marimba": 0.55, "lead": 0.70,                 # bass a little louder
 }
 BUILDING = {   # which building each layer follows (docs/MUSIC.md)
