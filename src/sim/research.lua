@@ -155,6 +155,15 @@ function M.unlocked(r)
   return out
 end
 
+--- Tools unlocked by finished research: tool id -> true.
+function M.tools(r)
+  local out = {}
+  for id in pairs(r.done) do
+    for _, t in ipairs(TECH[id].tools or {}) do out[t] = true end
+  end
+  return out
+end
+
 function M.has(r, id) return r.done[id] == true end
 
 --- Has the level's Victory tech been researched?

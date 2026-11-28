@@ -276,6 +276,16 @@ function M.validate(level, w)
     local any = false
     for i = 1, w.w * w.h do if w.tiles[i] == WATER then any = true; break end end
     if not any then return false, "no water" end
+    -- D63: a pump's pipes reach the Core without a marathon
+    if spec.water.within then
+      local near = false
+      for y = 0, w.h - 1 do
+        for x = 0, w.w - 1 do
+          if World.tile(w, x, y) == WATER and dist(x + 0.5, y + 0.5, ccx, ccy) <= spec.water.within then near = true end
+        end
+      end
+      if not near then return false, "water too far from the core" end
+    end
   end
   return true
 end

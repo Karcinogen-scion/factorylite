@@ -1,0 +1,173 @@
+local World = require("src.sim.world")
+local Factory = require("src.sim.factory")
+local Build = require("src.sim.build")
+local Sim = require("src.sim.sim")
+local Farm = require("src.sim.farm")
+local Water = require("src.sim.water")
+local Storage = require("src.platform.storage")
+
+local T = {}
+
+local OPEN = { unlocked = { water_pump = true, pipe = true, pipe_ug = true, irrigator = true, harvester = true } }
+
+-- 30x20 grass world, Core at (20,8), a pond at x 0..2, y 0..5; sand at (10,15)
+local function setup(items)
+  local w = World.new(30, 20)
+  w.core = { x = 20, y = 8 }
+  for y = 0, 5 do for x = 0, 2 do World.setTile(w, x, y, World.WATER) end end
+  World.setTile(w, 10, 15, World.SAND)
+  World.setOre(w, 12, 15, World.IRON)
+  local kits = { greenhouse = 2, water_pump = 3, pipe = 99, pipe_ug = 6, irrigator = 2, harvester = 2, chest = 3, conveyor = 20 }
+  local f = Factory.new(w, { startingKits = kits, startingItems = items or { pip_seed = 20 } })
+  return f, w
+end
+
+local function run(f, seconds) for _ = 1, math.floor(seconds * 60 + 0.5) do Sim.advance(f, 1 / 60) end end
+
+local function pipeLine(f, x0, y0, x1, y1)
+  local s = Build.newStroke("pipe", nil)
+  local x, y = x0, y0
+  Build.strokeTo(f, s, x, y, OPEN)
+  while x ~= x1 do x = x + (x1 > x and 1 or -1); Build.strokeTo(f, s, x, y, OPEN) end
+  while y ~= y1 do y = y + (y1 > y and 1 or -1); Build.strokeTo(f, s, x, y, OPEN) end
+end
+
+T["till grass or sand; nothing gets built on farmland"] = function(t)
+  local f = setup()
+  t.ok(Farm.till(f, 5, 15)); t.ok(Farm.till(f, 10, 15), "sand too")
+  local ok, why = Farm.till(f, 1, 1); t.eq(ok, false); t.eq(why, "WATER")
+  ok, why = Farm.till(f, 12, 15); t.eq(ok, false); t.eq(why, "ORE")
+  local e, why2 = Build.place(f, "chest", 5, 15, 0)
+  t.eq(e, nil); t.eq(why2, "FARMLAND")
+  t.ok(Build.place(f, "chest", 6, 15, 0), "grass next to it is fine")
+  t.ok(Farm.clear(f, 5, 15), "B turns it back to grass")
+  t.ok(Build.place(f, "chest", 5, 15, 0))
+end
+
+T["a Pip plant grows only on wet farmland, ripens in 60 s and gives 3 seeds"] = function(t)
+  local f = setup({ pip_seed = 1 })
+  Farm.till(f, 5, 15)
+  t.ok(Farm.plant(f, 5, 15, "pip")); t.eq(Factory.count(f, "pip_seed"), 0, "planting uses a seed")
+  local ok, why = Farm.plant(f, 6, 15, "pip"); t.eq(ok, false); t.eq(why, "TILL IT FIRST")
+  run(f, 30)
+  t.eq(Farm.tile(f, 5, 15).crop.t, 0, "dry: no growth")
+  t.ok(Farm.water(f, 5, 15, function() return true end))
+  run(f, 31); t.eq(Farm.stage(Farm.tile(f, 5, 15).crop), 1, "young at the halfway mark")
+  run(f, 30); t.ok(Farm.ripe(Farm.tile(f, 5, 15).crop))
+  local seed, n = Farm.harvest(f, 5, 15)
+  t.eq(seed, "pip_seed"); t.eq(n, 3)
+  t.eq(Farm.tile(f, 5, 15).wet, false, "harvesting dries the tile")
+  t.eq(Farm.tile(f, 5, 15).crop, nil)
+end
+
+T["the Greenhouse grows a seed every 15 s by day, every 30 s at night"] = function(t)
+  local f = setup({})
+  local g = Build.place(f, "greenhouse", 10, 10, 1)
+  f.dark = 0
+  run(f, 15.2); t.eq(g.outbuf.pip_seed, 1)
+  f.dark = 1
+  run(f, 15); t.eq(g.outbuf.pip_seed, 1, "half speed at night")
+  run(f, 15.5); t.eq(g.outbuf.pip_seed, 2)
+end
+
+T["a pump on the shore fills its pipes; the Core connected to them lets you water by hand"] = function(t)
+  local f = setup()
+  local pump = Build.place(f, "water_pump", 3, 3, 0, OPEN)
+  t.ok(pump, "next to water")
+  local e, why = Build.place(f, "water_pump", 8, 8, 0, OPEN)
+  t.eq(e, nil); t.eq(why, "NEEDS WATER NEXT TO IT")
+  pipeLine(f, 4, 3, 4, 9)
+  run(f, 2)
+  local net = Water.netOf(f, pump)
+  t.eq(net.cap, 7 * Water.CAP); t.near(net.amount, 40, 1, "20 a second")
+  t.eq(Water.coreNet(f), nil, "the Core isn't connected yet")
+  Farm.till(f, 5, 15)
+  local ok, why2 = Farm.water(f, 5, 15, Water.coreSource(f)); t.eq(ok, false); t.eq(why2, "NO WATER")
+  pipeLine(f, 5, 9, 19, 9)                                  -- on to the Core's west side
+  t.ok(Water.coreNet(f), "connected")
+  run(f, 20)
+  t.ok(Farm.water(f, 5, 15, Water.coreSource(f)), "watering by hand works now")
+end
+
+T["joining and splitting networks shares the water out"] = function(t)
+  local f = setup()
+  Build.place(f, "water_pump", 3, 3, 0, OPEN)
+  pipeLine(f, 4, 3, 7, 3)
+  run(f, 20)
+  local a = Water.netOf(f, Factory.at(f, 4, 3))
+  t.eq(a.amount, 4 * Water.CAP, "full")
+  pipeLine(f, 9, 3, 12, 3)                                  -- a separate, dry line
+  local b = Water.netOf(f, Factory.at(f, 10, 3))
+  t.eq(b.amount, 0)
+  Build.place(f, "pipe", 8, 3, 0, OPEN)                       -- join them
+  local j = Water.netOf(f, Factory.at(f, 4, 3))
+  t.eq(j, Water.netOf(f, Factory.at(f, 12, 3)), "one network")
+  t.eq(j.amount, 4 * Water.CAP, "same water, more room")
+  Build.deconstruct(f, Factory.at(f, 8, 3))                   -- split again
+  local left, right = Water.netOf(f, Factory.at(f, 4, 3)), Water.netOf(f, Factory.at(f, 12, 3))
+  t.ok(left ~= right)
+  t.near(left.amount + right.amount, 4 * Water.CAP - Water.CAP * 4 / 9, 1, "the removed pipe's share is gone")
+end
+
+T["underground pipes pair up to 5 tiles apart, under anything, and join only at the back"] = function(t)
+  local f = setup()
+  Build.place(f, "water_pump", 3, 3, 0, OPEN)
+  pipeLine(f, 4, 3, 5, 3)
+  local a = Build.place(f, "pipe_ug", 6, 3, Build.autoFacing(f, "pipe_ug", 6, 3), OPEN)
+  t.eq(a.rot, 1, "the entrance faces away from the pipe feeding it")
+  for x = 7, 10 do Build.place(f, "chest", x, 3, 0) end      -- in the way above ground
+  local b = Build.place(f, "pipe_ug", 11, 3, Build.autoFacing(f, "pipe_ug", 11, 3), OPEN)
+  t.eq(b.rot, 3, "the exit faces back at the entrance")
+  t.eq(Water.partner(f, a), b)
+  pipeLine(f, 12, 3, 13, 3)
+  t.eq(Water.netOf(f, Factory.at(f, 13, 3)), Water.netOf(f, Factory.at(f, 4, 3)), "connected under the chests")
+  Build.place(f, "pipe", 11, 4, 0, OPEN)                       -- touching the side of the exit
+  t.ok(Water.netOf(f, Factory.at(f, 11, 4)) ~= Water.netOf(f, b), "sides don't connect")
+  -- too far: 7 tiles apart
+  local c = Build.place(f, "pipe_ug", 3, 12, 1, OPEN)
+  local d = Build.place(f, "pipe_ug", 10, 12, 3, OPEN)
+  t.eq(Water.partner(f, c), nil)
+end
+
+T["an Irrigator keeps farmland within 4 tiles wet, using water"] = function(t)
+  local f = setup()
+  Build.place(f, "water_pump", 3, 3, 0, OPEN)
+  pipeLine(f, 4, 3, 4, 12)
+  local irr = Build.place(f, "irrigator", 5, 12, 0, OPEN)
+  for x = 7, 9 do Farm.till(f, x, 12) end
+  Farm.till(f, 10, 12)                                        -- 5 tiles away: out of range
+  run(f, 10)
+  t.ok(Farm.tile(f, 7, 12).wet and Farm.tile(f, 9, 12).wet)
+  t.eq(Farm.tile(f, 10, 12).wet, false, "out of reach")
+  t.eq(irr.status, "idle", "nothing left to water")
+end
+
+T["the Harvester picks ripe plants, replants them and spits the seeds out"] = function(t)
+  local f = setup({ pip_seed = 4 })
+  local h = Build.place(f, "harvester", 10, 10, 1, OPEN)      -- spout east
+  local chest = Build.place(f, "chest", 12, 10, 0)
+  for x = 8, 9 do
+    Farm.till(f, x, 13); Farm.plant(f, x, 13, "pip"); Farm.water(f, x, 13, function() return true end)
+  end
+  run(f, 61)
+  run(f, 3)
+  t.eq(chest.store.pip_seed, 4, "two plants x (3 - 1 replanted)")
+  t.ok(Farm.tile(f, 8, 13).crop and Farm.tile(f, 8, 13).crop.t < 5, "replanted")
+  t.eq(Farm.tile(f, 8, 13).wet, false, "and dry until watered again")
+end
+
+T["farms and pipe water survive a save"] = function(t)
+  local f, w = setup()
+  Build.place(f, "water_pump", 3, 3, 0, OPEN)
+  pipeLine(f, 4, 3, 6, 3)
+  run(f, 3)
+  Farm.till(f, 5, 15); Farm.plant(f, 5, 15, "pip"); Farm.water(f, 5, 15, function() return true end)
+  run(f, 10)
+  local amount = Water.netOf(f, Factory.at(f, 4, 3)).amount
+  local data = Storage.deserialize(Storage.serialize(Factory.serialize(f)))
+  local g = Factory.restore(w, data)
+  t.ok(Farm.tile(g, 5, 15).wet); t.near(Farm.tile(g, 5, 15).crop.t, 10, 0.2)
+  t.near(Water.netOf(g, Factory.at(g, 4, 3)).amount, amount, 0.5)
+end
+
+return T

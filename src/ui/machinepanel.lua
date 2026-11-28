@@ -80,6 +80,11 @@ function M.draw(m, f, fonts, L)
   local ry = y + 22
   if e.type == "burner_drill" then
     U.text(txt, "MINES THE ORE UNDER IT", x + 8, ry, C("ink", 2))
+  elseif e.type == "harvester" then
+    U.text(txt, "PICKS RIPE PLANTS WITHIN 2 TILES,", x + 8, ry, C("ink", 0))
+    U.text(txt, "REPLANTS ONE SEED, SPITS THE REST.", x + 8, ry + 10, C("ink", 2))
+  elseif e.type == "lamp" or e.type == "pebble_thrower" then
+    U.text(txt, BUILDINGS[e.type].desc or "", x + 8, ry, C("ink", 2))
   elseif e.type == "seed_library" then
     local Research = require("src.sim.research")
     local r = f.research

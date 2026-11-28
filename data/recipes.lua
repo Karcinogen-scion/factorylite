@@ -10,8 +10,9 @@ local R = {
   stone_furnace = {
     { id = "iron_plate", inputs = { iron_ore = 1 }, output = "iron_plate", time = 2.0 },
   },
-  fabricator = {
-    { id = "pip_seed", inputs = { iron_plate = 2 }, output = "pip_seed", time = 4.0 },
+  fabricator = {},     -- kits only (D63: seeds grow now; see the greenhouse and farms)
+  greenhouse = {
+    { id = "pip_seed", inputs = {}, output = "pip_seed", time = 15.0 },   -- by day; twice as long at night
   },
   seed_library = {},   -- consumes Science Seeds (Stage 7)
 }
@@ -20,7 +21,8 @@ local R = {
 -- Kits for buildings that need research only show once they're researched
 -- (src/ui/machinepanel.lua checks f.unlocked).
 local kitOrder = { "conveyor", "junction", "chest", "burner_drill", "stone_furnace", "fabricator", "seed_library",
-                   "bramble_hedge", "pebble_thrower", "lamp" }
+                   "bramble_hedge", "pebble_thrower", "lamp", "greenhouse", "water_pump", "pipe", "pipe_ug",
+                   "irrigator", "harvester" }
 for _, b in ipairs(kitOrder) do
   local def = BUILDINGS[b]
   if def and def.kit then

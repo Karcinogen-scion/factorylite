@@ -15,7 +15,7 @@ local C = P.C
 local M = {}
 
 M.SECTIONS = { { id = "logistics", name = "LOGISTICS" }, { id = "production", name = "PRODUCTION" },
-               { id = "defense", name = "DEFENSE" } }
+               { id = "farming", name = "FARMING" }, { id = "defense", name = "DEFENSE" } }
 
 function M.new(level, unlocked)
   local m = { sec = 1, sel = {}, hold = {}, yT = nil, unlocked = unlocked or {}, msg = nil, msgT = 0 }
@@ -90,8 +90,8 @@ end
 function M.draw(m, f, fonts, x, y, w, h)
   local txt, mini = fonts.text, fonts.mini
   m.rects = {}
-  local card, gap = 36, 3
-  local rowH = card + 14
+  local card, gap = 26, 3
+  local rowH = card + 12
   local ry = y + 2
   for si, sec in ipairs(m.sections) do
     local on = si == m.sec
@@ -109,7 +109,7 @@ function M.draw(m, f, fonts, x, y, w, h)
       U.rect(cx + 1, cy + 1, card - 2, card - 2, sel and C("leaf", 4) or (on and C("cream", 2) or C("cream", 1)))
       local img, q = BuildR.quad(id == "conveyor" and "conveyor_1_straight_0" or (id .. "_0"))
       local _, _, qw, qh = q:getViewport()
-      local sc = qw > 16 and 1 or 1
+      local sc = qw > 16 and 0.5 or 1                -- 2x2 buildings at half size
       love.graphics.setColor(1, 1, 1, on and 1 or 0.6)
       love.graphics.draw(img, q, cx + math.floor((card - qw * sc) / 2), cy + math.floor((card - qh * sc) / 2) - 2, 0, sc, sc)
       local k = Factory.kitCount(f, id)

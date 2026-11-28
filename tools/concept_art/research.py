@@ -39,6 +39,9 @@ def node_icon(kind):
         return trophy()
     if kind == "lamp":
         return S.lamp(True).crop(2, 0, 12, 15)
+    if kind in ("till", "water", "harvest"):
+        import tools_mockup as TM
+        return {"till": TM.icon_till, "water": TM.icon_water, "harvest": TM.icon_harvest}[kind]()
 
 
 def node(v, x, y, kind, state, big=False, progress=None, queue=None):

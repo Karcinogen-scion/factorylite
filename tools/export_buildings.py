@@ -51,6 +51,24 @@ def main():
     add("core", [S.core(k) for k in range(2)])
     add("bramble_hedge", [S.hedge(())])
     add("lamp", [S.lamp(False), S.lamp(True)])
+    # agriculture (D63)
+    add("greenhouse", [S.seed_greenhouse(k) for k in range(2)])
+    add("water_pump", [S.water_pump(k) for k in range(2)])
+    add("irrigator", [S.irrigator(k) for k in range(2)])
+    add("harvester", [S.harvester(k) for k in range(2)])
+    add("pipe", [S.pipe(("E", "W"))])
+    add("pipe_ug", [S.pipe_ug(1)])
+    for m in range(16):
+        conn = tuple(L for bit, L in ((1, "N"), (2, "E"), (4, "S"), (8, "W")) if m & bit)
+        at.add("pipe_m%d" % m, S.pipe(conn))
+    for r in range(4):
+        at.add("pipe_ug_r%d" % r, S.pipe_ug(r))
+    import tools_mockup as TM
+    for v in range(4):
+        at.add("soil_dry_%d" % v, TM.soil(False, 30 + v))
+        at.add("soil_wet_%d" % v, TM.soil(True, 30 + v))
+    for k in range(3):
+        at.add("pip_plant_%d" % k, TM.pip_plant(k))
     add("pebble_thrower", [S.turret(-0.6)])
     # Stage 8: hedges that join their neighbours (mask N=1 E=2 S=4 W=8), the
     # thrower's head in 8 directions (0 = east, clockwise), the Blight's creatures
@@ -98,7 +116,7 @@ def main():
     # research node icons (16x16 cells): row 0 normal, row 1 silhouette (beyond the level cap)
     import research as RS
     import ui as UI
-    kinds = ["pip", "sprout", "hedge", "turret", "drone", "suction", "victory", "lamp"]
+    kinds = ["pip", "sprout", "hedge", "turret", "drone", "suction", "victory", "lamp", "till", "water", "harvest"]
     tech = Canvas(16 * len(kinds), 32)
     for i, k in enumerate(kinds):
         ic = RS.node_icon(k)

@@ -39,6 +39,8 @@ local ThreatsR = require("src.render.threats")
 local Enemies = require("src.sim.enemies")
 local Blight = require("src.sim.blight")
 local Laser = require("src.game.laser")
+local Farm = require("src.sim.farm")
+local Water = require("src.sim.water")
 
 local HANDMINE_TIME = 1.2   -- seconds per ore when hand-mining (hold A on ore)
 local REPAIR_RATE = 6       -- health per second while holding A on a damaged building
@@ -182,6 +184,9 @@ function S.applyResearch()
   local un = S.builder.opts.unlocked              -- the build menu shares this table
   for k in pairs(un) do un[k] = nil end
   for k in pairs(Research.unlocked(S.research)) do un[k] = true end
+  local tools = S.builder.opts.tools
+  for k in pairs(tools) do tools[k] = nil end
+  for k in pairs(Research.tools(S.research)) do tools[k] = true end
   S.drone.speedMul = Research.has(S.research, "drone_tuneup") and 1.2 or 1
 end
 
@@ -222,6 +227,22 @@ function S.startRun(app, run)
   if run.hotbarSel then S.builder.sel = run.hotbarSel end
   S.factory.minable = S.builder.opts.minable     -- drills ignore locked ores (copper)
   S.factory.unlocked = S.builder.opts.unlocked   -- the Fabricator only offers kits you can build
+  -- the tool bar (D63): what each tool does on a tile
+  S.builder.opts.toolAct = function(tool, f, x, y)
+    if tool == "till" then return Farm.till(f, x, y)
+    elseif tool == "water" then return Farm.water(f, x, y, Water.coreSource(f))
+    elseif tool == "plant_pip" then return Farm.plant(f, x, y, "pip")
+    elseif tool == "harvest" then
+      local seed, n = Farm.harvest(f, x, y)
+      if not seed then return false, "NOT RIPE YET" end
+      Factory.addItem(f, seed, n)
+      Particles.fly(S.particles, seed, x * T + 4, y * T + 4, S.drone.x - 4, S.drone.y - 8, 0.35, 6)
+      Builder.say(S.builder, ("+%d PIP SEEDS"):format(n))
+      return true
+    end
+    return false
+  end
+  S.builder.opts.clearGround = function(f, x, y) return Farm.clear(f, x, y) end
   S.menu, S.panel, S.mining, S.chest = nil, nil, nil, nil
   S.menuTab = S.menuTab or PlayerMenu.CRAFTING   -- the player menu reopens on the last tab
   S.research = Research.new(level.researchCap or 1, run.research)
@@ -340,7 +361,10 @@ local function goalChecks()
   return {
     flown = function(px) return S.flown >= px end,
     precision = function() return d.precision end,
-    night = function() return DayNight.phase(S.daynight) == "night" end,
+    night = function() return DayNight.phase(S.daynight) == "night" or (S.daynight.nights or 0) >= 1 end,
+    coreWater = function() local n = Water.coreNet(S.factory); return n ~= nil and n.amount > 0 end,
+    planted = function(k) return Farm.counts(S.factory).planted >= k end,
+    harvested = function(k) return (S.factory.farm.harvested or 0) >= k end,
     working = function(type)
       for _, e in pairs(S.factory.entities) do if e.type == type and e.status == "working" then return true end end
       return false
@@ -477,6 +501,10 @@ function S.handleEvents(events)
       Particles.puff(ps, cx, cy, 4)
     elseif ev.kind == "research" then
       S.onResearch(ev.tech)
+    elseif ev.kind == "harvest" then              -- the Harvester picks a plant
+      local hx, hy = edgePoint(e, (e.rot + 2) % 4)
+      Particles.fly(ps, ev.item, ev.x * 16 + 4, ev.y * 16 + 2, hx - 4, hy - 4, 0.3, 4)
+      ctx.sfxBeat("suck", hx, hy, 0.4)
     else
       S.threatEvent(ev)
     end
@@ -933,24 +961,28 @@ local function drawHotbar(fonts, L)
   U.text(txt, "L", x0 - 10, y0 + 5, C("sun", 3), C("ink", 0))
   U.text(txt, "R", x0 + total + 5, y0 + 5, C("sun", 3), C("ink", 0))
   -- BUILD | R2 | TOOLS tabs, once there are tools (D63, mock-up A)
+  local tabsEnd = x0 - 2
   if #Builder.toolsAvailable(b) > 0 then
     local tx = x0
     tx = tx + tag(txt, "BUILD", tx, y0 - 15, tools and C("cream", 0) or C("sun", 3)) + 1
     tx = tx + tag(txt, "R2", tx, y0 - 15, C("ink", 1), C("sun", 3)) + 1
-    tag(txt, "TOOLS", tx, y0 - 15, tools and C("leaf", 4) or C("cream", 0))
+    tabsEnd = tx + tag(txt, "TOOLS", tx, y0 - 15, tools and C("leaf", 4) or C("cream", 0))
   end
-  -- held tag (right side)
-  local label
+  -- held tag (right side; a row higher if it would run into the tabs)
+  local label, fill, ink = nil, C("cream", 3), nil
   local type, tool = Builder.handType(b), Builder.handTool(b)
   if type then label = ("%s X%d"):format(Factory.def(type).name, Factory.kitCount(f, type))
-  elseif tool then label = TOOL_LABEL[tool] .. ": HOLD A + FLY" end
-  if label then tag(txt, label, x0 + total - txt:getWidth(label) - 8, y0 - 15, C("cream", 3)) end
-  if not label and S.removeHint then
-    tag(txt, S.removeHint, x0 + total - txt:getWidth(S.removeHint) - 8, y0 - 15, C("red", 2), P.white)
+  elseif tool then label = TOOL_LABEL[tool] .. ": HOLD A + FLY"
+  elseif S.removeHint then label, fill, ink = S.removeHint, C("red", 2), P.white end
+  local tagRow = y0 - 15
+  if label then
+    local lx = x0 + total - txt:getWidth(label) - 8
+    if lx < tabsEnd + 2 then tagRow = y0 - 28 end
+    tag(txt, label, lx, tagRow, fill, ink)
   end
   -- hand-craft queue (D44)
   if #f.queue > 0 then
-    local qx, qy = x0 + total - 40, y0 - 28
+    local qx, qy = x0 + total - 40, tagRow - 13
     U.rect(qx, qy, 40, 11, C("ink", 0))
     U.rect(qx + 1, qy + 1, 38, 9, C("cream", 1))
     local p = f.craftT / Factory.CRAFT_TIME
@@ -960,7 +992,7 @@ local function drawHotbar(fonts, L)
   -- message toast
   if b.msg then
     local mw = txt:getWidth(b.msg)
-    local mx, my = math.floor((L.viewW - mw) / 2), y0 - 42
+    local mx, my = math.floor((L.viewW - mw) / 2), y0 - 48
     U.strip(mx - 4, my - 2, mw + 8, 11, 0.75)
     U.text(txt, b.msg, mx, my, C("sun", 3))
   end
@@ -1164,6 +1196,7 @@ function S.draw(app)
   view:beginWorld()
   S.terrain:draw(view.left - 1, view.top - 1, L.viewW + 2, L.viewH + 2)
   local vl, vt, vr, vb = view.left - 16, view.top - 16, view.left + L.viewW + 16, view.top + L.viewH + 16
+  BuildR.drawFarm(S.factory, vl, vt, vr, vb)
   BuildR.drawFlat(S.factory, S.t, vl, vt, vr, vb)
   BuildR.drawItems(S.factory, vl, vt, vr, vb)
   drawProps(view, L)

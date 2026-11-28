@@ -24,7 +24,9 @@ M.SMOG_PER_SEC = 1       -- smog per second while a dirty machine works (src/sim
 
 local DIRS = Factory.DIRS
 M.MACHINES = { burner_drill = true, stone_furnace = true, fabricator = true, seed_library = true,
-               pebble_thrower = true, lamp = true }
+               pebble_thrower = true, lamp = true, greenhouse = true, harvester = true }
+M.HARVEST_RANGE = 2      -- tiles around a Harvester it reaches
+M.HARVEST_EVERY = 1.0    -- s between plants it picks
 M.LAMP_DARK = 0.25       -- lamps light up once it's this dark (f.dark, set by the play state)
 M.AMMO_CAP = 6           -- ammo items a Pebble Thrower holds (src/sim/enemies.lua fires them)
 local AMMO = { stone = true, iron_plate = true }
@@ -46,7 +48,7 @@ function M.recipe(e)
   local list = R[e.type]
   if not list or e.type == "burner_drill" then return nil end
   if e.type == "fabricator" then
-    for _, r in ipairs(list) do if r.id == (e.recipe or "pip_seed") then return r end end
+    for _, r in ipairs(list) do if r.id == e.recipe then return r end end
     return list[1]
   end
   return list[1]
@@ -199,6 +201,32 @@ local function study(f, e, dt, events)
   end
 end
 
+--- Harvester: pick the nearest ripe plant in reach, replant it, keep the seeds.
+local function harvest(f, e, dt, events)
+  local Farm = require("src.sim.farm")
+  if total(e.outbuf) >= M.OUT_CAP then e.status = "blocked"; return end
+  e.progress = e.progress + dt
+  if e.progress < M.HARVEST_EVERY then return end
+  e.progress = 0
+  local r = M.HARVEST_RANGE
+  local cx, cy = e.x + e.size / 2, e.y + e.size / 2
+  local best, bd
+  for y = e.y - r, e.y + e.size - 1 + r do
+    for x = e.x - r, e.x + e.size - 1 + r do
+      local t = Farm.tile(f, x, y)
+      if t and Farm.ripe(t.crop) then
+        local d = (x + 0.5 - cx) ^ 2 + (y + 0.5 - cy) ^ 2
+        if not bd or d < bd then best, bd = { x, y }, d end
+      end
+    end
+  end
+  if not best then e.status = "idle"; return end
+  local seed, n = Farm.harvest(f, best[1], best[2], true)
+  e.outbuf[seed] = (e.outbuf[seed] or 0) + n
+  e.status = "working"
+  events[#events + 1] = { kind = "harvest", e = e, x = best[1], y = best[2], item = seed }
+end
+
 local function updateOne(f, e, dt, events)
   init(e)
   -- 1. vacuum intake from the back
@@ -213,6 +241,8 @@ local function updateOne(f, e, dt, events)
   -- 2. work
   if e.type == "seed_library" then
     study(f, e, dt, events)
+  elseif e.type == "harvester" then
+    harvest(f, e, dt, events)
   elseif e.type == "lamp" then                   -- lit at night, burning a little coal
     if (f.dark or 0) < M.LAMP_DARK then e.status = "idle"
     elseif useFuel(f, e, dt) then e.status = "working"
@@ -249,7 +279,9 @@ local function updateOne(f, e, dt, events)
         if e.progress == 0 and inputs then
           for id, n in pairs(inputs) do e.inbuf[id] = e.inbuf[id] - n end
         end
-        e.progress = e.progress + dt
+        -- greenhouses run on sunlight: half speed in the dark
+        local speed = (e.type == "greenhouse") and 1 / (1 + (f.dark or 0)) or 1
+        e.progress = e.progress + dt * speed
         e.status = "working"
         if e.progress >= time then
           e.progress = 0

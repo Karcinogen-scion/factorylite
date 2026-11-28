@@ -8,4 +8,7 @@ return {
   suction = 5,
   victory = 6,
   lamp = 7,
+  till = 8,
+  water = 9,
+  harvest = 10,
 }

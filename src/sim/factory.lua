@@ -28,6 +28,7 @@ function M.new(world, level)
   }
   for k, n in pairs(level and level.startingKits or {}) do f.kits[k] = n end
   for k, n in pairs(level and level.startingItems or {}) do f.items[k] = n end
+  f.farm = { tiles = {}, harvested = 0 }            -- farmland (src/sim/farm.lua)
   -- the Core itself is an entity so nothing can be built on it
   if world.core then
     f.core = M.add(f, "core", world.core.x, world.core.y, 0)
@@ -168,15 +169,18 @@ end
 -- Save / load ------------------------------------------------------------------------
 
 function M.serialize(f)
+  if f.water then require("src.sim.water").prepareSave(f) end   -- pipes carry their share of water
   local ents = {}
   for _, e in ipairs(M.list(f)) do
     if e.type ~= "core" then
       local st = { items = e.items, store = e.store, inbuf = e.inbuf, outbuf = e.outbuf,
-                   progress = e.progress, recipe = e.recipe, fuel = e.fuel, hp = e.hp, shots = e.shots }
+                   progress = e.progress, recipe = e.recipe, fuel = e.fuel, hp = e.hp, shots = e.shots,
+                   water = e.water }
       ents[#ents + 1] = { e.type, e.x, e.y, e.rot, st }
     end
   end
-  return { entities = ents, items = f.items, kits = f.kits, queue = f.queue, craftT = f.craftT, smog = f.smog, delivered = f.delivered }
+  return { entities = ents, items = f.items, kits = f.kits, queue = f.queue, craftT = f.craftT, smog = f.smog,
+           delivered = f.delivered, farm = f.farm and require("src.sim.farm").serialize(f.farm) or nil }
 end
 
 function M.restore(world, data)
@@ -193,6 +197,7 @@ function M.restore(world, data)
   f.craftT = data.craftT or 0
   f.smog = data.smog or 0
   f.delivered = data.delivered or {}
+  f.farm = require("src.sim.farm").new(data.farm)
   return f
 end
 

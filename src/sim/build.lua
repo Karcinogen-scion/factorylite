@@ -4,6 +4,8 @@
 local World = require("src.sim.world")
 local Factory = require("src.sim.factory")
 local BUILDINGS = require("data.buildings")
+local Farm = require("src.sim.farm")
+local Water = require("src.sim.water")
 
 local M = {}
 
@@ -31,6 +33,7 @@ function M.check(f, type, x, y, opts)
     for tx = x, x + def.size - 1 do
       if not World.inBounds(w, tx, ty) then return false, "EDGE OF MAP" end
       if World.tile(w, tx, ty) == World.WATER then return false, "WATER" end
+      if f.farm and Farm.tile(f, tx, ty) then return false, "FARMLAND" end      -- buildings: grass or sand only (D63)
       if World.blight(w, tx, ty) and not def.onBlightEdge then return false, "BLIGHTED" end
       if Factory.at(f, tx, ty) then return false, "OCCUPIED" end
       local o = World.ore(w, tx, ty)
@@ -38,6 +41,7 @@ function M.check(f, type, x, y, opts)
     end
   end
   if def.needsOre and not hasOre then return false, "NEEDS ORE" end
+  if def.needsShore and not Water.shore(f, x, y) then return false, "NEEDS WATER NEXT TO IT" end
   if not opts.ignoreKit and Factory.kitCount(f, type) < 1 then return false, "NO KIT" end
   return true
 end
@@ -62,6 +66,7 @@ end
 --- Machines auto-face with their back to an adjacent belt (D46). Returns rot or nil.
 function M.autoFacing(f, type, x, y)
   local def = BUILDINGS[type]
+  if type == "pipe_ug" then return M.undergroundFacing(f, x, y) end
   if not def.rotates or type == "conveyor" then return nil end
   local s = def.size
   -- for each side, the tiles just outside the footprint
@@ -76,6 +81,26 @@ function M.autoFacing(f, type, x, y)
       local e = Factory.at(f, sides[side](i))
       if e and e.type == "conveyor" then return (side + 2) % 4 end   -- back to the belt
     end
+  end
+  return nil
+end
+
+--- Underground pipes face their partner if one is waiting in a line within range
+-- (the exit), otherwise away from an adjacent pipe (the entrance, back to the pipe).
+function M.undergroundFacing(f, x, y)
+  for side = 0, 3 do
+    local d = Factory.DIRS[side + 1]
+    for k = 1, Water.MAX_GAP + 1 do
+      local o = Factory.at(f, x + d[1] * k, y + d[2] * k)
+      if o and o.type == "pipe_ug" and o.rot == (side + 2) % 4 and not Water.partner(f, o) then
+        return side                                    -- face back toward the entrance
+      end
+    end
+  end
+  for side = 0, 3 do
+    local d = Factory.DIRS[side + 1]
+    local o = Factory.at(f, x + d[1], y + d[2])
+    if o and o.type == "pipe" then return (side + 2) % 4 end
   end
   return nil
 end

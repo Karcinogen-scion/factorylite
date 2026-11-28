@@ -4,13 +4,25 @@
 --
 --   cost     seeds needed            seed    which seed it consumes
 --   needs    prerequisite tech ids   unlocks buildings it unlocks
+--   tools    tool-bar tools it unlocks (D63)
 --   effect   special effect id       victory wins the level (D37)
 --   pos      {column, row} in the research menu's tree (layout per level)
 --   icon     cell in assets/sprites/tech.png
 
 return {
   pip_seed = { name = "PIP SEED", level = 1, cost = 0, known = true, icon = "pip", pos = { 0, 1.5 },
-               desc = { "A SEED MADE FROM ONE IRON PLATE.", "FEED IT TO A SEED LIBRARY." } },
+               desc = { "OUR FIRST RESEARCH SEED. THE", "GREENHOUSE GROWS THEM." } },
+  -- agriculture (D63)
+  cultivation = { name = "CULTIVATION", level = 1, cost = 5, seed = "pip_seed", needs = { "pip_seed" },
+                  unlocks = { "water_pump", "pipe" }, tools = { "till", "water", "plant_pip", "harvest" },
+                  icon = "till", pos = { 1, 1 },
+                  desc = { "TILL, WATER AND PLANT FARMS.", "PUMPS AND PIPES BRING WATER." } },
+  irrigation = { name = "IRRIGATION", level = 1, cost = 8, seed = "pip_seed", needs = { "cultivation" },
+                 unlocks = { "irrigator", "pipe_ug" }, icon = "water", pos = { 2, 1 },
+                 desc = { "IRRIGATORS WATER FARMLAND.", "UNDERGROUND PIPES TOO." } },
+  harvesting = { name = "HARVESTER", level = 1, cost = 10, seed = "pip_seed", needs = { "cultivation" },
+                 unlocks = { "harvester" }, icon = "harvest", pos = { 2, 2 },
+                 desc = { "PICKS AND REPLANTS RIPE", "PLANTS FOR YOU." } },
   lamps = { name = "LAMPS", level = 1, cost = 4, seed = "pip_seed", needs = { "pip_seed" },
             unlocks = { "lamp" }, icon = "lamp", pos = { 1, 2 },
             desc = { "LIGHT UP THE NIGHT. LAMPS", "BURN A LITTLE COAL WHILE LIT." } },
@@ -21,10 +33,10 @@ return {
                      unlocks = { "pebble_thrower" }, icon = "turret", pos = { 2, 0 },
                      desc = { "A LITTLE TURRET. BELT IT", "STONE TO KEEP IT THROWING." } },
   drone_tuneup = { name = "DRONE TUNE-UP", level = 1, cost = 8, seed = "pip_seed", needs = { "pip_seed" },
-                   effect = "drone_speed", icon = "drone", pos = { 1, 1 },
+                   effect = "drone_speed", icon = "drone", pos = { 1, 3 },
                    desc = { "SPRIG FLIES 20% FASTER.", "" } },
-  victory_1 = { name = "VICTORY", level = 1, cost = 60, seed = "pip_seed", needs = { "pip_seed" },
-                victory = true, icon = "victory", pos = { 2, 3 }, big = true,
+  victory_1 = { name = "VICTORY", level = 1, cost = 60, seed = "pip_seed", needs = { "cultivation" },
+                victory = true, icon = "victory", pos = { 3, 1.5 }, big = true,
                 desc = { "WINS THE LEVEL. THE ARCHIVIST", "WILL BE SO PROUD OF YOU." } },
   -- Level 2 (teasers in Level 1)
   sprout_seed = { name = "SPROUT SEED", level = 2, cost = 0, needs = { "victory_1" }, icon = "sprout", pos = { 3, 0.4 },

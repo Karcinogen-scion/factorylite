@@ -423,6 +423,79 @@ def lamp(lit=False):
 
 
 # ---------------------------------------------------------------------------
+# Agriculture (D63)
+# ---------------------------------------------------------------------------
+def seed_greenhouse(frame=0):
+    """2x2 glasshouse with Pip plants inside (Level 1's Greenhouse, D63)."""
+    cv = Canvas(32, 32)
+    body(cv, 1, 14, 30, 17, C("cream", 2), lip=3)
+    cv.rrect(3, 2, 26, 20, C("teal", 2), OUT, r=6)                    # glass dome
+    cv.rect(5, 4, 22, 1, C("teal", 3))
+    for x in (9, 16, 23):
+        cv.rect(x, 3, 1, 18, C("sun", 2))                              # brass ribs
+    cv.rect(4, 11, 24, 1, C("sun", 2))
+    for (px, py) in ((7, 16), (13, 15), (19, 16), (25, 15)):           # plants in rows
+        cv.rect(px, py, 1, 4, C("leaf", 1))
+        cv.px(px - 1, py, C("leaf", 3)); cv.px(px + 1, py - 1, C("leaf", 4)); cv.px(px, py - 1, C("leaf", 3))
+    cv.rect(5, 6, 3, 2, WHITE if frame == 0 else C("teal", 3))         # glint
+    cv.px(22 + frame, 6, WHITE)
+    moss(cv, 26, 27)
+    return cv
+
+
+def water_pump(frame=0):
+    cv = Canvas(T, T)
+    body(cv, 1, 6, 14, 9, C("stone", 2), lip=2)
+    cv.rect(6, 1, 4, 8, C("teal", 1)); cv.rect(6, 1, 1, 8, OUT); cv.rect(9, 1, 1, 8, OUT)
+    cv.rect(5, 0, 6, 2, C("teal", 2)); cv.rect(5, 0, 6, 1, OUT)
+    hx = 11 if frame == 0 else 12
+    cv.rect(hx, 3 - frame, 4, 1, C("red", 1)); cv.px(hx + 3, 2 - frame, C("red", 2))   # handle
+    cv.rect(3, 9, 4, 3, C("water", 2)); cv.px(3, 9, C("water", 4))
+    return cv
+
+
+def pipe_ug(rot=1):
+    """Underground pipe: a pipe arm at the back, a capped hole facing `rot`."""
+    cv = Canvas(T, T)
+    # draw facing east (rot 1): arm comes in from the west, cap on the east
+    cv.rect(0, 4, 8, 8, C("teal", 1))
+    cv.rect(0, 4, 8, 1, OUT); cv.rect(0, 11, 8, 1, OUT); cv.rect(0, 5, 8, 1, C("teal", 3))
+    cv.rrect(5, 2, 10, 12, C("stone", 2), OUT, r=2)
+    cv.rect(8, 4, 5, 8, C("ink", 0)); cv.rect(9, 5, 3, 6, C("ink", 1))
+    cv.px(13, 7, C("sun", 3)); cv.px(13, 8, C("sun", 3))
+    k = {0: 1, 1: 0, 2: 3, 3: 2}[rot]           # np.rot90 turns counter-clockwise
+    return cv.rot(k) if k else cv
+
+
+def irrigator(frame=0):
+    cv = Canvas(T, T)
+    cv.rect(7, 6, 2, 8, C("stone", 3)); cv.rect(7, 6, 1, 8, OUT)
+    cv.rrect(4, 12, 8, 3, C("stone", 2), OUT, r=1)
+    cv.rrect(4, 3, 8, 4, C("teal", 1), OUT, r=1)
+    cv.px(5 + frame * 4, 4, C("teal", 3))
+    drops = ((1, 2), (14, 3), (2, 8), (13, 9)) if frame else ((3, 1), (12, 1), (0, 5), (15, 6))
+    for (x, y) in drops:
+        cv.px(x, y, C("water", 3))
+    return cv
+
+
+def harvester(frame=0):
+    cv = Canvas(32, 32)
+    body(cv, 1, 4, 30, 27, C("leaf", 3), lip=4)
+    cv.rrect(5, 7, 22, 12, C("cream", 2), OUT, r=3)                    # seed hopper
+    cv.rect(7, 9, 18, 2, C("earth", 3))
+    for k in range(4):
+        cv.disc(9 + k * 5, 14, 1, C("earth", 3))
+    # spinning reel at the bottom
+    for k in range(5):
+        x = 4 + k * 6 + (frame * 3)
+        cv.rect(x % 26 + 3, 22, 2, 5, C("sun", 2))
+    cv.rect(3, 21, 26, 1, OUT); cv.rect(3, 27, 26, 1, OUT)
+    moss(cv, 3, 3)
+    return cv
+
+
+# ---------------------------------------------------------------------------
 # Production
 # ---------------------------------------------------------------------------
 def core(frame=0):

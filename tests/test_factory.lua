@@ -110,7 +110,7 @@ T["blocked when the spout has nowhere to go"] = function(t)
   t.eq(drill.status, "blocked")
 end
 
-T["fabricator: Pip Seeds from plates, and kits that become Core kits"] = function(t)
+T["fabricator: kits from plates become Core kits"] = function(t)
   local f = setup()
   belt(f, 6, 10, 15, 10)
   local fab = Build.place(f, "fabricator", 8, 11, 2)       -- back to the belt, spout south

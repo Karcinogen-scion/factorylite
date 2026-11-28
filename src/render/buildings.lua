@@ -40,6 +40,18 @@ function M.spriteName(f, e, t, working)
     return "pebble_thrower_a" .. (math.floor(e.aim / (math.pi / 4) + 0.5) % 8)
   end
   if e.type == "lamp" then return working and "lamp_1" or "lamp_0" end
+  if e.type == "pipe" then                         -- joins pipes and the buildings it feeds
+    local m = 0
+    for i, d in ipairs(Factory.DIRS) do
+      local o = Factory.at(f, e.x + d[1], e.y + d[2])
+      if o and (o.type == "pipe" or (o.type == "pipe_ug" and (o.rot + 2) % 4 == (i + 1) % 4)
+                or o.type == "water_pump" or o.type == "irrigator" or o.type == "core") then
+        m = m + 2 ^ (i - 1)
+      end
+    end
+    return "pipe_m" .. m
+  end
+  if e.type == "pipe_ug" then return "pipe_ug_r" .. e.rot end
   local n = FRAMES[e.type] or 1
   local frame = 0
   if e.type == "core" then frame = math.floor(t * 2) % n
@@ -85,11 +97,32 @@ function M.drawFacing(x, y, size, rot, alpha)
 end
 
 --- Flat things (belts, junctions) — drawn right after the terrain.
+--- Farmland and crops (D63), drawn on the ground under everything else.
+function M.drawFarm(f, left, top, right, bottom)
+  M.load()
+  if not f.farm then return end
+  local Farm = require("src.sim.farm")
+  local w = f.world.w
+  love.graphics.setColor(1, 1, 1, 1)
+  for idx, tile in pairs(f.farm.tiles) do
+    local x, y = (idx - 1) % w, math.floor((idx - 1) / w)
+    local px, py = x * 16, y * 16
+    if px + 16 > left and px < right and py + 16 > top and py < bottom then
+      local v = (x * 7 + y * 3) % 4
+      love.graphics.draw(image, quads[(tile.wet and "soil_wet_" or "soil_dry_") .. v], px, py)
+      if tile.crop then love.graphics.draw(image, quads["pip_plant_" .. Farm.stage(tile.crop)], px, py - 2) end
+    end
+  end
+end
+
+local FLAT = { conveyor = true, junction = true, pipe = true, pipe_ug = true }
+M.FLAT = FLAT
+
 function M.drawFlat(f, t, left, top, right, bottom)
   M.load()
   love.graphics.setColor(1, 1, 1, 1)
   for _, e in pairs(f.entities) do
-    if (e.type == "conveyor" or e.type == "junction") then
+    if FLAT[e.type] then
       local px, py = e.x * 16, e.y * 16
       if px + 16 > left and px < right and py + 16 > top and py < bottom then
         love.graphics.draw(image, quads[M.spriteName(f, e, t)], px, py)
@@ -103,7 +136,7 @@ function M.props(f, t, left, top, right, bottom, out)
   M.load()
   local ink = C("ink", 0)
   for _, e in pairs(f.entities) do
-    if e.type ~= "conveyor" and e.type ~= "junction" then
+    if not FLAT[e.type] then
       local px, py, s = e.x * 16, e.y * 16, e.size * 16
       if px + s > left and px < right and py + s > top and py < bottom then
         local name = M.spriteName(f, e, t, e.status == "working")
@@ -171,7 +204,7 @@ function M.drawBadges(f, t, left, top, right, bottom)
         elseif st == "starved" then
           local R = require("src.sim.machines")
           local r = R.recipe(e)
-          local need = r and next(r.inputs) or (e.type == "seed_library" and "pip_seed")
+          local need = r and next(r.inputs or {}) or (e.type == "seed_library" and "pip_seed")
                        or (e.type == "pebble_thrower" and "stone")
           if need then Icons.item(need, bx + 1, by + 1) end
         else

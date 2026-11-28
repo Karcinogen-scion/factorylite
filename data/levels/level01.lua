@@ -14,19 +14,20 @@ return {
     stone = { boulders = { 8, 12 }, within = { 4, 14 } },
     copper = { minTiles = 10, distance = { 16, 26 } },  -- visible teaser, locked
     blight = { patches = { 1, 2 }, minDistance = 20, radius = { 5, 8 } },
-    water = { required = true },
+    water = { required = true, within = 16 },        -- a pond the first pipes can reach (D63)
   },
 
   -- starting Core contents: machine kits, not resources (D43), plus fuel-only coal
-  startingKits = { burner_drill = 2, stone_furnace = 1, fabricator = 1, seed_library = 1,
+  startingKits = { burner_drill = 2, stone_furnace = 1, fabricator = 1, seed_library = 1, greenhouse = 1,
                    conveyor = 40, junction = 2 },
   startingItems = { coal = 20 },
   -- default hotbar (8 slots)
-  hotbar = { "conveyor", "burner_drill", "stone_furnace", "fabricator", "seed_library",
-             "junction", "chest", false },
+  hotbar = { "conveyor", "burner_drill", "stone_furnace", "greenhouse", "seed_library",
+             "fabricator", "junction", "chest" },
   -- buildings this level offers (others hidden; locked ones need research)
   buildings = { "conveyor", "junction", "chest", "burner_drill", "stone_furnace", "fabricator",
-                "seed_library", "lamp", "bramble_hedge", "pebble_thrower" },
+                "seed_library", "lamp", "bramble_hedge", "pebble_thrower",
+                "greenhouse", "water_pump", "pipe", "pipe_ug", "irrigator", "harvester" },
 
   -- day/night (D25): Level 1 starts late in the day so night falls ~4 min in
   dayStart = 180,   -- seconds into the 7-minute day
@@ -69,20 +70,30 @@ return {
     { id = "plates", text = "GET 20 IRON PLATES TO THE CORE", check = "coreHas", arg = { "iron_plate", 20 },
       tip = { "BELT THE PLATES INTO THE CORE.",
               "PLATES BUILD KITS: PRESS X FOR CRAFTING, PICK A BUILDING AND PRESS Y TO CRAFT ONE. A NEW FURNACE COSTS 10 IRON ORE." } },
-    { id = "pip", text = "MAKE PIP SEEDS IN A FABRICATOR", check = "working", arg = "fabricator",
-      tip = { "[excited] NOW FOR SEEDS! A FABRICATOR MAKES A PIP SEED FROM 2 IRON PLATES.",
-              "FEED PLATES TO ITS BACK. PRESS A ON IT TO SEE WHAT IT'S MAKING." } },
+    { id = "greenhouse", text = "PLACE THE GREENHOUSE", check = "working", arg = "greenhouse",
+      tip = { "[excited] NOW FOR SEEDS! OUR GREENHOUSE GROWS PIP SEEDS IN THE SUN, SLOWER AT NIGHT.",
+              "PUT IT DOWN WITH ITS GOLD SPOUT FACING A SEED LIBRARY, OR A BELT TO ONE." } },
     { id = "library", text = "FEED SEEDS TO THE SEED LIBRARY", check = "libraryFed",
       tip = { "PIP SEEDS ARE HOW WE LEARN. SPIT OR BELT THEM INTO THE SEED LIBRARY." } },
-    { id = "queue", text = "QUEUE RESEARCH (X, THEN R1)", check = "researchQueued",
-      tip = { "PRESS X AND STEP OVER TO THE RESEARCH TAB WITH R1. PICK SOMETHING TO STUDY WITH A.",
-              "LAMPS, HEDGES AND A FASTER ME ARE NICE. VICTORY WINS THE LEVEL!" } },
-    { id = "night", text = "WATCH THE SUN SET", check = "night",
-      tip = { "[worried] THE SUN WILL SET SOON. THE BLIGHT STIRS AT NIGHT...",
+    { id = "cultivation", text = "RESEARCH CULTIVATION (X, THEN R1)", check = "researched", arg = "cultivation",
+      tip = { "PRESS X AND STEP OVER TO THE RESEARCH TAB WITH R1. QUEUE CULTIVATION WITH A.",
+              "IT TEACHES US TO FARM: ONE PIP PLANT GROWS INTO THREE SEEDS!" } },
+    { id = "water", text = "PIPE WATER TO THE CORE", check = "coreWater",
+      tip = { "[curious] FARMS NEED WATER. PUT A WATER PUMP RIGHT NEXT TO THE POND.",
+              "THEN HOLD A AND FLY TO PAINT PIPES FROM THE PUMP TO THE CORE. PIPES AND BELTS CAN'T SHARE A TILE." } },
+    { id = "farm", text = "TILL, WATER AND PLANT (R2: TOOLS)", check = "planted", arg = 3,
+      tip = { "PRESS R2 FOR THE TOOL BAR. L1 AND R1 PICK A TOOL.",
+              "TILL THE GRASS, WATER IT, THEN PLANT PIP SEEDS. HOLD A AND FLY TO DO A WHOLE ROW." } },
+    { id = "harvest", text = "HARVEST A RIPE PIP PLANT", check = "harvested", arg = 1,
+      tip = { "PLANTS RIPEN IN A MINUTE ON WET SOIL. HARVEST THEM WITH THE HARVEST TOOL.",
+              "EACH ONE GIVES 3 SEEDS. REPLANT AND WATER AGAIN, OR RESEARCH IRRIGATION AND THE HARVESTER TO DO IT FOR YOU." } },
+    { id = "night", text = "SEE YOUR FIRST NIGHT", check = "night",
+      tip = { "[worried] THE NIGHT BRINGS THE BLIGHT OUT...",
               "LAMPS (A RESEARCH) LIGHT UP THE DARK. KEEP THE FACTORY HUMMING!" } },
     { id = "victory", text = "RESEARCH VICTORY", check = "researched", arg = "victory_1",
       tip = { "[excited] LAST STRETCH! VICTORY NEEDS 60 PIP SEEDS.",
-              "MORE FABRICATORS AND SEED LIBRARIES MAKE IT GO FASTER. YOU'VE GOT THIS!" } },
+              "A BIGGER FARM AND MORE SEED LIBRARIES MAKE IT GO FASTER. YOU'VE GOT THIS!" } },
   },
+
 
 }

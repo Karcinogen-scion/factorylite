@@ -68,10 +68,13 @@ function M.build(f)
   -- point the last belt into the Core
   local last = Factory.at(f, x, y)
   if last and last.type == "conveyor" then Factory.setRot(f, last, (dir > 0) and 1 or 3) end
-  -- a fabricator with its back on the plate belt (vacuum intake), spitting Pip
-  -- Seeds straight into a Seed Library in front of it
-  Build.place(f, "fabricator", core.x + 4, cy - 2, 0)
+  -- the Greenhouse (D63) spits Pip Seeds straight into a Seed Library in front of it
+  f.kits.greenhouse = (f.kits.greenhouse or 0) + 1
+  Build.place(f, "greenhouse", core.x + 4, cy - 2, 0)
   Build.place(f, "seed_library", core.x + 4, cy - 4, 0)
+  -- FL_DEMO_FARM=1: a pump on the nearest shore piped to the Core, and an irrigated
+  -- Pip farm with a Harvester (research for all of it is assumed done)
+  if os.getenv("FL_DEMO_FARM") then M.farm(f) end
   -- FL_DEMO_LAMPS=1: three lamps around the Core
   if os.getenv("FL_DEMO_LAMPS") then
     f.kits.lamp = 3
@@ -87,6 +90,83 @@ function M.build(f)
     local pt = Build.place(f, "pebble_thrower", core.x - 4, core.y, 3, open)
     local chest = Build.place(f, "chest", core.x - 2, core.y, 0)
     if chest then chest.store.stone = 20 end
+  end
+end
+
+--- Pump -> pipes -> Core, plus a small irrigated farm and a Harvester.
+function M.farm(f)
+  local World = require("src.sim.world")
+  local Farm = require("src.sim.farm")
+  local w, core = f.world, f.world.core
+  local open = { unlocked = { water_pump = true, pipe = true, irrigator = true, harvester = true, pipe_ug = true } }
+  for k in pairs(open.unlocked) do f.kits[k] = 99 end
+  local function free(x, y)
+    return World.inBounds(w, x, y) and World.tile(w, x, y) ~= World.WATER and not World.blight(w, x, y)
+           and World.ore(w, x, y) == 0 and not Factory.at(f, x, y) and not Farm.tile(f, x, y)
+  end
+  -- pump: the free shore tile nearest the Core
+  local best, bd
+  for y = 0, w.h - 1 do
+    for x = 0, w.w - 1 do
+      if free(x, y) and require("src.sim.water").shore(f, x, y) then
+        local d = (x - core.x) ^ 2 + (y - core.y) ^ 2
+        if not bd or d < bd then best, bd = { x, y }, d end
+      end
+    end
+  end
+  if not best then return end
+  Build.place(f, "water_pump", best[1], best[2], 0, open)
+  -- breadth-first path of free tiles from the pump to a tile touching the Core
+  local start = best[1] .. "," .. best[2]
+  local prev, queue, goal = { [start] = false }, { best }, nil
+  local function touchesCore(x, y)
+    for _, d in ipairs(World.DIRS) do
+      local e = Factory.at(f, x + d[1], y + d[2])
+      if e and e.type == "core" then return true end
+    end
+  end
+  while #queue > 0 and not goal do
+    local c = table.remove(queue, 1)
+    for _, d in ipairs(World.DIRS) do
+      local nx, ny = c[1] + d[1], c[2] + d[2]
+      local key = nx .. "," .. ny
+      if prev[key] == nil and free(nx, ny) then
+        prev[key] = c[1] .. "," .. c[2]
+        if touchesCore(nx, ny) then goal = key; break end
+        queue[#queue + 1] = { nx, ny }
+      end
+    end
+  end
+  local path = {}
+  while goal and goal ~= start do
+    local x, y = goal:match("(-?%d+),(-?%d+)")
+    path[#path + 1] = { tonumber(x), tonumber(y) }
+    goal = prev[goal]
+  end
+  for _, p in ipairs(path) do Build.place(f, "pipe", p[1], p[2], 0, open) end
+  -- a 5x3 farm beside the pipe's midpoint, with an irrigator on the pipe and a harvester
+  local mid = path[math.max(1, math.floor(#path / 2))]
+  if not mid then return end
+  local placedIrr = false
+  for _, d in ipairs(World.DIRS) do
+    if not placedIrr and free(mid[1] + d[1], mid[2] + d[2]) then
+      Build.place(f, "irrigator", mid[1] + d[1], mid[2] + d[2], 0, open)
+      placedIrr = { mid[1] + d[1], mid[2] + d[2] }
+    end
+  end
+  if not placedIrr then return end
+  f.items.pip_seed = (f.items.pip_seed or 0) + 15
+  local n = 0
+  for dy = -3, 3 do
+    for dx = -3, 3 do
+      local x, y = placedIrr[1] + dx, placedIrr[2] + dy
+      if n < 15 and free(x, y) and (dx ~= 0 or dy ~= 0) then
+        Farm.till(f, x, y); Farm.plant(f, x, y, "pip")
+        local t = Farm.tile(f, x, y)
+        t.crop.t = (n % 3) * 25                          -- mixed growth stages
+        n = n + 1
+      end
+    end
   end
 end
 

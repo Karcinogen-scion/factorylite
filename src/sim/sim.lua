@@ -5,6 +5,8 @@ local Factory = require("src.sim.factory")
 local Machines = require("src.sim.machines")
 local Belts = require("src.sim.belts")
 local Threats = require("src.sim.threats")
+local Farm = require("src.sim.farm")
+local Water = require("src.sim.water")
 
 local M = {}
 
@@ -18,6 +20,8 @@ function M.advance(f, dt)
     f.simAcc = f.simAcc - M.DT
     Machines.update(f, M.DT, events)
     if f.threats then Threats.update(f.threats, f, M.DT, events) end
+    if f.farm then Farm.update(f, M.DT) end
+    Water.update(f, M.DT)
     Belts.update(f, M.DT)
     for _, k in ipairs(Factory.update(f, M.DT)) do kits[#kits + 1] = k end
   end
