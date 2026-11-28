@@ -214,6 +214,20 @@ local function goalChecks()
     flown = function(px) return S.flown >= px end,
     precision = function() return d.precision end,
     night = function() return DayNight.phase(S.daynight) == "night" end,
+    working = function(type)
+      for _, e in pairs(S.factory.entities) do if e.type == type and e.status == "working" then return true end end
+      return false
+    end,
+    coreHas = function(a) return Factory.count(S.factory, a[1]) >= a[2] end,
+    coreGot = function(item)               -- delivered to the Core by belt (not hand-mined)
+      return ((S.factory.delivered or {})[item] or 0) > 0
+    end,
+    libraryFed = function()
+      for _, e in pairs(S.factory.entities) do
+        if e.type == "seed_library" and e.inbuf and (e.inbuf.pip_seed or 0) > 0 then return true end
+      end
+      return false
+    end,
     nearOre = function(name)
       local kind
       for i, n in ipairs(World.ORE_NAMES) do if n == name then kind = i end end

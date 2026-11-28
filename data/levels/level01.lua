@@ -31,14 +31,17 @@ return {
   -- day/night (D25): Level 1 starts late in the day so night falls ~4 min in
   dayStart = 180,   -- seconds into the 7-minute day
 
-  -- Goals panel. PLACEHOLDERS until building exists (Stages 5-7 replace these
-  -- with "Belt iron into a furnace", "Make Pip Seeds", "Research Victory"...).
+  -- Goals panel: 3 live hints at a time, in order (GDD §17). Research and
+  -- Victory goals join in Stage 7.
   goals = {
     { id = "fly", text = "FLY AROUND WITH THE D-PAD", check = "flown", arg = 160 },
     { id = "iron", text = "FIND THE IRON ORE", check = "nearOre", arg = "iron" },
-    { id = "coal", text = "FIND THE COAL", check = "nearOre", arg = "coal" },
-    { id = "aim", text = "HOLD L2 TO AIM PRECISELY", check = "precision" },
-    { id = "copper", text = "SPOT THE LOCKED COPPER", check = "nearOre", arg = "copper" },
+    { id = "drill", text = "PLACE A DRILL ON IRON (L1/R1, A)", check = "working", arg = "burner_drill" },
+    { id = "coal", text = "BELT COAL INTO THE CORE", check = "coreGot", arg = "coal" },
+    { id = "smelt", text = "SMELT IRON IN A FURNACE", check = "working", arg = "stone_furnace" },
+    { id = "plates", text = "GET 20 IRON PLATES TO THE CORE", check = "coreHas", arg = { "iron_plate", 20 } },
+    { id = "pip", text = "MAKE PIP SEEDS IN A FABRICATOR", check = "working", arg = "fabricator" },
+    { id = "library", text = "FEED SEEDS TO THE SEED LIBRARY", check = "libraryFed" },
     { id = "night", text = "WATCH THE SUN SET", check = "night" },
   },
 }

@@ -95,6 +95,8 @@ function M.kitCount(f, type) return f.kits[type] or 0 end
 
 --- Something arrives at the Core: kits ("kit:<building>") go to the kit store.
 function M.receive(f, id)
+  f.delivered = f.delivered or {}
+  f.delivered[id] = (f.delivered[id] or 0) + 1      -- belted/spat into the Core (for goals)
   local kit = id:match("^kit:(.+)$")
   if kit then f.kits[kit] = (f.kits[kit] or 0) + 1 else M.addItem(f, id, 1) end
 end
@@ -174,7 +176,7 @@ function M.serialize(f)
       ents[#ents + 1] = { e.type, e.x, e.y, e.rot, st }
     end
   end
-  return { entities = ents, items = f.items, kits = f.kits, queue = f.queue, craftT = f.craftT, smog = f.smog }
+  return { entities = ents, items = f.items, kits = f.kits, queue = f.queue, craftT = f.craftT, smog = f.smog, delivered = f.delivered }
 end
 
 function M.restore(world, data)
@@ -190,6 +192,7 @@ function M.restore(world, data)
   for i, v in ipairs(data.queue or {}) do f.queue[i] = v end
   f.craftT = data.craftT or 0
   f.smog = data.smog or 0
+  f.delivered = data.delivered or {}
   return f
 end
 

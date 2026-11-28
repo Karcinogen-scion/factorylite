@@ -62,6 +62,7 @@ T["drill -> belt -> Core, burning Core coal"] = function(t)
   t.ok(ore >= 13 and ore <= 17, "about 1 ore / 2 s after travel, got " .. ore)
   t.eq(drill.status, "working")
   t.eq(Factory.count(f, "coal"), 0, "5 coal = 50 s of work, 45 s used")
+  t.ok(f.delivered.iron_ore >= 13, "deliveries are counted for goals")
 end
 
 T["no coal: burners stop with status nofuel"] = function(t)
