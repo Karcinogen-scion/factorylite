@@ -31,7 +31,13 @@ import mido
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(ROOT, "assets", "music")
+OUT = os.environ.get("FL_OUT", os.path.join(ROOT, "assets", "music"))
+# Mock-up switches (render to a scratch FL_OUT, never over the game's music):
+#   FL_SWAP=1            bass carries the beat (always on); piano takes the bass's
+#                        old role (follows the Stone Furnace) in a low register
+#   FL_CARRIER=sixteenths | triplets   rhythm of the beat carrier when swapped
+SWAP = os.environ.get("FL_SWAP") == "1"
+CARRIER = os.environ.get("FL_CARRIER", "sixteenths")
 TMP = os.environ.get("FL_TMP", "/tmp/fl_music")
 SF2 = "/usr/share/sounds/sf2/FluidR3_GM.sf2"
 
@@ -100,6 +106,35 @@ def piano(v):
                 for n in notes: ev.append((on, 0.9, n, accent))
         ev.append((b0, 2.0, bass_root(bar) + 24, 40))       # soft left-hand root
     return ev
+
+
+def carrier_bass(v):
+    """Swapped role: the bass carries the beat, always playing.
+    sixteenths: continuous 16th notes; triplets: quarter-note triplets
+    (three notes across every two beats)."""
+    ev = []
+    for bar in range(BARS):
+        b0 = bar * 4
+        r = bass_root(bar)
+        if CARRIER == "triplets":
+            shapes = [[0, 7, 12], [0, 12, 7], [0, 7, 0]]
+            shape = shapes[v]
+            for k in range(6):                       # 6 quarter-note triplets per bar
+                start = b0 + k * (2 / 3)
+                ev.append((start, 2 / 3 * 0.9, r + shape[k % 3], 70 if k % 3 == 0 else 56))
+        else:
+            shapes = [[0, 0, 12, 0, 7, 0, 12, 0],          # pedal with octave/fifth pops
+                      [0, 12, 0, 12, 7, 12, 0, 12],        # octave bounce
+                      [0, 0, 7, 0, 0, 12, 7, 0]]           # syncopated fifths
+            shape = shapes[v]
+            for k in range(16):
+                ev.append((b0 + k * 0.25, 0.22, r + shape[k % 8], 66 if k % 4 == 0 else 50))
+    return ev
+
+
+def piano_low(v):
+    """Swapped role: the piano plays the bass's old lines, an octave up."""
+    return [(s0, l, n + 12, min(127, vel + 6)) for (s0, l, n, vel) in bass(v)]
 
 
 def core(v):
@@ -317,6 +352,10 @@ def to_ogg(wav_path, ogg_path, quality=3):
 
 
 def main():
+    if SWAP:
+        LAYERS["piano"] = [(carrier_bass, 33, False, 100)]      # the always-on slot
+        LAYERS["bass"] = [(piano_low, 0, False, 100)]           # the Stone Furnace slot
+        GAIN["piano"], GAIN["bass"] = 0.55, 0.55
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(TMP, exist_ok=True)
     report = []

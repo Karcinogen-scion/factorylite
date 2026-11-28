@@ -13,7 +13,7 @@ import wave
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-MUSIC = os.path.join(ROOT, "assets", "music")
+MUSIC = os.environ.get("FL_MUSIC", os.path.join(ROOT, "assets", "music"))
 SR = 22050
 import re
 
