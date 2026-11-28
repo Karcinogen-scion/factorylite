@@ -20,7 +20,7 @@ local World = require("src.sim.world")
 local Factory = require("src.sim.factory")
 local Builder = require("src.game.builder")
 local BuildR = require("src.render.buildings")
-local BuildMenu = require("src.ui.buildmenu")
+local PlayerMenu = require("src.ui.playermenu")
 local Icons = require("src.ui.icons")
 local Sim = require("src.sim.sim")
 local Machines = require("src.sim.machines")
@@ -30,7 +30,6 @@ local R = require("data.recipes")
 local Music = require("src.audio.music")
 local Research = require("src.sim.research")
 local ResearchUI = require("src.ui.research")
-local InventoryUI = require("src.ui.inventory")
 local Dialogue = require("src.ui.dialogue")
 local Profile = require("src.app.profile")
 local ITEMS = require("data.items")
@@ -211,7 +210,8 @@ function S.startRun(app, run)
   if run.hotbarSel then S.builder.sel = run.hotbarSel end
   S.factory.minable = S.builder.opts.minable     -- drills ignore locked ores (copper)
   S.factory.unlocked = S.builder.opts.unlocked   -- the Fabricator only offers kits you can build
-  S.buildMenu, S.panel, S.mining, S.researchMenu, S.inventory = nil, nil, nil, nil, nil
+  S.menu, S.panel, S.mining = nil, nil, nil
+  S.menuTab = S.menuTab or PlayerMenu.CRAFTING   -- the player menu reopens on the last tab
   S.research = Research.new(level.researchCap or 1, run.research)
   S.factory.research = S.research                -- Seed Libraries study for it
   -- dev: FL_RESEARCH="id,+id,id=n" marks done, queues, sets seeds put in (screenshots/tests)
@@ -280,12 +280,6 @@ local function openPause(app)
   app.ctx.sfx("ui_select")
   S.pause = Menu.new({
     { label = "RESUME", action = function() S.pause = nil end },
-    { label = "RESEARCH", action = function() S.pause = nil; S.openResearch() end,
-      sub = function()
-        local cur = Research.current(S.research)
-        return cur and ("NOW: " .. Research.def(cur).name) or "NOTHING QUEUED"
-      end },
-    { label = "INVENTORY", action = function() S.pause = nil; S.inventory = InventoryUI.new(S.factory) end },
     { label = "SPRIG'S TIPS", value = function() return S.run.tutorial and "ON" or "OFF" end,
       action = function() S.run.tutorial = not S.run.tutorial; S.tipWait = 0.5 end,
       change = function() S.run.tutorial = not S.run.tutorial; S.tipWait = 0.5 end },
@@ -294,9 +288,13 @@ local function openPause(app)
   })
 end
 
-function S.openResearch(at)
-  S.researchMenu = ResearchUI.new(S.research, S.factory, at)
+--- Open the player menu (X): Inventory · Crafting · Research. `tab` overrides the
+-- last-used tab; `researchAt` selects a tech.
+function S.openMenu(tab, researchAt)
+  S.save(S.app)                                  -- autosave whenever a menu opens
+  S.menu = PlayerMenu.new(S.level, S.builder.opts.unlocked, S.factory, S.research, tab or S.menuTab, researchAt)
 end
+function S.openResearch(at) S.openMenu(PlayerMenu.RESEARCH, at) end
 
 local function saveTuning(app)
   local st = app.ctx.settings
@@ -639,7 +637,7 @@ end
 function S.update(app, dt)
   local input = app.ctx.input
   if app.ctx.music then
-    app.ctx.music.duck = (S.pause or S.buildMenu or S.panel or S.researchMenu or S.inventory or S.tuning.open) and 0.55
+    app.ctx.music.duck = (S.pause or S.menu or S.panel or S.tuning.open) and 0.55
                          or (S.dialogue and 0.8)
                          or ((S.victory or S.fallen) and 0.7) or 1
   end
@@ -676,14 +674,6 @@ function S.update(app, dt)
     end
     return
   end
-  if S.inventory then                            -- inventory pauses the game (D33)
-    if InventoryUI.update(S.inventory, input) == "close" then S.inventory = nil end
-    return
-  end
-  if S.researchMenu then                         -- research menu pauses the game (D33)
-    if ResearchUI.update(S.researchMenu, input, dt) == "close" then S.researchMenu = nil end
-    return
-  end
   if S.pause then                                -- menus pause the game (D33)
     if input:pressed("cancel") or input:pressed("pause") then S.pause = nil; return end
     S.pause:update(input, dt)
@@ -713,18 +703,15 @@ function S.update(app, dt)
     elseif r == "research" then S.panel = nil; S.openResearch() end
     return
   end
-  if S.buildMenu then                            -- build menu pauses the game (D33)
-    local r = BuildMenu.update(S.buildMenu, S.factory, input, dt)
-    if r == "close" then S.buildMenu = nil
-    elseif type(r) == "table" and r.pick then Builder.setHand(S.builder, r.pick); S.buildMenu = nil end
+  if S.menu then                                 -- the player menu pauses the game (D33)
+    local r = PlayerMenu.update(S.menu, input, dt)
+    S.menuTab = S.menu.tab
+    if r == "close" then S.menu = nil
+    elseif type(r) == "table" and r.pick then Builder.setHand(S.builder, r.pick); S.menu = nil end
     return
   end
   if input:pressed("pause") then openPause(app); return end
-  if input:pressed("menu") then
-    S.save(app)
-    S.buildMenu = BuildMenu.new(S.level, S.builder.opts.unlocked)
-    return
-  end
+  if input:pressed("menu") then S.openMenu(); return end
 
   S.t = S.t + dt
   S.run.playTime = (S.run.playTime or 0) + dt
@@ -1121,7 +1108,7 @@ function S.draw(app)
   end)
   BuildR.drawBadges(S.factory, S.t, vl, vt, vr, vb)
   local tx, ty = Drone.targetTile(d)
-  if not S.buildMenu and not S.pause then
+  if not S.menu and not S.pause then
     local g = Builder.ghost(S.builder, S.factory, tx, ty)
     BuildR.drawGhost(S.factory, g, S.t)
     if g and g.type == "pebble_thrower" then       -- its reach, as a dotted ring
@@ -1170,8 +1157,7 @@ function S.draw(app)
   U.strip(0, 0, L.viewW, 12)
   drawCoreItems(fonts)
   drawClock(fonts, L)
-  local menuOpen = S.pause or S.tuning.open or S.buildMenu or S.panel or S.researchMenu or S.victory or S.fallen
-                   or S.inventory or S.dialogue
+  local menuOpen = S.pause or S.tuning.open or S.menu or S.panel or S.victory or S.fallen or S.dialogue
   if not menuOpen then ThreatsR.drawArrows(S.threats, S.camera.x, S.camera.y, L.viewW, L.viewH, S.t) end
   S.goalsRect = nil
   if app.ctx.settings.goals and not menuOpen then S.drawGoals(fonts, L) end
@@ -1181,14 +1167,10 @@ function S.draw(app)
     Tuning.draw(S.tuning, fonts, L.viewW)
   elseif S.pause then
     S.drawPause(fonts, L)
-  elseif S.buildMenu then
-    BuildMenu.draw(S.buildMenu, S.factory, fonts, L)
+  elseif S.menu then
+    PlayerMenu.draw(S.menu, fonts, L)
   elseif S.panel then
     MachinePanel.draw(S.panel, S.factory, fonts, L)
-  elseif S.researchMenu then
-    ResearchUI.draw(S.researchMenu, fonts, L)
-  elseif S.inventory then
-    InventoryUI.draw(S.inventory, fonts, L)
   elseif S.dialogue then
     if app.ctx.settings.goals then S.drawGoals(fonts, L) end     -- keep the goal in view while she talks
     Dialogue.draw(S.dialogue, fonts, L, S.drawPortrait)
@@ -1197,7 +1179,7 @@ function S.draw(app)
   elseif S.fallen then
     S.drawFallen(fonts, L)
   end
-  if S.toast and not S.researchMenu then
+  if S.toast and not S.menu then
     local f = fonts.text
     local tw = f:getWidth(S.toast.text)
     local tx, ty = math.floor((L.viewW - tw) / 2), math.floor(L.viewH * 0.22)
@@ -1205,7 +1187,7 @@ function S.draw(app)
     U.rect(tx - 4, ty - 2, tw + 8, 11, C("leaf", 2))
     U.text(f, S.toast.text, tx, ty, P.white, C("ink", 0))
   end
-  if S.savedFlash > 0 and not S.researchMenu then
+  if S.savedFlash > 0 and not S.menu then
     U.text(fonts.text, "SAVED", L.viewW - 3 - fonts.text:getWidth("SAVED"), 15 + rbH, C("leaf", 4), C("ink", 0))
   end
   view:endHud()

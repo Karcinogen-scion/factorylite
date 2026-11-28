@@ -1,0 +1,159 @@
+--- Player menu → Crafting tab (replaces the old build menu).
+-- Sections are rows: Logistics, Production, Defense (only what you can build
+-- shows, D61).
+--   UP/DOWN: section · LEFT/RIGHT: item · A: put in hand · Y: craft 1 kit (hold: +4)
+
+local Factory = require("src.sim.factory")
+local BuildR = require("src.render.buildings")
+local Icons = require("src.ui.icons")
+local Menu = require("src.ui.menu")
+local U = require("src.ui.draw")
+local P = require("src.gfx.palette")
+local BUILDINGS = require("data.buildings")
+local C = P.C
+
+local M = {}
+
+M.SECTIONS = { { id = "logistics", name = "LOGISTICS" }, { id = "production", name = "PRODUCTION" },
+               { id = "defense", name = "DEFENSE" } }
+
+function M.new(level, unlocked)
+  local m = { sec = 1, sel = {}, hold = {}, yT = nil, unlocked = unlocked or {}, msg = nil, msgT = 0 }
+  m.sections = {}
+  for _, sec in ipairs(M.SECTIONS) do
+    local list = {}
+    for _, id in ipairs(level.buildings or {}) do
+      local def = BUILDINGS[id]
+      if def and def.category == sec.id and not (def.locked and not m.unlocked[id]) then list[#list + 1] = id end
+    end
+    if #list > 0 then m.sections[#m.sections + 1] = { id = sec.id, name = sec.name, items = list } end
+  end
+  for i = 1, #m.sections do m.sel[i] = 1 end
+  return m
+end
+
+local function current(m)
+  local s = m.sections[m.sec]
+  return s and s.items[m.sel[m.sec]]
+end
+
+local function say(m, text) m.msg, m.msgT = text, 1.4 end
+
+--- Returns {pick = id} when a building goes into your hand, else nil.
+function M.update(m, f, input, dt)
+  if m.msgT > 0 then m.msgT = m.msgT - dt end
+  local ns = #m.sections
+  if ns == 0 then return nil end
+  if Menu.repeating(m, input, "up", dt) then m.sec = (m.sec - 2) % ns + 1; Menu.play("ui_move") end
+  if Menu.repeating(m, input, "down", dt) then m.sec = m.sec % ns + 1; Menu.play("ui_move") end
+  local n = #m.sections[m.sec].items
+  if Menu.repeating(m, input, "left", dt) then m.sel[m.sec] = (m.sel[m.sec] - 2) % n + 1; Menu.play("ui_move") end
+  if Menu.repeating(m, input, "right", dt) then m.sel[m.sec] = m.sel[m.sec] % n + 1; Menu.play("ui_move") end
+  -- tap a card: select it (tap it again to put it in your hand)
+  if input.tap and m.rects then
+    for _, r in ipairs(m.rects) do
+      if input.tap.x >= r[1] and input.tap.x < r[1] + r[3] and input.tap.y >= r[2] and input.tap.y < r[2] + r[4] then
+        if m.sec == r[5] and m.sel[m.sec] == r[6] then Menu.play("ui_select"); return { pick = current(m) } end
+        m.sec, m.sel[r[5]] = r[5], r[6]
+        Menu.play("ui_move")
+      end
+    end
+  end
+  local id = current(m)
+  -- Y: craft one kit; keep holding to add 4 more (CONTROLS_UX §6)
+  if input:pressed("rotate") then
+    m.yT = 0
+    local ok, why = Factory.queueCraft(f, id)
+    say(m, ok and "CRAFTING 1" or why)
+    Menu.play(ok and "rotate" or "error")
+  elseif m.yT and input:down("rotate") then
+    m.yT = m.yT + dt
+    if m.yT >= 0.45 and m.yT - dt < 0.45 then
+      local queued = 0
+      for _ = 1, 4 do if Factory.queueCraft(f, id) then queued = queued + 1 end end
+      say(m, queued > 0 and ("CRAFTING " .. (queued + 1)) or "NEED MORE RESOURCES")
+    end
+  else
+    m.yT = nil
+  end
+  if input:pressed("confirm") then Menu.play("ui_select"); return { pick = id } end
+  return nil
+end
+
+local function queued(f, id)
+  local n = 0
+  for _, q in ipairs(f.queue) do if q == id then n = n + 1 end end
+  return n
+end
+
+--- Draw inside the content area (x, y, w, h).
+function M.draw(m, f, fonts, x, y, w, h)
+  local txt, mini = fonts.text, fonts.mini
+  m.rects = {}
+  local card, gap = 36, 3
+  local rowH = card + 14
+  local ry = y + 2
+  for si, sec in ipairs(m.sections) do
+    local on = si == m.sec
+    U.text(txt, sec.name, x + 4, ry, on and C("leaf", 1) or C("ink", 2))
+    if on then U.rect(x + 4, ry + 8, txt:getWidth(sec.name), 1, C("leaf", 2)) end
+    -- keep the selected card in view
+    local perRow = math.floor((w - 8) / (card + gap))
+    local first = math.max(1, math.min(m.sel[si] - perRow + 1, #sec.items - perRow + 1))
+    if m.sel[si] < first then first = m.sel[si] end
+    for i = first, math.min(#sec.items, first + perRow - 1) do
+      local id = sec.items[i]
+      local cx, cy = x + 4 + (i - first) * (card + gap), ry + 11
+      local sel = on and i == m.sel[si]
+      U.rect(cx, cy, card, card, C("ink", 0))
+      U.rect(cx + 1, cy + 1, card - 2, card - 2, sel and C("leaf", 4) or (on and C("cream", 2) or C("cream", 1)))
+      local img, q = BuildR.quad(id == "conveyor" and "conveyor_1_straight_0" or (id .. "_0"))
+      local _, _, qw, qh = q:getViewport()
+      local sc = qw > 16 and 1 or 1
+      love.graphics.setColor(1, 1, 1, on and 1 or 0.6)
+      love.graphics.draw(img, q, cx + math.floor((card - qw * sc) / 2), cy + math.floor((card - qh * sc) / 2) - 2, 0, sc, sc)
+      local k = Factory.kitCount(f, id)
+      local s = "x" .. k
+      local sw = mini:getWidth(s)
+      U.rect(cx + card - 5 - sw, cy + card - 9, sw + 4, 8, C("ink", 0))
+      love.graphics.setFont(mini)
+      love.graphics.setColor(k > 0 and C("cream", 3) or C("red", 2))
+      love.graphics.print(s, cx + card - 3 - sw, cy + card - 7)
+      if sel then U.brackets(cx + 1, cy + 1, C("sun", 2), card - 2) end
+      m.rects[#m.rects + 1] = { cx, cy, card, card, si, i }
+    end
+    if #sec.items > perRow then U.text(txt, "< >", x + w - 22, ry, C("leaf", 1)) end
+    ry = ry + rowH
+  end
+  -- info panel for the selection
+  local id = current(m)
+  local py = y + h - 56
+  U.rect(x + 2, py, w - 4, 54, C("cream", 2))
+  if not id then return end
+  local def = BUILDINGS[id]
+  U.text(txt, def.name, x + 7, py + 4, C("ink", 0))
+  U.text(txt, ("%dX%d"):format(def.size, def.size), x + 11 + txt:getWidth(def.name), py + 4, C("cream", 0))
+  U.text(txt, def.desc or "", x + 7, py + 14, C("ink", 2))
+  if def.smog then U.text(txt, "DIRTY: MAKES SMOG", x + 7, py + 23, C("blight", 2))
+  else U.text(txt, "CLEAN: NO SMOG", x + 7, py + 23, C("leaf", 1)) end
+  local kx = x + 7
+  U.text(txt, "KIT:", kx, py + 33, C("ink", 2))
+  kx = kx + txt:getWidth("KIT:") + 4
+  for item, need in pairs(def.kit or {}) do
+    Icons.item(item, kx, py + 33)
+    local s = tostring(need)
+    love.graphics.setFont(mini)
+    love.graphics.setColor(Factory.count(f, item) >= need and C("leaf", 1) or C("red", 1))
+    love.graphics.print(s, kx + 10, py + 35)
+    kx = kx + 14 + mini:getWidth(s)
+  end
+  local kits = ("KITS %d"):format(Factory.kitCount(f, id))
+  local q = queued(f, id)
+  if q > 0 then kits = kits .. (" +%d"):format(q) end
+  U.text(txt, kits, x + w - 7 - txt:getWidth(kits), py + 33, C("ink", 0))
+  local hint = "A HAND  Y CRAFT  UP/DOWN SECTION"
+  if m.msgT > 0 and m.msg then hint = m.msg end
+  U.text(txt, hint, x + 7, py + 43, (m.msgT > 0) and C("sun", 0) or C("leaf", 1))
+end
+
+return M

@@ -12,7 +12,7 @@ local C = P.C
 
 local M = {}
 
-M.COL, M.ROW = 46, 29       -- tree grid spacing in pixels
+M.COL, M.ROW = 46, 28       -- tree grid spacing in pixels
 local NODE, BIG = 20, 26
 
 local img, quads
@@ -182,15 +182,17 @@ function M.draw(m, fonts, L)
   local vw, vh = L.viewW, L.viewH
   local txt = fonts.text
   local n = C("ink", 0)
-  love.graphics.setColor(n[1], n[2], n[3], 0.6)
-  love.graphics.rectangle("fill", 0, 0, vw, vh)
+  if not m.embedded then                       -- (inside the player menu, the menu draws the backdrop)
+    love.graphics.setColor(n[1], n[2], n[3], 0.6)
+    love.graphics.rectangle("fill", 0, 0, vw, vh)
+  end
 
   -- header: title, seeds waiting in libraries, the queue
   U.strip(0, 0, vw, 18, 0.85)
   U.rect(0, 18, vw, 1, C("sun", 1))
-  U.text(txt, "RESEARCH", 4, 6, C("leaf", 4), C("ink", 0))
+  U.text(txt, m.embedded and "SEEDS" or "RESEARCH", 4, 6, C("leaf", 4), C("ink", 0))
   local libs, seeds = libraries(f)
-  local hx = 4 + txt:getWidth("RESEARCH") + 10
+  local hx = 4 + txt:getWidth(m.embedded and "SEEDS" or "RESEARCH") + 10
   Icons.item("pip_seed", hx, 5)
   U.text(txt, tostring(seeds), hx + 10, 6, C("cream", 3), C("ink", 0))
   local qx = vw - 4

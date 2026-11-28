@@ -16,12 +16,12 @@ It's a debug build, so Android may warn that it's from an unknown developer. Tha
 | D-pad | Fly |
 | A | Place the held building · hold A + fly: paint (belts make corners automatically) · empty hand: open a machine's panel, hold on ore to hand-mine, hold on a damaged building to repair |
 | B | Tap: empty your hand · hold while flying: boost |
-| X | Build menu (A: put in hand · Y: craft a kit · hold Y: craft 5 · L1/R1: tabs) |
+| X | **Player menu**: Inventory · Crafting · Research (L1/R1 switch tabs). Crafting: UP/DOWN section, LEFT/RIGHT item, A put in hand, Y craft a kit, hold Y craft 5 |
 | Y | Tap: rotate · hold: copy the building under you |
 | L1 / R1 | Hotbar slot |
 | L2 (hold) | Precision cursor (drone stops, D-pad moves the cursor). Breaks the laser lock |
 | R2 | Tap: remove · hold + fly: erase · **when locked on a creature: fire the laser** (hold to keep firing) |
-| Start | Pause menu: Resume · Research · Inventory · Sprig's tips · Settings · Save & Quit |
+| Start | Pause menu: Resume · Sprig's tips · Settings · Save & Quit |
 | Select + Y | Performance overlay (FPS, update/draw time) |
 | Select + Start | Flight tuning menu (adjust speeds, glide, snap, camera live) |
 | Select + L1 / R1 | Skip time −/+30 s (debug, to see dusk and night quickly) |
@@ -40,7 +40,7 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 
 - **Sprig talks:** start a new run from the level select and she'll ask if you want guidance. Her tips can be switched on or off in the pause menu.
 - **Research bar** at the top right while something is being researched.
-- **Inventory** in the pause menu (Start).
+- **Player menu (X)** with three tabs: Inventory, Crafting and Research.
 - The **build cursor** sits one tile down-right of Sprig.
 - **Stone** is now tan cobbles: chunky rocks on the map and a tan icon. A Stone Furnace kit costs 10 **iron ore**. Iron ore shows in the top bar.
 - **Lamps:** research them (4 seeds), then build them from the logistics tab. They light up at night and burn a little coal.
