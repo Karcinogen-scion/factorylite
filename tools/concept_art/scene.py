@@ -166,7 +166,8 @@ def render_world(frame=0):
             px, py = x * T + 1, y * T + 3
             cv.shadow(spr, px, py, 1, 1)
         else:
-            cv.shadow(spr, px, py, 2, 2)
+            d = 4 if S.BRIGHT else 2
+            cv.shadow(spr, px, py, d, d)
         cv.blit(spr, px, py)
 
     # sprinkler spray droplets

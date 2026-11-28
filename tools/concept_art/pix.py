@@ -38,6 +38,24 @@ RAMPS = {
     "night":  ["#081028", "#102040", "#203868"],
     "iron":   ["#303858", "#506898", "#88A0D0", "#C8D8F8"],
 }
+# "bright" style: high-key, cute & cartoony. Softer slate outlines instead of
+# near-black, lighter grass/water/stone, warmer sand. Select with FL_STYLE=bright.
+import os
+STYLE = os.environ.get("FL_STYLE", "classic")
+if STYLE == "bright":
+    RAMPS.update({
+        "ink":    ["#303850", "#485070", "#687090"],
+        "leaf":   ["#308040", "#58B840", "#78D050", "#A0E868", "#C8F890", "#E8F8C0"],
+        "earth":  ["#804828", "#C07040", "#E8A058", "#F8C878", "#F8E8B0"],
+        "water":  ["#2858B0", "#3890E8", "#58B8F8", "#90E0F8", "#D0F8F8"],
+        "stone":  ["#505870", "#7080A0", "#98A8C0", "#C0D0E0", "#F0F8F8"],
+        "sun":    ["#B85818", "#E89028", "#F8B838", "#F8E070", "#F8F8D0"],
+        "copper": ["#A04020", "#E07040", "#F8A060", "#F8D0A8"],
+        "teal":   ["#208878", "#38B0A0", "#60D8C8", "#A8F8E8"],
+        "cream":  ["#C8B090", "#E8D0A8", "#F8F0D8", "#F8F8F8"],
+        "blight": ["#401840", "#602860", "#884080", "#C058A8", "#F880D8"],
+        "iron":   ["#485888", "#6888C8", "#A0C0F0", "#D8E8F8"],
+    })
 RAMPS = {k: [hexc(c) for c in v] for k, v in RAMPS.items()}
 
 def C(name, i):

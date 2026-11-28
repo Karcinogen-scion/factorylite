@@ -11,7 +11,8 @@ Style rules (see docs/ART.md):
 """
 import math
 import numpy as np
-from pix import Canvas, C, CH, INK, WHITE, sprite, darker, lighter, mix, BAYER4
+from pix import Canvas, C, CH, INK, WHITE, sprite, darker, lighter, mix, BAYER4, STYLE
+BRIGHT = STYLE == "bright"
 
 T = 16
 OUT = C("ink", 0)
@@ -91,7 +92,11 @@ class Terrain:
             for px in range(cv.w):
                 tile = self.t(px // T, py // T)
                 v = n[py, px] + (BAYER4[py % 4, px % 4] - 0.5) * 0.18
-                if tile in ".,":
+                if tile in ".," and BRIGHT:
+                    v = n[py, px] + (BAYER4[py % 4, px % 4] - 0.5) * 0.06
+                    c = g2 if v > 0.6 else g1
+                    cv.a[py, px, :3] = c
+                elif tile in ".,":
                     c = g2 if v > 0.58 else g1 if v > 0.30 else g0 if v < 0.22 else g1
                     cv.a[py, px, :3] = c
                 elif tile == "w":
@@ -127,7 +132,8 @@ class Terrain:
     def grass_detail(self, tx, ty, tall=False):
         cv, r = self.cv, self.rng
         x0, y0 = tx * T, ty * T
-        for _ in range(r.integers(2, 5) + (4 if tall else 0)):
+        n_tufts = r.integers(0, 2) + (3 if tall else 0) if BRIGHT else r.integers(2, 5) + (4 if tall else 0)
+        for _ in range(n_tufts):
             x, y = x0 + r.integers(1, 14), y0 + r.integers(2, 15)
             dark, light = C("leaf", 0), C("leaf", 3)
             cv.px(x, y, dark); cv.px(x + 2, y, dark); cv.px(x + 1, y + 1, dark)
@@ -298,14 +304,14 @@ def bush(seed=0):
 # ---------------------------------------------------------------------------
 # Logistics
 # ---------------------------------------------------------------------------
-BELT_RAILS = {1: ("stone", 2), 2: ("teal", 2), 3: ("sun", 2)}
+BELT_RAILS = {1: ("stone", 1 if BRIGHT else 2), 2: ("teal", 2), 3: ("sun", 2)}
 
 
 def conveyor(frame=0, tier=1, ins=("W",), out="E"):
     """Conveyor tile. Drawn facing east, then rotated. Corners via `ins`."""
     cv = Canvas(T, T)
     rail = C(*BELT_RAILS[tier])
-    surf, chev = C("ink", 1), C("ink", 2)
+    surf, chev = (C("stone", 2), C("sun", 2)) if BRIGHT else (C("ink", 1), C("ink", 2))
     cv.rect(0, 0, T, T, surf)
     # chevrons scroll toward the exit
     for k in range(-1, 3):

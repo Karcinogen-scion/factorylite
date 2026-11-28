@@ -8,6 +8,8 @@
 
 Bright, saturated meadows with dithered grass and hand-placed flowers (Golden Sun). On top of that sit chunky, outlined machines with flat colour blocks you can read at a glance (Advance Wars). Buildings are **cream with gold trim and teal glass**, and every one has a **moss tuft or vine**. Smoke from dirty buildings is **tinged violet** because it feeds the Blight. The **Blight** is the only place violet and magenta appear, so it reads instantly as "wrong".
 
+> **Pending style choice (P12):** you said the original inspiration image is *cute, bright and cartoony*. The generator now has a `FL_STYLE=bright` variant (high-key palette, soft slate outlines, flat grass, light belts). Side-by-side: `concept/style_compare.png`. The classic look is still the default until you choose.
+
 ## 2. Resolution & scaling (D9, D10)
 
 - **Tile:** 16×16 px. Buildings 1×1, 2×2, 3×3 (World Tree 7×7).
