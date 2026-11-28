@@ -1160,9 +1160,10 @@ function S.draw(app)
   local menuOpen = S.pause or S.tuning.open or S.menu or S.panel or S.victory or S.fallen or S.dialogue
   if not menuOpen then ThreatsR.drawArrows(S.threats, S.camera.x, S.camera.y, L.viewW, L.viewH, S.t) end
   S.goalsRect = nil
-  if app.ctx.settings.goals and not menuOpen then S.drawGoals(fonts, L) end
+  if app.ctx.settings.goals and not menuOpen and os.getenv("FL_NOHUD") ~= "1" then S.drawGoals(fonts, L) end
   local rbH = 0
-  if not menuOpen then rbH = S.drawResearchBar(fonts, L); drawHotbar(fonts, L) end
+  local noHud = os.getenv("FL_NOHUD") == "1"       -- dev: clean frames for mockups
+  if not menuOpen and not noHud then rbH = S.drawResearchBar(fonts, L); drawHotbar(fonts, L) end
   if S.tuning.open then
     Tuning.draw(S.tuning, fonts, L.viewW)
   elseif S.pause then
