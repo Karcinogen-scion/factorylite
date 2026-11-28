@@ -47,7 +47,7 @@ Where an entry has been revised, it shows the current answer and notes what chan
 | D29 | Build range | **Default: a 6-tile circle around the drone.** A setting changes the radius or switches it to "entire screen". No Relay Beacons needed for building. | Was P4 (Root Network). *Revised twice* |
 | D30 | Drone combat | The drone **can't be hurt**. It has a **weak laser** for a handful of weak stragglers; real defenses still matter. **Controls:** when an enemy is in range the drone **auto-locks the nearest one**, and **R2 (deconstruct) fires** instead (hold = keep firing). **Holding L2 (precision cursor) breaks the lock**: the drone stops and R2 acts on whatever is under the cursor (enemy = shoot, building = remove). **Unlimited shots** for now. **Lock-on range: 3 tiles** by default. | Was P6 |
 | D31 | Belt lanes | **Single-lane belts** | Was P1, approved |
-| D32 | Build costs | **Buildings are kits.** Placing a building **always consumes a kit** from the Core. **Resources are never spent at placement.** Kits must be crafted beforehand, which protects saved resources and encourages automating common buildings. The drone has no inventory. | *Revised* (was: costs paid from Core resources). Where kits are crafted: O13 |
+| D32 | Build costs | **Buildings are kits.** Placing a building **always consumes a kit** from the Core. **Resources are never spent at placement.** Kits must be crafted beforehand, which protects saved resources and encourages automating common buildings. The drone has no inventory. | *Revised* (was: costs paid from Core resources). See D44 |
 | D33 | Menus | **Opening any menu pauses the game** | Was P9, approved |
 | D34 | Default scale | **3x on the Rotate** (240×240, 15×15 tiles), 2x one setting away. **Subject to change after playtesting.** | Was P10, approved |
 | D35 | Suction particles | **Strong** intensity (denser streams, glow arc over the intake, bigger spit puff) | `concept/vacuum_particles.gif`, right panel |
@@ -59,6 +59,7 @@ Where an entry has been revised, it shows the current answer and notes what chan
 | D41 | Level count | **7 for now**, but not fixed: we'll use however many fit the progression | |
 | D42 | Burner fuel | **In every level (for now), burner machines draw coal straight from the Core's stock**; no fuel belts. Mining coal into the Core is still required, and burners still emit smog. | Keeps Level 1 single-ingredient. Clockwork machines were rejected because they would kill smog and with it Creeping (Silver) |
 | D43 | Machine kits | Levels start with **machine kits** in the Core instead of raw resources. **Deconstructing returns a kit.** Hand-mining is the backstop. | Prevents soft-locks from wasted resources. See D32 |
+| D44 | Kit crafting | Kits are crafted **in machines** (e.g. a Fabricator set to Conveyor kits) **and** by **explicit hand-crafting queued at the Core** from the build menu: **1 second per kit**, using Core resources only when you order it. | Machines remain the way to mass-produce kits |
 | D9 | Tile size | 16×16 px | |
 | D10 | Screen size | Dynamic: view = screen ÷ integer scale | |
 | D11 | Art references | Golden Sun + Advance Wars | |
@@ -88,7 +89,6 @@ Where an entry has been revised, it shows the current answer and notes what chan
 | O10 | **Level 1 spec:** unlocks, starting resources, goal (I'll draft it for you) | Level 1 |
 | O11 | **Sandbox research:** everything already unlocked, or research the whole tree with no cap? | Sandbox |
 | O12 | **Sandbox world:** a fixed set of continents (one World Tree each) or an endless world? What makes each continent unique? | Sandbox |
-| O13 | **Where kits are crafted:** (A) only in machines, or (B) machines + slow, explicit hand-crafting queued at the Core | Level 1 |
 | O1 | Game **name** | Any time |
 | O2 | **Music & SFX** source | Polish |
 | O3 | **Art production:** my coded pixel art by default, or an artist/tool later? | Any time |

@@ -54,7 +54,7 @@ You start with **machine kits** instead of raw materials, so you can't soft-lock
 | Junction | 2 | Belt crossings |
 | **Coal** (fuel only) | 10 | Keeps burners running until your coal line delivers. Not a building material |
 
-- Placing a building **always uses a kit**. Resources are never spent at placement (D32). More kits must be crafted first (where: O13).
+- Placing a building **always uses a kit**. Resources are never spent at placement (D32). More kits must be crafted first: in a Fabricator, or queued by hand at the Core from the build menu (1 s per kit, D44).
 - **Deconstructing returns a kit**, so nothing is ever lost.
 - **Hand-mining** (hold A on ore) is the last-resort backstop: the drone can always mine iron or coal into the Core.
 
