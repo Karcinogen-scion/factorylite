@@ -2,7 +2,8 @@
 -- output from the front (D42, D46). Pure Lua.
 --
 -- Each machine gets: inbuf/outbuf (item -> count), progress (s), fuel (s),
--- status ("working", "starved", "blocked", "nofuel", "noore", "idle").
+-- status ("working", "starved", "blocked", "nofuel", "noore", "idle", "noresearch").
+-- Seed Libraries study one seed at a time for f.research (src/sim/research.lua).
 -- `events` collects things the renderer/audio react to (suction, spits, crafts).
 
 local Factory = require("src.sim.factory")
@@ -10,6 +11,7 @@ local Belts = require("src.sim.belts")
 local World = require("src.sim.world")
 local R = require("data.recipes")
 local BUILDINGS = require("data.buildings")
+local Research = require("src.sim.research")
 
 local M = {}
 
@@ -26,10 +28,11 @@ M.MACHINES = { burner_drill = true, stone_furnace = true, fabricator = true, see
 function M.isMachine(e) return M.MACHINES[e.type] == true end
 
 local function init(e)
-  if e.inbuf then return end
-  e.inbuf, e.outbuf = {}, {}
-  e.progress, e.fuel = 0, 0
-  e.status = "idle"
+  if e.suckT then return end
+  -- fields may already exist (restored from a save, or filled before the first tick)
+  e.inbuf, e.outbuf = e.inbuf or {}, e.outbuf or {}
+  e.progress, e.fuel = e.progress or 0, e.fuel or 0
+  e.status = e.status or "idle"
   e.suckT, e.spitT, e.rr = 0, 0, 0
 end
 M.init = init
@@ -152,6 +155,40 @@ local function spitOne(f, e, id, events)
   return false
 end
 
+--- Seed Library: study one seed at a time for the research queue.
+local function study(f, e, dt, events)
+  local r = f.research
+  if e.progress > 0 then
+    e.progress = e.progress + dt
+    e.status = "working"
+    if e.progress >= Research.SEED_TIME then
+      e.progress = 0
+      if r and Research.current(r) then
+        local done = Research.finishSeed(r)
+        events[#events + 1] = { kind = "study", e = e }
+        if done then events[#events + 1] = { kind = "research", e = e, tech = done } end
+      else                                     -- research was un-queued mid-study: keep the seed
+        if r then r.inflight = math.max(0, r.inflight - 1) end
+        e.inbuf.pip_seed = (e.inbuf.pip_seed or 0) + 1
+      end
+    end
+    return
+  end
+  local seed = r and Research.wantsSeed(r)
+  if not seed then
+    e.status = "noresearch"
+  elseif (e.inbuf[seed] or 0) == 0 then
+    e.status = "starved"
+  elseif Research.canStart(r, seed) then
+    e.inbuf[seed] = e.inbuf[seed] - 1
+    Research.startSeed(r)
+    e.progress = dt
+    e.status = "working"
+  else
+    e.status = "idle"                          -- other libraries already cover what's left
+  end
+end
+
 local function updateOne(f, e, dt, events)
   init(e)
   -- 1. vacuum intake from the back
@@ -165,7 +202,7 @@ local function updateOne(f, e, dt, events)
 
   -- 2. work
   if e.type == "seed_library" then
-    e.status = (e.inbuf.pip_seed or 0) > 0 and "idle" or "starved"   -- research: Stage 7
+    study(f, e, dt, events)
   elseif total(e.outbuf) >= M.OUT_CAP then
     e.status = "blocked"
   else
@@ -228,7 +265,13 @@ local function machineList(f)
 end
 
 function M.update(f, dt, events)
-  for _, e in ipairs(machineList(f)) do updateOne(f, e, dt, events) end
+  local list = machineList(f)
+  if f.research then                           -- seeds being studied right now (survives save/load)
+    local n = 0
+    for _, e in ipairs(list) do if e.type == "seed_library" and (e.progress or 0) > 0 then n = n + 1 end end
+    f.research.inflight = n
+  end
+  for _, e in ipairs(list) do updateOne(f, e, dt, events) end
 end
 
 return M

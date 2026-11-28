@@ -27,6 +27,10 @@ local Particles = require("src.render.particles")
 local MachinePanel = require("src.ui.machinepanel")
 local R = require("data.recipes")
 local Music = require("src.audio.music")
+local Research = require("src.sim.research")
+local ResearchUI = require("src.ui.research")
+local Profile = require("src.app.profile")
+local ITEMS = require("data.items")
 
 local HANDMINE_TIME = 1.2   -- seconds per ore when hand-mining (hold A on ore)
 local U = require("src.ui.draw")
@@ -106,6 +110,17 @@ function S.applyTuning(app)
   S.applySettings(app)
 end
 
+--- Apply finished research: unlocked buildings and Sprig's Tune-up.
+function S.applyResearch()
+  local un = S.builder.opts.unlocked              -- the build menu shares this table
+  for k in pairs(un) do un[k] = nil end
+  for k in pairs(Research.unlocked(S.research)) do un[k] = true end
+  S.drone.speedMul = Research.has(S.research, "drone_tuneup") and 1.2 or 1
+end
+
+--- A message at the top-centre of the screen (CONTROLS_UX §9: 2 s toasts).
+function S.say(text, time) S.toast = { text = text, t = time or 2.5 } end
+
 --- Build the world for `run` (new or loaded from a save).
 function S.startRun(app, run)
   local info = Run.LEVELS[run.level]
@@ -139,7 +154,19 @@ function S.startRun(app, run)
   S.builder = Builder.new(run.hotbar or level.hotbar)
   if run.hotbarSel then S.builder.sel = run.hotbarSel end
   S.factory.minable = S.builder.opts.minable     -- drills ignore locked ores (copper)
-  S.buildMenu, S.panel, S.mining = nil, nil, nil
+  S.buildMenu, S.panel, S.mining, S.researchMenu = nil, nil, nil, nil
+  S.research = Research.new(level.researchCap or 1, run.research)
+  S.factory.research = S.research                -- Seed Libraries study for it
+  -- dev: FL_RESEARCH="id,+id,id=n" marks done, queues, sets seeds put in (screenshots/tests)
+  if os.getenv("FL_RESEARCH") and not run.research then
+    for tok in os.getenv("FL_RESEARCH"):gmatch("[^,]+") do
+      local id, n = tok:match("^(.-)=(%d+)$")
+      if id then S.research.progress[id] = tonumber(n)
+      elseif tok:sub(1, 1) == "+" then Research.enqueue(S.research, tok:sub(2))
+      else S.research.done[tok] = true end
+    end
+  end
+  S.toast, S.victory = nil, nil
   S.particles = Particles.new()
   S.smogT = 0
   S.sfxT = { suck = 0, spit = 0 }
@@ -148,6 +175,7 @@ function S.startRun(app, run)
   S.flown, S.lastX, S.lastY = 0, dx, dy
   S.saveTimer = AUTOSAVE_EVERY
   S.applySettings(app)
+  S.applyResearch()
   S.tuning = Tuning.new({ drone = S.drone.params, camera = S.camera.params },
                         { drone = Drone.DEFAULTS, camera = Camera.DEFAULTS })
   S.pause = nil
@@ -166,6 +194,7 @@ function S.save(app)
   run.factory = Factory.serialize(S.factory)
   run.hotbar = S.builder.hotbar
   run.hotbarSel = S.builder.sel
+  run.research = Research.serialize(S.research)
   Run.save(app.ctx.fs, run)
   S.savedFlash = 1.5
 end
@@ -178,9 +207,18 @@ local function openPause(app)
   app.ctx.sfx("ui_select")
   S.pause = Menu.new({
     { label = "RESUME", action = function() S.pause = nil end },
+    { label = "RESEARCH", action = function() S.pause = nil; S.openResearch() end,
+      sub = function()
+        local cur = Research.current(S.research)
+        return cur and ("NOW: " .. Research.def(cur).name) or "NOTHING QUEUED"
+      end },
     { label = "SETTINGS", action = function() S.pause = nil; app:switch(require("src.app.states.settings"), S) end },
     { label = "SAVE & QUIT", action = function() S.save(app); S.world = nil; app:switch(require("src.app.states.title")) end },
   })
+end
+
+function S.openResearch(at)
+  S.researchMenu = ResearchUI.new(S.research, S.factory, at)
 end
 
 local function saveTuning(app)
@@ -224,10 +262,16 @@ local function goalChecks()
     end,
     libraryFed = function()
       for _, e in pairs(S.factory.entities) do
-        if e.type == "seed_library" and e.inbuf and (e.inbuf.pip_seed or 0) > 0 then return true end
+        if e.type == "seed_library" and e.inbuf and ((e.inbuf.pip_seed or 0) > 0 or (e.progress or 0) > 0) then return true end
       end
       return false
     end,
+    researchQueued = function()
+      if #S.research.queue > 0 then return true end
+      for id in pairs(S.research.done) do if not Research.def(id).known then return true end end
+      return false
+    end,
+    researched = function(id) return Research.has(S.research, id) end,
     nearOre = function(name)
       local kind
       for i, n in ipairs(World.ORE_NAMES) do if n == name then kind = i end end
@@ -308,8 +352,48 @@ function S.handleEvents(events)
       Particles.puff(ps, ox, oy, 6)
       Particles.fly(ps, ev.item, ox - 4, oy - 4, ev.x * 16 + 4, ev.y * 16 + 4, 0.18, 3)
       ctx.sfxBeat("spit", ox, oy, 0.6)
+    elseif ev.kind == "study" then                -- a seed studied: a little sparkle
+      local cx, cy = e.x * 16 + e.size * 8, e.y * 16 + e.size * 4
+      Particles.puff(ps, cx, cy, 4)
+    elseif ev.kind == "research" then
+      S.onResearch(ev.tech)
     end
   end
+end
+
+--- A tech finished: unlock it, tell the player, and maybe win the level.
+function S.onResearch(id)
+  local def = Research.def(id)
+  S.applyResearch()
+  S.app.ctx.sfx("research", 0.9)
+  S.say("RESEARCH COMPLETE: " .. def.name, 3)
+  if def.victory and not S.run.won then S.win() end
+end
+
+--- Victory researched (D37): award the medal and show the level-complete card.
+function S.win()
+  local app, run = S.app, S.run
+  local prev = Profile.medal(app.ctx.profile, run.level)
+  Profile.award(app.ctx.profile, run.level, run.difficulty)
+  app.ctx.saveProfile()
+  run.won = true
+  S.save(app)
+  app.ctx.sfx("victory", 1)
+  local nextLv = Run.LEVELS[run.level + 1]
+  S.victory = {
+    t = 0,
+    medal = run.difficulty,
+    newMedal = run.difficulty > prev,
+    nextName = nextLv and nextLv.name,
+    nextReady = nextLv and nextLv.module ~= nil,
+    menu = Menu.new({
+      { label = "LEVEL SELECT", action = function()
+          Run.clear(app.ctx.fs); S.world = nil
+          app:switch(require("src.app.states.levelselect"))
+        end },
+      { label = "KEEP BUILDING", action = function() S.victory = nil end },
+    }),
+  }
 end
 
 --- Continuous effects: suction streams into busy intakes, smog from burners.
@@ -352,7 +436,7 @@ function S.musicMix()
     local active
     if e.type == "core" then active = true
     elseif e.type == "conveyor" then active = #e.items > 0
-    elseif e.type == "seed_library" then active = (e.inbuf and (e.inbuf.pip_seed or 0) > 0)
+    elseif e.type == "seed_library" then active = e.status == "working"      -- studying a seed
     else active = e.status == "working" end
     if active then
       local d = math.sqrt((e.x + e.size / 2 - cx) ^ 2 + (e.y + e.size / 2 - cy) ^ 2)
@@ -369,11 +453,32 @@ end
 function S.update(app, dt)
   local input = app.ctx.input
   if app.ctx.music then
-    app.ctx.music.duck = (S.pause or S.buildMenu or S.panel or S.tuning.open) and 0.55 or 1
+    app.ctx.music.duck = (S.pause or S.buildMenu or S.panel or S.researchMenu or S.tuning.open) and 0.55
+                         or (S.victory and 0.7) or 1
   end
   app.ctx.camX, app.ctx.camY = S.camera.x, S.camera.y
   app.ctx.updateMusic(dt, S.musicMix(), DayNight.darkness(S.daynight))
   S.savedFlash = math.max(0, (S.savedFlash or 0) - dt)
+  if S.toast then
+    S.toast.t = S.toast.t - dt
+    if S.toast.t <= 0 then S.toast = nil end
+  end
+  if S.victory then                              -- level complete: a short beat, then the card
+    local v = S.victory
+    v.t = v.t + dt
+    Particles.update(S.particles, dt)
+    if v.t > 1.0 and math.random() < 0.5 then     -- leaves drift up from the Core
+      local w = S.world
+      local cx, cy = (w.core.x + 1.5) * T, (w.core.y + 1.5) * T
+      Particles.puff(S.particles, cx + math.random(-24, 24), cy + math.random(-16, 16), 1)
+    end
+    if v.t > 2.2 then v.menu:update(input, dt) end
+    return
+  end
+  if S.researchMenu then                         -- research menu pauses the game (D33)
+    if ResearchUI.update(S.researchMenu, input, dt) == "close" then S.researchMenu = nil end
+    return
+  end
   if S.pause then                                -- menus pause the game (D33)
     if input:pressed("cancel") or input:pressed("pause") then S.pause = nil; return end
     S.pause:update(input, dt)
@@ -395,7 +500,9 @@ function S.update(app, dt)
     return
   end
   if S.panel then                                -- machine panel pauses the game (D33)
-    if MachinePanel.update(S.panel, input) == "close" then S.panel = nil end
+    local r = MachinePanel.update(S.panel, input)
+    if r == "close" then S.panel = nil
+    elseif r == "research" then S.panel = nil; S.openResearch() end
     return
   end
   if S.buildMenu then                            -- build menu pauses the game (D33)
@@ -639,6 +746,57 @@ function S.drawPause(fonts, L)
   S.pause:draw(fonts, mx + 2, my + 7, mw - 4)
 end
 
+local function fmtClock(s)
+  s = math.floor(s or 0)
+  local h, m = math.floor(s / 3600), math.floor(s / 60) % 60
+  if h > 0 then return ("%d:%02d:%02d"):format(h, m, s % 60) end
+  return ("%d:%02d"):format(m, s % 60)
+end
+
+--- The level-complete card (after Victory).
+function S.drawVictory(fonts, L)
+  local v = S.victory
+  local vw, vh = L.viewW, L.viewH
+  local f = fonts.text
+  local k = math.min(1, v.t / 1.5)
+  local n = C("ink", 0)
+  love.graphics.setColor(n[1], n[2], n[3], 0.45 * k)
+  love.graphics.rectangle("fill", 0, 0, vw, vh)
+  if v.t < 1.2 then return end
+  local w, h = math.min(196, vw - 16), 150
+  local x, y = math.floor((vw - w) / 2), math.floor((vh - h) / 2)
+  U.window(x, y, w, h)
+  local title = "LEVEL COMPLETE"
+  local tw = f:getWidth(title)
+  U.rect(x + 8, y - 6, tw + 10, 11, C("ink", 0))
+  U.rect(x + 9, y - 5, tw + 8, 9, C("sun", 2))
+  U.text(f, title, x + 13, y - 4, C("ink", 0))
+  local info = Run.LEVELS[S.run.level]
+  U.text(f, ("LEVEL %d: %s"):format(S.run.level, info.name), x + 8, y + 9, C("ink", 0))
+  -- medal
+  local LS = require("src.app.states.levelselect")
+  if LS.medalImage then
+    local img, q = LS.medalImage(v.medal)
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.draw(img, q, x + 8, y + 22, 0, 2, 2)
+  end
+  local d = Run.DIFFICULTY[v.medal]
+  U.text(f, d.medal .. " MEDAL", x + 36, y + 24, C("ink", 0))
+  U.text(f, v.newMedal and "NEW!" or "ALREADY EARNED", x + 36, y + 34, v.newMedal and C("leaf", 1) or C("ink", 2))
+  -- stats
+  local seeds = 0
+  for id in pairs(S.research.done) do seeds = seeds + Research.def(id).cost end
+  local sy = y + 54
+  U.text(f, "TIME", x + 8, sy, C("ink", 2)); U.text(f, fmtClock(S.run.playTime), x + 70, sy, C("ink", 0))
+  U.text(f, "NIGHTS", x + 8, sy + 10, C("ink", 2)); U.text(f, tostring(S.daynight.nights or 0), x + 70, sy + 10, C("ink", 0))
+  U.text(f, "SEEDS", x + 8, sy + 20, C("ink", 2)); U.text(f, tostring(seeds), x + 70, sy + 20, C("ink", 0))
+  if v.nextName then
+    U.text(f, (v.nextReady and "UNLOCKED: " or "NEXT: ") .. v.nextName, x + 8, sy + 33, C("leaf", 1))
+    if not v.nextReady then U.text(f, "(COMING SOON)", x + 8, sy + 43, C("ink", 2)) end
+  end
+  if v.t > 2.2 then v.menu:draw(fonts, x + 2, y + h - 26, w - 4) end
+end
+
 function S.draw(app)
   local view, fonts, L = app.ctx.view, app.ctx.fonts, app.ctx.layout
   local d = S.drone
@@ -692,7 +850,7 @@ function S.draw(app)
   U.strip(0, 0, L.viewW, 12)
   drawCoreItems(fonts)
   drawClock(fonts, L)
-  local menuOpen = S.pause or S.tuning.open or S.buildMenu or S.panel
+  local menuOpen = S.pause or S.tuning.open or S.buildMenu or S.panel or S.researchMenu or S.victory
   if app.ctx.settings.goals and not menuOpen then S.drawGoals(fonts, L) end
   if not menuOpen then drawHotbar(fonts, L) end
   if S.tuning.open then
@@ -703,8 +861,20 @@ function S.draw(app)
     BuildMenu.draw(S.buildMenu, S.factory, fonts, L)
   elseif S.panel then
     MachinePanel.draw(S.panel, S.factory, fonts, L)
+  elseif S.researchMenu then
+    ResearchUI.draw(S.researchMenu, fonts, L)
+  elseif S.victory then
+    S.drawVictory(fonts, L)
   end
-  if S.savedFlash > 0 then
+  if S.toast and not S.researchMenu then
+    local f = fonts.text
+    local tw = f:getWidth(S.toast.text)
+    local tx, ty = math.floor((L.viewW - tw) / 2), math.floor(L.viewH * 0.22)
+    U.rect(tx - 5, ty - 3, tw + 10, 13, C("ink", 0))
+    U.rect(tx - 4, ty - 2, tw + 8, 11, C("leaf", 2))
+    U.text(f, S.toast.text, tx, ty, P.white, C("ink", 0))
+  end
+  if S.savedFlash > 0 and not S.researchMenu then
     U.text(fonts.text, "SAVED", L.viewW - 3 - fonts.text:getWidth("SAVED"), 15, C("leaf", 4), C("ink", 0))
   end
   view:endHud()

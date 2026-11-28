@@ -1,0 +1,32 @@
+--- The research tree (GDD §13, D22, D37-D40). Each level caps how far you can
+-- go (`level` <= the level's researchCap); the next level's techs show as
+-- locked "LV N" teasers. Seeds are consumed one at a time by Seed Libraries.
+--
+--   cost     seeds needed            seed    which seed it consumes
+--   needs    prerequisite tech ids   unlocks buildings it unlocks
+--   effect   special effect id       victory wins the level (D37)
+--   pos      {column, row} in the research menu's tree (layout per level)
+--   icon     cell in assets/sprites/tech.png
+
+return {
+  pip_seed = { name = "PIP SEED", level = 1, cost = 0, known = true, icon = "pip", pos = { 0, 1 },
+               desc = { "A SEED MADE FROM ONE IRON PLATE.", "FEED IT TO A SEED LIBRARY." } },
+  bramble_hedge = { name = "BRAMBLE HEDGES", level = 1, cost = 5, seed = "pip_seed", needs = { "pip_seed" },
+                    unlocks = { "bramble_hedge" }, icon = "hedge", pos = { 1, 0 },
+                    desc = { "A THORNY WALL THE BLIGHT", "CAN'T CREEP THROUGH." } },
+  pebble_thrower = { name = "PEBBLE THROWER", level = 1, cost = 10, seed = "pip_seed", needs = { "bramble_hedge" },
+                     unlocks = { "pebble_thrower" }, icon = "turret", pos = { 2, 0 },
+                     desc = { "A LITTLE TURRET. BELT IT", "STONE TO KEEP IT THROWING." } },
+  drone_tuneup = { name = "DRONE TUNE-UP", level = 1, cost = 8, seed = "pip_seed", needs = { "pip_seed" },
+                   effect = "drone_speed", icon = "drone", pos = { 1, 1 },
+                   desc = { "SPRIG FLIES 20% FASTER.", "" } },
+  victory_1 = { name = "VICTORY", level = 1, cost = 30, seed = "pip_seed", needs = { "pip_seed" },
+                victory = true, icon = "victory", pos = { 2, 2 }, big = true,
+                desc = { "WINS THE LEVEL. THE ARCHIVIST", "WILL BE SO PROUD OF YOU." } },
+  -- Level 2 (teasers in Level 1)
+  sprout_seed = { name = "SPROUT SEED", level = 2, cost = 0, needs = { "victory_1" }, icon = "sprout", pos = { 3, 0.4 },
+                  desc = { "A SEED MADE FROM TWO", "INGREDIENTS." } },
+  long_suction = { name = "LONG SUCTION", level = 2, cost = 20, seed = "sprout_seed", needs = { "victory_1" },
+                   icon = "suction", pos = { 3, 2.2 },
+                   desc = { "MACHINES REACH TWO BELTS", "DEEP BEHIND THEM." } },
+}

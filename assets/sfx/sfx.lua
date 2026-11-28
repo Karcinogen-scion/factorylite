@@ -8,10 +8,12 @@ return {
   paint = 0.045,
   place = 0.590,
   remove = 0.480,
+  research = 1.380,
   rotate = 0.200,
   spit = 0.080,
   suck = 0.160,
   ui_back = 0.260,
   ui_move = 0.040,
   ui_select = 0.310,
+  victory = 2.710,
 }

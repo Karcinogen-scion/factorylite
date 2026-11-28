@@ -132,7 +132,7 @@ function M.update(d, dt, ix, iy, boost, precision)
     d.idle = 0
     d.snapping = false
     local n = len(flyX, flyY)
-    local speed = p.maxSpeed * (boost and p.boostMul or 1)
+    local speed = p.maxSpeed * (d.speedMul or 1) * (boost and p.boostMul or 1)   -- speedMul: Drone Tune-up
     approach(d, flyX / n * speed, flyY / n * speed, speed / p.accelTime, dt)
   else
     d.idle = d.idle + dt

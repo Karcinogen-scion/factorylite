@@ -74,7 +74,7 @@ In menus: D-pad navigates, A confirms, B goes back, L1/R1 switch tabs, and X/Y a
 |------|-----------|----------|
 | **Build** | X | Category tabs (L1/R1). A grid of buildings, each showing its **kit count**. The info panel shows the kit recipe, power and **smog yes/no**. **A** puts it in your hand (and the current hotbar slot). **Y** queues **1 kit** to hand-craft at the Core (1 s each, D44); **hold Y** queues 5. Buildings with 0 kits are greyed but can still be crafted. (`concept/mockup_build_menu.png`, to be updated) |
 | **Building panel** | A on a building | Recipe picker, input/output buffers, status, **Reach** (once Long Suction is researched, D36), spout direction |
-| **Research** | Start → Research | Tech tree you can pan around, the queue, Seeds in the Core, and "LV N" teasers beyond the level cap. A queues, X un-queues. (`concept/mockup_research.png`) |
+| **Research** | Start → Research, or A on a Seed Library | Tech tree you can pan around, the queue, seeds waiting in libraries, and "LV N" teasers beyond the level cap. A queues, X un-queues. (`concept/mockup_research.png`) |
 | **Map** | Select | Zoomed-out minimap; D-pad pans, L1/R1 zoom; smog and Blight overlays |
 | **Pause** | Start | Resume, Settings, Save & Quit (Research and Goals join as they're built) |
 | **Settings** | Start-up screen or pause | Screen rotation (0/90/180/270°, D49), pixel scale, swap A/B and X/Y, build range (3–12 tiles or Screen), Goals panel on/off, reset flight tuning, input test |

@@ -1,0 +1,166 @@
+--- Research state (GDD §13): what's done, the queue, and seeds put in so far.
+-- Pure Lua. Seed Libraries call `startSeed`/`finishSeed` (src/sim/machines.lua);
+-- each seed takes M.SEED_TIME seconds to study (LEVEL_01.md: ~1 Pip per 6 s).
+
+local TECH = require("data.research")
+
+local M = {}
+
+M.SEED_TIME = 6.0
+
+--- `cap`: the level's research cap. `saved`: from M.serialize.
+function M.new(cap, saved)
+  local r = { cap = cap or 1, done = {}, queue = {}, progress = {}, inflight = 0, finished = {} }
+  for id, t in pairs(TECH) do if t.known then r.done[id] = true end end
+  if saved then
+    for id in pairs(saved.done or {}) do if TECH[id] then r.done[id] = true end end
+    for _, id in ipairs(saved.queue or {}) do if TECH[id] and not r.done[id] then r.queue[#r.queue + 1] = id end end
+    for id, n in pairs(saved.progress or {}) do if TECH[id] then r.progress[id] = n end end
+  end
+  return r
+end
+
+function M.serialize(r)
+  local q = {}
+  for i, id in ipairs(r.queue) do q[i] = id end
+  local done, prog = {}, {}
+  for id in pairs(r.done) do done[id] = true end
+  for id, n in pairs(r.progress) do prog[id] = n end
+  return { done = done, queue = q, progress = prog }
+end
+
+function M.def(id) return TECH[id] end
+
+--- Techs shown in this level's tree: everything up to the cap, plus the next
+-- level's techs as teasers. Sorted for a stable order.
+function M.visible(r)
+  local out = {}
+  for id, t in pairs(TECH) do
+    if t.level <= r.cap + 1 and not (t.victory and t.level ~= r.cap) then out[#out + 1] = id end
+  end
+  table.sort(out)
+  return out
+end
+
+function M.capped(r, id) return TECH[id].level > r.cap end
+
+local function prereqsDone(r, id)
+  for _, n in ipairs(TECH[id].needs or {}) do if not r.done[n] then return false end end
+  return true
+end
+
+--- "done", "capped", "queued", "available" or "locked" (prerequisites missing).
+function M.state(r, id)
+  if r.done[id] then return "done" end
+  if M.capped(r, id) then return "capped" end
+  for _, q in ipairs(r.queue) do if q == id then return "queued" end end
+  return prereqsDone(r, id) and "available" or "locked"
+end
+
+function M.queuePos(r, id)
+  for i, q in ipairs(r.queue) do if q == id then return i end end
+  return nil
+end
+
+--- Queue `id`, queueing any missing prerequisites first. Returns ok, reason.
+function M.enqueue(r, id)
+  local t = TECH[id]
+  if not t then return false, "UNKNOWN" end
+  if r.done[id] then return false, "ALREADY RESEARCHED" end
+  if M.capped(r, id) then return false, "LEVEL " .. t.level end
+  if M.queuePos(r, id) then return false, "ALREADY QUEUED" end
+  for _, n in ipairs(t.needs or {}) do
+    if not r.done[n] and not M.queuePos(r, n) then
+      local ok, why = M.enqueue(r, n)
+      if not ok then return false, why end
+    end
+  end
+  r.queue[#r.queue + 1] = id
+  return true
+end
+
+--- Remove `id` from the queue, along with anything queued that needs it.
+-- Seeds already put in are kept for later.
+function M.dequeue(r, id)
+  local pos = M.queuePos(r, id)
+  if not pos then return false end
+  table.remove(r.queue, pos)
+  local again = true
+  while again do
+    again = false
+    for i, q in ipairs(r.queue) do
+      for _, n in ipairs(TECH[q].needs or {}) do
+        if not r.done[n] and not M.queuePos(r, n) then
+          table.remove(r.queue, i); again = true; break
+        end
+      end
+      if again then break end
+    end
+  end
+  return true
+end
+
+function M.current(r) return r.queue[1] end
+
+--- Seeds still needed by everything queued.
+function M.seedsNeeded(r)
+  local n = 0
+  for _, id in ipairs(r.queue) do n = n + TECH[id].cost - (r.progress[id] or 0) end
+  return n
+end
+
+--- Which seed the current research consumes (nil when nothing is queued).
+function M.wantsSeed(r)
+  local id = r.queue[1]
+  return id and TECH[id].seed or nil
+end
+
+--- A library may start studying one seed of `seed` kind? (Doesn't overshoot:
+-- seeds already being studied count toward what's needed.)
+function M.canStart(r, seed)
+  return M.wantsSeed(r) == seed and M.seedsNeeded(r) > r.inflight
+end
+
+function M.startSeed(r) r.inflight = r.inflight + 1 end
+
+--- A library finished studying a seed. Returns the tech id it completed, if any.
+function M.finishSeed(r)
+  r.inflight = math.max(0, r.inflight - 1)
+  local id = r.queue[1]
+  if not id then return nil end
+  r.progress[id] = (r.progress[id] or 0) + 1
+  if r.progress[id] >= TECH[id].cost then
+    table.remove(r.queue, 1)
+    r.done[id] = true
+    r.progress[id] = nil
+    r.finished[#r.finished + 1] = id
+    return id
+  end
+  return nil
+end
+
+--- 0..1 progress of `id`.
+function M.fraction(r, id)
+  if r.done[id] then return 1 end
+  local c = TECH[id].cost
+  return c > 0 and (r.progress[id] or 0) / c or 0
+end
+
+--- Buildings unlocked by finished research: building id -> true.
+function M.unlocked(r)
+  local out = {}
+  for id in pairs(r.done) do
+    for _, b in ipairs(TECH[id].unlocks or {}) do out[b] = true end
+  end
+  return out
+end
+
+function M.has(r, id) return r.done[id] == true end
+
+--- Has the level's Victory tech been researched?
+function M.won(r)
+  for id in pairs(r.done) do if TECH[id].victory and TECH[id].level == r.cap then return true end end
+  return false
+end
+
+return M

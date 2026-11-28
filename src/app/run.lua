@@ -46,7 +46,7 @@ end
 function M.describe(run)
   local d = M.DIFFICULTY[run.difficulty] or M.DIFFICULTY[1]
   local nights = run.daynight and run.daynight.nights or 0
-  local when = nights > 0 and ("NIGHT " .. nights) or "DAY 1"
+  local when = run.won and "WON" or nights > 0 and ("NIGHT " .. nights) or "DAY 1"
   return ("LEVEL %d - %s - %s"):format(run.level, d.medal, when)
 end
 

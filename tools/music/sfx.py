@@ -100,6 +100,11 @@ SOUNDS = {
     "ui_select": lambda: seq(pluck(88, 0.12), pluck(93, 0.25), gap=-0.08) * 0.55,      # E6 -> A6
     "ui_back":   lambda: seq(pluck(88, 0.12, 0.3), pluck(81, 0.2, 0.3), gap=-0.08) * 0.5,
     "error":     lambda: lowpass(np.sign(np.sin(2 * np.pi * 147 * t(0.16))), 900) * env(int(0.16 * SR), 0.002, 0.05) * 0.35,
+    # research
+    "research":  lambda: seq(bell(86, 0.5), bell(90, 0.5), bell(93, 0.5), bell(98, 1.0), gap=-0.38) * 0.42,   # D F# A D
+    "victory":   lambda: seq(seq(pluck(74, 0.3), pluck(78, 0.3), pluck(81, 0.3), gap=-0.18),                    # D F# A, then
+                         seq(bell(86, 1.8), bell(90, 1.8, 2.0, 1.0), bell(93, 2.0), gap=-1.7) * 0.8,           # a D-major bloom
+                         gap=-0.05) * 0.6,
     # day / night
     "nightfall": lambda: seq(bell(62, 1.6, 2.0, 0.8), bell(65, 1.6, 2.0, 0.8), bell(69, 2.0, 2.0, 0.8), gap=-1.2) * 0.35,  # D F A
     "daybreak":  lambda: seq(bell(74, 1.0), bell(78, 1.0), bell(81, 1.4), gap=-0.75) * 0.35,                            # D F# A

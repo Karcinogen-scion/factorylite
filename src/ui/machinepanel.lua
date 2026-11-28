@@ -17,6 +17,7 @@ local STATUS = {
   working = { "WORKING", "leaf" }, starved = { "WAITING FOR INPUT", "sun" },
   blocked = { "OUTPUT BLOCKED", "red" }, nofuel = { "NO COAL IN THE CORE", "red" },
   noore = { "NO ORE UNDER IT", "red" }, idle = { "IDLE", "stone" },
+  noresearch = { "NO RESEARCH QUEUED", "sun" },
 }
 
 local function itemName(id)
@@ -27,9 +28,10 @@ end
 
 function M.new(e, f) return { e = e, f = f } end
 
---- Returns "close" when done.
+--- Returns "close" when done, or "research" to open the research menu (Seed Library).
 function M.update(m, input)
   local e = m.e
+  if e.type == "seed_library" and input:pressed("confirm") then return "research" end
   if input:pressed("cancel") or input:pressed("confirm") then return "close" end
   if e.type == "fabricator" then
     local list = R.fabricator
@@ -68,8 +70,22 @@ function M.draw(m, f, fonts, L)
   if e.type == "burner_drill" then
     U.text(txt, "MINES THE ORE UNDER IT", x + 8, ry, C("ink", 2))
   elseif e.type == "seed_library" then
-    U.text(txt, "SEEDS: " .. (e.inbuf.pip_seed or 0) .. "/" .. Machines.LIBRARY_CAP, x + 8, ry, C("ink", 0))
-    U.text(txt, "RESEARCH ARRIVES SOON", x + 8, ry + 10, C("ink", 2))
+    local Research = require("src.sim.research")
+    local r = f.research
+    Icons.item("pip_seed", x + 8, ry)
+    U.text(txt, ("SEEDS %d/%d"):format(e.inbuf.pip_seed or 0, Machines.LIBRARY_CAP), x + 19, ry, C("ink", 0))
+    local cur = r and Research.current(r)
+    if cur then
+      local def = Research.def(cur)
+      U.text(txt, "STUDYING FOR " .. def.name, x + 8, ry + 11, C("ink", 2))
+      -- this seed, then the tech
+      U.rect(x + 8, ry + 22, w - 16, 5, C("ink", 0))
+      U.rect(x + 9, ry + 23, math.floor((w - 18) * math.min(1, e.progress / Research.SEED_TIME)), 3, C("sun", 2))
+      U.rect(x + 8, ry + 29, w - 16, 5, C("ink", 0))
+      U.rect(x + 9, ry + 30, math.floor((w - 18) * Research.fraction(r, cur)), 3, C("leaf", 3))
+    else
+      U.text(txt, "QUEUE A TECH IN RESEARCH", x + 8, ry + 11, C("ink", 2))
+    end
   else
     local r = Machines.recipe(e)
     local label = "MAKES " .. itemName(r.output)
@@ -95,7 +111,8 @@ function M.draw(m, f, fonts, L)
     U.text(txt, ("FUEL %ds  CORE COAL %d"):format(math.max(0, math.floor(e.fuel)), Factory.count(f, "coal")),
            x + 20, y + h - 30, C("ink", 2))
   end
-  local hint = e.type == "fabricator" and "L/R RECIPE  B CLOSE" or "B CLOSE"
+  local hint = e.type == "fabricator" and "L/R RECIPE  B CLOSE"
+               or e.type == "seed_library" and "A RESEARCH  B CLOSE" or "B CLOSE"
   U.text(txt, hint, x + 8, y + h - 14, C("leaf", 1))
 end
 

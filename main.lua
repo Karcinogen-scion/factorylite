@@ -51,9 +51,9 @@ function ctx.saveProfile() Profile.save(ctx.fs, ctx.profile) end
 
 --- Sound helpers (volumes from Settings, 0..10).
 -- Every sound joins the music (D55): it waits for the next 16th note of the
--- soundtrack (119 ms at 126 BPM) and pitched ones are transposed to the chord
+-- soundtrack (111 ms: 6/8 at 270 eighths a minute) and pitched ones are transposed to the chord
 -- playing then. With no music running, sounds play immediately.
-local PITCHED = { place = true, remove = true, rotate = true, kit = true,
+local PITCHED = { place = true, remove = true, rotate = true, kit = true, research = true,
                   ui_move = true, ui_select = true, ui_back = true }
 
 local function snapped(name, vol, master)
@@ -102,6 +102,7 @@ end
 --   FL_SCRIPT=seg,...   scripted input at a fixed 60 Hz, each seg "action+action:seconds"
 --                       ("none:0.5" holds nothing). Quits when the script ends.
 --   FL_CAPTURE=dir      save every 2nd frame as dir/NNNN.png (for GIFs) while scripted
+--   FL_RESEARCH=...     play: "id,+id,id=n" = research done, queued, seeds put in
 local screenshotPath = os.getenv("FL_SCREENSHOT")
 local script, scriptT, captureDir = nil, 0, os.getenv("FL_CAPTURE")
 if os.getenv("FL_SCRIPT") then
@@ -232,4 +233,14 @@ function love.joystickaxis(j, axis, value)
 end
 function love.joystickhat(j, hat, dir)
   if not j:isGamepad() and dir ~= "c" then ctx.input.lastRaw = ("JOY %d HAT %d %s"):format(j:getID(), hat, dir) end
+end
+
+-- Headless dev runs (screenshots / scripts): print the error and quit instead
+-- of showing LÖVE's error screen forever.
+if os.getenv("FL_SCRIPT") or os.getenv("FL_SCREENSHOT") then
+  function love.errorhandler(msg)
+    io.stderr:write("ERROR: " .. tostring(msg) .. "\n" .. debug.traceback("", 2) .. "\n")
+    io.stderr:flush()
+    os.exit(3)
+  end
 end

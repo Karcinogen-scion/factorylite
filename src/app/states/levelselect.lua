@@ -30,6 +30,12 @@ local function loadArt()
   for _ = 1, 160 do S.stars[#S.stars + 1] = { r:random(0, 640), r:random(0, 640), r:random(1, 4) } end
 end
 
+--- The medal sprite for difficulty `d` (1 bronze, 2 silver, 3 gold): image, quad.
+function S.medalImage(d)
+  loadArt()
+  return S.medals, S.medalQuads[d - 1]
+end
+
 function S.enter(app)
   loadArt()
   S.level = S.level or 1

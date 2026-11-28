@@ -16,13 +16,13 @@ Level 1 contains most of the game's foundations, so it's the biggest step. I'll 
 
 | Stage | What gets built |
 |-------|-----------------|
-| **1. Foundation** | LÖVE project, CI producing the APK + .love, resolution manager (3x default, D34), input layer (Nintendo layout), headless test runner |
-| **2. Flight** | Drone flight model, soft snap, camera look-ahead, sub-pixel scrolling, precision cursor. All tunables exposed in a debug menu |
-| **3. World** | Seeded generator with Level 1 guarantees, terrain baker, ore, water, Blight patches, trees; **day/night cycle** and night lighting |
-| **4. Shell** | Start-up screen, level select with medals and seeds, save / autosave / Continue, settings (build range, scale), Goals panel |
-| **5. Building** | Kits in the Core, build menu with kit counts and **hand-craft queue (1 s/kit)**, hotbar, placement, paint, rotate, pipette, deconstruct → kit, build-range ring |
-| **6. Factory** | Transport-line belts, junctions, burner drill, stone furnace, Fabricator (Pip Seeds + kits), **vacuum suction with strong particles**, spout output, **fuel from the Core**, hand-mining, status badges |
-| **7. Research** | Seed Library, research menu, Level 1 tree (Hedges, Pebble Thrower, Drone Tune-up), **Victory → level complete** |
+| **1. Foundation** ✅ | LÖVE project, CI producing the APK + .love, resolution manager (3x default, D34), input layer (Nintendo layout), headless test runner |
+| **2. Flight** ✅ | Drone flight model, soft snap, camera look-ahead, sub-pixel scrolling, precision cursor. All tunables exposed in a debug menu |
+| **3. World** ✅ | Seeded generator with Level 1 guarantees, terrain baker, ore, water, Blight patches, trees; **day/night cycle** and night lighting |
+| **4. Shell** ✅ | Start-up screen, level select with medals and seeds, save / autosave / Continue, settings (build range, scale), Goals panel |
+| **5. Building** ✅ | Kits in the Core, build menu with kit counts and **hand-craft queue (1 s/kit)**, hotbar, placement, paint, rotate, pipette, deconstruct → kit, build-range ring |
+| **6. Factory** ✅ | Transport-line belts, junctions, burner drill, stone furnace, Fabricator (Pip Seeds + kits), **vacuum suction with strong particles**, spout output, **fuel from the Core**, hand-mining, status badges |
+| **7. Research** ✅ | Seed Library, research menu, Level 1 tree (Hedges, Pebble Thrower, Drone Tune-up), **Victory → level complete** |
 | **8. Threats** | Smog, Creeping Blight (Silver), Blight Heart + **Night Waves** (Gold), Smoglings, **drone laser lock-on**, Bramble Hedge, Pebble Thrower |
 | **9. Polish** | Tuning to the spec's pacing (~15 min, one full night), SFX placeholders, performance check |
 

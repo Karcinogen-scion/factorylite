@@ -31,8 +31,10 @@ return {
   -- day/night (D25): Level 1 starts late in the day so night falls ~4 min in
   dayStart = 180,   -- seconds into the 7-minute day
 
-  -- Goals panel: 3 live hints at a time, in order (GDD §17). Research and
-  -- Victory goals join in Stage 7.
+  -- research (data/research.lua): techs up to this level; the next level's show as teasers
+  researchCap = 1,
+
+  -- Goals panel: 3 live hints at a time, in order (GDD §17).
   goals = {
     { id = "fly", text = "FLY AROUND WITH THE D-PAD", check = "flown", arg = 160 },
     { id = "iron", text = "FIND THE IRON ORE", check = "nearOre", arg = "iron" },
@@ -42,6 +44,8 @@ return {
     { id = "plates", text = "GET 20 IRON PLATES TO THE CORE", check = "coreHas", arg = { "iron_plate", 20 } },
     { id = "pip", text = "MAKE PIP SEEDS IN A FABRICATOR", check = "working", arg = "fabricator" },
     { id = "library", text = "FEED SEEDS TO THE SEED LIBRARY", check = "libraryFed" },
+    { id = "queue", text = "QUEUE RESEARCH (START)", check = "researchQueued" },
     { id = "night", text = "WATCH THE SUN SET", check = "night" },
+    { id = "victory", text = "RESEARCH VICTORY", check = "researched", arg = "victory_1" },
   },
 }
