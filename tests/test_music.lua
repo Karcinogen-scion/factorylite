@@ -1,0 +1,36 @@
+-- Music clock & beat-synced SFX logic (pure parts; no audio device needed)
+package.loaded["love"] = nil
+local SFX = require("src.audio.sfx")
+local meta = require("assets.music.music")
+
+local T = {}
+
+T["loop length is a whole number of samples and beats line up"] = function(t)
+  t.eq(meta.loopSamples, 392000)
+  t.near(meta.loopSamples / meta.sampleRate, meta.beats * 60 / meta.bpm, 1e-6)
+end
+
+T["queued sounds wait for the next 16th and merge per step"] = function(t)
+  SFX.pending = {}
+  SFX.queue("suck", 0.3, 10.05, 0.25, false, 1)
+  SFX.queue("suck", 0.6, 10.10, 0.25, false, 1)   -- same step: merged, louder wins
+  SFX.queue("spit", 0.5, 10.10, 0.25, false, 1)
+  t.eq(#SFX.pending, 2)
+  t.eq(SFX.pending[1].at, 10.25); t.eq(SFX.pending[1].vol, 0.6)
+  local played = {}
+  SFX.play = function(name, vol, pitch, master, offset) played[#played + 1] = { name, offset } end
+  SFX.flush(10.2, 108, function() return 0 end)
+  t.eq(#played, 0, "not yet")
+  SFX.flush(10.26, 108, function() return 0 end)
+  t.eq(#played, 2)
+  t.near(played[1][2], 0.01 * 60 / 108, 1e-9, "late by 0.01 beat -> starts that far in")
+  t.eq(#SFX.pending, 0)
+end
+
+T["chord roots stay within a tritone of D"] = function(t)
+  local Music = require("src.audio.music")
+  for _, r in ipairs(Music.CHORD_ROOTS) do t.ok(math.abs(r) <= 6) end
+  t.eq(Music.chordAt(0), 0); t.eq(Music.chordAt(4.5), -5); t.eq(Music.chordAt(33), 0, "wraps after 8 bars")
+end
+
+return T

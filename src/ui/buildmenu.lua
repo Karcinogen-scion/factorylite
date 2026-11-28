@@ -37,7 +37,10 @@ local function say(m, text) m.msg, m.msgT = text, 1.4 end
 --- Returns "close", or {pick = id}, or nil.
 function M.update(m, f, input, dt)
   if m.msgT > 0 then m.msgT = m.msgT - dt end
-  if input:pressed("cancel") or input:pressed("menu") then return "close" end
+  if input:pressed("cancel") or input:pressed("menu") then Menu.play("ui_back"); return "close" end
+  for _, a in ipairs({ "prev", "next", "left", "right", "up", "down" }) do
+    if input:pressed(a) then Menu.play("ui_move"); break end
+  end
   local n = #m.lists[m.tab]
   if Menu.repeating(m, input, "prev", dt) then m.tab = (m.tab - 2) % #M.TABS + 1; m.sel = 1 end
   if Menu.repeating(m, input, "next", dt) then m.tab = m.tab % #M.TABS + 1; m.sel = 1 end
@@ -57,6 +60,7 @@ function M.update(m, f, input, dt)
     else
       local ok, why = Factory.queueCraft(f, id)
       say(m, ok and "CRAFTING 1" or why)
+      Menu.play(ok and "rotate" or "error")
     end
   elseif m.yT and input:down("rotate") then
     m.yT = m.yT + dt
@@ -69,7 +73,8 @@ function M.update(m, f, input, dt)
     m.yT = nil
   end
   if input:pressed("confirm") then
-    if isLocked(m, id) then say(m, "NEEDS RESEARCH") else return { pick = id } end
+    if isLocked(m, id) then say(m, "NEEDS RESEARCH"); Menu.play("error")
+    else Menu.play("ui_select"); return { pick = id } end
   end
   return nil
 end

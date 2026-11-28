@@ -10,3 +10,4 @@ Captured headless from the desktop build between playtests (see docs/ROADMAP.md)
 | 4. Shell | `stage4_shell.png`: start-up screen, level select, settings (with screen rotation), Goals panel, pause menu, Continue after relaunch |
 | 5. Building | `stage5_building.png`: a starter line (drill feeding a furnace, belts with corners into the Core, machine spouts), a red WATER ghost, the build menu with kit counts |
 | 6. Factory | `stage6_factory.gif`: a running line. Drill → furnace → plates on belts, vacuumed into a Fabricator that spits Pip Seeds straight into a Seed Library; suction streams, spit puffs, status badges |
+| 6. Factory | `music_preview_ensemble.mp3`: the adaptive soundtrack building up, from the piano pulse alone to all seven instruments, one joining per loop |

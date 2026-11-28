@@ -43,16 +43,19 @@ function Menu:move(dir)
   end
 end
 
+local function sound(name) if Menu.sound then Menu.sound(name) end end
+Menu.play = sound
+
 function Menu:update(input, dt)
-  if repeating(self, input, "up", dt) then self:move(-1) end
-  if repeating(self, input, "down", dt) then self:move(1) end
+  if repeating(self, input, "up", dt) then self:move(-1); sound("ui_move") end
+  if repeating(self, input, "down", dt) then self:move(1); sound("ui_move") end
   local it = self.items[self.sel]
   if not it or not isEnabled(it) then return end
   if it.change then
-    if repeating(self, input, "left", dt) then it.change(-1) end
-    if repeating(self, input, "right", dt) then it.change(1) end
+    if repeating(self, input, "left", dt) then it.change(-1); sound("ui_move") end
+    if repeating(self, input, "right", dt) then it.change(1); sound("ui_move") end
   end
-  if input:pressed("confirm") and it.action then it.action() end
+  if input:pressed("confirm") and it.action then sound("ui_select"); it.action() end
 end
 
 local function str(v) if type(v) == "function" then return v() end return v end

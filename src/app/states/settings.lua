@@ -64,6 +64,16 @@ function S.enter(app, returnTo)
       end,
     },
     {
+      label = "MUSIC VOLUME",
+      value = function() return tostring(st.musicVolume) end,
+      change = function(dir) st.musicVolume = math.max(0, math.min(10, st.musicVolume + dir)); ctx.applySettings() end,
+    },
+    {
+      label = "SOUND VOLUME",
+      value = function() return tostring(st.sfxVolume) end,
+      change = function(dir) st.sfxVolume = math.max(0, math.min(10, st.sfxVolume + dir)); ctx.applySettings() end,
+    },
+    {
       label = "GOALS PANEL",
       value = function() return st.goals and "ON" or "OFF" end,
       change = function() st.goals = not st.goals; ctx.applySettings() end,
@@ -86,7 +96,8 @@ end
 
 function S.update(app, dt)
   S.flash = math.max(0, (S.flash or 0) - dt)
-  if app.ctx.input:pressed("cancel") then S.back(); return end
+  if app.ctx.input:pressed("cancel") then app.ctx.sfx("ui_back"); S.back(); return end
+  app.ctx.updateMusic(dt, { piano = 1, core = 0.6 }, 0)
   S.menu:update(app.ctx.input, dt)
 end
 

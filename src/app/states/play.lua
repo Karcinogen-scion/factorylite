@@ -26,6 +26,7 @@ local Machines = require("src.sim.machines")
 local Particles = require("src.render.particles")
 local MachinePanel = require("src.ui.machinepanel")
 local R = require("data.recipes")
+local Music = require("src.audio.music")
 
 local HANDMINE_TIME = 1.2   -- seconds per ore when hand-mining (hold A on ore)
 local U = require("src.ui.draw")
@@ -141,6 +142,9 @@ function S.startRun(app, run)
   S.buildMenu, S.panel, S.mining = nil, nil, nil
   S.particles = Particles.new()
   S.smogT = 0
+  S.sfxT = { suck = 0, spit = 0 }
+  S.app = app
+  app.ctx.setMusic(run.seed)      -- this run's ensemble: one variant per building type (D54)
   S.flown, S.lastX, S.lastY = 0, dx, dy
   S.saveTimer = AUTOSAVE_EVERY
   S.applySettings(app)
@@ -171,6 +175,7 @@ function S.suspend(app) S.save(app) end
 
 local function openPause(app)
   S.save(app)                                    -- autosave whenever a menu opens
+  app.ctx.sfx("ui_select")
   S.pause = Menu.new({
     { label = "RESUME", action = function() S.pause = nil end },
     { label = "SETTINGS", action = function() S.pause = nil; app:switch(require("src.app.states.settings"), S) end },
@@ -264,6 +269,7 @@ function S.updateMining(input, dt, tx, ty)
   if m.t >= HANDMINE_TIME then
     m.t = 0
     Factory.addItem(S.factory, m.item, 1)
+    S.app.ctx.sfxBeat("mine", nil, nil, 0.8)
     Particles.fly(S.particles, m.item, cx - 4, cy - 4, S.drone.x - 4, S.drone.y - 8, 0.3, 6)
     Builder.say(S.builder, "+1 " .. require("data.items")[m.item].name)
   end
@@ -272,6 +278,7 @@ end
 --- Turn simulation events into particles (strong suction, D35).
 function S.handleEvents(events)
   local ps = S.particles
+  local ctx = S.app.ctx
   for _, ev in ipairs(events) do
     local e = ev.e
     if ev.kind == "suck" then
@@ -281,10 +288,12 @@ function S.handleEvents(events)
       local d = DIRS[back + 1]
       Particles.glow(ps, ix, iy, d[1], d[2])
       e.lastSuck = S.t
+      ctx.sfxBeat("suck", ix, iy, 0.5)
     elseif ev.kind == "spit" then
       local ox, oy = edgePoint(e, e.rot)
       Particles.puff(ps, ox, oy, 6)
       Particles.fly(ps, ev.item, ox - 4, oy - 4, ev.x * 16 + 4, ev.y * 16 + 4, 0.18, 3)
+      ctx.sfxBeat("spit", ox, oy, 0.6)
     end
   end
 end
@@ -317,8 +326,39 @@ function S.emitAmbient(dt)
   end
 end
 
+local ERRORS = { ["NO KIT"] = true, WATER = true, BLIGHTED = true, OCCUPIED = true,
+                 ["NEEDS ORE"] = true, ["NEEDS RESEARCH"] = true, ["EDGE OF MAP"] = true }
+
+--- The factory as an ensemble (D52): each layer's presence comes from the
+-- nearest *working* building of its type, by distance from the camera.
+function S.musicMix()
+  local cx, cy = S.camera.x / 16, S.camera.y / 16
+  local nearest = {}
+  for _, e in pairs(S.factory.entities) do
+    local active
+    if e.type == "core" then active = true
+    elseif e.type == "conveyor" then active = #e.items > 0
+    elseif e.type == "seed_library" then active = (e.inbuf and (e.inbuf.pip_seed or 0) > 0)
+    else active = e.status == "working" end
+    if active then
+      local d = math.sqrt((e.x + e.size / 2 - cx) ^ 2 + (e.y + e.size / 2 - cy) ^ 2)
+      if not nearest[e.type] or d < nearest[e.type] then nearest[e.type] = d end
+    end
+  end
+  local mix = { piano = 1 }
+  for _, L in ipairs(require("assets.music.music").layers) do
+    if L.building and nearest[L.building] then mix[L.id] = Music.presence(nearest[L.building]) end
+  end
+  return mix
+end
+
 function S.update(app, dt)
   local input = app.ctx.input
+  if app.ctx.music then
+    app.ctx.music.duck = (S.pause or S.buildMenu or S.panel or S.tuning.open) and 0.55 or 1
+  end
+  app.ctx.camX, app.ctx.camY = S.camera.x, S.camera.y
+  app.ctx.updateMusic(dt, S.musicMix(), DayNight.darkness(S.daynight))
   S.savedFlash = math.max(0, (S.savedFlash or 0) - dt)
   if S.pause then                                -- menus pause the game (D33)
     if input:pressed("cancel") or input:pressed("pause") then S.pause = nil; return end
@@ -359,7 +399,9 @@ function S.update(app, dt)
 
   S.t = S.t + dt
   S.run.playTime = (S.run.playTime or 0) + dt
-  DayNight.update(S.daynight, dt)
+  local dn = DayNight.update(S.daynight, dt)
+  if dn == "nightfall" then app.ctx.sfx("nightfall", 0.9) elseif dn == "daybreak" then app.ctx.sfx("daybreak", 0.9) end
+  S.sfxT.suck, S.sfxT.spit = S.sfxT.suck - dt, S.sfxT.spit - dt
   local ix, iy = input:dpad()
   local d = S.drone
   Drone.update(d, dt, ix, iy, input:down("cancel"), input:down("precision"))
@@ -371,12 +413,20 @@ function S.update(app, dt)
   S.prop = S.prop + dt * rate
   -- building: the target is the tile under the drone, or the precision cursor
   local tx, ty = Drone.targetTile(d)
+  local prevMsg = S.builder.msg
   local ev = Builder.update(S.builder, S.factory, input, dt, tx, ty, ix ~= 0 or iy ~= 0)
+  if ev.placed > 0 then app.ctx.sfxKey(input:pressed("confirm") and "place" or "paint", 0.8) end
+  if ev.removed > 0 then app.ctx.sfxKey("remove", 0.8) end
+  if ev.rotated then app.ctx.sfxKey("rotate", 0.7) end
+  if S.builder.msg ~= prevMsg and ERRORS[S.builder.msg or ""] then app.ctx.sfx("error", 0.7) end
   if ev.interact then S.interact(tx, ty) end
   S.updateMining(input, dt, tx, ty)
   -- the factory runs in fixed steps
   local events, kits = Sim.advance(S.factory, dt)
-  for _, kit in ipairs(kits) do Builder.say(S.builder, "KIT READY: " .. Factory.def(kit).name) end
+  for _, kit in ipairs(kits) do
+    Builder.say(S.builder, "KIT READY: " .. Factory.def(kit).name)
+    app.ctx.sfxBeat("kit", nil, nil, 0.7)
+  end
   S.handleEvents(events)
   S.emitAmbient(dt)
   Particles.update(S.particles, dt)

@@ -75,6 +75,7 @@ end
 
 function S.update(app, dt)
   S.t = S.t + dt
+  app.ctx.updateMusic(dt, { piano = 1, core = 0.8 }, 0)
   local input = app.ctx.input
   if S.edit then updateSeedEditor(app, input, dt); return end
   if S.confirm then
@@ -82,7 +83,7 @@ function S.update(app, dt)
     elseif input:pressed("cancel") then S.confirm = nil end
     return
   end
-  if input:pressed("cancel") then app:switch(require("src.app.states.title")); return end
+  if input:pressed("cancel") then app.ctx.sfx("ui_back"); app:switch(require("src.app.states.title")); return end
   if Menu.repeating(S, input, "prev", dt) or Menu.repeating(S, input, "up", dt) then S.level = math.max(1, S.level - 1) end
   if Menu.repeating(S, input, "next", dt) or Menu.repeating(S, input, "down", dt) then S.level = math.min(#Run.LEVELS, S.level + 1) end
   if Menu.repeating(S, input, "left", dt) then S.diff = math.max(1, S.diff - 1) end
@@ -93,7 +94,10 @@ function S.update(app, dt)
     for i = 1, 6 do digits[i] = tonumber(str:sub(i, i)) end
     S.edit = { digits = digits, pos = 1 }
   end
+  if input:pressed("left") or input:pressed("right") or input:pressed("prev") or input:pressed("next")
+     or input:pressed("up") or input:pressed("down") then app.ctx.sfx("ui_move") end
   if input:pressed("confirm") and canStart(app) then
+    app.ctx.sfx("ui_select")
     if require("src.app.run").load(app.ctx.fs) then S.confirm = true else startRun(app) end
   end
 end

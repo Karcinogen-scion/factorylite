@@ -11,6 +11,8 @@ M.DEFAULTS = {
   buildRange = 6,           -- tiles (D29); see buildRangeScreen
   buildRangeScreen = false, -- "entire screen" build range
   goals = true,             -- show the Goals panel
+  musicVolume = 7,          -- 0..10
+  sfxVolume = 8,            -- 0..10
   tuning = { drone = {}, camera = {} },   -- overrides from the tuning menu
 }
 

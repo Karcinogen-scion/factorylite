@@ -10,6 +10,9 @@ local View = require("src.render.view")
 local P = require("src.gfx.palette")
 local Settings = require("src.app.settings")
 local Profile = require("src.app.profile")
+local Music = require("src.audio.music")
+local SFX = require("src.audio.sfx")
+local Menu = require("src.ui.menu")
 
 local ctx = {}
 local app
@@ -45,6 +48,48 @@ function ctx.changeScale(delta)
 end
 
 function ctx.saveProfile() Profile.save(ctx.fs, ctx.profile) end
+
+--- Sound helpers (volumes from Settings, 0..10).
+function ctx.sfx(name, vol, pitch)
+  SFX.play(name, vol, pitch, ctx.settings.sfxVolume / 10)
+end
+function ctx.sfxAt(name, x, y, vol)
+  if ctx.camX then SFX.at(name, x, y, ctx.camX, ctx.camY, vol, ctx.settings.sfxVolume / 10) end
+end
+
+-- Musical sound effects (MUSIC.md): your own actions play instantly but in key;
+-- factory sounds snap to the next 16th note and play along with the music.
+local PITCHED = { place = true, remove = true, rotate = true, kit = true, mine = false }
+function ctx.sfxKey(name, vol)
+  local b = ctx.music and Music.beats(ctx.music)
+  local pitch = (b and PITCHED[name]) and 2 ^ (Music.chordAt(b) / 12) or 1
+  SFX.play(name, vol, pitch, ctx.settings.sfxVolume / 10)
+end
+function ctx.sfxBeat(name, x, y, vol)
+  local b = ctx.music and Music.beats(ctx.music)
+  local att = 1
+  if x and ctx.camX then
+    local d = math.sqrt((x - ctx.camX) ^ 2 + (y - ctx.camY) ^ 2) / 16
+    if d > 12 then return end
+    att = (1 - d / 12) ^ 2
+  end
+  if not b then return ctx.sfx(name, (vol or 1) * att) end
+  SFX.queue(name, (vol or 1) * att, b, 0.25, PITCHED[name], ctx.settings.sfxVolume / 10)
+end
+
+--- Swap the soundtrack (new variants for a new run seed, D54).
+function ctx.setMusic(seed)
+  if ctx.music then Music.stop(ctx.music) end
+  ctx.music = Music.new(seed)
+  Music.start(ctx.music)
+end
+function ctx.updateMusic(dt, mix, night)
+  if ctx.music then
+    Music.update(ctx.music, dt, mix, night, ctx.settings.musicVolume / 10)
+    local b = Music.beats(ctx.music)
+    if b then SFX.flush(b, Music.bpm(), Music.chordAt) end
+  end
+end
 
 -- Headless helpers used by the developer tools (screenshots for progress updates):
 --   FL_SCREENSHOT=path  capture the screen after FL_FRAMES frames (default 30), then quit
@@ -102,6 +147,8 @@ function love.load()
   ctx.profile = Profile.load(ctx.fs)
   ctx.fonts = Fonts.load()
   ctx.input = Input.new(ctx.settings)
+  Menu.sound = function(name) ctx.sfx(name) end
+  ctx.setMusic(0)
   local hold = os.getenv("FL_HOLD")
   if hold then
     for action in hold:gmatch("[^,]+") do ctx.input:_press("debug:" .. action, action) end
