@@ -58,6 +58,7 @@ Where an entry has been revised, it shows the current answer and notes what chan
 | D40 | First Seed | **Pip Seed**: single ingredient (iron plates), crafted in a Fabricator; Level 1's Seed | |
 | D41 | Level count | **7 for now**, but not fixed: we'll use however many fit the progression | |
 | D42 | Burner fuel | **In every level (for now), burner machines draw coal straight from the Core's stock**; no fuel belts. Mining coal into the Core is still required, and burners still emit smog. | Keeps Level 1 single-ingredient. Clockwork machines were rejected because they would kill smog and with it Creeping (Silver) |
+| D43 | Machine kits | Levels start with **machine kits** in the Core instead of raw resources. Placing uses a kit first, then pays resources. **Deconstructing returns a kit.** Hand-mining is the backstop. | Prevents soft-locks from wasted resources |
 | D9 | Tile size | 16×16 px | |
 | D10 | Screen size | Dynamic: view = screen ÷ integer scale | |
 | D11 | Art references | Golden Sun + Advance Wars | |

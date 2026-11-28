@@ -40,13 +40,23 @@ Research **Victory** (D37).
   - 1–2 **Blight** patches at the map edge, ≥ 20 tiles from the Core. In Bronze they're just scenery. In Silver they creep. In Gold, one has a small **Blight Heart** that sends night waves.
   - A pond or stream for looks (no pumps yet).
 
-## Starting Core inventory
+## Starting Core inventory: machine kits, not resources (D43)
 
-| Item | Amount | Enough for |
-|------|--------|-----------|
-| Iron plate | 40 | ~2 drills + 1 furnace + belts |
-| Stone | 20 | 2 furnaces |
-| Coal | 10 | Fuel to get going |
+You start with **machine kits** instead of raw materials, so you can't soft-lock by spending badly.
+
+| Kit | Amount | For |
+|-----|--------|-----|
+| Burner Drill | 2 | One on iron, one on coal |
+| Stone Furnace | 1 | Iron ore → plates |
+| Fabricator | 1 | Plates → Pip Seeds |
+| Seed Library | 1 | Research |
+| Conveyor | 40 | Enough to reach ore 12–14 tiles away and connect everything |
+| Junction | 2 | Belt crossings |
+| **Coal** (fuel only) | 10 | Keeps burners running until your coal line delivers. Not a building material |
+
+- Placing a building **uses a kit first**. With no kit left, it costs resources from the Core (Level 1 costs in the table below).
+- **Deconstructing returns a kit**, so nothing is ever lost.
+- **Hand-mining** (hold A on ore) is the last-resort backstop: the drone can always mine iron or coal into the Core.
 
 ## Items in Level 1
 
@@ -54,7 +64,7 @@ Iron ore · coal · stone · iron plate · **Pip Seed** (Gear and copper exist i
 
 ## Buildings available
 
-| Building | Size | Cost (first pass) | Notes |
+| Building | Size | Cost after kits run out (first pass) | Notes |
 |----------|------|-------------------|-------|
 | Core (Seed Vault) | 3×3 | pre-placed | Accepts anything belted into it |
 | Burner Drill | 2×2 | 8 iron plate | Burns coal, emits smog |
