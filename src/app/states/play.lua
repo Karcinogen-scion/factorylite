@@ -526,6 +526,16 @@ function S.threatEvent(ev)
       "[worried] UH-OH, SMOGLINGS! THE BLIGHT SENDS THEM AFTER OUR SMOKY MACHINES.",
       "WHEN ONE GETS CLOSE I LOCK ON. PRESS B TO ZAP IT WITH MY LASER! HEDGES AND PEBBLE THROWERS HELP TOO.",
     })
+  elseif ev.kind == "withering" then
+    if S.t - (S.witherWarnT or -99) > 20 then
+      S.witherWarnT = S.t
+      S.say("THE BLIGHT IS WITHERING YOUR " .. Factory.def(ev.e.type).name, 3)
+    end
+  elseif ev.kind == "withered" then
+    S.terrain:invalidate(ev.x, ev.y)
+  elseif ev.kind == "eaten" then
+    Particles.puff(ps, ev.x * 16 + 8, ev.y * 16 + 8, 6)
+    if S.t - (S.eatWarnT or -99) > 20 then S.eatWarnT = S.t; S.say("SMOGLINGS ARE EATING YOUR CROPS!", 2.5) end
   elseif ev.kind == "attack" then
     S.say("A BLIGHT HEART SENDS SMOGLINGS!", 3)
     ctx.sfx("error", 0.6)

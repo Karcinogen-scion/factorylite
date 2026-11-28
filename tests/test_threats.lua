@@ -65,18 +65,19 @@ T["Peaceful: the Blight never grows, however smoggy"] = function(t)
   t.eq(#f.threats.enemies.list + #f.threats.enemies.pending, 0, "and sends nothing")
 end
 
-T["Creeping: the Blight grows toward the smog, around buildings, not onto water"] = function(t)
+T["Creeping: the Blight grows toward the smog, under buildings (which wither), not onto water"] = function(t)
   local f, w = setup(2)
   f.threats.blight.cfg = { creepPerSmog = 1, creepGrowth = 0 }    -- no attacks in this test
   World.setTile(w, 5, 2, World.WATER)
-  Build.place(f, "chest", 5, 12, 0)
+  local chest = Build.place(f, "chest", 5, 12, 0)
   for _ = 1, 30 do Smog.emit(f.threats.smog, 8, 12, 5); run(f, 1) end
   local b = f.threats.blight
   t.ok(#b.added > 5, "it grew: " .. #b.added)
   local near = 0                                  -- the smog's cell spans rows 12..15
   for y = 12, 15 do for x = 5, 7 do if World.blight(w, x, y) then near = near + 1 end end end
   t.ok(near >= 3, "toward the smog: " .. near)
-  t.eq(World.blight(w, 5, 12), false, "not under a building")
+  t.ok(World.blight(w, 5, 12), "it creeps under the chest (D63)")
+  t.ok(chest.hp and chest.hp < 8, "which slowly withers")
   t.eq(World.blight(w, 5, 2), false, "not onto water")
 end
 
@@ -218,6 +219,32 @@ T["threats survive a save"] = function(t)
   t.eq(#f2.threats.enemies.list, 1); t.eq(f2.threats.enemies.list[1].hp, 2)
   t.eq(#f2.threats.enemies.pending, #f.threats.enemies.pending)
   t.eq(f2.threats.wave, 2)
+end
+
+T["crops the Blight reaches wither; Smoglings eat ripe plants"] = function(t)
+  local Farm = require("src.sim.farm")
+  local f, w = setup(2)
+  f.threats.blight.cfg = { creepPerSmog = 1, creepGrowth = 0 }
+  for y = 10, 14 do Farm.till(f, 5, y) end
+  for _ = 1, 20 do Smog.emit(f.threats.smog, 8, 12, 5); run(f, 1) end
+  local gone = 0
+  for y = 10, 14 do if World.blight(w, 5, y) and not Farm.tile(f, 5, y) then gone = gone + 1 end end
+  t.ok(gone > 0, "farmland under the Blight is lost")
+  -- a Smogling crossing a ripe plant eats it
+  local g = setup(2)
+  g.farm.tiles[12 * g.world.w + 12 + 1] = { wet = true, crop = { id = "pip", t = 60 } }
+  Enemies.spawn(g.threats.enemies, "smogling", 12 * 16 + 8, 12 * 16 + 8)
+  run(g, 0.2)
+  t.eq(Farm.tile(g, 12, 12).crop, nil, "eaten")
+end
+
+T["Bramble Hedges and the Core don't wither: the Blight can't creep under them"] = function(t)
+  local f, w = setup(2)
+  f.threats.blight.cfg = { creepPerSmog = 1, creepGrowth = 0 }
+  local h = Build.place(f, "bramble_hedge", 5, 12, 0, OPEN)
+  for _ = 1, 30 do Smog.emit(f.threats.smog, 8, 12, 5); run(f, 1) end
+  t.eq(World.blight(w, 5, 12), false)
+  t.eq(h.hp, nil, "untouched")
 end
 
 return T

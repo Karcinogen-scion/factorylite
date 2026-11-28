@@ -12,6 +12,7 @@ local M = {}
 
 M.PEACEFUL, M.CREEPING, M.WAVES = 1, 2, 3
 M.MAX_SPREAD = 6       -- tiles per smog step, at most
+M.WITHER = 0.25        -- health a second lost by a building standing on Blight (D63)
 
 --- mode: 1..3 (the run's difficulty). cfg: the level's `threats` table.
 function M.new(world, mode, cfg, seed, saved)
@@ -75,7 +76,10 @@ local function pickFrontier(b, world, f, smog, n)
         local nx, ny = x + d[1], y + d[2]
         if nx >= 0 and ny >= 0 and nx < W and ny < H then
           local j = ny * W + nx + 1
-          if not blight[j] and not seen[j] and tiles[j] ~= World.WATER and not f.occ[j] then
+          -- D63: it creeps under buildings too, but Bramble Hedges hold it back (and the Core)
+          local occ = f.occ[j] and f.entities[f.occ[j]]
+          local blocked = occ and (occ.type == "bramble_hedge" or occ.type == "core")
+          if not blight[j] and not seen[j] and tiles[j] ~= World.WATER and not blocked then
             seen[j] = true
             local score = Smog.at(smog, nx, ny)
             for kk = 1, 4 do
@@ -122,6 +126,31 @@ function M.update(b, world, f, smog, events)
       World.setBlight(world, t.x, t.y, true)
       b.added[#b.added + 1] = t.y * world.w + t.x + 1
       events[#events + 1] = { kind = "spread", x = t.x, y = t.y }
+      local Farm = require("src.sim.farm")
+      if Farm.tile(f, t.x, t.y) then                -- crops wither, the farmland is lost
+        Farm.clear(f, t.x, t.y)
+        events[#events + 1] = { kind = "withered", x = t.x, y = t.y }
+      end
+    end
+  end
+  -- buildings standing on Blight wither (lose health; repair them or move them)
+  local Factory = require("src.sim.factory")
+  for _, e in ipairs(Factory.list(f)) do
+    if e.type ~= "core" and e.type ~= "bramble_hedge" then
+      local on = false
+      for ty = e.y, e.y + e.size - 1 do
+        for tx = e.x, e.x + e.size - 1 do if World.blight(world, tx, ty) then on = true end end
+      end
+      if on then
+        local Enemies = require("src.sim.enemies")
+        e.hp = (e.hp or Enemies.maxHp(e)) - M.WITHER
+        if not e.blighted then events[#events + 1] = { kind = "withering", e = e } end
+        e.blighted = true
+        if e.hp <= 0 then
+          Factory.removeEntity(f, e)
+          events[#events + 1] = { kind = "destroyed", e = e }
+        end
+      end
     end
   end
   local size = cfg.attackSize or { 1, 2 }

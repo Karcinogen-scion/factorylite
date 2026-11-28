@@ -233,6 +233,13 @@ local function updateCreature(en, f, e, dt, events)
     return
   end
   e.biting = nil
+  -- a ripe plant underfoot gets eaten (D63)
+  local Farm = require("src.sim.farm")
+  local here = Farm.tile(f, tx, ty)
+  if here and Farm.ripe(here.crop) then
+    here.crop = nil
+    events[#events + 1] = { kind = "eaten", x = tx, y = ty }
+  end
   local gx, gy = nx * T + 8 + e.ox, ny * T + 8 + e.oy
   local dx, dy = gx - e.x, gy - e.y
   local d = math.sqrt(dx * dx + dy * dy)
