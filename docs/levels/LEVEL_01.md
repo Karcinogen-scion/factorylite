@@ -34,13 +34,14 @@ Research **Victory** (D37).
 
 - **Size:** 64×64 tiles (small; everything is within a short flight).
 - **The generator must guarantee:**
-  - Core in the centre third of the map, on open grass.
-  - **Iron ore** patch (≥ 20 tiles of ore) within 6–12 tiles of the Core.
-  - **Coal** patch (≥ 12 tiles) within 8–14 tiles of the Core.
-  - **Stone** boulders scattered nearby (for hand-mining / extra furnaces).
+  - Core in the middle half of the map, on open grass (D66).
+  - **Iron ore** patch (≥ 20 tiles of ore) within 6–12 tiles of the Core. A round blob or a vein lying across the way to the Core, sometimes with 1–2 more patches further out.
+  - **Coal** patch (≥ 12 tiles) within 8–14 tiles of the Core, varied the same way.
+  - **Stone** boulders nearby, scattered or in clusters (for hand-mining / extra furnaces).
   - **Copper ore** visible somewhere but *not usable yet*. It teases Level 2.
   - 1–2 **Blight** patches at the map edge, ≥ 20 tiles from the Core. In Bronze they're just scenery. In Silver they creep. In Gold, one has a small **Blight Heart** that sends night waves.
-  - A pond or stream for looks (no pumps yet).
+  - Water within 16 tiles of the Core for the first pump (a pond is dug if the land made none), but none closer than 4.5 tiles.
+- **Landscape flavour (D66):** each seed rolls one: **meadow**, **lakeland** (more lakes, closer in), **forest** (dense woods), **river** (a wide stream past the Core) or **rocky** (boulder fields).
 
 ## Starting Core inventory: nothing but coal (D64)
 
@@ -116,7 +117,7 @@ Iron ore · coal · stone · iron plate · **Pip Seed** (Gear and copper exist i
 
 ## Teaching (no text walls)
 
-- **Sprig's tips** (if you asked for guidance): one short tip each time the next goal comes up. The goals run in order: fly → mine 10 iron by hand → craft and load a furnace → drill on iron, belted to the furnace → belt coal to the Core → Greenhouse → Seed Library → Cultivation → pipe water to the Core → plant 3 → harvest → Victory. There's no Goals panel since playtest #2 (D65).
+- **Sprig's tips** (if you asked for guidance): a two-page tip when some of the goals come up (10 tips in all, down from 16 after playtest #2; the tip length was fine, the count wasn't). The goals run in order: fly → mine 10 iron by hand → craft and load a furnace → drill on iron, belted to the furnace → belt coal to the Core → Greenhouse → Seed Library → Cultivation → pipe water to the Core → plant 3 → harvest → Victory. There's no Goals panel since playtest #2 (D65).
 - Tips never assume where things are: the iron is never next to the Core, so the drill tip says to belt its ore to the furnace.
 - Short Archivist dialogue boxes at key moments (first plate, first night, Victory), if we want story (O4).
 

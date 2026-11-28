@@ -8,13 +8,14 @@ return {
   map = {
     width = 64, height = 64,
     -- generator guarantees (distances are in tiles from the Core's centre)
-    core = { region = 1 / 3 },                      -- Core in the centre third
+    core = { region = 1 / 4 },                      -- Core anywhere in the middle half (playtest #2)
     iron = { minTiles = 20, nearest = { 6, 12 } },
     coal = { minTiles = 12, nearest = { 8, 14 } },
     stone = { boulders = { 8, 12 }, within = { 4, 14 } },
     copper = { minTiles = 10, distance = { 16, 26 } },  -- visible teaser, locked
     blight = { patches = { 1, 2 }, minDistance = 20, radius = { 5, 8 } },
-    water = { required = true, within = 16 },        -- a pond the first pipes can reach (D63)
+    water = { required = true, within = 16, clear = 4.5 },   -- a pond the first pipes can reach (D63);
+                                                    -- none closer than 4.5 tiles to the Core's centre
   },
 
   -- D64: you start with nothing but a little coal. The satisfaction of an
@@ -50,35 +51,45 @@ return {
 
   -- Goals (GDD §17): no panel since playtest #2. They run in order and drive Sprig's
   -- tips: `tip` is what she says when a goal becomes the current one (guidance on).
-  -- Keep tips short: one idea each, no repeats (playtest #2 cut them by about 45%).
+  -- Playtest #2: the tips' length was right, there were just too many. Ten of the
+  -- fifteen goals have a tip now (16 tips before); the rest only keep the order (a later tip
+  -- waits until they're done). Tips must not assume where things are on the map.
   goals = {
     { id = "fly", text = "FLY AROUND WITH THE D-PAD", check = "flown", arg = 160,
-      tip = { "FLY WITH THE D-PAD. R2 TOGGLES FAST FLIGHT. EVERYTHING WE GATHER GOES INTO THE CORE." } },
+      tip = { "FLY WITH THE D-PAD. PRESS R2 TO TOGGLE FAST FLIGHT.",
+              "THE BIG SEED VAULT IS OUR CORE. EVERYTHING WE GATHER ENDS UP IN THERE." } },
     { id = "mine", text = "MINE 10 IRON ORE BY HAND (HOLD A)", check = "handMined", arg = { "iron_ore", 10 },
-      tip = { "[curious] WE START WITH JUST A LITTLE COAL. HOLD A ON THE PALE BLUE IRON ROCKS TO MINE THEM." } },
+      tip = { "[curious] WE START WITH NOTHING BUT A LITTLE COAL. EVERYTHING ELSE, WE MAKE OURSELVES!",
+              "HOLD A ON THE PALE BLUE IRON ROCKS TO MINE THEM. WHAT YOU MINE GOES STRAIGHT TO THE CORE." } },
     { id = "furnace", text = "CRAFT A STONE FURNACE (X, THEN Y)", check = "hasBuilding", arg = "stone_furnace",
-      tip = { "PRESS X, PICK THE STONE FURNACE AND PRESS Y TO CRAFT IT. AIM ITS GOLD SPOUT AT THE CORE." } },
-    { id = "smelt", text = "LOAD THE FURNACE (A ON IT, THEN Y)", check = "working", arg = "stone_furnace",
-      tip = { "PRESS A ON THE FURNACE, THEN Y TO LOAD IT FROM THE CORE." } },
+      tip = { "TEN IRON ORE MAKE A STONE FURNACE. PRESS X FOR CRAFTING, PICK THE FURNACE AND PRESS Y.",
+              "PUT IT DOWN WITH ITS GOLD SPOUT AGAINST THE CORE, THEN PRESS A ON IT AND Y TO LOAD IT WITH ORE." } },
+    { id = "smelt", text = "LOAD THE FURNACE (A ON IT, THEN Y)", check = "working", arg = "stone_furnace" },
     { id = "drill", text = "PUT A BURNER DRILL ON IRON", check = "working", arg = "burner_drill",
-      tip = { "[worried] BY HAND IS SLOW! PUT A BURNER DRILL ON THE IRON. THE GOLD ARROW SHOWS ITS SPOUT.",
-              "HOLD A AND FLY TO PAINT A BELT FROM ITS SPOUT TO THE FURNACE'S BACK." } },
+      tip = { "[worried] DOING IT ALL BY HAND IS SLOW... 8 PLATES MAKE A BURNER DRILL. PLACE IT ON IRON ORE.",
+              "THE GOLD ARROW SHOWS ITS SPOUT. HOLD A AND FLY TO PAINT A BELT FROM THE SPOUT TO THE FURNACE'S BACK." } },
     { id = "coal", text = "BELT COAL INTO THE CORE", check = "coreGot", arg = "coal",
-      tip = { "BURNERS EAT COAL. PUT A DRILL ON THE DARK ROCKS AND BELT IT TO THE CORE." } },
+      tip = { "EVERY BURNER NEEDS COAL, SO LET'S MINE MORE. PUT A DRILL ON THE DARK COAL ROCKS.",
+              "THEN HOLD A AND FLY TO PAINT A CONVEYOR FROM ITS SPOUT INTO THE CORE." } },
+    { id = "plates", text = "GET 20 IRON PLATES TO THE CORE", check = "coreHas", arg = { "iron_plate", 20 } },
     { id = "greenhouse", text = "BUILD A GREENHOUSE", check = "working", arg = "greenhouse",
-      tip = { "[excited] NOW FOR SEEDS! A GREENHOUSE NEEDS STONE TOO: HOLD A ON THE TAN BOULDERS." } },
-    { id = "library", text = "FEED SEEDS TO THE SEED LIBRARY", check = "libraryFed",
-      tip = { "SEEDS ARE HOW WE LEARN. SEND THEM INTO A SEED LIBRARY." } },
+      tip = { "[excited] NOW FOR SEEDS! A GREENHOUSE NEEDS 6 PLATES AND 4 STONE. HOLD A ON THE TAN BOULDERS FOR STONE.",
+              "IT GROWS PIP SEEDS IN THE SUN, SLOWER AT NIGHT. POINT ITS SPOUT AT A SEED LIBRARY." } },
+    { id = "library", text = "FEED SEEDS TO THE SEED LIBRARY", check = "libraryFed" },
     { id = "cultivation", text = "RESEARCH CULTIVATION (X, THEN R1)", check = "researched", arg = "cultivation",
-      tip = { "PRESS X, THEN R1 FOR RESEARCH. CULTIVATION TEACHES US TO FARM!" } },
+      tip = { "PRESS X AND STEP OVER TO THE RESEARCH TAB WITH R1. QUEUE CULTIVATION WITH A.",
+              "IT TEACHES US TO FARM: ONE PIP PLANT GROWS INTO THREE SEEDS!" } },
     { id = "water", text = "PIPE WATER TO THE CORE", check = "coreWater",
-      tip = { "[curious] FARMS NEED WATER. PUT A PUMP BY THE POND AND PIPE IT TO THE CORE." } },
+      tip = { "[curious] FARMS NEED WATER. PUT A WATER PUMP RIGHT NEXT TO THE POND.",
+              "THEN HOLD A AND FLY TO PAINT PIPES FROM THE PUMP TO THE CORE. PIPES AND BELTS CAN'T SHARE A TILE." } },
     { id = "farm", text = "TILL, WATER AND PLANT (SELECT: TOOLS)", check = "planted", arg = 3,
-      tip = { "SELECT SWAPS TO THE TOOL BAR. TILL, WATER, THEN PLANT. B UN-TILLS A MISTAKE." } },
+      tip = { "PRESS SELECT FOR THE TOOL BAR. L1 AND R1 PICK A TOOL.",
+              "TILL THE GRASS, WATER IT, THEN PLANT PIP SEEDS. HOLD A AND FLY TO DO A WHOLE ROW." } },
     { id = "harvest", text = "HARVEST A RIPE PIP PLANT", check = "harvested", arg = 1,
-      tip = { "RIPE PLANTS GIVE 3 SEEDS. PRESS A ON THEM, OR HOLD A AND FLY ALONG THE ROW." } },
-    { id = "victory", text = "RESEARCH VICTORY", check = "researched", arg = "victory_1",
-      tip = { "[excited] LAST STRETCH! VICTORY NEEDS 60 SEEDS. A BIGGER FARM GETS THERE FASTER." } },
+      tip = { "PLANTS RIPEN IN A MINUTE ON WET SOIL. PRESS A ON A RIPE ONE, OR HOLD A AND FLY ALONG THE ROW.",
+              "EACH ONE GIVES 3 SEEDS. REPLANT AND WATER AGAIN, OR RESEARCH IRRIGATION AND THE HARVESTER TO DO IT FOR YOU." } },
+    { id = "night", text = "SEE YOUR FIRST NIGHT", check = "night" },
+    { id = "victory", text = "RESEARCH VICTORY", check = "researched", arg = "victory_1" },
   },
 
 

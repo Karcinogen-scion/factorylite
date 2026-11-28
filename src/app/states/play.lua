@@ -557,7 +557,8 @@ function S.threatEvent(ev)
     end
   elseif ev.kind == "spawn" then
     S.eventTip("smoglings", {
-      "[worried] SMOGLINGS! WHEN ONE GETS CLOSE I LOCK ON: PRESS B TO ZAP IT.",
+      "[worried] UH-OH, SMOGLINGS! THE BLIGHT SENDS THEM AFTER OUR SMOKY MACHINES.",
+      "WHEN ONE GETS CLOSE I LOCK ON. PRESS B TO ZAP IT WITH MY LASER! HEDGES AND PEBBLE THROWERS HELP TOO.",
     })
   elseif ev.kind == "withering" then
     if S.t - (S.witherWarnT or -99) > 20 then

@@ -48,11 +48,17 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: playtest #2 fixes (D65)
+## Newest: a new world every run (D66)
+
+- **Fixed:** every run had the same map on the Rotate, even with a typed seed. The map hash relied on number handling that differs on ARM. Now each seed should give its own world. **Please check:** start two runs and see whether they differ.
+- **More variety:** every map rolls a landscape (meadow, lakeland, forest, river or rocky). Ore comes as blobs or veins, sometimes with extra patches further out, and boulders gather in clusters.
+- **Sprig's tips** are back to full length, but there are 10 instead of 16.
+
+## Playtest #2 fixes (D65)
 
 - **Controls:** A interacts, B undoes. **Select** flips BUILD/TOOLS, **R2** toggles fast flight, B removes (no prompt; hold B and move to erase, also in precision mode). **L2/R2 work without rebinding** (buttons 16/17 are now defaults). If you rebound them, Settings → Controls → Reset all puts the new defaults in.
 - **A harvests** ripe plants (no Harvest tool). **B on farmland un-tills it.**
-- **No Goals panel;** Sprig's tips are about half as long, and they no longer assume the iron is next to the Core.
+- **No Goals panel.** Sprig's tips no longer assume the iron is next to the Core.
 - **Irrigators** reach 2 tiles.
 - **More bugs:** one shows up in view every 8–30 s, and they're bigger.
 - **Menus slide up** and leave a gap around the screen: Settings → Menu margin (default 8%).

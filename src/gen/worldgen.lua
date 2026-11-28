@@ -5,6 +5,11 @@
 -- (Core, ore patches, Blight) at the required distances, and finally validate.
 -- If validation fails, retry with a seed derived deterministically from the
 -- original, so a shared seed still always reproduces the same map.
+--
+-- Variety (playtest #2: "everything is always in the same spot"): every seed
+-- also rolls a landscape FLAVOUR (meadow, lakeland, forest, river, rocky) and
+-- varies the ore: blobs or long veins, extra patches further out, boulders in
+-- clusters, water allowed nearer the Core. The level's guarantees still hold.
 
 local Rng = require("src.gen.rng")
 local Noise = require("src.gen.noise")
@@ -17,37 +22,95 @@ local IRON, COAL, STONE, COPPER = World.IRON, World.COAL, World.STONE, World.COP
 
 local function dist(ax, ay, bx, by) return math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) end
 
-local function shapeLand(w, rng, seed, ccx, ccy)
+--- Landscape flavours: how much water, tall grass, forest and stone a map gets.
+--   lake: noise threshold (lower = more lakes) · lakeClear: no lakes this close to
+--   the Core · tall: tall-grass threshold · trees: forest threshold and density ·
+--   stream: chance of a stream (and how close to the Core it may run) · stone: boulder
+--   count multiplier and how many clusters they gather in
+M.FLAVOURS = {
+  { id = "meadow",   weight = 3, lake = 0.71, lakeClear = 7, tall = 0.64, trees = { 0.60, 0.22 },
+    stream = { 0.5, 10 }, stone = { 1.0, 0 } },
+  { id = "lakeland", weight = 3, lake = 0.62, lakeClear = 5, tall = 0.68, trees = { 0.64, 0.18 },
+    stream = { 0.3, 10 }, stone = { 0.9, 2 } },
+  { id = "forest",   weight = 2, lake = 0.74, lakeClear = 7, tall = 0.56, trees = { 0.50, 0.34 },
+    stream = { 0.6, 9 }, stone = { 1.1, 3 } },
+  { id = "river",    weight = 2, lake = 0.76, lakeClear = 7, tall = 0.62, trees = { 0.60, 0.22 },
+    stream = { 1.0, 6 }, stone = { 1.0, 2 }, wide = true },
+  { id = "rocky",    weight = 2, lake = 0.73, lakeClear = 6, tall = 0.58, trees = { 0.66, 0.16 },
+    stream = { 0.4, 10 }, stone = { 1.8, 4 } },
+}
+
+local function pickFlavour(rng)
+  local total = 0
+  for _, f in ipairs(M.FLAVOURS) do total = total + f.weight end
+  local r = rng:random() * total
+  for _, f in ipairs(M.FLAVOURS) do
+    r = r - f.weight
+    if r < 0 then return f end
+  end
+  return M.FLAVOURS[1]
+end
+
+local function shapeLand(w, rng, seed, ccx, ccy, fl)
   -- tall grass and lakes from noise; lakes thin out near the Core so the
   -- starting area is open land (water stays a feature, not an obstacle)
   local lakeSeed, tallSeed = seed + 11, seed + 23
+  local clear = fl.lakeClear
   for y = 0, w.h - 1 do
     for x = 0, w.w - 1 do
       local t = GRASS
-      if Noise.fbm(tallSeed, x, y, { 10, 5 }) > 0.64 then t = TALL end
-      -- no water within 7 tiles of the Core; fewer lakes out to 12 tiles
+      if Noise.fbm(tallSeed, x, y, { 10, 5 }) > fl.tall then t = TALL end
+      -- no lakes right by the Core; fewer of them out to 5 tiles beyond that
       local dc = dist(x + 0.5, y + 0.5, ccx, ccy)
-      local near = math.max(0, (12 - dc) / 5)
-      if dc >= 7 and Noise.fbm(lakeSeed, x, y, { 14, 7 }) > 0.71 + near * 0.2 then t = WATER end
+      local near = math.max(0, (clear + 5 - dc) / 5)
+      if dc >= clear and Noise.fbm(lakeSeed, x, y, { 14, 7 }) > fl.lake + near * 0.2 then t = WATER end
       World.setTile(w, x, y, t)
     end
   end
   -- a meandering stream across part of the map, kept clear of the Core
-  if rng:random() < 0.6 then
+  if rng:random() < fl.stream[1] then
     local horizontal = rng:random() < 0.5
     local len = horizontal and w.w or w.h
     local corePos = horizontal and ccy or ccx
+    local minGap = fl.stream[2]
     local pos
     for _ = 1, 40 do
       pos = rng:int(math.floor(len * 0.15), math.floor(len * 0.85))
-      if math.abs(pos - corePos) >= 10 then break end
+      if math.abs(pos - corePos) >= minGap and math.abs(pos - corePos) <= minGap + 14 then break end
     end
-    if math.abs(pos - corePos) < 10 then return end   -- no room for a stream this time
+    if math.abs(pos - corePos) < minGap then return end   -- no room for a stream this time
     local phase, amp = rng:range(0, 6.28), rng:range(1.5, 3.5)
+    local freq = rng:range(0.12, 0.24)
+    local width = fl.wide and 3 or 2
     for i = 0, len - 1 do
-      local o = math.floor(pos + math.sin(i * 0.18 + phase) * amp + 0.5)
-      for k = 0, 1 do
+      local o = math.floor(pos + math.sin(i * freq + phase) * amp + 0.5)
+      for k = 0, width - 1 do
         if horizontal then World.setTile(w, i, o + k, WATER) else World.setTile(w, o + k, i, WATER) end
+      end
+    end
+  end
+end
+
+--- Dry maps get a pond the first pipes can reach (water.within), never closer than
+-- the flavour's lake clearance. Keeps "water too far" from costing a whole retry.
+local function ensurePond(w, rng, spec, ccx, ccy, fl)
+  local within = spec.water and spec.water.within
+  if not within then return end
+  for y = math.max(0, math.floor(ccy - within)), math.min(w.h - 1, math.ceil(ccy + within)) do
+    for x = math.max(0, math.floor(ccx - within)), math.min(w.w - 1, math.ceil(ccx + within)) do
+      if World.tile(w, x, y) == WATER and dist(x + 0.5, y + 0.5, ccx, ccy) <= within - 2 then return end
+    end
+  end
+  local a = rng:range(0, 2 * math.pi)
+  local d = rng:range(fl.lakeClear + 3, within - 4)
+  local px, py = ccx + math.cos(a) * d, ccy + math.sin(a) * d
+  local rad = rng:range(1.8, 3.2)
+  local nseed = rng:int(1, 1e6)
+  for y = math.floor(py - rad - 2), math.ceil(py + rad + 2) do
+    for x = math.floor(px - rad - 2), math.ceil(px + rad + 2) do
+      if World.inBounds(w, x, y) then
+        local wob = (Noise.value(nseed, x, y, 3) - 0.5) * 1.4
+        if dist(x + 0.5, y + 0.5, px, py) <= rad + wob then World.setTile(w, x, y, WATER) end
       end
     end
   end
@@ -78,16 +141,22 @@ local function clearLand(w, x0, y0, x1, y1)
   end
 end
 
---- Grow an ore blob around (cx, cy) until it has at least `want` tiles.
-local function placePatch(w, rng, kind, cx, cy, want, avoid)
+--- Grow an ore patch around (cx, cy) until it has at least `want` tiles.
+-- `stretch` > 1 makes a vein along `angle` instead of a round blob.
+local function placePatch(w, rng, kind, cx, cy, want, avoid, stretch, angle)
   local count, r = 0, 1.6
   local nseed = rng:int(1, 1e6)
+  stretch, angle = stretch or 1, angle or 0
+  local ca, sa = math.cos(angle), math.sin(angle)
   while count < want and r < 7 do
-    for y = math.floor(cy - r - 1), math.ceil(cy + r + 1) do
-      for x = math.floor(cx - r - 1), math.ceil(cx + r + 1) do
-        if World.inBounds(w, x, y) and World.ore(w, x, y) == 0 and not avoid(x, y) then
+    local reach = r * stretch + 1
+    for y = math.floor(cy - reach), math.ceil(cy + reach) do
+      for x = math.floor(cx - reach), math.ceil(cx + reach) do
+        if World.inBounds(w, x, y) and World.ore(w, x, y) == 0 and not avoid(x, y)
+           and World.tile(w, x, y) ~= WATER then
           local wob = (Noise.value(nseed, x, y, 3) - 0.5) * 1.6
-          if dist(x, y, cx, cy) <= r + wob then
+          local u, v = (x - cx) * ca + (y - cy) * sa, -(x - cx) * sa + (y - cy) * ca
+          if math.sqrt((u / stretch) ^ 2 + v * v) <= r + wob then
             World.setTile(w, x, y, GRASS)
             World.setOre(w, x, y, kind)
             count = count + 1
@@ -130,7 +199,10 @@ local function attempt(level, seed)
   w.core = { x = cx, y = cy }
   local ccx, ccy = cx + 1.5, cy + 1.5   -- centre of the Core in tile units
 
-  shapeLand(w, rng, seed, ccx, ccy)
+  local fl = pickFlavour(rng)
+  w.flavour = fl.id
+  shapeLand(w, rng, seed, ccx, ccy, fl)
+  ensurePond(w, rng, spec, ccx, ccy, fl)
   clearLand(w, cx - 2, cy - 2, cx + 4, cy + 4)
 
   local patches = {}
@@ -139,32 +211,61 @@ local function attempt(level, seed)
     for _, p in ipairs(patches) do if dist(px, py, p[1], p[2]) < minD then return false end end
     return true
   end
-  local function placeAtDistance(kind, dMin, dMax, want)
+  -- a patch: a round blob half the time, otherwise a vein of some length
+  -- (`across`: a vein runs across the line to the Core, so it can't reach in too close)
+  local function shape(a, across)
+    if rng:random() < 0.5 then return 1, 0 end
+    if across then return rng:range(1.6, 2.4), a + math.pi / 2 + rng:range(-0.35, 0.35) end
+    return rng:range(1.6, 2.6), rng:range(0, math.pi)
+  end
+  local function placeAtDistance(kind, dMin, dMax, want, minGap, across)
     for _ = 1, 60 do
       local a = rng:range(0, 2 * math.pi)
       local d = rng:range(dMin, dMax)
       local px, py = ccx + math.cos(a) * d, ccy + math.sin(a) * d
-      if px > 4 and py > 4 and px < w.w - 5 and py < w.h - 5 and farFromPatches(px, py, 8) then
+      if px > 4 and py > 4 and px < w.w - 5 and py < w.h - 5 and farFromPatches(px, py, minGap or 8) then
         patches[#patches + 1] = { px, py }
-        return placePatch(w, rng, kind, px, py, want, avoidCore), px, py
+        local st, an = shape(a, across)
+        return placePatch(w, rng, kind, px, py, want, avoidCore, st, an), px, py
       end
     end
     return 0
   end
 
-  -- iron and coal: the nearest ore tile must land inside the spec's band
-  placeAtDistance(IRON, spec.iron.nearest[1] + 3, spec.iron.nearest[2] - 0.5, spec.iron.minTiles)
-  placeAtDistance(COAL, spec.coal.nearest[1] + 3, spec.coal.nearest[2] - 0.5, spec.coal.minTiles)
+  -- iron and coal: the nearest ore tile must land inside the spec's band; the main
+  -- patch varies in size, and up to two more lie further out
+  local function ore(kind, s)
+    placeAtDistance(kind, s.nearest[1] + 3, s.nearest[2] - 0.5, math.floor(s.minTiles * rng:range(1, 1.6)), 8, true)
+    for _ = 1, rng:int(0, 2) do
+      placeAtDistance(kind, s.nearest[2] + 4, s.nearest[2] + 16, math.floor(s.minTiles * rng:range(0.6, 1.4)), 7)
+    end
+  end
+  ore(IRON, spec.iron)
+  ore(COAL, spec.coal)
   placeAtDistance(COPPER, spec.copper.distance[1], spec.copper.distance[2], spec.copper.minTiles)
 
-  -- stone boulders scattered around the Core
-  local nb = rng:int(spec.stone.boulders[1], spec.stone.boulders[2])
+  -- stone boulders around the Core: some scattered, the rest in clusters (flavour)
+  local nb = math.max(spec.stone.boulders[1] + 1,
+                      math.floor(rng:int(spec.stone.boulders[1], spec.stone.boulders[2]) * fl.stone[1]))
+  local clusters = fl.stone[2] > 0 and rng:int(math.max(1, fl.stone[2] - 1), fl.stone[2]) or 0
+  local centres = {}
+  for i = 1, clusters do
+    local a, d = rng:range(0, 2 * math.pi), rng:range(spec.stone.within[1] + 1, spec.stone.within[2])
+    centres[i] = { ccx + math.cos(a) * d, ccy + math.sin(a) * d }
+  end
   local placed, tries = 0, 0
-  while placed < nb and tries < 400 do
+  while placed < nb and tries < 600 do
     tries = tries + 1
-    local a, d = rng:range(0, 2 * math.pi), rng:range(spec.stone.within[1], spec.stone.within[2])
-    local x, y = math.floor(ccx + math.cos(a) * d), math.floor(ccy + math.sin(a) * d)
-    if World.inBounds(w, x, y) and World.tile(w, x, y) ~= WATER and World.ore(w, x, y) == 0 then
+    local x, y
+    if #centres > 0 and rng:random() < 0.7 then          -- in a cluster
+      local c = centres[rng:int(1, #centres)]
+      x, y = math.floor(c[1] + rng:range(-2.5, 2.5)), math.floor(c[2] + rng:range(-2.5, 2.5))
+    else
+      local a, d = rng:range(0, 2 * math.pi), rng:range(spec.stone.within[1], spec.stone.within[2])
+      x, y = math.floor(ccx + math.cos(a) * d), math.floor(ccy + math.sin(a) * d)
+    end
+    if World.inBounds(w, x, y) and World.tile(w, x, y) ~= WATER and World.ore(w, x, y) == 0
+       and not avoidCore(x, y) then
       World.setOre(w, x, y, STONE)
       placed = placed + 1
     end
@@ -212,7 +313,7 @@ local function attempt(level, seed)
          and dist(x, y, ccx, ccy) > 6 then
         local f = Noise.fbm(fseed, x, y, { 12, 6 })
         local roll = rng:random()
-        if f > 0.6 and roll < 0.22 then
+        if f > fl.trees[1] and roll < fl.trees[2] then
           w.decor[#w.decor + 1] = { kind = "tree", x = x, y = y, v = rng:int(0, 2) }
         elseif roll < 0.025 then
           w.decor[#w.decor + 1] = { kind = "bush", x = x, y = y, v = rng:int(0, 1) }
@@ -246,7 +347,7 @@ function M.validate(level, w)
   end
   for y = math.floor(ccy) - 6, math.floor(ccy) + 6 do
     for x = math.floor(ccx) - 6, math.floor(ccx) + 6 do
-      if World.tile(w, x, y) == WATER and dist(x + 0.5, y + 0.5, ccx, ccy) < 6.5 then
+      if World.tile(w, x, y) == WATER and dist(x + 0.5, y + 0.5, ccx, ccy) < (spec.water.clear or 6.5) then
         return false, "water too close to the core"
       end
     end

@@ -36,6 +36,32 @@ T["same seed, same map"] = function(t)
   t.ok(fingerprint(a) ~= fingerprint(c), "different seeds differ")
 end
 
+T["the hash never hands the bit library numbers outside 32 bits (ARM: same world bug)"] = function(t)
+  -- bit.tobit & co. are only defined for 32-bit-sized inputs; an ARM build clamped
+  -- the old hash's huge products, so every seed made the same map (playtest #2)
+  local bit = require("bit")
+  local saved, bad = {}, nil
+  for _, f in ipairs({ "tobit", "bxor", "lshift", "rshift", "band", "bor" }) do
+    local o = bit[f]
+    saved[f] = o
+    bit[f] = function(a, b)
+      if a < -2 ^ 31 or a >= 2 ^ 31 or (b and (b < -2 ^ 31 or b >= 2 ^ 31)) then bad = bad or (f .. " got " .. a) end
+      return o(a, b)
+    end
+  end
+  package.loaded["src.gen.rng"], package.loaded["src.gen.noise"], package.loaded["src.gen.worldgen"] = nil, nil, nil
+  local G = require("src.gen.worldgen")
+  local seen, n = {}, 0
+  for _, seed in ipairs({ 1, 42, 777, 123456, 999999 }) do
+    local fp = fingerprint(G.generate(level, seed))
+    if not seen[fp] then seen[fp] = true; n = n + 1 end
+  end
+  for f, o in pairs(saved) do bit[f] = o end
+  package.loaded["src.gen.rng"], package.loaded["src.gen.noise"], package.loaded["src.gen.worldgen"] = nil, nil, nil
+  t.eq(bad, nil, "out-of-range input")
+  t.eq(n, 5, "five seeds, five different maps")
+end
+
 T["300 seeds all satisfy Level 1's guarantees"] = function(t)
   local retries = 0
   for seed = 1, 300 do
