@@ -359,7 +359,7 @@ function S.musicMix()
       if not nearest[e.type] or d < nearest[e.type] then nearest[e.type] = d end
     end
   end
-  local mix = { piano = 1 }
+  local mix = {}                     -- the beat carrier (no building) plays by default
   for _, L in ipairs(require("assets.music.music").layers) do
     if L.building and nearest[L.building] then mix[L.id] = Music.presence(nearest[L.building]) end
   end

@@ -12,3 +12,4 @@ Captured headless from the desktop build between playtests (see docs/ROADMAP.md)
 | 6. Factory | `stage6_factory.gif`: a running line. Drill → furnace → plates on belts, vacuumed into a Fabricator that spits Pip Seeds straight into a Seed Library; suction streams, spit puffs, status badges |
 | 6. Factory | `music_preview_ensemble.mp3`: the adaptive soundtrack building up, from the piano pulse alone to all seven instruments, one joining per loop |
 | Music mock-ups | `music_mockup_sixteenths.mp3` / `music_mockup_triplets.mp3`: bass carries the beat (16ths or quarter-note triplets), piano takes the bass line. The game still uses the current arrangement until you choose |
+| Music mock-up | `music_mockup_68_cello.mp3`: **6/8**, cello carries the beat, piano chords on the Furnace, every part rewritten; the clashing note fixed |

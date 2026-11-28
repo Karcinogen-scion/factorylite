@@ -53,7 +53,7 @@ end
 
 function S.update(app, dt)
   S.t = S.t + dt
-  app.ctx.updateMusic(dt, { piano = 1, core = 1, lead = 0.6 }, 0)
+  app.ctx.updateMusic(dt, { core = 1, lead = 0.6 }, 0)
   S.menu:update(app.ctx.input, dt)
 end
 

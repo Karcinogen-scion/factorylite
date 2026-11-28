@@ -20,7 +20,9 @@ import re
 # mix levels: read from the game's own music data so the preview always matches
 with open(os.path.join(MUSIC, "music.lua")) as _f:
     GAIN = {m.group(1): float(m.group(2)) for m in re.finditer(r'id = "(\w+)", gain = ([\d.]+)', _f.read())}
-ORDER = ["piano", "core", "bass", "marimba", "drill", "belt", "lead"]
+# build-up order: the beat carrier alone first, then one instrument per loop
+PREFERRED = ["pulse", "piano", "core", "low", "bass", "marimba", "drill", "belt", "lead"]
+ORDER = [l for l in PREFERRED if l in GAIN]
 
 
 def load(layer, v, tmp):
@@ -36,7 +38,7 @@ def main():
     v = int(sys.argv[2]) if len(sys.argv) > 2 else 0
     with tempfile.TemporaryDirectory() as tmp:
         loops = {l: load(l, v, tmp) for l in ORDER}
-        L = len(loops["piano"])
+        L = len(loops[ORDER[0]])
         sections = len(ORDER) + 1                 # one loop per new instrument + a final full loop
         mix = np.zeros((L * sections, 2), np.float32)
         fade = int(0.7 * SR)

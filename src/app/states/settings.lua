@@ -97,7 +97,7 @@ end
 function S.update(app, dt)
   S.flash = math.max(0, (S.flash or 0) - dt)
   if app.ctx.input:pressed("cancel") then app.ctx.sfx("ui_back"); S.back(); return end
-  app.ctx.updateMusic(dt, { piano = 1, core = 0.6 }, 0)
+  app.ctx.updateMusic(dt, { core = 0.6 }, 0)
   S.menu:update(app.ctx.input, dt)
 end
 

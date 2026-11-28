@@ -63,11 +63,12 @@ end
 function M.update(m, dt, mix, night, volume)
   night = night or 0
   for _, l in ipairs(m.layers) do
-    local p = mix[l.id] or 0
+    -- layers without a building (the beat carrier) always play unless the mix says otherwise
+    local p = mix[l.id] or (l.building == nil and 1 or 0)
     -- night: softer mix (percussion down, pads up, piano gentler)
     if l.id == "belt" or l.id == "drill" then p = p * (1 - 0.5 * night)
     elseif l.id == "core" then p = p * (1 + 0.15 * night)
-    elseif l.id == "piano" then p = p * (1 - 0.2 * night) end
+    elseif l.building == nil then p = p * (1 - 0.2 * night) end
     l.target = math.min(1, p) * l.gain
     local d = l.target - l.cur
     local step = M.FADE * dt
@@ -99,11 +100,15 @@ end
 --- Chord root offset (semitones from D) at absolute beat `b`.
 function M.chordAt(b)
   meta = meta or require("assets.music.music")
-  local bar = math.floor(b / 4) % (meta.beats / 4)
+  local per = meta.beatsPerBar or 4
+  local bar = math.floor(b / per) % (meta.beats / per)
   return M.CHORD_ROOTS[bar + 1]
 end
 
 function M.bpm() meta = meta or require("assets.music.music"); return meta.bpm end
+
+--- Sound-effect snap grid in beats (a 16th note: 0.25 of a quarter, 0.5 of an eighth).
+function M.grid() meta = meta or require("assets.music.music"); return meta.grid or 0.25 end
 
 --- Which variant each layer is using (for the debug overlay / tests).
 function M.describe(m)

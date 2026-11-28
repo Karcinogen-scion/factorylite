@@ -55,12 +55,11 @@ function ctx.saveProfile() Profile.save(ctx.fs, ctx.profile) end
 -- playing then. With no music running, sounds play immediately.
 local PITCHED = { place = true, remove = true, rotate = true, kit = true,
                   ui_move = true, ui_select = true, ui_back = true }
-local GRID = 0.25                     -- beats: a 16th note
 
 local function snapped(name, vol, master)
   local b = ctx.music and Music.beats(ctx.music)
   if not b then return SFX.play(name, vol, 1, master) end
-  SFX.queue(name, vol, b, GRID, PITCHED[name], master)
+  SFX.queue(name, vol, b, Music.grid(), PITCHED[name], master)
 end
 
 function ctx.sfx(name, vol)

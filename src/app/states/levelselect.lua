@@ -75,7 +75,7 @@ end
 
 function S.update(app, dt)
   S.t = S.t + dt
-  app.ctx.updateMusic(dt, { piano = 1, core = 0.8 }, 0)
+  app.ctx.updateMusic(dt, { core = 0.8 }, 0)
   local input = app.ctx.input
   if S.edit then updateSeedEditor(app, input, dt); return end
   if S.confirm then
