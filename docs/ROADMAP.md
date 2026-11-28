@@ -30,6 +30,8 @@ Level 1 contains most of the game's foundations, so it's the biggest step. I'll 
 
 **After playtest #1 (D61):** HUD research bar, iron-ore furnace kit and readable stone, Sprig's guidance, inventory, down-right build cursor, lamps, hidden locked items, a longer soundtrack with a night arrangement and 5 variants. Underground belts and splitters are saved for a later level (I3).
 
+**Agriculture (D63, [AGRICULTURE.md](AGRICULTURE.md)):** Greenhouse, farming with tools on a second hotbar, water pumps and pipes (and underground pipes), Irrigator, Harvester, seed-paid defenses, Blight creeping under buildings, chests you can open, ambient bugs, Sprig's portraits. Next playtest: pacing of the new seed economy.
+
 ## Level 2, "Copper Creek" (to design)
 
 Copper, gears, **Sprout Seeds** (two ingredients) → the mixed-belt problem → **Long Suction** research and the per-machine **Reach** setting → longer chains → Victory. Kit automation becomes worthwhile.

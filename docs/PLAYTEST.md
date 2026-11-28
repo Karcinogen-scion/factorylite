@@ -14,19 +14,19 @@ It's a debug build, so Android may warn that it's from an unknown developer. Tha
 | Button | What it does |
 |--------|--------------|
 | D-pad | Fly |
-| A | Place the held building · hold A + fly: paint (belts make corners automatically) · empty hand: open a machine's panel, hold on ore to hand-mine, hold on a damaged building to repair |
-| B | Tap: empty your hand · hold while flying: boost |
+| A | Place the held building or use the held tool · hold A + fly: paint (belts, pipes, tilling, watering, planting) · empty hand: open a machine or chest, hold on ore to hand-mine, hold on a damaged building to repair |
+| B | Empty your hand · **empty hand, standing still: remove** the building under the cursor (it glows red) · hold half a second, then fly: erase a path · hold while flying: boost · **locked on a creature: fire the laser** |
 | X | **Player menu**: Inventory · Crafting · Research (L1/R1 switch tabs). Crafting: UP/DOWN section, LEFT/RIGHT item, A put in hand, Y craft a kit, hold Y craft 5 |
 | Y | Tap: rotate · hold: copy the building under you |
-| L1 / R1 | Hotbar slot |
+| L1 / R1 | Hotbar slot (building or tool) |
 | L2 (hold) | Precision cursor (drone stops, D-pad moves the cursor). Breaks the laser lock |
-| R2 | Tap: remove · hold + fly: erase · **when locked on a creature: fire the laser** (hold to keep firing) |
+| R2 | **Flip the hotbar between BUILD and TOOLS** (once Cultivation is researched) |
 | Start | Pause menu: Resume · Sprig's tips · Settings · Save & Quit |
 | Select + Y | Performance overlay (FPS, update/draw time) |
-| Select + Start | Flight tuning menu (adjust speeds, glide, snap, camera live) |
-| Select + L1 / R1 | Skip time −/+30 s (debug, to see dusk and night quickly) |
-| Select + R2 | Spawn a Smogling next to Sprig (debug, to try the laser) |
-| Select + X | Input test screen (Select + X again to go back) |
+| Select + Start | Flight tuning menu |
+| Select + L1 / R1 | Skip time −/+30 s (debug) |
+| Select + R2 | Spawn a Smogling next to Sprig (debug) |
+| Select + X | Input test screen |
 
 ## Build #1: all of Level 1 ("First Light")
 
@@ -46,6 +46,20 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - **Lamps:** research them (4 seeds), then build them from the logistics tab. They light up at night and burn a little coal.
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
+
+## New since the player-menu build: agriculture (D63, [AGRICULTURE.md](AGRICULTURE.md))
+
+- **Seeds grow now.** A starting **Greenhouse** makes the first Pip Seeds (slower at night). The Fabricator makes kits only.
+- **Cultivation** (5 seeds) unlocks the **tool bar (R2)**: Till, Water, Pip Seed, Harvest. Paint them with A like belts.
+- **Water**: a **Water Pump** next to the pond fills **pipes**. Pipes hold water like a long chest. Connect the Core to water by hand. **Underground pipes** pair up to 5 tiles apart (Irrigation).
+- A Pip plant on wet farmland ripens in 60 s and gives 3 seeds. **Irrigators** water farmland within 4 tiles; the **Harvester** picks and replants.
+- **Seeds pay for defense:** Bramble Hedge kits cost seeds, Pebble Thrower kits plates + seeds.
+- **B removes** (empty hand, standing still) and **fires the laser**; **R2** flips the bars.
+- **Chests** open with A: send a stack or everything to the Core.
+- **Sprig** has a new round portrait with expressions.
+- **Bugs**: butterflies, beetles, bees by farms, fireflies at night.
+- **Recipe lines** everywhere ("2 PLATE → 1 SEED · 4 S"), and the Fabricator picks recipes in the Crafting grid.
+- **Silver/Gold:** the Blight now creeps under buildings (they wither), withers crops, and Smoglings eat ripe plants.
 
 ## What I'd most like to know
 

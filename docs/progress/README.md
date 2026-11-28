@@ -14,5 +14,6 @@ Captured headless from the desktop build between playtests (see docs/ROADMAP.md)
 | 7. Research | `stage7_research.png`: the research menu (Tune-up researching, Victory queued 2nd, Level 2 teasers), the level-complete card after Victory, and the level select with the Bronze medal earned, Level 2 unlocked and the planet one step greener |
 | 8. Threats | `stage8_threats.png`: laser lock-on (red brackets) on a Smogling, a Gold night wave arriving ("WAVE 1", red edge arrow), a Bramble Hedge wall and Pebble Thrower stopping Smoglings, and the "Core has fallen" card |
 | 9. Polish | No new image: pacing (Victory 60 seeds, coal 20), threat balance, and performance (`luajit tools/bench.lua`; Select + Y in game). See D59 |
+| Agriculture (D63) | `agriculture.png`: a pump, pipes, an irrigator and a Pip farm with the tool bar (R2); the Fabricator's Crafting-style recipe picker with a ratio line; a chest opened; Sprig's new portrait asking about guidance |
 | Music mock-ups | `music_mockup_sixteenths.mp3` / `music_mockup_triplets.mp3`: bass carries the beat (16ths or quarter-note triplets), piano takes the bass line. The game still uses the current arrangement until you choose |
 | Music mock-up | `music_mockup_68_cello.mp3`: **6/8**, cello carries the beat, piano chords on the Furnace, every part rewritten; the clashing note fixed |

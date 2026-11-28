@@ -22,9 +22,10 @@ Research **Victory** (D37).
 | ~2:00 | First Burner Drill on iron, belt into a Stone Furnace, plates into the Core |
 | ~4:00 | **Dusk.** Second line: coal into the Core |
 | ~4:30–7:30 | **Night** (3 min). Lights glow, fireflies. In Gold, the first tiny wave |
-| ~7:30 | **Dawn.** Fabricator makes **Pip Seeds** from iron plates, belted into a Seed Library |
-| ~9:00 | Optional small techs (defense, drone speed) |
-| ~14–16:00 | **Victory** researched (60 Pip Seeds, D59) |
+| ~5:00 | The **Greenhouse** grows the first Pip Seeds into a Seed Library (D63) |
+| ~7:30 | **Dawn.** **Cultivation** researched: a pump and pipes bring water; till, water, plant |
+| ~10:00 | First harvests. The farm grows; optional techs (Irrigation, Harvester, Lamps, defense, Tune-up) |
+| ~16–20:00 | **Victory** researched (60 Pip Seeds, now grown on the farm). To tune after the next playtest |
 
 **Day/night cycle (all levels, D25):** 7 min day, 30 s dusk, 3 min night, 30 s dawn, so **11 min total**. Level 1 starts in **late afternoon**, so night falls about 4 minutes in. Every player sees a full night and the next sunrise before they can realistically finish, even a fast replay.
 
@@ -48,7 +49,8 @@ You start with **machine kits** instead of raw materials, so you can't soft-lock
 |-----|--------|-----|
 | Burner Drill | 2 | One on iron, one on coal |
 | Stone Furnace | 1 | Iron ore → plates |
-| Fabricator | 1 | Plates → Pip Seeds |
+| Fabricator | 1 | Plates → kits |
+| Greenhouse | 1 | Grows the first Pip Seeds (D63) |
 | Seed Library | 1 | Research |
 | Conveyor | 40 | Enough to reach ore 12–14 tiles away and connect everything |
 | Junction | 2 | Belt crossings |
@@ -70,35 +72,41 @@ Iron ore · coal · stone · iron plate · **Pip Seed** (Gear and copper exist i
 | Burner Drill | 2×2 | 8 iron plate | Burns coal, emits smog |
 | Conveyor (T1) | 1×1 | 1 iron plate | |
 | Stone Furnace | 2×2 | 10 iron ore | Burns coal, emits smog. Iron ore (not stone) so the first extra furnace points you at your iron line (playtest #1) |
-| Fabricator (burner) | 2×2 | 12 iron plate | Iron plate → Pip Seed |
+| Fabricator (burner) | 2×2 | 12 iron plate | Makes kits (no seeds since D63) |
+| Greenhouse | 2×2 | 6 iron plate + 4 stone | 1 Pip Seed / 15 s by day, / 30 s at night |
+| Water Pump, Pipe, Underground Pipe, Irrigator, Harvester | | see [AGRICULTURE.md](../AGRICULTURE.md) | After research |
 | Seed Library | 2×2 | 10 iron plate + 5 stone | Consumes Pip Seeds to research |
 | Chest | 1×1 | 4 iron plate | |
 | Junction | 1×1 | 3 iron plate | Lets belts cross |
-| Bramble Hedge | 1×1 | 2 stone | After research (see below) |
-| Pebble Thrower | 2×2 | 10 iron plate + 5 stone | After research; ammo = stone or iron plate by belt |
+| Bramble Hedge | 1×1 | 2 Pip Seeds | After research (seeds pay for defense, D63) |
+| Pebble Thrower | 2×2 | 8 iron plate + 4 Pip Seeds | After research; ammo = stone or iron plate by belt |
 
 ## Recipes
 
 | Machine | Input | Output | Time |
 |---------|-------|--------|------|
 | Furnace | 1 iron ore | 1 iron plate | 2 s |
-| Fabricator | 2 iron plate | 1 Pip Seed | 4 s |
+| Greenhouse | (sunlight) | 1 Pip Seed | 15 s (30 s at night) |
+| Pip plant (wet farmland) | 1 Pip Seed | 3 Pip Seeds | 60 s |
 
 ## Research tree (Level 1 cap)
 
 ```
  [Pip Seed: known from start]
         │
+        ├── Cultivation ........... 5 Pip  (tools, pump, pipes)
+        │      ├── Irrigation ..... 8 Pip  (irrigator, underground pipes)
+        │      └── Harvester ...... 10 Pip
         ├── Bramble Hedges ........ 5 Pip
-        ├── Pebble Thrower ........ 10 Pip (needs Hedges)
+        │      └── Pebble Thrower . 10 Pip
+        ├── Lamps ................. 4 Pip
         ├── Drone Tune-up ......... 8 Pip  (+20% flight speed)
-        ├── Lamps ................. 4 Pip  (light at night; burn coal)
         │
-        └── VICTORY ............... 60 Pip
+        └── VICTORY ............... 60 Pip (needs Cultivation)
 ```
 
-- Victory doesn't require the side techs. They're useful in Silver/Gold and feel nice in Bronze.
-- Seed Library research speed: about 1 Pip every 6 s per library. Victory alone takes ~6 min with one library (less with more), a satisfying final stretch where you watch the bar fill. Raised from 30 so fast replays still see the night (D59).
+- Seed Library research speed: about 1 Pip every 6 s per library.
+- Seeds grow on the farm (3 per plant per minute), so Victory's 60 is a goal for the farm, not a wait (D63).
 
 ## Difficulty variants
 

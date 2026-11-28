@@ -18,12 +18,12 @@ Decision numbers like **(D29)** point to [DECISIONS.md](DECISIONS.md).
 |--------|-----|------|
 | **D-pad** | Fly (8-way) | Keep flying |
 | **A** | Place the held building (uses a kit) · open the panel of the building under you · hand-mine ore | **Paint**: place along your flight path (belts auto-orient) · hand-mine continuously · repair a damaged building |
-| **B** | Cancel: empty your hand, close a panel | **Boost** while flying |
+| **B** | Cancel: empty your hand, close a panel · **empty hand, still: remove** the building under the cursor (red highlight) · **locked on a creature: fire the laser** (D63) | **Boost** while flying · empty hand, held 0.5 s still then fly: **erase** a path · keep firing when locked on |
 | **X** | Open the **Build menu** | — |
 | **Y** | **Rotate** the held building or the one under you (for machines this turns the spout) | **Pipette**: copy the building under you (type, rotation, recipe, Reach) |
 | **L1 / R1** | Previous / next **hotbar** slot (8 slots) | — |
 | **L2** | — | **Precision cursor**: the drone stops and the D-pad moves a cursor within build range. **Also breaks laser lock-on.** |
-| **R2** | **Deconstruct** the building under you (its kit returns to the Core). **When locked on an enemy: fire the laser.** | **Erase** along your flight path · **keep firing** when locked on |
+| **R2** | **Flip the hotbar** between BUILD and TOOLS (Till, Water, Pip Seed, Harvest; once Cultivation is researched, D63) | — |
 | **Select** | **Map** (overview, smog overlay) | — |
 | **Start** | **Pause menu**: Research · Goals · Save · Settings · Quit | — |
 

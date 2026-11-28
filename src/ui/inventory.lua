@@ -17,7 +17,8 @@ local M = {}
 -- a stable order (anything else the Core holds is listed after)
 local ITEM_ORDER = { "iron_ore", "iron_plate", "coal", "stone", "pip_seed", "copper_ore" }
 local KIT_ORDER = { "conveyor", "junction", "chest", "lamp", "burner_drill", "stone_furnace", "fabricator",
-                    "seed_library", "bramble_hedge", "pebble_thrower" }
+                    "seed_library", "greenhouse", "water_pump", "pipe", "pipe_ug", "irrigator", "harvester",
+                    "bramble_hedge", "pebble_thrower" }
 
 local function ordered(order, have)
   local out, seen = {}, {}
@@ -61,6 +62,12 @@ function M.draw(f, research, fonts, x, y, w, h)
   else
     yy = yy + grid(fonts, items, x + 6, yy, w - 10, function(id, cx, cy) Icons.item(id, cx + 1, cy + 1) end,
                    function(id) return Factory.count(f, id) end)
+  end
+  -- water in the Core's pipes (what the Water tool uses, D63)
+  local net = require("src.sim.water").coreNet(f)
+  if net then
+    U.text(txt, ("WATER IN THE CORE'S PIPES  %d / %d"):format(math.floor(net.amount), net.cap), x + 6, yy, C("water", 2))
+    yy = yy + 11
   end
   -- building kits
   yy = yy + 4
