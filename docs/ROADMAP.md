@@ -32,9 +32,9 @@ Level 1 contains most of the game's foundations, so it's the biggest step. I'll 
 
 **Agriculture (D63, [AGRICULTURE.md](AGRICULTURE.md)):** Greenhouse, farming with tools on a second hotbar, water pumps and pipes (and underground pipes), Irrigator, Harvester, seed-paid defenses, Blight creeping under buildings, chests you can open, ambient bugs, Sprig's portraits. Next playtest: pacing of the new seed economy.
 
-## Level 2, "Copper Creek" (to design)
+## Level 2, "Copper Creek" ([draft spec](levels/LEVEL_02.md), in review)
 
-Copper, gears, **Sprout Seeds** (two ingredients) → the mixed-belt problem → **Long Suction** research and the per-machine **Reach** setting → longer chains → Victory. Kit automation becomes worthwhile.
+Growth: a cramped start ringed by withered ground → Underground Belts and Splitters across the creek to copper → gears → Fertilizer (two ingredients) and Long Suction → Sprout Seeds → the Stone Crusher and **reviving withered ground** → room to scale → higher-tier buildings and stackable upgrades → research at volume → Victory. Costs scale fast.
 Process: I draft `levels/LEVEL_02.md` → you approve → build → playtest → refine.
 
 ## Levels 3–7 (tentative, each designed when we reach it)
