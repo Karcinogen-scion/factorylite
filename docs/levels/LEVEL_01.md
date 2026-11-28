@@ -54,7 +54,7 @@ You start with **machine kits** instead of raw materials, so you can't soft-lock
 | Junction | 2 | Belt crossings |
 | **Coal** (fuel only) | 10 | Keeps burners running until your coal line delivers. Not a building material |
 
-- Placing a building **uses a kit first**. With no kit left, it costs resources from the Core (Level 1 costs in the table below).
+- Placing a building **always uses a kit**. Resources are never spent at placement (D32). More kits must be crafted first (where: O13).
 - **Deconstructing returns a kit**, so nothing is ever lost.
 - **Hand-mining** (hold A on ore) is the last-resort backstop: the drone can always mine iron or coal into the Core.
 
@@ -64,7 +64,7 @@ Iron ore · coal · stone · iron plate · **Pip Seed** (Gear and copper exist i
 
 ## Buildings available
 
-| Building | Size | Cost after kits run out (first pass) | Notes |
+| Building | Size | Kit recipe (first pass) | Notes |
 |----------|------|-------------------|-------|
 | Core (Seed Vault) | 3×3 | pre-placed | Accepts anything belted into it |
 | Burner Drill | 2×2 | 8 iron plate | Burns coal, emits smog |
