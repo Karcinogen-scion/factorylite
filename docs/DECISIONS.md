@@ -29,6 +29,7 @@ Every design choice is recorded here with its status, so nothing gets assumed si
 | D15 | Ambition | **Personal project** (fun first, polish later) | Keeps scope honest. |
 | D16 | Pollution | **Dirty-to-clean arc**: early tech emits smog that feeds the Blight; research unlocks clean replacements | |
 | D17 | End goal | **Heal the world**: cleanse sectors and grow the **World Tree** | |
+| D19 | Brightness | **Classic style +25% brighter** is the official look (chosen over the classic and the high-key "bright" variant) | Your inspiration image is cute, bright and cartoony, but you don't want its exact style. `concept/style_compare.png` shows the three options. |
 | D18 | Name | **Pitch names.** Working title stays *FactoryLite* until you pick. | See `concept/name_ideas.png` |
 
 ---
@@ -47,7 +48,6 @@ Every design choice is recorded here with its status, so nothing gets assumed si
 | P8 | Failure | Campaign: if the Core falls, the sector is **lost but retryable**. Research and launched resources are kept. Endless: reload last autosave. | No permanent loss in a cozy game | Hardcore option |
 | P9 | Pause behaviour | **Opening any menu pauses** the simulation (in every mode). | Handheld play gets interrupted constantly. | Real-time menus (Factorio) |
 | P10 | Default scale on the Rotate | **3x (240×240 view)**, with 2x (360×360) one setting away | 3x matches real GBA pixel size (≈4.2 mm tiles) | Default to 2x. Compare `mockup_rotate_3x.png` vs `mockup_rotate_2x.png` |
-| P12 | Brightness / cuteness | Move toward the **"bright" style**: high-key palette, slate outlines instead of near-black, flatter grass, light belts with warm chevrons, bigger flat shadows. If yes, a second pass follows: rounder, chunkier, more toy-like silhouettes and a bigger, cuter Sprig. | You shared your original inspiration image: cute, bright, cartoony (but *not* its exact style). Compare `concept/style_compare.png` (classic · classic +25% brighter · bright). | Keep the classic tones, or **classic +25% brighter** (`FL_BRIGHTEN=0.25`, `concept/mockup_rotate_3x_bright25.png`) |
 | P11 | Multiplayer | **Not planned** | Personal project, handheld-first | Local/online co-op (very large scope) |
 
 ---

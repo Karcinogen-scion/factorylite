@@ -58,10 +58,10 @@ if STYLE == "bright":
     })
 RAMPS = {k: [hexc(c) for c in v] for k, v in RAMPS.items()}
 
-# Global brightness lift, e.g. FL_BRIGHTEN=0.25 -> every colour 25% brighter
+# Global brightness lift (default 0.25 per D19; FL_BRIGHTEN=0 for the old look) -> every colour 25% brighter
 # (HSV value x1.25). Colours that would clip past white give up a little
 # saturation instead, so light tones still get lighter. Re-quantised to 15-bit.
-BRIGHTEN = float(os.environ.get("FL_BRIGHTEN", "0"))
+BRIGHTEN = float(os.environ.get("FL_BRIGHTEN", "0.25"))  # D19: official look = classic +25%
 if BRIGHTEN:
     import colorsys
 
