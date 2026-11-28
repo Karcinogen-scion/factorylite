@@ -172,4 +172,20 @@ T["lamps light up in the dark and burn a little coal from the Core"] = function(
   t.eq(lamp.status, "nofuel")
 end
 
+T["a chest's stacks can be sent to the Core, and deconstructing it empties it there too"] = function(t)
+  local ChestPanel = require("src.ui.chestpanel")
+  local f = setup()
+  local chest = Build.place(f, "chest", 12, 12, 0)
+  chest.store.iron_plate, chest.store.coal, chest.store["kit:conveyor"] = 7, 3, 2
+  t.eq(table.concat(ChestPanel.stacks(chest), ","), "coal,kit:conveyor,iron_plate", "sorted by name")
+  t.eq(ChestPanel.takeOut(f, chest, "iron_plate"), 7)
+  t.eq(Factory.count(f, "iron_plate"), 7); t.eq(chest.store.iron_plate, nil)
+  local kitsBefore = Factory.kitCount(f, "conveyor")
+  ChestPanel.takeOut(f, chest, "kit:conveyor")
+  t.eq(Factory.kitCount(f, "conveyor"), kitsBefore + 2, "kits go to the kit store")
+  local coalBefore = Factory.count(f, "coal")
+  Build.deconstruct(f, chest)
+  t.eq(Factory.count(f, "coal"), coalBefore + 3, "deconstructing sends what's left to the Core")
+end
+
 return T

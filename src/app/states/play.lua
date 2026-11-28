@@ -26,6 +26,7 @@ local Sim = require("src.sim.sim")
 local Machines = require("src.sim.machines")
 local Particles = require("src.render.particles")
 local MachinePanel = require("src.ui.machinepanel")
+local ChestPanel = require("src.ui.chestpanel")
 local R = require("data.recipes")
 local Music = require("src.audio.music")
 local Research = require("src.sim.research")
@@ -210,7 +211,7 @@ function S.startRun(app, run)
   if run.hotbarSel then S.builder.sel = run.hotbarSel end
   S.factory.minable = S.builder.opts.minable     -- drills ignore locked ores (copper)
   S.factory.unlocked = S.builder.opts.unlocked   -- the Fabricator only offers kits you can build
-  S.menu, S.panel, S.mining = nil, nil, nil
+  S.menu, S.panel, S.mining, S.chest = nil, nil, nil, nil
   S.menuTab = S.menuTab or PlayerMenu.CRAFTING   -- the player menu reopens on the last tab
   S.research = Research.new(level.researchCap or 1, run.research)
   S.factory.research = S.research                -- Seed Libraries study for it
@@ -382,6 +383,10 @@ function S.interact(tx, ty)
   end
   if e and Machines.isMachine(e) then
     S.panel = MachinePanel.new(e, S.factory)
+    return
+  end
+  if e and e.type == "chest" then                -- see what's inside, send it to the Core
+    S.chest = ChestPanel.new(e, S.factory)
     return
   end
   if not e then
@@ -637,7 +642,7 @@ end
 function S.update(app, dt)
   local input = app.ctx.input
   if app.ctx.music then
-    app.ctx.music.duck = (S.pause or S.menu or S.panel or S.tuning.open) and 0.55
+    app.ctx.music.duck = (S.pause or S.menu or S.panel or S.chest or S.tuning.open) and 0.55
                          or (S.dialogue and 0.8)
                          or ((S.victory or S.fallen) and 0.7) or 1
   end
@@ -695,6 +700,10 @@ function S.update(app, dt)
   if S.tuning.open then
     Tuning.update(S.tuning, input, dt)
     if not S.tuning.open then saveTuning(app) end
+    return
+  end
+  if S.chest then                                -- chest panel pauses the game (D33)
+    if ChestPanel.update(S.chest, input, dt) == "close" or not S.factory.entities[S.chest.e.id] then S.chest = nil end
     return
   end
   if S.panel then                                -- machine panel pauses the game (D33)
@@ -1157,7 +1166,7 @@ function S.draw(app)
   U.strip(0, 0, L.viewW, 12)
   drawCoreItems(fonts)
   drawClock(fonts, L)
-  local menuOpen = S.pause or S.tuning.open or S.menu or S.panel or S.victory or S.fallen or S.dialogue
+  local menuOpen = S.pause or S.tuning.open or S.menu or S.panel or S.chest or S.victory or S.fallen or S.dialogue
   if not menuOpen then ThreatsR.drawArrows(S.threats, S.camera.x, S.camera.y, L.viewW, L.viewH, S.t) end
   S.goalsRect = nil
   if app.ctx.settings.goals and not menuOpen and os.getenv("FL_NOHUD") ~= "1" then S.drawGoals(fonts, L) end
@@ -1172,6 +1181,8 @@ function S.draw(app)
     PlayerMenu.draw(S.menu, fonts, L)
   elseif S.panel then
     MachinePanel.draw(S.panel, S.factory, fonts, L)
+  elseif S.chest then
+    ChestPanel.draw(S.chest, fonts, L)
   elseif S.dialogue then
     if app.ctx.settings.goals then S.drawGoals(fonts, L) end     -- keep the goal in view while she talks
     Dialogue.draw(S.dialogue, fonts, L, S.drawPortrait)
