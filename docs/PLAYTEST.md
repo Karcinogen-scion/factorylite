@@ -21,7 +21,7 @@ It's a debug build, so Android may warn that it's from an unknown developer. Tha
 | L1 / R1 | Hotbar slot |
 | L2 (hold) | Precision cursor (drone stops, D-pad moves the cursor). Breaks the laser lock |
 | R2 | Tap: remove · hold + fly: erase · **when locked on a creature: fire the laser** (hold to keep firing) |
-| Start | Pause menu (Resume · Research · Settings · Save & Quit) |
+| Start | Pause menu: Resume · Research · Inventory · Sprig's tips · Settings · Save & Quit |
 | Select + Y | Performance overlay (FPS, update/draw time) |
 | Select + Start | Flight tuning menu (adjust speeds, glide, snap, camera live) |
 | Select + L1 / R1 | Skip time −/+30 s (debug, to see dusk and night quickly) |
@@ -35,6 +35,17 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - **Goal:** make Pip Seeds (2 iron plates each in a Fabricator), feed them to a Seed Library, and research **Victory** (60 seeds) from Start → Research. The Goals panel walks you through it.
 - **Bronze** is peaceful. **Silver**: your smog makes the Blight creep, and angry Blight Hearts send a few Smoglings at your burners. **Gold**: Silver plus a wave every night (2–3 Smoglings the first night).
 - Clearing Level 1 awards its medal and unlocks Level 2 on the planet. Level 2 itself isn't built yet.
+
+## New since playtest #1
+
+- **Sprig talks:** start a new run from the level select and she'll ask if you want guidance. Her tips can be switched on or off in the pause menu.
+- **Research bar** at the top right while something is being researched.
+- **Inventory** in the pause menu (Start).
+- The **build cursor** sits one tile down-right of Sprig.
+- **Stone** is now tan cobbles: chunky rocks on the map and a tan icon. A Stone Furnace kit costs 10 **iron ore**. Iron ore shows in the top bar.
+- **Lamps:** research them (4 seeds), then build them from the logistics tab. They light up at night and burn a little coal.
+- Things you haven't unlocked no longer show in menus.
+- **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
 ## What I'd most like to know
 
@@ -60,3 +71,4 @@ If the picture is sideways: Start → Settings → Screen rotation. If A/B are s
 - Blight Hearts can't be destroyed in Level 1, and there's no healing yet (later levels).
 - The performance overlay ignores the screen-rotation setting.
 - Art and sounds are mine and placeholder-quality in places (O3).
+- No underground belts or splitters yet, on purpose (I3).

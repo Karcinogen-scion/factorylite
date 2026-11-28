@@ -92,6 +92,7 @@ Iron ore · coal · stone · iron plate · **Pip Seed** (Gear and copper exist i
         ├── Bramble Hedges ........ 5 Pip
         ├── Pebble Thrower ........ 10 Pip (needs Hedges)
         ├── Drone Tune-up ......... 8 Pip  (+20% flight speed)
+        ├── Lamps ................. 4 Pip  (light at night; burn coal)
         │
         └── VICTORY ............... 60 Pip
 ```

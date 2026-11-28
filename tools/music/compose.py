@@ -2,9 +2,14 @@
 
 Meter 6/8: two lilting beats per bar (1 2 3 | 4 5 6). Eighth note = 222 ms
 (270 eighths per minute, dotted quarter = 90). Everything is written in EIGHTH
-NOTES over one shared 8-bar progression in D major, one chord per bar:
+NOTES over one shared 16-bar song in D major, one chord per bar:
 
-    D | A/C# | Bm | G | D/F# | G | Em7 | A
+    A:  D | A/C# | Bm | G  | D/F# | G    | Em7 | A
+    B:  G | A    | F#m| Bm | Em   | A/C# | D   | A7
+
+Every layer has 5 variants (the game picks one per building type per run) and a
+NIGHT twin of each: the same notes on softer instruments (harp, choir, electric
+piano, celesta, pan flute, triangle), crossfaded in as it gets dark.
 
 Every note is drawn from the bar's chord (or is a passing note in a melody),
 never from an interval above the bass: over slash chords (A/C#, D/F#) a
@@ -19,10 +24,10 @@ Layers (instrument -> what it follows):
   marimba  arpeggios                                (Fabricator)
   lead     flute / clarinet melody                  (Seed Library)
 
-Each layer has 3 variants; the game picks one per building type per run.
 Rendering: MIDI (mido) -> FluidSynth + FluidR3_GM. Each pattern is rendered
 three times and the middle loop kept (tails wrap), then the seam is crossfaded.
-Output: FL_OUT (default assets/music)/<layer>_<v>.ogg + music.lua
+Output: FL_OUT (default assets/music)/<layer>_<v>.ogg, <layer>_n<v>.ogg (night)
++ music.lua
 
 Run from the repo root:  python3 tools/music/compose.py
 """
@@ -41,11 +46,12 @@ SF2 = "/usr/share/sounds/sf2/FluidR3_GM.sf2"
 EIGHTH_BPM = 270             # eighth notes per minute (dotted quarter = 90)
 QUARTER_BPM = EIGHTH_BPM / 2
 BAR = 6                      # eighths per bar
-BARS = 8
+BARS = 16                    # A section (8 bars) + B section (8 bars)
 EIGHTHS = BAR * BARS
+VARIANTS = 5
 TPE = 240                    # MIDI ticks per eighth (480 per quarter)
 SR = 22050
-LOOP_SAMPLES = round(EIGHTHS * 60 / EIGHTH_BPM * SR)       # 235200
+LOOP_SAMPLES = round(EIGHTHS * 60 / EIGHTH_BPM * SR)       # 470400
 TEMPO_US = round(60e6 / QUARTER_BPM)                       # µs per quarter note
 
 # ---------------------------------------------------------------------------
@@ -68,7 +74,26 @@ CHORDS = [
     ("G", "G", ["G", "B", "D"]),
     ("E", "E", ["E", "G", "B", "D"]),
     ("A", "A", ["A", "C#", "E"]),
+    # B section
+    ("G", "G", ["G", "B", "D"]),
+    ("A", "A", ["A", "C#", "E"]),
+    ("F#", "F#", ["F#", "A", "C#"]),
+    ("B", "B", ["B", "D", "F#"]),
+    ("E", "E", ["E", "G", "B"]),
+    ("C#", "A", ["A", "C#", "E"]),
+    ("D", "D", ["D", "F#", "A"]),
+    ("A", "A", ["A", "C#", "E", "G"]),
 ]
+
+
+def chord_root_offsets():
+    """Each bar's chord root in semitones from D, kept within a tritone (for
+    transposing pitched sound effects in the game)."""
+    out = []
+    for (_, root, _) in CHORDS:
+        d = (PC[root] - PC["D"]) % 12
+        out.append(d - 12 if d > 6 else d)
+    return out
 
 
 def chord_tones(bar, lo, hi):
@@ -107,15 +132,18 @@ def pulse(v):
     """Cello carries the beat with the triplet mock-up's line: bass note -> fifth
     -> octave, cycling six notes per bar as flowing 6/8 eighths. Over slash chords
     (A/C#, D/F#) the 'fifth' becomes the nearest chord tone, so nothing clashes."""
-    shapes = [[0, 7, 12], [0, 12, 7], [0, 7, 0]]
+    shapes = [[0, 7, 12], [0, 12, 7], [0, 7, 0], [0, 12, 0, 12, 0, 12], None]
     ev = []
     for bar in range(BARS):
         b0 = bar * BAR
         lo = bass_note(bar, 40)
         notes = {0: lo, 12: lo + 12, 7: near_tone(bar, lo + 7)}
         shape = shapes[v]
+        if shape is None:           # v4: long bowed notes, bass on 1 and fifth on 4
+            ev.append((b0, 2.9, lo, 72)); ev.append((b0 + 3, 2.9, notes[7], 60))
+            continue
         for k in range(6):
-            ev.append((b0 + k, 0.92, notes[shape[k % 3]], 70 if k in (0, 3) else 56))
+            ev.append((b0 + k, 0.92, notes[shape[k % len(shape)]], 70 if k in (0, 3) else 56))
     return ev
 
 
@@ -132,9 +160,15 @@ def low(v):
             for s, notes, vel in ((0, ch[:1], 60), (1, ch[1:], 46), (2, ch[1:], 44),
                                   (3, ch[:1], 56), (4, ch[1:], 44), (5, ch[1:], 42)):
                 for n in notes: ev.append((b0 + s, 0.9, n, vel))
-        else:           # rising arpeggio on 1, held chord on 4
+        elif v == 2:    # rising arpeggio on 1, held chord on 4
             for k, n in enumerate(ch): ev.append((b0 + k, 1.0, n, 54))
             for n in ch: ev.append((b0 + 3, 2.7, n, 50))
+        elif v == 3:    # broken chord rocking up and down
+            for k, i in enumerate([0, 1, 2, 1, 2, 1]): ev.append((b0 + k, 1.0, ch[i], 56 if k in (0, 3) else 44))
+        else:           # one deep chord a bar, the top note echoed on 4
+            low_ch = chord_tones(bar, 50, 64)[:3]
+            for n in low_ch: ev.append((b0, 5.8, n, 52))
+            ev.append((b0 + 3, 2.7, ch[-1], 42))
     return ev
 
 
@@ -148,10 +182,14 @@ def core(v):
         elif v == 1:    # a swell on each beat
             for s in (0, 3):
                 for n in ch: ev.append((b0 + s, 3, n, 54 if s == 0 else 46))
-        else:           # with an added ninth on top
+        elif v == 2:    # with an added ninth on top
             root = PC[CHORDS[bar][1]]
             ninth = max(ch) + ((root + 2 - max(ch)) % 12)
             for n in ch + [ninth]: ev.append((b0, 6, n, 48))
+        elif v == 3:    # notes enter one by one, like a slow strum
+            for k, n in enumerate(ch): ev.append((b0 + k, 6 - k, n, 50))
+        else:           # higher, brighter voicing
+            for n in chord_tones(bar, 57, 72)[:4]: ev.append((b0, 6, n, 46))
     return ev
 
 
@@ -173,9 +211,16 @@ def belt(v):
             for k in range(6): ev.append((b0 + k, 0.5, 70, 66 if k in (0, 3) else 40))
         elif v == 1:    # shaker sixteenths
             for k in range(12): ev.append((b0 + k * 0.5, 0.4, 70, 60 if k in (0, 6) else 34))
-        else:           # tambourine on 4, cabasa eighths
+        elif v == 2:    # tambourine on 4, cabasa eighths
             ev.append((b0 + 3, 0.5, 54, 58))
             for k in range(6): ev.append((b0 + k, 0.5, 69, 36))
+        elif v == 3:    # skipping shaker: 1 . 3 4 . 6
+            for k in (0, 2, 3, 5): ev.append((b0 + k, 0.5, 70, 62 if k in (0, 3) else 44))
+        else:           # closed hats, open hat on 6
+            for k in range(5): ev.append((b0 + k, 0.5, 42, 54 if k in (0, 3) else 34))
+            ev.append((b0 + 5, 0.5, 46, 40))
+        if bar in (7, 15):              # a little lift into the next section
+            ev.append((b0 + 4.5, 0.5, 70, 48)); ev.append((b0 + 5.5, 0.5, 70, 52))
     return ev
 
 
@@ -187,8 +232,14 @@ def drill(v):
             ev += [(b0, 0.5, 36, 66), (b0 + 3, 0.5, 37, 58)]
         elif v == 1:    # kick 1 and 3, woodblock on 4 and 6
             ev += [(b0, 0.5, 36, 64), (b0 + 2, 0.5, 36, 50), (b0 + 3, 0.5, 77, 60), (b0 + 5, 0.5, 76, 48)]
-        else:           # woodblock tumble
+        elif v == 2:    # woodblock tumble
             ev += [(b0, 0.5, 36, 60), (b0, 0.5, 77, 64), (b0 + 2, 0.5, 76, 46), (b0 + 3, 0.5, 77, 58), (b0 + 4, 0.5, 76, 44)]
+        elif v == 3:    # kick on 1 and 4, low tom on 6
+            ev += [(b0, 0.5, 36, 64), (b0 + 3, 0.5, 36, 54), (b0 + 5, 0.5, 45, 46)]
+        else:           # kick on 1, woodblock off-beats
+            ev += [(b0, 0.5, 36, 62), (b0 + 1, 0.5, 76, 44), (b0 + 4, 0.5, 76, 44), (b0 + 3, 0.5, 37, 50)]
+        if bar in (7, 15):              # tom fill into the next section
+            ev += [(b0 + 4, 0.5, 45, 50), (b0 + 5, 0.5, 47, 56)]
     return ev
 
 
@@ -201,8 +252,13 @@ def marimba(v):
             for k, i in enumerate([0, 1, 2, 3, 2, 1]): ev.append((b0 + k, 1, t[i], 60 if k in (0, 3) else 48))
         elif v == 1:    # sparkling sixteenths up
             for k in range(12): ev.append((b0 + k * 0.5, 0.5, t[k % 4], 54 if k % 6 == 0 else 42))
-        else:           # 1 . 3 4 . 6
+        elif v == 2:    # 1 . 3 4 . 6
             for k, i in ((0, 0), (2, 2), (3, 1), (5, 3)): ev.append((b0 + k, 1, t[i], 58))
+        elif v == 3:    # zig-zag eighths
+            for k, i in enumerate([0, 2, 1, 3, 2, 1]): ev.append((b0 + k, 1, t[i], 56 if k in (0, 3) else 44))
+        else:           # sixteenth pairs on each beat, then a held note
+            for s in (0, 3):
+                ev += [(b0 + s, 0.5, t[0], 56), (b0 + s + 0.5, 0.5, t[2], 46), (b0 + s + 1, 2, t[1], 50)]
     return ev
 
 
@@ -217,6 +273,15 @@ MELODY = [
         (5, 0, 3, "D", 6), (5, 3, 2, "B", 5), (5, 5, 1, "G", 5),
         (6, 0, 1, "E", 5), (6, 1, 1, "G", 5), (6, 2, 1, "B", 5), (6, 3, 3, "D", 6),
         (7, 0, 3, "C#", 6), (7, 3, 2, "E", 6), (7, 5, 1, "A", 5),
+        # B section
+        (8, 0, 1, "G", 5), (8, 1, 1, "B", 5), (8, 2, 1, "D", 6), (8, 3, 3, "B", 5),
+        (9, 0, 2, "C#", 6), (9, 2, 1, "E", 6), (9, 3, 3, "A", 5),
+        (10, 0, 1, "F#", 5), (10, 1, 1, "A", 5), (10, 2, 1, "C#", 6), (10, 3, 3, "A", 5),
+        (11, 0, 2, "B", 5), (11, 2, 1, "D", 6), (11, 3, 3, "F#", 6),
+        (12, 0, 1, "E", 6), (12, 1, 1, "D", 6), (12, 2, 1, "B", 5), (12, 3, 3, "G", 5),
+        (13, 0, 2, "A", 5), (13, 2, 1, "C#", 6), (13, 3, 3, "E", 6),
+        (14, 0, 1, "F#", 6), (14, 1, 1, "E", 6), (14, 2, 1, "D", 6), (14, 3, 3, "A", 5),
+        (15, 0, 3, "C#", 6), (15, 3, 2, "B", 5), (15, 5, 1, "A", 5),
     ],
     [  # B: lyrical clarinet
         (0, 0, 3, "F#", 5), (0, 3, 2, "E", 5), (0, 5, 1, "D", 5),
@@ -227,6 +292,15 @@ MELODY = [
         (5, 0, 3, "B", 5), (5, 3, 3, "G", 5),
         (6, 0, 2, "E", 5), (6, 2, 1, "G", 5), (6, 3, 2, "B", 5), (6, 5, 1, "A", 5),
         (7, 0, 3, "E", 5), (7, 3, 3, "C#", 5),
+        # B section
+        (8, 0, 3, "D", 5), (8, 3, 2, "B", 4), (8, 5, 1, "D", 5),
+        (9, 0, 3, "E", 5), (9, 3, 3, "C#", 5),
+        (10, 0, 2, "F#", 5), (10, 2, 1, "E", 5), (10, 3, 3, "C#", 5),
+        (11, 0, 3, "D", 5), (11, 3, 3, "F#", 5),
+        (12, 0, 2, "G", 5), (12, 2, 1, "F#", 5), (12, 3, 3, "E", 5),
+        (13, 0, 3, "E", 5), (13, 3, 2, "C#", 5), (13, 5, 1, "E", 5),
+        (14, 0, 3, "F#", 5), (14, 3, 3, "A", 5),
+        (15, 0, 3, "E", 5), (15, 3, 3, "C#", 5),
     ],
     [  # C: rhythmic flute, flowing eighths
         (0, 0, 1, "D", 6), (0, 1, 1, "A", 5), (0, 2, 1, "F#", 5), (0, 3, 1, "A", 5), (0, 4, 1, "D", 6), (0, 5, 1, "E", 6),
@@ -237,11 +311,72 @@ MELODY = [
         (5, 0, 2, "D", 6), (5, 2, 1, "B", 5), (5, 3, 2, "G", 5), (5, 5, 1, "B", 5),
         (6, 0, 2, "E", 6), (6, 2, 1, "D", 6), (6, 3, 2, "B", 5), (6, 5, 1, "G", 5),
         (7, 0, 3, "C#", 6), (7, 3, 2, "A", 5), (7, 5, 1, "E", 6),
+        # B section
+        (8, 0, 1, "D", 6), (8, 1, 1, "B", 5), (8, 2, 1, "G", 5), (8, 3, 1, "B", 5), (8, 4, 1, "D", 6), (8, 5, 1, "E", 6),
+        (9, 0, 2, "C#", 6), (9, 2, 1, "A", 5), (9, 3, 2, "E", 5), (9, 5, 1, "A", 5),
+        (10, 0, 1, "C#", 6), (10, 1, 1, "A", 5), (10, 2, 1, "F#", 5), (10, 3, 1, "A", 5), (10, 4, 1, "C#", 6), (10, 5, 1, "E", 6),
+        (11, 0, 2, "D", 6), (11, 2, 1, "B", 5), (11, 3, 2, "F#", 5), (11, 5, 1, "B", 5),
+        (12, 0, 1, "E", 6), (12, 1, 1, "B", 5), (12, 2, 1, "G", 5), (12, 3, 1, "B", 5), (12, 4, 1, "E", 6), (12, 5, 1, "D", 6),
+        (13, 0, 2, "E", 6), (13, 2, 1, "C#", 6), (13, 3, 2, "A", 5), (13, 5, 1, "C#", 6),
+        (14, 0, 1, "D", 6), (14, 1, 1, "A", 5), (14, 2, 1, "F#", 5), (14, 3, 1, "A", 5), (14, 4, 1, "D", 6), (14, 5, 1, "E", 6),
+        (15, 0, 3, "C#", 6), (15, 3, 2, "A", 5), (15, 5, 1, "E", 5),
     ],
 ]
 
+D_MAJOR = {PC[n] for n in ("D", "E", "F#", "G", "A", "B", "C#")}
+
+
+def scale_step(n, direction):
+    """The next D-major note above (direction 1) or below (-1) `n`."""
+    m = n + direction
+    while m % 12 not in D_MAJOR:
+        m += direction
+    return m
+
+
+def generated_melody(style):
+    """Two more melodies, built from the chords so they always fit:
+    'call'  ocarina: long call-and-answer notes on 1 and 4, rising then settling
+    'play'  recorder: playful rhythms, chord tones on the beats, scale steps between"""
+    out = []
+    rhythms = [[1, 1, 1, 3], [2, 1, 3], [1, 1, 1, 1, 1, 1], [3, 2, 1]]
+    prev = note("A", 5)
+    for bar in range(BARS):
+        phrase = bar % 8
+        contour = note("F#", 5) + int(round(6 * np.sin(np.pi * phrase / 7.0)))   # arch over each section
+        tones = chord_tones(bar, note("D", 5), note("E", 6))
+        root_hi = [n for n in tones if n % 12 == PC[CHORDS[bar][1]]]
+        if style == "call":
+            if phrase == 7:                                          # end each section on a long root
+                out.append((bar * BAR, 6, min(root_hi, key=lambda n: abs(n - prev)), 0))
+                continue
+            a = min(tones, key=lambda n: abs(n - contour) + 0.3 * abs(n - prev))
+            i = tones.index(a)
+            b = tones[max(0, min(len(tones) - 1, i + (1 if phrase < 4 else -1)))]
+            out += [(bar * BAR, 3, a, 0), (bar * BAR + 3, 2, b, 0), (bar * BAR + 5, 1, scale_step(b, 1 if phrase < 4 else -1), 0)]
+            prev = b
+        else:
+            if phrase == 7:
+                out += [(bar * BAR, 3, min(root_hi, key=lambda n: abs(n - prev)), 0),
+                        (bar * BAR + 3, 3, min(tones, key=lambda n: abs(n - prev - 4)), 0)]
+                continue
+            pos, cur = 0, min(tones, key=lambda n: abs(n - contour) + 0.3 * abs(n - prev))
+            for k, length in enumerate(rhythms[bar % 4]):
+                if pos in (0, 3):                                    # strong beats: chord tones
+                    cur = min(tones, key=lambda n: abs(n - cur))
+                out.append((bar * BAR + pos, length, cur, 0))
+                cur = scale_step(cur, 1 if (phrase < 4) == (k % 2 == 0) else -1)
+                pos += length
+            prev = out[-1][2]
+    return out
+
+
+MELODY_PITCHED = {3: generated_melody("call"), 4: generated_melody("play")}
+
 
 def lead(v):
+    if v in MELODY_PITCHED:
+        return [(s, length * 0.95, n, 74 if (s % BAR) in (0, 3) else 62) for (s, length, n, _) in MELODY_PITCHED[v]]
     return [(bar * BAR + s, length * 0.95, note(n, o), 74 if s in (0, 3) else 62)
             for (bar, s, length, n, o) in MELODY[v]]
 
@@ -256,6 +391,47 @@ LAYERS = {
     "marimba": [(marimba, 12, False, 85)],
     "lead":    [(lead, 73, False, 95)],                         # flute (variant 1: clarinet)
 }
+LEAD_PROGRAMS = [73, 71, 73, 79, 74]      # flute, clarinet, flute, ocarina, recorder
+
+
+def night_of(gen, vel=0.8, octave=0, length=None):
+    """The same notes, softer (and optionally an octave up / held longer)."""
+    def g(v):
+        return [(st, length or ln, n + octave, max(1, int(vl * vel))) for (st, ln, n, vl) in gen(v)]
+    return g
+
+
+def night_belt(v):
+    """Night 'percussion': a triangle twinkle instead of shakers."""
+    ev = []
+    for bar in range(BARS):
+        b0 = bar * BAR
+        if v % 2 == 0: ev.append((b0, 0.5, 81, 34))
+        else: ev += [(b0, 0.5, 80, 34), (b0 + 3, 0.5, 80, 26)]
+        if v >= 2: ev += [(b0 + k, 0.5, 70, 18) for k in (1, 2, 4, 5)]
+    return ev
+
+
+def night_drill(v):
+    ev = []
+    for bar in range(BARS):
+        b0 = bar * BAR
+        ev.append((b0, 0.5, 36, 40))
+        if v % 2 == 1: ev.append((b0 + 3, 0.5, 37, 26))
+    return ev
+
+
+# the night arrangement: same chords and lines, softer instruments
+NIGHT = {
+    "pulse":   [(night_of(pulse, 0.75, 12, 1.6), 46, False, 95)],                 # harp
+    "core":    [(night_of(core, 0.8), 52, False, 80), (night_of(core, 0.55), 88, False, 70)],  # choir + new-age pad
+    "belt":    [(night_belt, 0, True, 80)],
+    "drill":   [(night_drill, 0, True, 80)],
+    "low":     [(night_of(low, 0.75), 4, False, 85)],                            # electric piano
+    "marimba": [(night_of(marimba, 0.7), 8, False, 85)],                         # celesta
+    "lead":    [(night_of(lead, 0.85), 75, False, 95)],                          # pan flute
+}
+
 GAIN = {"pulse": 0.45, "core": 0.55, "belt": 0.45, "drill": 0.55, "low": 0.50, "marimba": 0.55, "lead": 0.70}
 BUILDING = {"core": "core", "belt": "conveyor", "drill": "burner_drill",
             "low": "stone_furnace", "marimba": "fabricator", "lead": "seed_library"}
@@ -312,7 +488,7 @@ def check_consonance():
     bad = []
     for name in ("pulse", "core", "low", "marimba"):
         gen = LAYERS[name][0][0]
-        for v in range(3):
+        for v in range(VARIANTS):
             for (s, l, n, _) in gen(v):
                 bar = int(s // BAR) % BARS
                 pcs = {PC[p] for p in CHORDS[bar][2]}
@@ -322,44 +498,58 @@ def check_consonance():
     return bad
 
 
+def render_loop(name, tracks):
+    """Render `tracks` to OUT/<name>.ogg as a seamless loop. Returns the seam ratio."""
+    base = os.path.join(TMP, name)
+    write_midi(base + ".mid", tracks)
+    render(base + ".mid", base + "_full.wav")
+    full = read_wav(base + "_full.wav")
+    loop = full[LOOP_SAMPLES:2 * LOOP_SAMPLES].copy()
+    if len(loop) < LOOP_SAMPLES:
+        loop = np.pad(loop, ((0, LOOP_SAMPLES - len(loop)), (0, 0)))
+    xf = 512
+    fade = np.linspace(0, 1, xf)[:, None]
+    loop[-xf:] = loop[-xf:] * (1 - fade) + full[LOOP_SAMPLES - xf:LOOP_SAMPLES] * fade
+    rms = float(np.sqrt(np.mean(loop ** 2))) or 1e-9
+    loop *= 0.12 / rms
+    peak = float(np.max(np.abs(loop)))
+    if peak > 0.95:
+        loop *= 0.95 / peak
+    step = float(np.max(np.abs(np.diff(loop, axis=0))))
+    seam = float(np.max(np.abs(loop[0] - loop[-1]))) / max(step, 1e-9)
+    write_wav(base + ".wav", loop)
+    subprocess.run(["oggenc", "-Q", "-q", "2", "-o", os.path.join(OUT, name + ".ogg"), base + ".wav"], check=True)
+    return seam
+
+
 def main():
     bad = check_consonance()
     if bad:
         raise SystemExit("non-chord tones in accompaniment: %r" % bad[:8])
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(TMP, exist_ok=True)
+    only = os.environ.get("FL_ONLY")            # e.g. FL_ONLY=lead to re-render one layer
     for layer, parts in LAYERS.items():
-        for v in range(3):
-            tracks = []
+        if only and layer != only:
+            continue
+        for v in range(VARIANTS):
+            day = []
             for (gen, program, drums, volume) in parts:
-                prog = 71 if (layer == "lead" and v == 1) else program
-                tracks.append((gen(v), prog, drums, volume))
-            base = os.path.join(TMP, "%s_%d" % (layer, v))
-            write_midi(base + ".mid", tracks)
-            render(base + ".mid", base + "_full.wav")
-            full = read_wav(base + "_full.wav")
-            loop = full[LOOP_SAMPLES:2 * LOOP_SAMPLES].copy()
-            if len(loop) < LOOP_SAMPLES:
-                loop = np.pad(loop, ((0, LOOP_SAMPLES - len(loop)), (0, 0)))
-            xf = 512
-            fade = np.linspace(0, 1, xf)[:, None]
-            loop[-xf:] = loop[-xf:] * (1 - fade) + full[LOOP_SAMPLES - xf:LOOP_SAMPLES] * fade
-            rms = float(np.sqrt(np.mean(loop ** 2))) or 1e-9
-            loop *= 0.12 / rms
-            peak = float(np.max(np.abs(loop)))
-            if peak > 0.95:
-                loop *= 0.95 / peak
-            step = float(np.max(np.abs(np.diff(loop, axis=0))))
-            seam = float(np.max(np.abs(loop[0] - loop[-1]))) / max(step, 1e-9)
-            write_wav(base + ".wav", loop)
-            subprocess.run(["oggenc", "-Q", "-q", "3", "-o", os.path.join(OUT, "%s_%d.ogg" % (layer, v)), base + ".wav"], check=True)
-            print("%-8s v%d  seam/step %.2f" % (layer, v, seam))
+                prog = LEAD_PROGRAMS[v] if layer == "lead" else program
+                day.append((gen(v), prog, drums, volume))
+            night = [(gen(v), program, drums, volume) for (gen, program, drums, volume) in NIGHT[layer]]
+            s1 = render_loop("%s_%d" % (layer, v), day)
+            s2 = render_loop("%s_n%d" % (layer, v), night)
+            print("%-8s v%d  seam/step day %.2f night %.2f" % (layer, v, s1, s2))
     with open(os.path.join(OUT, "music.lua"), "w") as f:
         f.write("-- GENERATED by tools/music/compose.py (docs/MUSIC.md)\n")
         f.write("-- Meter 6/8. 'beats' are EIGHTH notes here; grid = sound-effect snap (a 16th).\n")
+        f.write("-- Each layer: <id>_<v>.ogg by day, <id>_n<v>.ogg at night (crossfaded by darkness).\n")
         f.write("return {\n  meter = \"6/8\",\n")
         f.write("  bpm = %d, beats = %d, beatsPerBar = %d, grid = 0.5,\n" % (EIGHTH_BPM, EIGHTHS, BAR))
-        f.write("  loopSamples = %d, sampleRate = %d,\n  variants = 3,\n  layers = {\n" % (LOOP_SAMPLES, SR))
+        f.write("  loopSamples = %d, sampleRate = %d,\n  variants = %d, night = true,\n" % (LOOP_SAMPLES, SR, VARIANTS))
+        f.write("  chordRoots = { %s },\n" % ", ".join(str(x) for x in chord_root_offsets()))
+        f.write("  layers = {\n")
         for layer in LAYERS:
             b = BUILDING.get(layer)
             f.write('    { id = "%s", gain = %.2f, building = %s },\n' % (layer, GAIN[layer], ('"%s"' % b) if b else "nil"))

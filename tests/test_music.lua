@@ -6,7 +6,8 @@ local meta = require("assets.music.music")
 local T = {}
 
 T["6/8 loop: a whole number of samples, and beats line up"] = function(t)
-  t.eq(meta.meter, "6/8"); t.eq(meta.beatsPerBar, 6); t.eq(meta.loopSamples, 235200)
+  t.eq(meta.meter, "6/8"); t.eq(meta.beatsPerBar, 6); t.eq(meta.loopSamples, 470400, "16 bars: A + B section")
+  t.eq(meta.variants, 5); t.eq(meta.night, true)
   t.near(meta.loopSamples / meta.sampleRate, meta.beats * 60 / meta.bpm, 1e-6)
   t.eq(meta.grid, 0.5, "effects snap to 16ths (half an eighth)")
 end
@@ -32,7 +33,8 @@ T["chord roots stay within a tritone of D"] = function(t)
   local Music = require("src.audio.music")
   for _, r in ipairs(Music.CHORD_ROOTS) do t.ok(math.abs(r) <= 6) end
   t.eq(Music.chordAt(0), 0); t.eq(Music.chordAt(5.9), 0); t.eq(Music.chordAt(6.5), -5)
-  t.eq(Music.chordAt(49), 0, "wraps after 8 bars of 6/8")
+  t.eq(Music.chordAt(49), 5, "bar 9: the B section starts on G")
+  t.eq(Music.chordAt(96 + 1), 0, "wraps after 16 bars of 6/8")
 end
 
 return T

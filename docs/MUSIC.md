@@ -14,7 +14,7 @@ Decisions D50–D54 in [DECISIONS.md](DECISIONS.md). Status: **built (Stage 6).*
 ## The factory is the ensemble (D52)
 
 - Every building type has an instrument. Each instrument **fades in and out with your distance from the nearest building of that type**: loud within ~3 tiles, silent beyond ~10 (to tune).
-- Each instrument's part is **chosen at random per building type** from a pre-composed set, once per run and seeded from the run's seed. Replaying a seed gives the same soundtrack; a new run gives a new combination.
+- Each instrument's part is **chosen at random per building type** from a pre-composed set of **5 variants**, once per run and seeded from the run's seed. Replaying a seed gives the same soundtrack; a new run gives a new combination.
 - Every part in every set is written over **one shared chord progression, key and tempo**, so any combination of parts works together.
 - Proposed: **idle machines fall silent**, so you can *hear* when something stops working. This can be dropped if it's annoying.
 
@@ -33,7 +33,9 @@ Decisions D50–D54 in [DECISIONS.md](DECISIONS.md). Status: **built (Stage 6).*
 
 ### Time of day and threats
 
-- **Night:** the same parts in a softer mix (piano lower and gentler, pads up, percussion down).
+- **Song form (playtest #1):** a 16-bar song (about 21 s): an **A section** (D A/C# Bm G D/F# G Em7 A) and a **B section** with new chords and melodies (G A F#m Bm Em A/C# D A7). Drum fills lead into each section.
+- **Night arrangement (playtest #1):** every part has a **night twin**: the same notes on softer instruments (cello → harp, pad + horn → choir and pad, piano → electric piano, marimba → celesta, flute → pan flute, shakers → a triangle twinkle). It plays in lock-step with the day part, and the game crossfades into it as it gets dark (equal-power, over a few seconds).
+- **Melodies (Seed Library):** five, each with an A and B section: the arpeggio flute, the lyrical clarinet, the rhythmic flute, an ocarina call-and-answer and a playful recorder (the last two are built from the chords by the composer script).
 - **Gold night waves:** a tension layer (low brass and staccato strings) that comes in while a wave is active, then fades out.
 - **Menus:** music ducks slightly.
 
@@ -54,8 +56,8 @@ Eighth notes are 222 ms, so a 16th is 111 ms.
 
 ## Technical plan
 
-1. **Composition (offline, Python, `tools/music/compose.py`):** parts written in eighth notes over one 6/8 progression in D major (D A/C# Bm G D/F# G Em7 A), every accompaniment note checked to be a chord tone, rendered to loops with a custom synth (pads, plucks, FM bells/marimba) and free SoundFont instruments (FluidR3 GM: piano, woodwinds, brass, strings, mallets) via FluidSynth. Mastered to small OGG loops.
-2. **Playback (in game):** every chosen layer is a loop of identical length (exactly 235,200 samples). All of them start in the same instant (`love.audio.play` with a list) and loop forever, so they stay sample-locked; the game only changes their volumes. Gain per layer = distance falloff × working state × time-of-day mix × menu ducking. The playing position gives a musical clock (beat and current chord) for the effects above.
+1. **Composition (offline, Python, `tools/music/compose.py`):** parts written in eighth notes over one 16-bar 6/8 song in D major (A + B sections), every accompaniment note checked to be a chord tone, rendered to loops with a custom synth (pads, plucks, FM bells/marimba) and free SoundFont instruments (FluidR3 GM: piano, woodwinds, brass, strings, mallets) via FluidSynth. Mastered to small OGG loops.
+2. **Playback (in game):** every chosen layer (and its night twin) is a loop of identical length (exactly 470,400 samples; 14 loops play at once). All of them start in the same instant (`love.audio.play` with a list) and loop forever, so they stay sample-locked; the game only changes their volumes. Gain per layer = distance falloff × working state × time-of-day mix × menu ducking. The playing position gives a musical clock (beat and current chord) for the effects above.
 3. **Sound effects** come from the same synth, tuned to the music's key: belt ticks, suction whooshes, spit pops, the build "bloom-in" chime.
 4. **Previews:** I render short audio clips and send them here, because I can't listen myself. You're the ear.
 

@@ -28,6 +28,8 @@ Level 1 contains most of the game's foundations, so it's the biggest step. I'll 
 
 ➡️ **Playtest build #1** (APK). Then we refine Level 1 together until it feels good and polished.
 
+**After playtest #1 (D61):** HUD research bar, iron-ore furnace kit and readable stone, Sprig's guidance, inventory, down-right build cursor, lamps, hidden locked items, a longer soundtrack with a night arrangement and 5 variants. Underground belts and splitters are saved for a later level (I3).
+
 ## Level 2, "Copper Creek" (to design)
 
 Copper, gears, **Sprout Seeds** (two ingredients) → the mixed-belt problem → **Long Suction** research and the per-machine **Reach** setting → longer chains → Victory. Kit automation becomes worthwhile.

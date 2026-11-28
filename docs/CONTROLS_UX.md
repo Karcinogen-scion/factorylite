@@ -51,7 +51,7 @@ In menus: D-pad navigates, A confirms, B goes back, L1/R1 switch tabs, and X/Y a
 
 **Build range (D29):** a **6-tile circle** around the drone by default, drawn as a faint ring while you hold a building. Settings → Build range offers a different radius or **Entire screen**.
 
-**Place:** the cursor is the tile under the drone (corner brackets). A ghost of the held building shows the result: **teal = OK**, **red = not allowed**, with a plain reason ("NO KIT", "BLIGHTED", "OUT OF RANGE"). Press A. **Each placement uses one kit from the Core (D32).**
+**Place:** the cursor is the tile **one down-right of the drone** (corner brackets), so the drone never hides what you place or which way it faces (D61). A ghost of the held building shows the result: **teal = OK**, **red = not allowed**, with a plain reason ("NO KIT", "BLIGHTED", "OUT OF RANGE"). Press A. **Each placement uses one kit from the Core (D32).**
 
 **Paint (hold A while flying):** every new tile you enter gets the held building. Belts and pipes face the direction you're leaving the tile, so turns produce correct corners automatically. Correct tiles are skipped. Painting over a belt with a different direction re-orients it. Painting stops when kits run out ("NO KIT" pops up).
 
