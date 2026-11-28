@@ -23,6 +23,8 @@ function M.new(world, level)
     kits = {},           -- building id -> count
     queue = {},          -- hand-craft queue: list of building ids
     craftT = 0,          -- progress of queue[1], seconds
+    version = 0,         -- bumped whenever the layout changes (belt order cache)
+    smog = 0,            -- total smog emitted (Stage 8 spreads it)
   }
   for k, n in pairs(level and level.startingKits or {}) do f.kits[k] = n end
   for k, n in pairs(level and level.startingItems or {}) do f.items[k] = n end
@@ -48,6 +50,9 @@ function M.add(f, type, x, y, rot)
   local def = BUILDINGS[type]
   local e = { id = f.nextId, type = type, x = x, y = y, rot = rot or 0, size = def.size }
   f.nextId = f.nextId + 1
+  f.version = f.version + 1
+  if type == "conveyor" then e.items = {} end
+  if type == "chest" then e.store = {} end
   f.entities[e.id] = e
   for ty = y, y + def.size - 1 do
     for tx = x, x + def.size - 1 do f.occ[World.index(f.world, tx, ty)] = e.id end
@@ -55,7 +60,13 @@ function M.add(f, type, x, y, rot)
   return e
 end
 
+--- Change a building's rotation (belts re-order when they turn).
+function M.setRot(f, e, rot)
+  if e.rot ~= rot then e.rot = rot; f.version = f.version + 1 end
+end
+
 function M.removeEntity(f, e)
+  f.version = f.version + 1
   for ty = e.y, e.y + e.size - 1 do
     for tx = e.x, e.x + e.size - 1 do f.occ[World.index(f.world, tx, ty)] = nil end
   end
@@ -81,6 +92,23 @@ function M.takeItem(f, item, n)
 end
 
 function M.kitCount(f, type) return f.kits[type] or 0 end
+
+--- Something arrives at the Core: kits ("kit:<building>") go to the kit store.
+function M.receive(f, id)
+  local kit = id:match("^kit:(.+)$")
+  if kit then f.kits[kit] = (f.kits[kit] or 0) + 1 else M.addItem(f, id, 1) end
+end
+
+--- Everything a building holds (belt items, chest contents, machine buffers),
+-- as a list of item ids. Used when deconstructing: it all goes to the Core.
+function M.contents(e)
+  local out = {}
+  for _, it in ipairs(e.items or {}) do out[#out + 1] = it.id end
+  for _, store in ipairs({ e.store, e.inbuf, e.outbuf }) do
+    for id, n in pairs(store or {}) do for _ = 1, n do out[#out + 1] = id end end
+  end
+  return out
+end
 
 --- Can the Core afford one kit of `type`? Returns ok, missingItemId.
 function M.canAfford(f, type)
@@ -140,20 +168,28 @@ end
 function M.serialize(f)
   local ents = {}
   for _, e in ipairs(M.list(f)) do
-    if e.type ~= "core" then ents[#ents + 1] = { e.type, e.x, e.y, e.rot } end
+    if e.type ~= "core" then
+      local st = { items = e.items, store = e.store, inbuf = e.inbuf, outbuf = e.outbuf,
+                   progress = e.progress, recipe = e.recipe, fuel = e.fuel }
+      ents[#ents + 1] = { e.type, e.x, e.y, e.rot, st }
+    end
   end
-  return { entities = ents, items = f.items, kits = f.kits, queue = f.queue, craftT = f.craftT }
+  return { entities = ents, items = f.items, kits = f.kits, queue = f.queue, craftT = f.craftT, smog = f.smog }
 end
 
 function M.restore(world, data)
   local f = M.new(world, nil)
   for _, r in ipairs(data.entities or {}) do
-    if BUILDINGS[r[1]] then M.add(f, r[1], r[2], r[3], r[4]) end
+    if BUILDINGS[r[1]] then
+      local e = M.add(f, r[1], r[2], r[3], r[4])
+      for k, v in pairs(r[5] or {}) do e[k] = v end
+    end
   end
   for k, v in pairs(data.items or {}) do f.items[k] = v end
   for k, v in pairs(data.kits or {}) do f.kits[k] = v end
   for i, v in ipairs(data.queue or {}) do f.queue[i] = v end
   f.craftT = data.craftT or 0
+  f.smog = data.smog or 0
   return f
 end
 

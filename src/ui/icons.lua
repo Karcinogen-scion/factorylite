@@ -16,13 +16,27 @@ function M.load()
   end
 end
 
---- Draw item `id`'s icon at (x, y).
-function M.item(id, x, y)
+--- Draw item `id`'s 8x8 icon at (x, y). Kits ("kit:<building>") show a tiny
+-- version of the building on a crate. `scale` shrinks it (flying items).
+function M.item(id, x, y, scale)
   M.load()
+  scale = scale or 1
+  local kit = id:match("^kit:(.+)$")
+  if kit then
+    local BuildR = require("src.render.buildings")
+    local img, q = BuildR.quad(kit == "conveyor" and "conveyor_1_straight_0" or (kit .. "_0"))
+    local _, _, qw = q:getViewport()
+    local s = 8 / qw * scale
+    love.graphics.setColor(0.6, 0.4, 0.25, 1)
+    love.graphics.rectangle("fill", x - 1, y - 1, 10 * scale, 10 * scale)
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.draw(img, q, x, y, 0, s, s)
+    return
+  end
   local q = quads[id]
   if q then
     love.graphics.setColor(1, 1, 1, 1)
-    love.graphics.draw(image, q, x, y)
+    love.graphics.draw(image, q, x, y, 0, scale, scale)
   end
 end
 

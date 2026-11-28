@@ -123,7 +123,7 @@ function M.update(b, f, input, dt, tx, ty, flying)
           ev.rotated = true
         elseif not type then
           local e = Factory.at(f, tx, ty)
-          if e and BUILDINGS[e.type].rotates then e.rot = (e.rot + 1) % 4; ev.rotated = true end
+          if e and BUILDINGS[e.type].rotates then Factory.setRot(f, e, (e.rot + 1) % 4); ev.rotated = true end
         end
       end
       b.yT = nil

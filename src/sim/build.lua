@@ -53,6 +53,7 @@ end
 --- Remove a building and return its kit to the Core (D43). The Core can't be removed.
 function M.deconstruct(f, e)
   if not e or e.type == "core" then return false end
+  for _, id in ipairs(Factory.contents(e)) do Factory.receive(f, id) end   -- nothing is lost
   Factory.removeEntity(f, e)
   f.kits[e.type] = (f.kits[e.type] or 0) + 1
   return true
@@ -95,7 +96,7 @@ local function paintTile(f, stroke, tx, ty, rot, opts, result)
   local e = Factory.at(f, tx, ty)
   if type == "conveyor" then
     if e and e.type == "conveyor" then
-      e.rot = rot                                    -- painting over a belt re-orients it
+      Factory.setRot(f, e, rot)                      -- painting over a belt re-orients it
       return true
     elseif e then
       return true                                    -- obstacle: skip it, keep painting after
@@ -137,7 +138,7 @@ function M.strokeTo(f, stroke, tx, ty, opts)
     local dir = dirBetween(cx, cy, nx, ny)
     if stroke.type == "conveyor" then
       local prev = Factory.at(f, cx, cy)
-      if prev and prev.type == "conveyor" then prev.rot = dir end   -- leaving: point the way we went
+      if prev and prev.type == "conveyor" then Factory.setRot(f, prev, dir) end   -- point the way we went
     end
     local keep = paintTile(f, stroke, nx, ny, dir, opts, result)
     cx, cy = nx, ny

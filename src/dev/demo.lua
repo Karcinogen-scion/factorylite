@@ -67,10 +67,11 @@ function M.build(f)
   end
   -- point the last belt into the Core
   local last = Factory.at(f, x, y)
-  if last and last.type == "conveyor" then last.rot = (dir > 0) and 1 or 3 end
-  -- a fabricator and seed library beside the Core
-  Build.place(f, "fabricator", core.x + 4, core.y - 1, 2)
-  Build.place(f, "seed_library", core.x + 4, core.y + 2, 0)
+  if last and last.type == "conveyor" then Factory.setRot(f, last, (dir > 0) and 1 or 3) end
+  -- a fabricator with its back on the plate belt (vacuum intake), spitting Pip
+  -- Seeds straight into a Seed Library in front of it
+  Build.place(f, "fabricator", core.x + 4, cy - 2, 0)
+  Build.place(f, "seed_library", core.x + 4, cy - 4, 0)
 end
 
 return M

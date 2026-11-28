@@ -1,0 +1,157 @@
+local World = require("src.sim.world")
+local Factory = require("src.sim.factory")
+local Build = require("src.sim.build")
+local Belts = require("src.sim.belts")
+local Machines = require("src.sim.machines")
+local Sim = require("src.sim.sim")
+local Storage = require("src.platform.storage")
+
+-- 30x20 grass world, Core at (20,8); iron ore at (2..5, 2..5); coal at (2..3, 12..13)
+local function setup(items)
+  local w = World.new(30, 20)
+  w.core = { x = 20, y = 8 }
+  for y = 2, 5 do for x = 2, 5 do World.setOre(w, x, y, World.IRON) end end
+  for y = 12, 13 do for x = 2, 3 do World.setOre(w, x, y, World.COAL) end end
+  local kits = { conveyor = 99, burner_drill = 5, stone_furnace = 5, fabricator = 3, seed_library = 1, chest = 2, junction = 2 }
+  local f = Factory.new(w, { startingKits = kits, startingItems = items or { coal = 50 } })
+  return f, w
+end
+
+local function belt(f, x0, y0, x1, y1)
+  local s = Build.newStroke("conveyor", x1 >= x0 and 1 or 3)
+  local x, y = x0, y0
+  Build.strokeTo(f, s, x, y)
+  while x ~= x1 do x = x + (x1 > x and 1 or -1); Build.strokeTo(f, s, x, y) end
+  while y ~= y1 do y = y + (y1 > y and 1 or -1); Build.strokeTo(f, s, x, y) end
+end
+
+local function run(f, seconds) for _ = 1, seconds * 60 do Sim.advance(f, 1 / 60) end end
+
+local T = {}
+
+T["a belt carries items into the Core at belt speed"] = function(t)
+  local f = setup()
+  belt(f, 10, 9, 19, 9)                                    -- 10 tiles ending at the Core's west side
+  Belts.accept(f, Factory.at(f, 10, 9), "iron_plate", 3, 0)
+  run(f, 10 / Belts.SPEED - 0.3)
+  t.eq(Factory.count(f, "iron_plate"), 0, "not there yet")
+  run(f, 0.6)
+  t.eq(Factory.count(f, "iron_plate"), 1, "arrived after ~length / speed")
+end
+
+T["belt throughput is about 3 items per second"] = function(t)
+  local f = setup()
+  belt(f, 14, 9, 19, 9)
+  local src = Factory.at(f, 14, 9)
+  for _ = 1, 20 * 60 do
+    Belts.accept(f, src, "stone", 3, 0)                      -- try to feed every tick
+    Sim.advance(f, 1 / 60)
+  end
+  local n = Factory.count(f, "stone")
+  -- 6 tiles take 4 s to cross, then ~3 items/s for the remaining ~16 s
+  t.ok(n >= 45 and n <= 52, "~3 items/s once flowing, got " .. n)
+end
+
+T["drill -> belt -> Core, burning Core coal"] = function(t)
+  local f = setup({ coal = 5 })
+  local drill = Build.place(f, "burner_drill", 2, 2, 1)     -- spout east
+  belt(f, 4, 2, 21, 7)                                     -- 23 tiles: east, then down into the Core
+  run(f, 45)
+  -- the belt takes ~15 s to cross, then 1 ore every 2 s arrives
+  local ore = Factory.count(f, "iron_ore")
+  t.ok(ore >= 13 and ore <= 17, "about 1 ore / 2 s after travel, got " .. ore)
+  t.eq(drill.status, "working")
+  t.eq(Factory.count(f, "coal"), 0, "5 coal = 50 s of work, 45 s used")
+end
+
+T["no coal: burners stop with status nofuel"] = function(t)
+  local f = setup({})
+  local drill = Build.place(f, "burner_drill", 2, 2, 1)
+  run(f, 3)
+  t.eq(drill.status, "nofuel")
+end
+
+T["drill spits straight into a furnace in front (D46)"] = function(t)
+  local f = setup()
+  Build.place(f, "burner_drill", 2, 2, 1)                  -- spout east at x = 4
+  local furnace = Build.place(f, "stone_furnace", 4, 2, 1) -- right in front, spout east
+  belt(f, 6, 2, 21, 7)
+  run(f, 30)
+  -- 21 belt tiles (~14 s) + first ore and plate (~4 s), then a plate every 2 s
+  local plates = Factory.count(f, "iron_plate")
+  t.ok(plates >= 5 and plates <= 8, "plates reached the Core: " .. plates)
+  t.eq(Factory.count(f, "iron_ore"), 0, "ore went to the furnace, not the Core")
+  t.ok(furnace.status == "working" or furnace.status == "starved")
+end
+
+T["furnaces vacuum ore from a belt behind them and share it along the row"] = function(t)
+  local f = setup()
+  -- ore belt running east along y = 10; two furnaces below it (backs face north = the belt)
+  belt(f, 6, 10, 19, 10)
+  local a = Build.place(f, "stone_furnace", 8, 11, 2)
+  local b = Build.place(f, "stone_furnace", 10, 11, 2)
+  belt(f, 8, 13, 19, 13)                                    -- output belt under them, into the Core? no: ends at x=19
+  local src = Factory.at(f, 6, 10)
+  local fed = 0
+  for _ = 1, 30 * 60 do
+    if Belts.accept(f, src, "iron_ore", 3, 0) then fed = fed + 1 end
+    Sim.advance(f, 1 / 60)
+  end
+  t.ok((a.inbuf.iron_ore or 0) + a.progress > 0 or a.status == "working", "first furnace working")
+  t.ok(b.status == "working" or (b.outbuf.iron_plate or 0) > 0, "second furnace also fed")
+  t.ok(Factory.count(f, "iron_ore") > 0, "extra ore flows on past the row into the Core")
+end
+
+T["blocked when the spout has nowhere to go"] = function(t)
+  local f = setup()
+  local drill = Build.place(f, "burner_drill", 2, 2, 1)
+  run(f, 15)
+  t.eq(drill.status, "blocked")
+end
+
+T["fabricator: Pip Seeds from plates, and kits that become Core kits"] = function(t)
+  local f = setup()
+  belt(f, 6, 10, 15, 10)
+  local fab = Build.place(f, "fabricator", 8, 11, 2)       -- back to the belt, spout south
+  belt(f, 8, 13, 21, 11)                                   -- east along y=13, then up into the Core
+  local before = Factory.kitCount(f, "conveyor")
+  fab.recipe = "kit_conveyor"
+  local src = Factory.at(f, 6, 10)
+  for _ = 1, 20 * 60 do Belts.accept(f, src, "iron_plate", 3, 0); Sim.advance(f, 1 / 60) end
+  t.ok(Factory.kitCount(f, "conveyor") > before, "kits arrived at the Core")
+end
+
+T["deconstructing returns contents to the Core"] = function(t)
+  local f = setup()
+  belt(f, 10, 9, 12, 9)
+  local e = Factory.at(f, 11, 9)
+  Belts.accept(f, e, "iron_plate", 3, 0)
+  Build.deconstruct(f, e)
+  t.eq(Factory.count(f, "iron_plate"), 1)
+end
+
+T["belt items and machine buffers survive save/load"] = function(t)
+  local f, w = setup()
+  belt(f, 10, 9, 12, 9)
+  Belts.accept(f, Factory.at(f, 10, 9), "stone", 3, 0)
+  local fur = Build.place(f, "stone_furnace", 2, 8, 1)
+  Machines.init(fur); fur.inbuf.iron_ore = 2; fur.fuel = 4.5
+  local data = Storage.deserialize(Storage.serialize(Factory.serialize(f)))
+  local g = Factory.restore(w, data)
+  t.eq(#Factory.at(g, 10, 9).items, 1)
+  t.eq(Factory.at(g, 2, 8).inbuf.iron_ore, 2)
+  t.eq(Factory.at(g, 2, 8).fuel, 4.5)
+end
+
+T["junction lets a belt cross another"] = function(t)
+  local f = setup()
+  belt(f, 10, 9, 13, 9)                       -- eastward, ends pointing at x=14
+  Build.place(f, "junction", 14, 9, 0)
+  belt(f, 15, 9, 19, 9)                       -- continues east into the Core
+  belt(f, 14, 5, 14, 8)                       -- a north-south belt that would cross at (14,9)
+  Belts.accept(f, Factory.at(f, 10, 9), "stone", 3, 0)
+  run(f, 8)
+  t.eq(Factory.count(f, "stone"), 1, "the item crossed the junction")
+end
+
+return T

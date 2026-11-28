@@ -1,0 +1,25 @@
+--- Fixed-timestep factory simulation (TECH.md §5): machines, then belts, then
+-- the Core's hand-craft queue. Deterministic: same inputs, same results.
+
+local Factory = require("src.sim.factory")
+local Machines = require("src.sim.machines")
+local Belts = require("src.sim.belts")
+
+local M = {}
+
+M.DT = 1 / 60
+
+--- Advance by real time `dt` in fixed steps. Returns events and finished kits.
+function M.advance(f, dt)
+  f.simAcc = (f.simAcc or 0) + math.min(dt, 0.25)
+  local events, kits = {}, {}
+  while f.simAcc >= M.DT do
+    f.simAcc = f.simAcc - M.DT
+    Machines.update(f, M.DT, events)
+    Belts.update(f, M.DT)
+    for _, k in ipairs(Factory.update(f, M.DT)) do kits[#kits + 1] = k end
+  end
+  return events, kits
+end
+
+return M

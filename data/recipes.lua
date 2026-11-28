@@ -1,0 +1,34 @@
+--- Machine recipes (GDD §8). Times in seconds. Kits can also be crafted in a
+-- Fabricator (D44); those recipes are generated from data/buildings.lua.
+local BUILDINGS = require("data.buildings")
+
+local R = {
+  burner_drill = {
+    -- drills don't take inputs: they mine the ore under them
+    mine = { time = 2.0 },
+  },
+  stone_furnace = {
+    { id = "iron_plate", inputs = { iron_ore = 1 }, output = "iron_plate", time = 2.0 },
+  },
+  fabricator = {
+    { id = "pip_seed", inputs = { iron_plate = 2 }, output = "pip_seed", time = 4.0 },
+  },
+  seed_library = {},   -- consumes Science Seeds (Stage 7)
+}
+
+-- Fabricator kit recipes: same ingredients as hand-crafting, 2 s each.
+local kitOrder = { "conveyor", "junction", "chest", "burner_drill", "stone_furnace", "fabricator", "seed_library" }
+for _, b in ipairs(kitOrder) do
+  local def = BUILDINGS[b]
+  if def and def.kit then
+    R.fabricator[#R.fabricator + 1] = { id = "kit_" .. b, inputs = def.kit, output = "kit:" .. b, time = 2.0 }
+  end
+end
+
+-- Fuel (D42): burners draw coal from the Core; one coal lasts this long while working.
+R.FUEL_PER_COAL = 10.0
+
+-- Drill output: which item each ore code yields
+R.ORE_ITEM = { [1] = "iron_ore", [2] = "coal", [3] = "stone", [4] = "copper_ore" }
+
+return R

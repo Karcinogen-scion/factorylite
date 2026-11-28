@@ -2,6 +2,7 @@
 
 local Factory = require("src.sim.factory")
 local Build = require("src.sim.build")
+local Icons = require("src.ui.icons")
 local P = require("src.gfx.palette")
 local C = P.C
 
@@ -93,7 +94,7 @@ function M.props(f, t, left, top, right, bottom, out)
     if e.type ~= "conveyor" and e.type ~= "junction" then
       local px, py, s = e.x * 16, e.y * 16, e.size * 16
       if px + s > left and px < right and py + s > top and py < bottom then
-        local name = M.spriteName(f, e, t)
+        local name = M.spriteName(f, e, t, e.status == "working")
         out[#out + 1] = {
           y = py + s,
           draw = function()
@@ -104,6 +105,64 @@ function M.props(f, t, left, top, right, bottom, out)
             if Factory.def(e.type).rotates then M.drawFacing(px, py, e.size, e.rot) end
           end,
         }
+      end
+    end
+  end
+end
+
+local DIRS = Factory.DIRS
+
+--- Pixel position of an item on a belt: from the edge it entered by, through
+-- the tile centre, to the exit edge (so items follow corners).
+function M.itemPos(e, it)
+  local cx, cy = e.x * 16 + 8, e.y * 16 + 8
+  local fd, od = DIRS[it.from + 1], DIRS[e.rot + 1]
+  local p = it.p
+  if p < 0.5 then
+    local k = p * 2
+    return cx + fd[1] * 8 * (1 - k), cy + fd[2] * 8 * (1 - k)
+  end
+  local k = (p - 0.5) * 2
+  return cx + od[1] * 8 * k, cy + od[2] * 8 * k
+end
+
+--- Items riding the belts.
+function M.drawItems(f, left, top, right, bottom)
+  for _, e in pairs(f.entities) do
+    if e.items and #e.items > 0 then
+      local px, py = e.x * 16, e.y * 16
+      if px + 16 > left and px < right and py + 16 > top and py < bottom then
+        for _, it in ipairs(e.items) do
+          local x, y = M.itemPos(e, it)
+          Icons.item(it.id, math.floor(x - 4), math.floor(y - 4))
+        end
+      end
+    end
+  end
+end
+
+--- Status badges on machines that aren't working (CONTROLS_UX §9).
+function M.drawBadges(f, t, left, top, right, bottom)
+  local blink = math.floor(t * 2) % 2 == 0
+  for _, e in pairs(f.entities) do
+    local st = e.status
+    if st and st ~= "working" and st ~= "idle" then
+      local px, py, s = e.x * 16, e.y * 16, e.size * 16
+      if px + s > left and px < right and py + s > top and py < bottom then
+        local bx, by = px + s - 10, py - 3
+        local bg = (st == "nofuel" or st == "blocked" or st == "noore") and C("red", 1) or C("cream", 2)
+        rect(bx, by, 11, 11, C("ink", 0))
+        rect(bx + 1, by + 1, 9, 9, blink and bg or C("ink", 1))
+        if st == "nofuel" then
+          Icons.item("coal", bx + 1, by + 1)
+        elseif st == "starved" then
+          local R = require("src.sim.machines")
+          local r = R.recipe(e)
+          local need = r and next(r.inputs) or (e.type == "seed_library" and "pip_seed")
+          if need then Icons.item(need, bx + 1, by + 1) end
+        else
+          rect(bx + 4, by + 2, 2, 4, P.white); rect(bx + 4, by + 7, 2, 2, P.white)   -- "!"
+        end
       end
     end
   end

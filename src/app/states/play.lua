@@ -21,6 +21,13 @@ local Builder = require("src.game.builder")
 local BuildR = require("src.render.buildings")
 local BuildMenu = require("src.ui.buildmenu")
 local Icons = require("src.ui.icons")
+local Sim = require("src.sim.sim")
+local Machines = require("src.sim.machines")
+local Particles = require("src.render.particles")
+local MachinePanel = require("src.ui.machinepanel")
+local R = require("data.recipes")
+
+local HANDMINE_TIME = 1.2   -- seconds per ore when hand-mining (hold A on ore)
 local U = require("src.ui.draw")
 local P = require("src.gfx.palette")
 local C = P.C
@@ -130,7 +137,10 @@ function S.startRun(app, run)
   end
   S.builder = Builder.new(run.hotbar or level.hotbar)
   if run.hotbarSel then S.builder.sel = run.hotbarSel end
-  S.buildMenu = nil
+  S.factory.minable = S.builder.opts.minable     -- drills ignore locked ores (copper)
+  S.buildMenu, S.panel, S.mining = nil, nil, nil
+  S.particles = Particles.new()
+  S.smogT = 0
   S.flown, S.lastX, S.lastY = 0, dx, dy
   S.saveTimer = AUTOSAVE_EVERY
   S.applySettings(app)
@@ -213,6 +223,100 @@ local function goalChecks()
   }
 end
 
+local DIRS = Factory.DIRS
+
+--- Pixel point at the middle of a machine's edge on `side` (0..3).
+local function edgePoint(e, side)
+  local s = e.size * 8
+  local cx, cy = e.x * 16 + s, e.y * 16 + s
+  local d = DIRS[side + 1]
+  return cx + d[1] * s, cy + d[2] * s
+end
+
+--- A with an empty hand: open a machine's panel, or start hand-mining ore.
+function S.interact(tx, ty)
+  local e = Factory.at(S.factory, tx, ty)
+  if e and Machines.isMachine(e) then
+    S.panel = MachinePanel.new(e, S.factory)
+    return
+  end
+  if not e then
+    local o = World.ore(S.world, tx, ty)
+    if o > 0 and S.factory.minable[o] then
+      S.mining = { tx = tx, ty = ty, t = 0, item = R.ORE_ITEM[o] }
+    elseif o > 0 then
+      Builder.say(S.builder, "LOCKED FOR NOW")
+    end
+  end
+end
+
+--- Hold A on ore with an empty hand to mine it into the Core (the soft-lock backstop).
+function S.updateMining(input, dt, tx, ty)
+  local m = S.mining
+  if not m then return end
+  if not input:down("confirm") or Builder.handType(S.builder) or m.tx ~= tx or m.ty ~= ty then
+    S.mining = nil
+    return
+  end
+  m.t = m.t + dt
+  local cx, cy = tx * 16 + 8, ty * 16 + 8
+  if math.random() < 0.5 then Particles.stream(S.particles, cx + math.random(-6, 6), cy + math.random(-6, 6), S.drone.x, S.drone.y) end
+  if m.t >= HANDMINE_TIME then
+    m.t = 0
+    Factory.addItem(S.factory, m.item, 1)
+    Particles.fly(S.particles, m.item, cx - 4, cy - 4, S.drone.x - 4, S.drone.y - 8, 0.3, 6)
+    Builder.say(S.builder, "+1 " .. require("data.items")[m.item].name)
+  end
+end
+
+--- Turn simulation events into particles (strong suction, D35).
+function S.handleEvents(events)
+  local ps = S.particles
+  for _, ev in ipairs(events) do
+    local e = ev.e
+    if ev.kind == "suck" then
+      local back = (e.rot + 2) % 4
+      local ix, iy = edgePoint(e, back)
+      Particles.fly(ps, ev.item, ev.x * 16 + 4, ev.y * 16 + 4, ix - 4, iy - 4, 0.22, 0)
+      local d = DIRS[back + 1]
+      Particles.glow(ps, ix, iy, d[1], d[2])
+      e.lastSuck = S.t
+    elseif ev.kind == "spit" then
+      local ox, oy = edgePoint(e, e.rot)
+      Particles.puff(ps, ox, oy, 6)
+      Particles.fly(ps, ev.item, ox - 4, oy - 4, ev.x * 16 + 4, ev.y * 16 + 4, 0.18, 3)
+    end
+  end
+end
+
+--- Continuous effects: suction streams into busy intakes, smog from burners.
+function S.emitAmbient(dt)
+  local ps = S.particles
+  S.smogT = S.smogT - dt
+  local puffSmog = S.smogT <= 0
+  if puffSmog then S.smogT = 0.45 end
+  local left, top = S.camera.x - 160, S.camera.y - 160
+  for _, e in pairs(S.factory.entities) do
+    local px, py = e.x * 16, e.y * 16
+    if px > left and px < left + 320 and py > top and py < top + 320 then
+      if e.lastSuck and S.t - e.lastSuck < 0.6 then
+        local back = (e.rot + 2) % 4
+        local ix, iy = edgePoint(e, back)
+        local d = DIRS[back + 1]
+        for _ = 1, 2 do                      -- strong: two streak pixels per frame
+          local side = (math.random() - 0.5) * 22
+          local sx = ix + d[1] * 14 + (d[2] ~= 0 and side or 0)
+          local sy = iy + d[2] * 14 + (d[1] ~= 0 and side or 0)
+          Particles.stream(ps, sx, sy, ix, iy)
+        end
+      end
+      if puffSmog and e.status == "working" and Factory.def(e.type).smog then
+        Particles.puff(ps, px + 6, py + 1, 1, "smog")    -- from the chimney corner
+      end
+    end
+  end
+end
+
 function S.update(app, dt)
   local input = app.ctx.input
   S.savedFlash = math.max(0, (S.savedFlash or 0) - dt)
@@ -234,6 +338,10 @@ function S.update(app, dt)
   if S.tuning.open then
     Tuning.update(S.tuning, input, dt)
     if not S.tuning.open then saveTuning(app) end
+    return
+  end
+  if S.panel then                                -- machine panel pauses the game (D33)
+    if MachinePanel.update(S.panel, input) == "close" then S.panel = nil end
     return
   end
   if S.buildMenu then                            -- build menu pauses the game (D33)
@@ -263,10 +371,15 @@ function S.update(app, dt)
   S.prop = S.prop + dt * rate
   -- building: the target is the tile under the drone, or the precision cursor
   local tx, ty = Drone.targetTile(d)
-  Builder.update(S.builder, S.factory, input, dt, tx, ty, ix ~= 0 or iy ~= 0)
-  for _, kit in ipairs(Factory.update(S.factory, dt)) do
-    Builder.say(S.builder, "KIT READY: " .. Factory.def(kit).name)
-  end
+  local ev = Builder.update(S.builder, S.factory, input, dt, tx, ty, ix ~= 0 or iy ~= 0)
+  if ev.interact then S.interact(tx, ty) end
+  S.updateMining(input, dt, tx, ty)
+  -- the factory runs in fixed steps
+  local events, kits = Sim.advance(S.factory, dt)
+  for _, kit in ipairs(kits) do Builder.say(S.builder, "KIT READY: " .. Factory.def(kit).name) end
+  S.handleEvents(events)
+  S.emitAmbient(dt)
+  Particles.update(S.particles, dt)
   Goals.update(S.goals, dt, goalChecks())
   S.saveTimer = S.saveTimer - dt
   if S.saveTimer <= 0 then S.saveTimer = AUTOSAVE_EVERY; S.save(app) end
@@ -469,8 +582,15 @@ function S.draw(app)
 
   view:beginWorld()
   S.terrain:draw(view.left - 1, view.top - 1, L.viewW + 2, L.viewH + 2)
-  BuildR.drawFlat(S.factory, S.t, view.left - 16, view.top - 16, view.left + L.viewW + 16, view.top + L.viewH + 16)
+  local vl, vt, vr, vb = view.left - 16, view.top - 16, view.left + L.viewW + 16, view.top + L.viewH + 16
+  BuildR.drawFlat(S.factory, S.t, vl, vt, vr, vb)
+  BuildR.drawItems(S.factory, vl, vt, vr, vb)
   drawProps(view, L)
+  Particles.draw(S.particles, function(id, x, y, sc)
+    if sc < 1 then x, y = x + 2, y + 2 end
+    Icons.item(id, math.floor(x), math.floor(y), sc)
+  end)
+  BuildR.drawBadges(S.factory, S.t, vl, vt, vr, vb)
   local tx, ty = Drone.targetTile(d)
   if not S.buildMenu and not S.pause then BuildR.drawGhost(S.factory, Builder.ghost(S.builder, S.factory, tx, ty), S.t) end
   if d.precision then drawRange(d, true) elseif Builder.handType(S.builder) then drawRange(d, false) end
@@ -487,6 +607,11 @@ function S.draw(app)
     { (w.core.x + 1.5) * T, (w.core.y + 1.5) * T, 46, warm[1], warm[2], warm[3] },
     { d.x, d.y + 4, 20, cool[1] * 0.8, cool[2] * 0.8, cool[3] * 0.8 },
   }
+  for _, e in pairs(S.factory.entities) do        -- working furnaces glow at night
+    if e.type == "stone_furnace" and e.status == "working" then
+      lights[#lights + 1] = { e.x * 16 + 16, e.y * 16 + 20, 26, warm[1], warm[2] * 0.8, warm[3] * 0.6 }
+    end
+  end
   for _, h in ipairs(w.hearts) do
     local m = C("blight", 4)
     lights[#lights + 1] = { (h.x + 0.5) * T, (h.y + 0.5) * T, 28, m[1] * 0.7, m[2] * 0.7, m[3] * 0.7 }
@@ -503,7 +628,7 @@ function S.draw(app)
   U.strip(0, 0, L.viewW, 12)
   drawCoreItems(fonts)
   drawClock(fonts, L)
-  local menuOpen = S.pause or S.tuning.open or S.buildMenu
+  local menuOpen = S.pause or S.tuning.open or S.buildMenu or S.panel
   if app.ctx.settings.goals and not menuOpen then S.drawGoals(fonts, L) end
   if not menuOpen then drawHotbar(fonts, L) end
   if S.tuning.open then
@@ -512,6 +637,8 @@ function S.draw(app)
     S.drawPause(fonts, L)
   elseif S.buildMenu then
     BuildMenu.draw(S.buildMenu, S.factory, fonts, L)
+  elseif S.panel then
+    MachinePanel.draw(S.panel, S.factory, fonts, L)
   end
   if S.savedFlash > 0 then
     U.text(fonts.text, "SAVED", L.viewW - 3 - fonts.text:getWidth("SAVED"), 15, C("leaf", 4), C("ink", 0))

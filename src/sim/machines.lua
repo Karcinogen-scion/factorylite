@@ -1,0 +1,234 @@
+--- Machines: vacuum intake from the back, crafting, fuel from the Core, spout
+-- output from the front (D42, D46). Pure Lua.
+--
+-- Each machine gets: inbuf/outbuf (item -> count), progress (s), fuel (s),
+-- status ("working", "starved", "blocked", "nofuel", "noore", "idle").
+-- `events` collects things the renderer/audio react to (suction, spits, crafts).
+
+local Factory = require("src.sim.factory")
+local Belts = require("src.sim.belts")
+local World = require("src.sim.world")
+local R = require("data.recipes")
+local BUILDINGS = require("data.buildings")
+
+local M = {}
+
+M.SUCK_INTERVAL = 0.20   -- s between pulls
+M.SPIT_INTERVAL = 0.30   -- s between spits
+M.OUT_CAP = 4            -- output buffer before the machine reports "blocked"
+M.IN_CRAFTS = 2          -- pull inputs for up to this many crafts ahead
+M.LIBRARY_CAP = 10       -- Seed Library holds this many seeds
+M.SMOG_PER_SEC = 1       -- smog while a dirty machine works (Stage 8 spreads it)
+
+local DIRS = Factory.DIRS
+M.MACHINES = { burner_drill = true, stone_furnace = true, fabricator = true, seed_library = true }
+
+function M.isMachine(e) return M.MACHINES[e.type] == true end
+
+local function init(e)
+  if e.inbuf then return end
+  e.inbuf, e.outbuf = {}, {}
+  e.progress, e.fuel = 0, 0
+  e.status = "idle"
+  e.suckT, e.spitT, e.rr = 0, 0, 0
+end
+M.init = init
+
+--- The recipe a machine is running (nil for drills / libraries).
+function M.recipe(e)
+  local list = R[e.type]
+  if not list or e.type == "burner_drill" then return nil end
+  if e.type == "fabricator" then
+    for _, r in ipairs(list) do if r.id == (e.recipe or "pip_seed") then return r end end
+    return list[1]
+  end
+  return list[1]
+end
+
+--- Tiles just behind (back edge) or in front (front edge) of a machine.
+function M.edgeTiles(e, side)
+  local s, out = e.size, {}
+  for i = 0, s - 1 do
+    if side == 0 then out[#out + 1] = { e.x + i, e.y - 1 }
+    elseif side == 1 then out[#out + 1] = { e.x + s, e.y + i }
+    elseif side == 2 then out[#out + 1] = { e.x + i, e.y + s }
+    else out[#out + 1] = { e.x - 1, e.y + i } end
+  end
+  return out
+end
+
+local function total(t) local n = 0 for _, c in pairs(t) do n = n + c end return n end
+
+--- Would machine `e` accept one `id` right now (as an input)?
+function M.wants(e, id)
+  init(e)
+  if e.type == "seed_library" then
+    return id == "pip_seed" and (e.inbuf[id] or 0) < M.LIBRARY_CAP
+  end
+  local r = M.recipe(e)
+  if not r or not r.inputs[id] then return false end
+  return (e.inbuf[id] or 0) < r.inputs[id] * M.IN_CRAFTS
+end
+
+-- Which ore a drill mines: the most common minable ore under it.
+local function drillOre(f, e)
+  local counts, best, bestN = {}, nil, 0
+  for ty = e.y, e.y + e.size - 1 do
+    for tx = e.x, e.x + e.size - 1 do
+      local o = World.ore(f.world, tx, ty)
+      if o > 0 and (not f.minable or f.minable[o]) then
+        counts[o] = (counts[o] or 0) + 1
+        if counts[o] > bestN then best, bestN = o, counts[o] end
+      end
+    end
+  end
+  return best and R.ORE_ITEM[best]
+end
+
+local function useFuel(f, e, dt)
+  if not BUILDINGS[e.type].smog then return true end      -- clean machines need no fuel
+  if e.fuel <= 0 then
+    if Factory.takeItem(f, "coal", 1) then e.fuel = e.fuel + R.FUEL_PER_COAL else return false end
+  end
+  e.fuel = e.fuel - dt
+  f.smog = f.smog + M.SMOG_PER_SEC * dt
+  return true
+end
+
+local function suck(f, e, events)
+  local back = (e.rot + 2) % 4
+  for _, t in ipairs(M.edgeTiles(e, back)) do
+    local src = Factory.at(f, t[1], t[2])
+    if src and src.type == "conveyor" then
+      local id = Belts.take(src, function(i) return M.wants(e, i) end)
+      if id then
+        e.inbuf[id] = (e.inbuf[id] or 0) + 1
+        events[#events + 1] = { kind = "suck", e = e, item = id, x = t[1], y = t[2] }
+        return true
+      end
+    elseif src and src.type == "chest" and src.store then
+      for id, n in pairs(src.store) do
+        if n > 0 and M.wants(e, id) then
+          src.store[id] = n - 1
+          e.inbuf[id] = (e.inbuf[id] or 0) + 1
+          events[#events + 1] = { kind = "suck", e = e, item = id, x = t[1], y = t[2] }
+          return true
+        end
+      end
+    end
+  end
+  return false
+end
+
+--- Try to put one `id` out of the front of `e`. Returns true on success.
+local function spitOne(f, e, id, events)
+  local front = e.rot
+  local tiles = M.edgeTiles(e, front)
+  local n = #tiles
+  for k = 0, n - 1 do
+    local i = (e.rr + k) % n + 1
+    local t = tiles[i]
+    local dst = Factory.at(f, t[1], t[2])
+    local ok = false
+    if dst then
+      if dst.type == "conveyor" then
+        local intoUs = (dst.rot + 2) % 4 == front    -- belt points back at the spout
+        if not intoUs then ok = Belts.accept(f, dst, id, (front + 2) % 4) end
+      elseif dst.type == "core" then
+        Factory.receive(f, id); ok = true
+      elseif dst.type == "chest" then
+        dst.store = dst.store or {}
+        if total(dst.store) < Belts.CHEST_CAP then dst.store[id] = (dst.store[id] or 0) + 1; ok = true end
+      elseif M.isMachine(dst) and dst.id ~= e.id and M.wants(dst, id) then
+        dst.inbuf[id] = (dst.inbuf[id] or 0) + 1; ok = true      -- straight into the next machine
+      end
+    end
+    if ok then
+      e.rr = i
+      events[#events + 1] = { kind = "spit", e = e, item = id, x = t[1], y = t[2] }
+      return true
+    end
+  end
+  return false
+end
+
+local function updateOne(f, e, dt, events)
+  init(e)
+  -- 1. vacuum intake from the back
+  if e.type ~= "burner_drill" then
+    e.suckT = e.suckT - dt
+    if e.suckT <= 0 then
+      e.suckT = 0
+      if suck(f, e, events) then e.suckT = M.SUCK_INTERVAL end
+    end
+  end
+
+  -- 2. work
+  if e.type == "seed_library" then
+    e.status = (e.inbuf.pip_seed or 0) > 0 and "idle" or "starved"   -- research: Stage 7
+  elseif total(e.outbuf) >= M.OUT_CAP then
+    e.status = "blocked"
+  else
+    local r = M.recipe(e)
+    local time, output, inputs
+    if e.type == "burner_drill" then
+      output, time = drillOre(f, e), R.burner_drill.mine.time
+      if not output then e.status = "noore" end
+    else
+      output, time, inputs = r.output, r.time, r.inputs
+    end
+    if output then
+      local ready = e.progress > 0
+      if not ready and inputs then
+        ready = true
+        for id, n in pairs(inputs) do if (e.inbuf[id] or 0) < n then ready = false end end
+      elseif not inputs then
+        ready = true
+      end
+      if not ready then
+        e.status = "starved"
+      elseif not useFuel(f, e, dt) then
+        e.status = "nofuel"
+      else
+        if e.progress == 0 and inputs then
+          for id, n in pairs(inputs) do e.inbuf[id] = e.inbuf[id] - n end
+        end
+        e.progress = e.progress + dt
+        e.status = "working"
+        if e.progress >= time then
+          e.progress = 0
+          e.outbuf[output] = (e.outbuf[output] or 0) + 1
+          events[#events + 1] = { kind = "craft", e = e, item = output }
+        end
+      end
+    end
+  end
+
+  -- 3. spout output from the front
+  e.spitT = e.spitT - dt
+  if e.spitT <= 0 then
+    e.spitT = 0
+    for id, n in pairs(e.outbuf) do
+      if n > 0 and spitOne(f, e, id, events) then
+        e.outbuf[id] = n - 1
+        e.spitT = M.SPIT_INTERVAL
+        break
+      end
+    end
+  end
+end
+
+--- Machines in a stable order, cached until the layout changes.
+local function machineList(f)
+  if f.machineList and f.machineListVersion == f.version then return f.machineList end
+  local list = {}
+  for _, e in ipairs(Factory.list(f)) do if M.MACHINES[e.type] then list[#list + 1] = e end end
+  f.machineList, f.machineListVersion = list, f.version
+  return list
+end
+
+function M.update(f, dt, events)
+  for _, e in ipairs(machineList(f)) do updateOne(f, e, dt, events) end
+end
+
+return M
