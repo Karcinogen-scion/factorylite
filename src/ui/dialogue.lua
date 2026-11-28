@@ -41,9 +41,12 @@ local function layout(d, font, width)
   d.width = width
   d.pages = {}
   for _, text in ipairs(d.texts) do
+    -- "[worried] text": Sprig's expression for this text (default: happy)
+    local face, rest = text:match("^%[(%a+)%]%s*(.*)$")
+    face, text = face or "happy", rest or text
     local lines = M.wrap(font, text, width)
     for i = 1, #lines, M.LINES do
-      local page = {}
+      local page = { face = face }
       for k = i, math.min(#lines, i + M.LINES - 1) do page[#page + 1] = lines[k] end
       d.pages[#d.pages + 1] = page
     end
@@ -116,7 +119,7 @@ function M.draw(d, fonts, L, portrait)
   U.rect(bx + 5, by + 34, 36, 10, C("leaf", 2))
   local page = d.pages[d.page]
   local full = pageLen(page)
-  portrait(bx + 5, by + 6, d.shown < full, d.t)
+  portrait(bx + 5, by + 6, d.shown < full, d.t, page.face)
   -- name tag
   local name = "SPRIG"
   U.rect(bx + 8, by - 6, f:getWidth(name) + 10, 11, C("ink", 0))

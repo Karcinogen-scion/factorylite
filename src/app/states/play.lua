@@ -122,8 +122,8 @@ end
 --- Sprig introduces herself and asks if you'd like guidance.
 function S.askGuidance()
   S.dialogue = Dialogue.new({
-    "HI! I'M SPRIG, YOUR SEED-DRONE. THE BLIGHT HAS MADE THIS LAND SICK, BUT TOGETHER WE CAN HELP IT GROW AGAIN.",
-    "WOULD YOU LIKE ME TO GUIDE YOU? I'LL SHARE TIPS AS WE GO.",
+    "[excited] HI! I'M SPRIG, YOUR SEED-DRONE. THE BLIGHT HAS MADE THIS LAND SICK, BUT TOGETHER WE CAN HELP IT GROW AGAIN.",
+    "[curious] WOULD YOU LIKE ME TO GUIDE YOU? I'LL SHARE TIPS AS WE GO.",
   }, {
     choices = { "YES PLEASE", "NO THANKS" },
     onChoice = function(i)
@@ -158,12 +158,23 @@ function S.eventTip(id, texts)
   S.dialogue = Dialogue.new(texts)
 end
 
---- Sprig's portrait: her sprite at 2x, propeller spinning while she talks.
-function S.drawPortrait(x, y, talking, t)
-  local frame = talking and (math.floor(t * 10) % 2 + 1) or 1
-  local bob = math.floor(math.sin(t * 2 * math.pi * 0.9) + 0.5)
+--- Sprig's portrait (round chibi, D63): one per expression; she bobs while talking.
+function S.drawPortrait(x, y, talking, t, face)
+  if not S.img.sprig then
+    S.img.sprig = love.graphics.newImage("assets/sprites/sprig.png")
+    S.sprigMeta = require("assets.sprites.sprig")
+  end
+  local m = S.sprigMeta
+  local i = m[face or "happy"] or 0
+  S.sprigQuads = S.sprigQuads or {}
+  local q = S.sprigQuads[i]
+  if not q then
+    q = love.graphics.newQuad(i * m.size, 0, m.size, m.size, S.img.sprig:getDimensions())
+    S.sprigQuads[i] = q
+  end
+  local bob = talking and (math.floor(t * 8) % 2) or 0
   love.graphics.setColor(1, 1, 1, 1)
-  love.graphics.draw(S.img.drone, S.droneFrames[frame], x + 0, y + 2 + bob, 0, 2, 2)
+  love.graphics.draw(S.img.sprig, q, x, y + 1 - bob)
 end
 
 --- Apply finished research: unlocked buildings and Sprig's Tune-up.
@@ -484,7 +495,7 @@ function S.threatEvent(ev)
     end
   elseif ev.kind == "spawn" then
     S.eventTip("smoglings", {
-      "UH-OH, SMOGLINGS! THE BLIGHT SENDS THEM AFTER OUR SMOKY MACHINES.",
+      "[worried] UH-OH, SMOGLINGS! THE BLIGHT SENDS THEM AFTER OUR SMOKY MACHINES.",
       "WHEN ONE GETS CLOSE I LOCK ON. PRESS R2 TO ZAP IT WITH MY LASER! HEDGES AND PEBBLE THROWERS HELP TOO.",
     })
   elseif ev.kind == "attack" then
