@@ -1,8 +1,10 @@
---- The player menu (X): tabs INVENTORY · CRAFTING · RESEARCH. Pauses the game (D33).
+--- The player menu (X): tabs ITEMS · CRAFT · HOTBAR · RESEARCH. Pauses the game (D33).
+-- (ITEMS is the inventory; the Hotbar tab arranges both bars, D67.)
 --   L1/R1 (or tap a tab): switch tabs · B / Start: close · X: close (except in
 --   Research, where X un-queues). Opens on the tab you used last.
 
 local Crafting = require("src.ui.crafting")
+local HotbarEdit = require("src.ui.hotbaredit")
 local Inventory = require("src.ui.inventory")
 local ResearchUI = require("src.ui.research")
 local Menu = require("src.ui.menu")
@@ -12,15 +14,16 @@ local C = P.C
 
 local M = {}
 
-M.TABS = { "INVENTORY", "CRAFTING", "RESEARCH" }
-M.INVENTORY, M.CRAFTING, M.RESEARCH = 1, 2, 3
+M.TABS = { "ITEMS", "CRAFT", "HOTBAR", "RESEARCH" }
+M.INVENTORY, M.CRAFTING, M.HOTBAR, M.RESEARCH = 1, 2, 3, 4
 M.TOP = 16                     -- height of the tab bar
 
 --- tab: which tab to open on; researchAt: a tech to select in Research.
-function M.new(level, unlocked, f, research, tab, researchAt)
+function M.new(level, unlocked, f, research, tab, researchAt, builder)
   local m = {
     tab = tab or M.CRAFTING, f = f, research = research,
     crafting = Crafting.new(level, unlocked),
+    hotbar = builder and HotbarEdit.new(level, unlocked, builder, f),
     researchUI = ResearchUI.new(research, f, researchAt),
   }
   m.researchUI.embedded = true
@@ -29,6 +32,10 @@ end
 
 --- Returns "close", {pick = id} (a building for your hand), or nil.
 function M.update(m, input, dt)
+  -- the Hotbar tab uses B to put back what you picked up
+  if m.tab == M.HOTBAR and m.hotbar and m.hotbar.held and input:pressed("cancel") then
+    return HotbarEdit.update(m.hotbar, input, dt) and nil
+  end
   if input:pressed("cancel") or input:pressed("pause") then Menu.play("ui_back"); return "close" end
   if input:pressed("menu") and m.tab ~= M.RESEARCH then Menu.play("ui_back"); return "close" end
   local dir = (input:pressed("next") and 1 or 0) - (input:pressed("prev") and 1 or 0)
@@ -46,6 +53,8 @@ function M.update(m, input, dt)
   end
   if m.tab == M.CRAFTING then
     return Crafting.update(m.crafting, m.f, input, dt)
+  elseif m.tab == M.HOTBAR and m.hotbar then
+    HotbarEdit.update(m.hotbar, input, dt)
   elseif m.tab == M.RESEARCH then
     ResearchUI.update(m.researchUI, input, dt)     -- its own close (B) is handled above
   end
@@ -90,6 +99,8 @@ function M.draw(m, fonts, L)
   U.window(x, y, w, h)
   if m.tab == M.INVENTORY then
     Inventory.draw(m.f, m.research, fonts, x, y, w, h)
+  elseif m.tab == M.HOTBAR and m.hotbar then
+    HotbarEdit.draw(m.hotbar, fonts, x, y, w, h)
   else
     Crafting.draw(m.crafting, m.f, fonts, x, y, w, h)
   end

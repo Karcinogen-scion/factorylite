@@ -48,7 +48,12 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: a new world every run (D66)
+## Newest: Hotbar tab and on-beat sounds (D67)
+
+- **X → Hotbar tab** (tabs are now Items · Craft · Hotbar · Research): pick a building from ALL BUILDINGS with A, move to a slot on the BUILD BAR and press A to drop it. A on a slot picks it up to move it; Y clears a slot; B puts back what you're holding. The tool bar can be rearranged the same way.
+- **Crafting-complete and hand-mining sounds land on the beat.** Hand-mining now pops one ore every 2 beats, in time with the music.
+
+## A new world every run (D66)
 
 - **Fixed:** every run had the same map on the Rotate, even with a typed seed. The map hash relied on number handling that differs on ARM. Now each seed should give its own world. **Please check:** start two runs and see whether they differ.
 - **More variety:** every map rolls a landscape (meadow, lakeland, forest, river or rocky). Ore comes as blobs or veins, sometimes with extra patches further out, and boulders gather in clusters.

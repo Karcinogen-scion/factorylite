@@ -96,7 +96,7 @@ function M.draw(f, research, fonts, x, y, w, h)
   yy = yy + 12
   local cur = Research.current(research)
   if not cur then
-    U.text(txt, "NOTHING QUEUED (R1: RESEARCH TAB)", x + 6, yy, C("ink", 2))
+    U.text(txt, "NOTHING QUEUED (L1: RESEARCH TAB)", x + 6, yy, C("ink", 2))
     return
   end
   local def = Research.def(cur)

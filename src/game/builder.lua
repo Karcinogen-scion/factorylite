@@ -13,11 +13,11 @@ local BUILDINGS = require("data.buildings")
 
 local M = {}
 
-M.TOOLS = { "till", "water", "plant_pip" }   -- the tool bar (D63; A harvests, D65)
+M.TOOLS = { "till", "water", "plant_pip" }   -- every tool, and the tool bar's default order (D63, D65)
 M.PIPETTE_HOLD = 0.4  -- hold Y this long to copy the building under the cursor
 M.MSG_TIME = 1.2
 
-function M.new(hotbar)
+function M.new(hotbar, toolbar)
   local b = {
     hotbar = {}, sel = 1, armed = false,
     rot = nil, manualRot = false,
@@ -29,7 +29,11 @@ function M.new(hotbar)
     -- opts.clearGround(f, tx, ty) -> bool (B on ground with no building, e.g. farmland)
     opts = { unlocked = {}, minable = { [1] = true, [2] = true, [3] = true }, tools = {} },
   }
-  for i = 1, 8 do b.hotbar[i] = hotbar and hotbar[i] or false end
+  b.toolbar = {}                                 -- 8 slots of tools; arranged in the Hotbar tab (D67)
+  for i = 1, 8 do
+    b.hotbar[i] = hotbar and hotbar[i] or false
+    b.toolbar[i] = (toolbar or M.TOOLS)[i] or false
+  end
   return b
 end
 
@@ -43,7 +47,7 @@ end
 
 --- The tool in hand (TOOLS bar), or nil.
 function M.handTool(b)
-  return b.bar == "tools" and b.toolArmed and M.TOOLS[b.toolSel] or nil
+  return b.bar == "tools" and b.toolArmed and b.toolbar[b.toolSel] or nil
 end
 
 --- Anything in hand at all?
@@ -63,7 +67,10 @@ end
 --- Tools unlocked so far, in bar order.
 function M.toolsAvailable(b)
   local out = {}
-  for i, t in ipairs(M.TOOLS) do if b.opts.tools[t] then out[#out + 1] = i end end
+  for i = 1, 8 do
+    local t = b.toolbar[i]
+    if t and b.opts.tools[t] then out[#out + 1] = i end
+  end
   return out
 end
 

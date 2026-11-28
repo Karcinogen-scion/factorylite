@@ -66,6 +66,23 @@ end
 function ctx.sfx(name, vol)
   snapped(name, vol or 1, ctx.settings.sfxVolume / 10)
 end
+
+--- A sound that lands on the music's beat (the dotted quarter of 6/8: 3 eighths,
+-- 667 ms), not just the 16th-note grid: craft-complete and hand-mining
+-- (playtest #2). Returns the beat it will play on (in eighths), or nil when no
+-- music is running (then it plays at once), so callers can line up with it.
+ctx.BEAT = 3
+function ctx.sfxOnBeat(name, vol, every)
+  local master = ctx.settings.sfxVolume / 10
+  local b = ctx.music and Music.beats(ctx.music)
+  if not b then SFX.play(name, vol or 1, 1, master); return nil end
+  local step = every or ctx.BEAT
+  local target = math.floor(b / step + 1) * step
+  SFX.queue(name, vol or 1, target - 1e-6, step, PITCHED[name], master)
+  return target
+end
+--- The music's position in eighths, or nil.
+function ctx.musicBeat() return ctx.music and Music.beats(ctx.music) or nil end
 ctx.sfxKey = ctx.sfx                  -- player actions: same grid as everything else
 
 --- A world sound at pixel (x, y): quieter with distance from the camera.

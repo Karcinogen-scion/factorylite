@@ -1,0 +1,77 @@
+local Builder = require("src.game.builder")
+local HotbarEdit = require("src.ui.hotbaredit")
+local Factory = require("src.sim.factory")
+local World = require("src.sim.world")
+
+-- a fake input: press `p` (a set of actions) for one update
+local function input(p)
+  p = p or {}
+  return {
+    pressed = function(_, a) return p[a] == true end,
+    down = function(_, a) return p[a] == true end,
+    released = function() return false end,
+  }
+end
+
+local LEVEL = { buildings = { "conveyor", "junction", "chest", "lamp", "burner_drill", "stone_furnace" } }
+
+local function setup()
+  local b = Builder.new({ "conveyor", "burner_drill", "stone_furnace", false, false, false, false, false })
+  local f = Factory.new(World.new(8, 8), { startingItems = {} })
+  return b, HotbarEdit.new(LEVEL, {}, b, f)
+end
+
+local T = {}
+
+T["hotbar tab: a building from the grid drops onto a build slot"] = function(t)
+  local b, m = setup()
+  t.eq(#m.list, 5, "the locked lamp is hidden")
+  m.row, m.col = 2, 3                     -- grid row (no tools yet): chest
+  HotbarEdit.update(m, input({ confirm = true }), 0.016)
+  t.eq(m.held.id, "chest"); t.eq(m.row, 1, "jumps up to the build bar")
+  m.col = 5
+  HotbarEdit.update(m, input({ confirm = true }), 0.016)
+  t.eq(b.hotbar[5], "chest"); t.eq(m.held, nil)
+end
+
+T["hotbar tab: no duplicates, slot-to-slot swaps, Y clears, B puts back"] = function(t)
+  local b, m = setup()
+  m.row, m.col = 2, 1                     -- grid: conveyor (already on slot 1)
+  HotbarEdit.update(m, input({ confirm = true }), 0.016)
+  m.col = 3                               -- drop on the furnace's slot
+  HotbarEdit.update(m, input({ confirm = true }), 0.016)
+  t.eq(b.hotbar[3], "conveyor"); t.eq(b.hotbar[1], "stone_furnace", "the two swapped")
+  -- slot to slot
+  m.row, m.col = 1, 2
+  HotbarEdit.update(m, input({ confirm = true }), 0.016)
+  m.col = 6
+  HotbarEdit.update(m, input({ confirm = true }), 0.016)
+  t.eq(b.hotbar[6], "burner_drill"); t.eq(b.hotbar[2], false)
+  -- Y clears; an armed slot that empties is disarmed
+  b.sel, b.armed = 6, true
+  HotbarEdit.update(m, input({ rotate = true }), 0.016)
+  t.eq(b.hotbar[6], false); t.eq(b.armed, false)
+  -- B puts back what you hold
+  m.col = 1
+  HotbarEdit.update(m, input({ confirm = true }), 0.016)
+  t.ok(m.held)
+  t.eq(HotbarEdit.update(m, input({ cancel = true }), 0.016), true)
+  t.eq(m.held, nil); t.eq(b.hotbar[1], "stone_furnace")
+end
+
+T["hotbar tab: tools only rearrange on the tool bar"] = function(t)
+  local b, m = setup()
+  for _, tool in ipairs(Builder.TOOLS) do b.opts.tools[tool] = true end
+  m.row, m.col = 2, 1                     -- tool bar: till
+  HotbarEdit.update(m, input({ confirm = true }), 0.016)
+  m.row = 1                               -- a building slot refuses it
+  HotbarEdit.update(m, input({ confirm = true }), 0.016)
+  t.ok(m.held, "still held"); t.eq(m.msg, "TOOLS GO ON THE TOOL BAR")
+  m.row, m.col = 2, 3
+  HotbarEdit.update(m, input({ confirm = true }), 0.016)
+  t.eq(b.toolbar[3], "till"); t.eq(b.toolbar[1], "plant_pip")
+  b.bar, b.toolSel, b.toolArmed = "tools", 3, true
+  t.eq(Builder.handTool(b), "till", "the hand follows the slot")
+end
+
+return T

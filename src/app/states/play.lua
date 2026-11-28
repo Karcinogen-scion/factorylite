@@ -45,6 +45,9 @@ local Bugs = require("src.render.bugs")
 local Water = require("src.sim.water")
 
 local HANDMINE_TIME = 1.2   -- seconds per ore when hand-mining (hold A on ore)
+-- with music, an ore pops on the beat: after HANDMINE_READY s, on the next beat
+-- (about every 2 beats, 1.33 s, in 6/8 at 270 eighths a minute; playtest #2)
+local HANDMINE_READY = 0.9
 local REPAIR_RATE = 6       -- health per second while holding A on a damaged building
 local U = require("src.ui.draw")
 local P = require("src.gfx.palette")
@@ -225,7 +228,7 @@ function S.startRun(app, run)
     S.factory = Factory.new(S.world, level)
     if os.getenv("FL_DEMO") == "1" then require("src.dev.demo").build(S.factory) end
   end
-  S.builder = Builder.new(run.hotbar or level.hotbar)
+  S.builder = Builder.new(run.hotbar or level.hotbar, run.toolbar)
   -- dev: FL_HAND=stone_furnace puts a kit of it in your hand (screenshots)
   local devHand = os.getenv("FL_HAND")
   if devHand then
@@ -307,6 +310,7 @@ function S.save(app)
   for id in pairs(S.goals.done) do run.goalsDone[id] = true end
   run.factory = Factory.serialize(S.factory)
   run.hotbar = S.builder.hotbar
+  run.toolbar = S.builder.toolbar
   run.hotbarSel = S.builder.sel
   run.research = Research.serialize(S.research)
   run.threats = Threats.serialize(S.threats)
@@ -334,7 +338,8 @@ end
 -- last-used tab; `researchAt` selects a tech.
 function S.openMenu(tab, researchAt)
   S.save(S.app)                                  -- autosave whenever a menu opens
-  S.menu = PlayerMenu.new(S.level, S.builder.opts.unlocked, S.factory, S.research, tab or S.menuTab, researchAt)
+  S.menu = PlayerMenu.new(S.level, S.builder.opts.unlocked, S.factory, S.research, tab or S.menuTab, researchAt,
+                          S.builder)
 end
 function S.openResearch(at) S.openMenu(PlayerMenu.RESEARCH, at) end
 
@@ -500,12 +505,22 @@ function S.updateMining(input, dt, tx, ty)
   m.t = m.t + dt
   local cx, cy = tx * 16 + 8, ty * 16 + 8
   if math.random() < 0.5 then Particles.stream(S.particles, cx + math.random(-6, 6), cy + math.random(-6, 6), S.drone.x, S.drone.y) end
-  if m.t >= HANDMINE_TIME then
-    m.t = 0
+  local ctx = S.app.ctx
+  local pop = false
+  if m.at then                                    -- waiting for the beat the sound is queued on
+    local now = ctx.musicBeat()
+    pop = not now or now >= m.at - 0.05
+  elseif ctx.musicBeat() then
+    if m.t >= HANDMINE_READY then m.at = ctx.sfxOnBeat("mine", 0.8) end   -- the sound lands on the next beat...
+  elseif m.t >= HANDMINE_TIME then                -- (no music: the plain timer)
+    ctx.sfxOnBeat("mine", 0.8)
+    pop = true
+  end
+  if pop then                                     -- ...and so does the ore
+    m.t, m.at = 0, nil
     Factory.addItem(S.factory, m.item, 1)
     S.factory.handMined = S.factory.handMined or {}
     S.factory.handMined[m.item] = (S.factory.handMined[m.item] or 0) + 1
-    S.app.ctx.sfxBeat("mine", nil, nil, 0.8)
     Particles.fly(S.particles, m.item, cx - 4, cy - 4, S.drone.x - 4, S.drone.y - 8, 0.3, 6)
     Builder.say(S.builder, "+1 " .. require("data.items")[m.item].name)
   end
@@ -875,7 +890,7 @@ function S.update(app, dt)
   local events, kits = Sim.advance(S.factory, dt)
   for _, kit in ipairs(kits) do
     Builder.say(S.builder, "KIT READY: " .. Factory.def(kit).name)
-    app.ctx.sfxBeat("kit", nil, nil, 0.7)
+    app.ctx.sfxOnBeat("kit", 0.7)                  -- on the beat, not just the 16th grid
   end
   S.handleEvents(events)
   S.emitAmbient(dt)
@@ -956,18 +971,7 @@ end
 --- Bottom HUD: held building tag, hotbar with kit counts, craft queue, messages.
 local TOOL_LABEL = { till = "TILL", water = "WATER", plant_pip = "PIP SEED" }
 
-local function toolIcon(tool, x, y, alpha)
-  if not S.img.tools then
-    S.img.tools = love.graphics.newImage("assets/sprites/tools.png")
-    S.toolMeta = require("assets.sprites.tools")
-    S.toolQuads = {}
-  end
-  local i = S.toolMeta[tool]
-  if not i then return end
-  S.toolQuads[tool] = S.toolQuads[tool] or love.graphics.newQuad(i * 12, 0, 12, 12, S.img.tools:getDimensions())
-  love.graphics.setColor(1, 1, 1, alpha or 1)
-  love.graphics.draw(S.img.tools, S.toolQuads[tool], x, y)
-end
+local function toolIcon(tool, x, y, alpha) Icons.tool(tool, x, y, alpha) end
 
 --- A small labelled tag (BUILD / TOOLS tabs, the held tag).
 local function tag(txt, label, x, y, fill, ink)
@@ -995,7 +999,7 @@ local function drawHotbar(fonts, L)
     U.rect(x, y, sw, sw, on and C("sun", 2) or C("ink", 0))
     U.rect(x + 1, y + 1, sw - 2, sw - 2, on and C("cream", 3) or C("cream", 1))
     if tools then
-      local tool = Builder.TOOLS[i]
+      local tool = b.toolbar[i]
       if tool and b.opts.tools[tool] then
         toolIcon(tool, x + 3, y + 3)
         if tool == "plant_pip" then                  -- seeds left to plant

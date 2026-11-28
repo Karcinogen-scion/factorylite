@@ -40,4 +40,30 @@ function M.item(id, x, y, scale)
   end
 end
 
+local toolImg, toolMeta, toolQuads
+--- Draw a tool's 12x12 icon (assets/sprites/tools.png) at (x, y).
+function M.tool(tool, x, y, alpha)
+  if not toolImg then
+    toolImg = love.graphics.newImage("assets/sprites/tools.png")
+    toolMeta = require("assets.sprites.tools")
+    toolQuads = {}
+  end
+  local i = toolMeta[tool]
+  if not i then return end
+  toolQuads[tool] = toolQuads[tool] or love.graphics.newQuad(i * 12, 0, 12, 12, toolImg:getDimensions())
+  love.graphics.setColor(1, 1, 1, alpha or 1)
+  love.graphics.draw(toolImg, toolQuads[tool], x, y)
+end
+
+--- Draw a building's sprite fitted into a 16x16 box at (x, y) (2x2s at half size).
+function M.building(id, x, y, alpha)
+  local BuildR = require("src.render.buildings")
+  local img, q = BuildR.quad(id == "conveyor" and "conveyor_1_straight_0" or (id .. "_0"))
+  if not q then return end
+  local _, _, qw = q:getViewport()
+  local sc = qw > 16 and 0.5 or 1
+  love.graphics.setColor(1, 1, 1, alpha or 1)
+  love.graphics.draw(img, q, x, y, 0, sc, sc)
+end
+
 return M
