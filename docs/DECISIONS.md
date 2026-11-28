@@ -69,6 +69,7 @@ Where an entry has been revised, it shows the current answer and notes what chan
 | D51 | Music style | **Not chiptune.** Chill, light and *forward moving*, with an instrument that carries the tempo. References: Forager's music; *Shimmering Sunshine* by Kevin Day (a wind ensemble piece). | Details under discussion |
 | D52 | Adaptive music | **Every building is an instrument** that fades in and out with its distance from you. **What each building plays is chosen at random from a pre-generated set** of parts, all written to fit together. | Your design |
 | D53 | Feedback timing | You'll give feedback once **all of Level 1's stages are complete**, to judge everything in context. | Matches D27 |
+| D54 | Music specifics | Take from *Shimmering Sunshine*: **bright woodwinds/brass, driving rhythm, soaring melody**. **Soft piano pulse** carries the tempo. **Blend palette** (acoustic over soft synth). Random parts chosen **per building type** (one per run, seeded). | See [MUSIC.md](MUSIC.md) |
 | D9 | Tile size | 16×16 px | |
 | D10 | Screen size | Dynamic: view = screen ÷ integer scale | |
 | D11 | Art references | Golden Sun + Advance Wars | |

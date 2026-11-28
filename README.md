@@ -19,6 +19,7 @@ Inspired by **Factorio** (logistics depth, pollution) and **Mindustry** (smooth 
 | [docs/ART.md](docs/ART.md) | Palette, scaling, sprite rules, animation, lighting, concept art index |
 | [docs/TECH.md](docs/TECH.md) | Engine, budgets, architecture, suction/kit simulation, level generation, saves, CI |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Level-by-level plan: Level 1's build stages, then playtest → refine → next level |
+| [docs/MUSIC.md](docs/MUSIC.md) | Music direction, the factory-as-ensemble design, instrument mapping |
 | [docs/PLAYTEST.md](docs/PLAYTEST.md) | How to install the APK on the RG Rotate, controls, and what to look for |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Every decision made so far, proposals awaiting approval, open questions |
 
