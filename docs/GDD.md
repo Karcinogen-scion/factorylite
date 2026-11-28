@@ -225,7 +225,7 @@ Small-screen UX: off-screen threats get **red edge arrows** pointing at them, an
 
 ## 18. Accessibility & options
 
-- Full button remapping, plus a Nintendo/Xbox face-button preset (O6).
+- Full button remapping, plus a Nintendo (default, D20) / Xbox face-button preset.
 - Colour-blind safety: the Blight has its own *pattern* (cracks, dither) as well as its colour. Items differ by *shape*, not only hue.
 - Screen shake off, flashing reduced, text size (font scale ×1/×2 on 2x screens), HUD auto-hide.
 - Game-speed / difficulty sliders per save.

@@ -8,7 +8,7 @@ Designed for the **Anbernic RG Rotate**: 3.5" 720×720 touchscreen that swivels 
 2. **One-handed hotkeys for common actions, menus for rare ones.** Placing, painting, rotating and deleting never open a menu.
 3. **Hold = continuous, tap = single.** Hold A to paint belts, hold R2 to erase, hold L2 to aim.
 4. **Never more than 2 buttons at once** for anything you do often.
-5. Labels say "A" / "B" logically. A face-layout setting swaps Nintendo ↔ Xbox positions (open question O6).
+5. Labels say "A" / "B" logically. **Default is the Nintendo layout (A right, B bottom), matching the RG Rotate (D20).** A settings preset swaps to Xbox positions for other devices.
 
 ## 2. Button map (in the world, default)
 

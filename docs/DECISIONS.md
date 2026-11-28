@@ -30,6 +30,7 @@ Every design choice is recorded here with its status, so nothing gets assumed si
 | D16 | Pollution | **Dirty-to-clean arc**: early tech emits smog that feeds the Blight; research unlocks clean replacements | |
 | D17 | End goal | **Heal the world**: cleanse sectors and grow the **World Tree** | |
 | D19 | Brightness | **Classic style +25% brighter** is the official look (chosen over the classic and the high-key "bright" variant) | Your inspiration image is cute, bright and cartoony, but you don't want its exact style. `concept/style_compare.png` shows the three options. |
+| D20 | Face-button layout | **Nintendo layout (A on the right)** is the default, matching your RG Rotate. An Xbox preset stays available in settings for other devices. | Answer to O6 |
 | D18 | Name | **Pitch names.** Working title stays *FactoryLite* until you pick. | See `concept/name_ideas.png` |
 
 ---
@@ -61,5 +62,4 @@ Every design choice is recorded here with its status, so nothing gets assumed si
 | O3 | **Art production**: is programmatic/hand-authored pixel art by me (like the concept sheets) the plan, or will a pixel artist or an AI art tool contribute later? (A SpriteCook plugin is installed in this environment, but its connection was blocked by the network policy this session.) | M1 (sets the asset pipeline) |
 | O4 | **Story amount**: just a few Golden Sun-style dialogue boxes from the Seed Vault's AI, or a fuller narrative with characters per biome? | M5 |
 | O5 | **Blueprints** (copy/paste factory sections): must-have early, or late polish? | M4 |
-| O6 | Your **RG Rotate's button layout**: does A sit on the right (Nintendo) or bottom (Xbox)? I'll support both, but the default should match your device. | M0 |
 | O7 | Which **Linux CFW** and device do you own, if any, for testing (e.g. RG35XX + muOS)? | M0 |
