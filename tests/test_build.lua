@@ -147,9 +147,41 @@ T["builder: hold A and fly paints; Y tap rotates; Y hold copies"] = function(t)
   for _ = 1, 10 do Builder.update(b, f, inp, 0.05, 2, 1, false); inp:frame() end
   inp.held.rotate = nil; Builder.update(b, f, inp, 0.05, 2, 1, false); inp:frame()
   t.eq(Builder.handType(b), "conveyor"); t.eq(b.rot, 1)
-  -- R2 removes
-  inp.held.deconstruct = true; Builder.update(b, f, inp, 0.05, 2, 1, false); inp:frame()
+  -- B tap with an empty hand, standing still, removes what's under the cursor
+  b.armed = false
+  inp.held.cancel = true; Builder.update(b, f, inp, 0.05, 2, 1, false); inp:frame()
+  inp.held.cancel = nil; Builder.update(b, f, inp, 0.01, 2, 1, false); inp:frame()
   t.eq(Factory.at(f, 2, 1), nil); t.eq(Factory.kitCount(f, "conveyor"), 17)
+end
+
+T["builder: hold B still to erase a path; R2 flips to the tool bar once tools exist"] = function(t)
+  local f = setup()
+  local b = Builder.new({ "conveyor" })
+  local inp = fakeInput()
+  for x = 1, 5 do Build.place(f, "conveyor", x, 3, 1) end
+  inp.held.cancel = true
+  for _ = 1, 12 do Builder.update(b, f, inp, 0.05, 1, 3, false); inp:frame() end   -- 0.6 s still
+  t.ok(b.erase, "erasing")
+  for x = 2, 4 do Builder.update(b, f, inp, 0.05, x, 3, true); inp:frame() end
+  inp.held.cancel = nil; Builder.update(b, f, inp, 0.01, 4, 3, false); inp:frame()
+  t.eq(Factory.at(f, 4, 3), nil); t.ok(Factory.at(f, 5, 3), "stopped where B was let go")
+  -- R2 with no tools researched: a hint, and the bar stays
+  inp.held.deconstruct = true; Builder.update(b, f, inp, 0.01, 1, 1, false); inp:frame(); inp.held.deconstruct = nil
+  t.eq(b.bar, "build"); t.eq(b.msg, "RESEARCH CULTIVATION FOR TOOLS")
+  Builder.update(b, f, inp, 0.01, 1, 1, false); inp:frame()            -- R2 let go
+  -- with tools: R2 flips, L1/R1 picks a tool, A paints it along the path
+  local used = {}
+  b.opts.tools = { till = true, water = true }
+  b.opts.toolAct = function(tool, _, tx, ty) used[#used + 1] = tool .. tx .. "," .. ty; return true end
+  inp.held.deconstruct = true; Builder.update(b, f, inp, 0.01, 1, 1, false); inp:frame(); inp.held.deconstruct = nil
+  t.eq(b.bar, "tools")
+  Builder.update(b, f, inp, 0.01, 1, 1, false); inp:frame()
+  inp.held.next = true; Builder.update(b, f, inp, 0.01, 1, 1, false); inp:frame(); inp.held.next = nil
+  t.eq(Builder.handTool(b), "till")
+  inp.held.confirm = true
+  for x = 7, 9 do Builder.update(b, f, inp, 0.05, x, 7, true); inp:frame() end
+  inp.held.confirm = nil; Builder.update(b, f, inp, 0.01, 9, 7, false); inp:frame()
+  t.eq(table.concat(used, " "), "till7,7 till8,7 till9,7")
 end
 
 T["factory state survives save/load"] = function(t)

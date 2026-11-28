@@ -176,7 +176,7 @@ T["Gold: each night's wave is bigger; Silver has none"] = function(t)
   t.eq(Threats.nightfall(s.threats, 1), 0)
 end
 
-T["the laser locks the nearest creature in range and R2 fires it"] = function(t)
+T["the laser locks the nearest creature in range and B fires it"] = function(t)
   local f = setup(2)
   local en = f.threats.enemies
   local near = Enemies.spawn(en, "smogling", 100, 100)
@@ -186,18 +186,18 @@ T["the laser locks the nearest creature in range and R2 fires it"] = function(t)
   local held = {}
   local input = { down = function(_, a) return held[a] end, pressed = function(_, a) return held[a] == "p" end }
   local ev = {}
-  t.eq(Laser.update(l, en, input, 1 / 60, 90, 100, false, 0, 0, ev), true, "R2 belongs to the laser")
+  t.eq(Laser.update(l, en, input, 1 / 60, 90, 100, false, 0, 0, ev), true, "B belongs to the laser")
   t.eq(l.target, near)
-  held.deconstruct = "p"
+  held.cancel = "p"
   Laser.update(l, en, input, 1 / 60, 90, 100, false, 0, 0, ev)
   t.eq(near.hp, 2, "one shot")
-  held.deconstruct = true
+  held.cancel = true
   for _ = 1, 60 do Laser.update(l, en, input, 1 / 60, 90, 100, false, 0, 0, ev) end
   t.ok(near.dead, "held: keeps firing")
-  t.eq(Laser.update(l, en, input, 1 / 60, 300, 300, false, 0, 0, ev), false, "nothing in range: R2 deconstructs")
+  t.eq(Laser.update(l, en, input, 1 / 60, 300, 300, false, 0, 0, ev), false, "nothing in range: B does its usual jobs")
   t.eq(Laser.update(l, en, input, 1 / 60, 90, 100, true, 30, 30, ev), false, "L2 breaks the lock")
   t.eq(Laser.update(l, en, input, 1 / 60, 90, 100, true, math.floor(far.x / 16), math.floor(far.y / 16), ev), true,
-       "...but R2 shoots a creature under the cursor")
+       "...but B shoots a creature under the cursor")
 end
 
 T["threats survive a save"] = function(t)

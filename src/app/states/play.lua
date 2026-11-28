@@ -496,7 +496,7 @@ function S.threatEvent(ev)
   elseif ev.kind == "spawn" then
     S.eventTip("smoglings", {
       "[worried] UH-OH, SMOGLINGS! THE BLIGHT SENDS THEM AFTER OUR SMOKY MACHINES.",
-      "WHEN ONE GETS CLOSE I LOCK ON. PRESS R2 TO ZAP IT WITH MY LASER! HEDGES AND PEBBLE THROWERS HELP TOO.",
+      "WHEN ONE GETS CLOSE I LOCK ON. PRESS B TO ZAP IT WITH MY LASER! HEDGES AND PEBBLE THROWERS HELP TOO.",
     })
   elseif ev.kind == "attack" then
     S.say("A BLIGHT HEART SENDS SMOGLINGS!", 3)
@@ -703,7 +703,7 @@ function S.update(app, dt)
     if input:pressed("menu") then app:switch(require("src.app.states.devtest"), S) end
     if input:pressed("next") then S.daynight.t = S.daynight.t + 30 end
     if input:pressed("prev") then S.daynight.t = math.max(0, S.daynight.t - 30) end
-    if input:pressed("deconstruct") then
+    if input:pressed("deconstruct") then     -- SELECT+R2: a test Smogling
       Enemies.spawn(S.threats.enemies, "smogling", S.drone.x + 36, S.drone.y + 4)
     end
     return
@@ -745,7 +745,9 @@ function S.update(app, dt)
   S.sfxT.suck, S.sfxT.spit = S.sfxT.suck - dt, S.sfxT.spit - dt
   local ix, iy = input:dpad()
   local d = S.drone
-  Drone.update(d, dt, ix, iy, input:down("cancel"), input:down("precision"))
+  -- B boosts while flying, unless the laser has it (locked on) or you're erasing
+  local boost = input:down("cancel") and not S.laser.target and not S.builder.erase
+  Drone.update(d, dt, ix, iy, boost, input:down("precision"))
   S.flown = S.flown + math.sqrt((d.x - S.lastX) ^ 2 + (d.y - S.lastY) ^ 2)
   S.lastX, S.lastY = d.x, d.y
   local L = app.ctx.layout
@@ -762,9 +764,9 @@ function S.update(app, dt)
   S.handleEvents(laserEvents)
   if S.laser.target and not hadLock then
     app.ctx.sfx("ui_move", 0.8)
-    if not S.run.seen.laser then S.run.seen.laser = true; S.say("LOCKED ON: R2 FIRES YOUR LASER", 3.5) end
+    if not S.run.seen.laser then S.run.seen.laser = true; S.say("LOCKED ON: B FIRES YOUR LASER", 3.5) end
   end
-  local ev = Builder.update(S.builder, S.factory, laserOwns and S.masked(input, "deconstruct") or input,
+  local ev = Builder.update(S.builder, S.factory, laserOwns and S.masked(input, "cancel") or input,
                             dt, tx, ty, ix ~= 0 or iy ~= 0)
   if ev.placed > 0 then app.ctx.sfxKey(input:pressed("confirm") and "place" or "paint", 0.8) end
   if ev.removed > 0 then app.ctx.sfxKey("remove", 0.8) end
@@ -858,50 +860,97 @@ local function drawProps(view, L)
 end
 
 --- Bottom HUD: held building tag, hotbar with kit counts, craft queue, messages.
+local TOOL_LABEL = { till = "TILL", water = "WATER", plant_pip = "PIP SEED", harvest = "HARVEST" }
+
+local function toolIcon(tool, x, y, alpha)
+  if not S.img.tools then
+    S.img.tools = love.graphics.newImage("assets/sprites/tools.png")
+    S.toolMeta = require("assets.sprites.tools")
+    S.toolQuads = {}
+  end
+  local i = S.toolMeta[tool]
+  if not i then return end
+  S.toolQuads[tool] = S.toolQuads[tool] or love.graphics.newQuad(i * 12, 0, 12, 12, S.img.tools:getDimensions())
+  love.graphics.setColor(1, 1, 1, alpha or 1)
+  love.graphics.draw(S.img.tools, S.toolQuads[tool], x, y)
+end
+
+--- A small labelled tag (BUILD / TOOLS tabs, the held tag).
+local function tag(txt, label, x, y, fill, ink)
+  local tw = txt:getWidth(label)
+  U.rect(x, y, tw + 8, 11, C("ink", 0))
+  U.rect(x + 1, y + 1, tw + 6, 9, fill)
+  U.text(txt, label, x + 4, y + 2, ink or C("ink", 0))
+  return tw + 8
+end
+
 local function drawHotbar(fonts, L)
   local b, f = S.builder, S.factory
   local txt, mini = fonts.text, fonts.mini
   local n, sw = 8, 18
   local total = n * (sw + 1) - 1
   local x0, y0 = math.floor((L.viewW - total) / 2), L.viewH - sw - 3
+  local tools = b.bar == "tools"
   U.strip(x0 - 14, y0 - 2, total + 28, sw + 4, 0.6)
   for i = 1, n do
     local x = x0 + (i - 1) * (sw + 1)
-    local on = (i == b.sel) and b.armed
+    local on, sel
+    if tools then sel = i == b.toolSel; on = sel and b.toolArmed
+    else sel = i == b.sel; on = sel and b.armed end
     local y = y0 - (on and 2 or 0)
     U.rect(x, y, sw, sw, on and C("sun", 2) or C("ink", 0))
     U.rect(x + 1, y + 1, sw - 2, sw - 2, on and C("cream", 3) or C("cream", 1))
-    local type = b.hotbar[i]
-    if type then
-      local img, q = BuildR.quad(type == "conveyor" and "conveyor_1_straight_0" or (type .. "_0"))
-      local _, _, qw = q:getViewport()
-      local sc = qw > 16 and 0.5 or 1          -- 2x2 sprites shown at half size
-      local k = Factory.kitCount(f, type)
-      love.graphics.setColor(1, 1, 1, k > 0 and 1 or 0.45)
-      love.graphics.draw(img, q, x + 1, y + 1, 0, sc * (16 / 16), sc)
-      love.graphics.setFont(mini)
-      local s = tostring(k)
-      love.graphics.setColor(C("ink", 0))
-      love.graphics.print(s, x + sw - 2 - mini:getWidth(s), y + sw - 6)
-      love.graphics.setColor(k > 0 and P.white or C("red", 2))
-      love.graphics.print(s, x + sw - 3 - mini:getWidth(s), y + sw - 7)
+    if tools then
+      local tool = Builder.TOOLS[i]
+      if tool and b.opts.tools[tool] then
+        toolIcon(tool, x + 3, y + 3)
+        if tool == "plant_pip" then                  -- seeds left to plant
+          local s = tostring(Factory.count(f, "pip_seed"))
+          love.graphics.setFont(mini)
+          love.graphics.setColor(C("ink", 0)); love.graphics.print(s, x + sw - 2 - mini:getWidth(s), y + sw - 6)
+          love.graphics.setColor(P.white); love.graphics.print(s, x + sw - 3 - mini:getWidth(s), y + sw - 7)
+        end
+      end
+    else
+      local type = b.hotbar[i]
+      if type then
+        local img, q = BuildR.quad(type == "conveyor" and "conveyor_1_straight_0" or (type .. "_0"))
+        local _, _, qw = q:getViewport()
+        local sc = qw > 16 and 0.5 or 1          -- 2x2 sprites shown at half size
+        local k = Factory.kitCount(f, type)
+        love.graphics.setColor(1, 1, 1, k > 0 and 1 or 0.45)
+        love.graphics.draw(img, q, x + 1, y + 1, 0, sc, sc)
+        love.graphics.setFont(mini)
+        local s = tostring(k)
+        love.graphics.setColor(C("ink", 0))
+        love.graphics.print(s, x + sw - 2 - mini:getWidth(s), y + sw - 6)
+        love.graphics.setColor(k > 0 and P.white or C("red", 2))
+        love.graphics.print(s, x + sw - 3 - mini:getWidth(s), y + sw - 7)
+      end
     end
-    if (i == b.sel) and not b.armed then U.rect(x, y + sw, sw, 1, C("sun", 2)) end
+    if sel and not on then U.rect(x, y + sw, sw, 1, C("sun", 2)) end
   end
   U.text(txt, "L", x0 - 10, y0 + 5, C("sun", 3), C("ink", 0))
   U.text(txt, "R", x0 + total + 5, y0 + 5, C("sun", 3), C("ink", 0))
-  -- held tag
-  local type = Builder.handType(b)
-  if type then
-    local label = ("%s X%d"):format(Factory.def(type).name, Factory.kitCount(f, type))
-    local tw = txt:getWidth(label)
-    U.rect(x0, y0 - 14, tw + 8, 11, C("ink", 0))
-    U.rect(x0 + 1, y0 - 13, tw + 6, 9, C("cream", 3))
-    U.text(txt, label, x0 + 4, y0 - 12, C("ink", 0))
+  -- BUILD | R2 | TOOLS tabs, once there are tools (D63, mock-up A)
+  if #Builder.toolsAvailable(b) > 0 then
+    local tx = x0
+    tx = tx + tag(txt, "BUILD", tx, y0 - 15, tools and C("cream", 0) or C("sun", 3)) + 1
+    tx = tx + tag(txt, "R2", tx, y0 - 15, C("ink", 1), C("sun", 3)) + 1
+    tag(txt, "TOOLS", tx, y0 - 15, tools and C("leaf", 4) or C("cream", 0))
+  end
+  -- held tag (right side)
+  local label
+  local type, tool = Builder.handType(b), Builder.handTool(b)
+  if type then label = ("%s X%d"):format(Factory.def(type).name, Factory.kitCount(f, type))
+  elseif tool then label = TOOL_LABEL[tool] .. ": HOLD A + FLY" end
+  if label then tag(txt, label, x0 + total - txt:getWidth(label) - 8, y0 - 15, C("cream", 3)) end
+  if not label and S.removeHint then
+    tag(txt, S.removeHint, x0 + total - txt:getWidth(S.removeHint) - 8, y0 - 15, C("red", 2), P.white)
   end
   -- hand-craft queue (D44)
   if #f.queue > 0 then
-    local qx, qy = x0 + total - 40, y0 - 14
+    local qx, qy = x0 + total - 40, y0 - 28
     U.rect(qx, qy, 40, 11, C("ink", 0))
     U.rect(qx + 1, qy + 1, 38, 9, C("cream", 1))
     local p = f.craftT / Factory.CRAFT_TIME
@@ -911,7 +960,7 @@ local function drawHotbar(fonts, L)
   -- message toast
   if b.msg then
     local mw = txt:getWidth(b.msg)
-    local mx, my = math.floor((L.viewW - mw) / 2), y0 - 28
+    local mx, my = math.floor((L.viewW - mw) / 2), y0 - 42
     U.strip(mx - 4, my - 2, mw + 8, 11, 0.75)
     U.text(txt, b.msg, mx, my, C("sun", 3))
   end
@@ -1141,6 +1190,20 @@ function S.draw(app)
     end
   end
   if d.precision then drawRange(d, true) elseif Builder.handType(S.builder) then drawRange(d, false) end
+  -- empty hand and standing still: B would remove what's under the cursor (D63)
+  S.removeHint = nil
+  if not Builder.holding(S.builder) and not S.laser.target and not S.menu and Drone.speed(d) < 8 then
+    local e = Factory.at(S.factory, tx, ty)
+    if e and e.type ~= "core" then
+      local px, py, sz = e.x * T, e.y * T, e.size * T
+      local r = C("red", 2)
+      love.graphics.setColor(r[1], r[2], r[3], 0.25)
+      love.graphics.rectangle("fill", px, py, sz, sz)
+      love.graphics.setColor(r)
+      love.graphics.rectangle("line", px + 0.5, py + 0.5, sz - 1, sz - 1)
+      S.removeHint = "B: REMOVE " .. Factory.def(e.type).name
+    end
+  end
   local pulse = (math.floor(S.t * 4) % 2 == 0) and P.white or C("cream", 2)
   U.brackets(tx * T, ty * T, d.precision and C("sun", 3) or pulse)
   view:endWorld()

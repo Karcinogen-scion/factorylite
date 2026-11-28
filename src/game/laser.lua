@@ -1,9 +1,9 @@
 --- Sprig's laser (D30, CONTROLS_UX §5). Pure Lua.
 -- When a creature is within RANGE of the drone it auto-locks the nearest one
--- (keeping its lock while the target stays in range); R2 then fires instead of
--- deconstructing: tap = one shot, hold = keep firing. Weak but unlimited.
--- Holding L2 (precision) breaks the lock: R2 shoots a creature under the
--- cursor, otherwise it removes the building there as usual.
+-- (keeping its lock while the target stays in range); B then fires (D63; it was
+-- R2 in D30): tap = one shot, hold = keep firing, even while flying. Weak but
+-- unlimited. Holding L2 (precision) breaks the lock: B shoots a creature under
+-- the cursor, otherwise it acts as usual.
 
 local Enemies = require("src.sim.enemies")
 
@@ -21,8 +21,8 @@ local function alive(en, c)
   return false
 end
 
---- Update the lock. Returns true when R2 belongs to the laser this frame
--- (so the builder shouldn't deconstruct).
+--- Update the lock. Returns true when B belongs to the laser this frame
+-- (so the builder and the drone's boost should ignore it).
 -- input: down/pressed; dx, dy: drone position; precision: L2 held; ctx, cty: cursor tile.
 function M.update(l, en, input, dt, dx, dy, precision, ctx, cty, events)
   l.cool = math.max(0, l.cool - dt)
@@ -40,7 +40,7 @@ function M.update(l, en, input, dt, dx, dy, precision, ctx, cty, events)
     target = l.target
   end
   if not target then return false end
-  local fire = input:pressed("deconstruct") or (input:down("deconstruct") and l.cool <= 0)
+  local fire = input:pressed("cancel") or (input:down("cancel") and l.cool <= 0)
   if fire and l.cool <= 0 then
     l.cool = M.EVERY
     l.beamT = 0.08
