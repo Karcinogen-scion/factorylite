@@ -27,6 +27,11 @@ function App:draw()
   if self.state and self.state.draw then self.state.draw(self) end
 end
 
+--- Forward a named event (e.g. "suspend", "quit") to the current state, if it handles it.
+function App:event(name, ...)
+  if self.state and self.state[name] then return self.state[name](self, ...) end
+end
+
 function App:resize()
   if self.state and self.state.resize then self.state.resize(self) end
 end

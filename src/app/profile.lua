@@ -1,0 +1,48 @@
+--- Campaign profile: best medal per level and how far the ladder is unlocked (D28).
+-- Medal values: 0 none, 1 bronze, 2 silver, 3 gold. Gold implies silver and bronze.
+
+local Storage = require("src.platform.storage")
+
+local M = {}
+
+M.LEVEL_COUNT = 7     -- for now (D41)
+M.NONE, M.BRONZE, M.SILVER, M.GOLD = 0, 1, 2, 3
+M.NAMES = { [0] = "NONE", "BRONZE", "SILVER", "GOLD" }
+
+function M.new()
+  return { medals = {}, version = 1 }
+end
+
+function M.load(fs)
+  local p = fs and Storage.load(fs, "profile")
+  if type(p) ~= "table" or type(p.medals) ~= "table" then p = M.new() end
+  return p
+end
+
+function M.save(fs, p)
+  if fs then Storage.save(fs, "profile", p) end
+end
+
+function M.medal(p, level)
+  return p.medals[level] or M.NONE
+end
+
+--- Record a finished level at `difficulty` (1..3). Only ever upgrades.
+function M.award(p, level, difficulty)
+  if difficulty > M.medal(p, level) then p.medals[level] = difficulty end
+end
+
+--- Level N is playable once Level N-1 has at least Bronze (Level 1 always).
+function M.unlocked(p, level)
+  if level <= 1 then return true end
+  return M.medal(p, level - 1) >= M.BRONZE
+end
+
+--- Count of levels holding at least `medal`.
+function M.count(p, medal)
+  local n = 0
+  for l = 1, M.LEVEL_COUNT do if M.medal(p, l) >= medal then n = n + 1 end end
+  return n
+end
+
+return M

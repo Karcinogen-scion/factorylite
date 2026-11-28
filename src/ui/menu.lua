@@ -1,0 +1,90 @@
+--- Vertical list menu with D-pad navigation and key repeat.
+-- Item fields:
+--   label   string or function() -> string
+--   value   optional function() -> string (shown right-aligned, with < > when `change` exists)
+--   action  optional function()       A pressed
+--   change  optional function(dir)    left/right pressed (dir = -1 or 1)
+--   enabled optional function() -> bool
+--   sub     optional function() -> string  (second line, small)
+
+local U = require("src.ui.draw")
+local P = require("src.gfx.palette")
+local C = P.C
+
+local Menu = {}
+Menu.__index = Menu
+
+local REPEAT_DELAY, REPEAT_RATE = 0.3, 0.08
+
+function Menu.new(items)
+  return setmetatable({ items = items, sel = 1, hold = {} }, Menu)
+end
+
+local function isEnabled(it) return not it.enabled or it.enabled() end
+
+--- Edge + auto-repeat for an action. Returns true on the press and on repeats.
+local function repeating(m, input, action, dt)
+  if input:pressed(action) then m.hold[action] = REPEAT_DELAY; return true end
+  if input:down(action) and m.hold[action] then
+    m.hold[action] = m.hold[action] - dt
+    if m.hold[action] <= 0 then m.hold[action] = REPEAT_RATE; return true end
+  else
+    m.hold[action] = nil
+  end
+  return false
+end
+Menu.repeating = repeating
+
+function Menu:move(dir)
+  local n = #self.items
+  for _ = 1, n do
+    self.sel = (self.sel - 1 + dir) % n + 1
+    if isEnabled(self.items[self.sel]) then return end
+  end
+end
+
+function Menu:update(input, dt)
+  if repeating(self, input, "up", dt) then self:move(-1) end
+  if repeating(self, input, "down", dt) then self:move(1) end
+  local it = self.items[self.sel]
+  if not it or not isEnabled(it) then return end
+  if it.change then
+    if repeating(self, input, "left", dt) then it.change(-1) end
+    if repeating(self, input, "right", dt) then it.change(1) end
+  end
+  if input:pressed("confirm") and it.action then it.action() end
+end
+
+local function str(v) if type(v) == "function" then return v() end return v end
+
+--- Height in pixels the menu needs.
+function Menu:height()
+  local h = 0
+  for _, it in ipairs(self.items) do h = h + (it.sub and 20 or 11) end
+  return h
+end
+
+function Menu:draw(fonts, x, y, w)
+  local f = fonts.text
+  for i, it in ipairs(self.items) do
+    local h = it.sub and 20 or 11
+    local on = i == self.sel
+    local enabled = isEnabled(it)
+    if on then
+      U.rect(x, y - 2, w, h, C("leaf", 4))
+      U.rect(x, y - 2, w, 1, C("leaf", 5))
+      U.text(f, ">", x + 3, y, C("leaf", 1))
+    end
+    local col = enabled and C("ink", 0) or C("cream", 0)
+    U.text(f, str(it.label), x + 11, y, col)
+    if it.value then
+      local v = str(it.value)
+      if it.change and on then v = "< " .. v .. " >" end
+      U.text(f, v, x + w - 4 - f:getWidth(v), y, enabled and C("leaf", 1) or C("cream", 0))
+    end
+    if it.sub then U.text(f, str(it.sub), x + 11, y + 9, C("leaf", 1)) end
+    y = y + h
+  end
+end
+
+return Menu

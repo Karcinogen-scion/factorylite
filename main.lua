@@ -8,37 +8,50 @@ local Fonts = require("src.gfx.fonts")
 local App = require("src.app.app")
 local View = require("src.render.view")
 local P = require("src.gfx.palette")
+local Settings = require("src.app.settings")
+local Profile = require("src.app.profile")
 
-local ctx = {
-  settings = { swap_face = false, scale = nil },   -- persisted in Stage 4 (Shell)
-}
+local ctx = {}
 local app
 
 local function rebuildLayout()
   local w, h = love.graphics.getDimensions()
-  ctx.layout = Resolution.compute(w, h, ctx.settings.scale)
+  ctx.layout = Resolution.computeRotated(w, h, ctx.settings.scale, ctx.settings.rotation)
   ctx.view = ctx.view or View.new()
   ctx.view:resize(ctx.layout)
 end
 
+--- Re-apply settings that affect the screen (scale, rotation) and save them.
+function ctx.applySettings()
+  rebuildLayout()
+  if app then app:resize() end
+  Settings.save(ctx.fs, ctx.settings)
+end
+
+--- Scales the current (rotated) screen supports.
+function ctx.availableScales()
+  return Resolution.availableScales(ctx.layout.screenW, ctx.layout.screenH)
+end
+
 --- Step the user scale through the scales this screen supports.
 function ctx.changeScale(delta)
-  local w, h = love.graphics.getDimensions()
-  local scales = Resolution.availableScales(w, h)
+  local scales = ctx.availableScales()
   local cur = ctx.layout.scale
   local idx = 1
   for i, s in ipairs(scales) do if s == cur then idx = i end end
   idx = math.max(1, math.min(#scales, idx + delta))
   ctx.settings.scale = scales[idx]
-  rebuildLayout()
-  app:resize()
+  ctx.applySettings()
 end
+
+function ctx.saveProfile() Profile.save(ctx.fs, ctx.profile) end
 
 -- Headless helpers used by the developer tools (screenshots for progress updates):
 --   FL_SCREENSHOT=path  capture the screen after FL_FRAMES frames (default 30), then quit
 --   FL_HOLD=a,b         actions to hold from the start (e.g. "confirm,prev")
 --   FL_WINDOW=WxH       open the desktop window at this size (e.g. 640x480)
---   FL_STATE=name       start in src/app/states/<name>.lua (default: play)
+--   FL_STATE=name       start in src/app/states/<name>.lua (default: title)
+--   FL_FRESH=1          ignore saved settings/profile/run (nothing is read or written)
 --   FL_SCRIPT=seg,...   scripted input at a fixed 60 Hz, each seg "action+action:seconds"
 --                       ("none:0.5" holds nothing). Quits when the script ends.
 --   FL_CAPTURE=dir      save every 2nd frame as dir/NNNN.png (for GIFs) while scripted
@@ -83,6 +96,10 @@ function love.load()
     local w, h = os.getenv("FL_WINDOW"):match("(%d+)x(%d+)")
     love.window.setMode(tonumber(w), tonumber(h), { resizable = true, vsync = 1 })
   end
+  -- FL_FRESH=1 starts with an empty save folder view (dev/screenshots): nothing is read or written
+  if os.getenv("FL_FRESH") ~= "1" then ctx.fs = love.filesystem end
+  ctx.settings = Settings.load(ctx.fs)
+  ctx.profile = Profile.load(ctx.fs)
   ctx.fonts = Fonts.load()
   ctx.input = Input.new(ctx.settings)
   local hold = os.getenv("FL_HOLD")
@@ -91,7 +108,7 @@ function love.load()
   end
   rebuildLayout()
   app = App.new(ctx)
-  app:switch(require("src.app.states." .. (os.getenv("FL_STATE") or "play")))
+  app:switch(require("src.app.states." .. (os.getenv("FL_STATE") or "title")))
 end
 
 function love.update(dt)
@@ -130,8 +147,21 @@ function love.resize()
   app:resize()
 end
 
+-- Suspend (Android home button, screen off, alt-tab): drop held input and autosave.
 function love.focus(focused)
-  if not focused then ctx.input:releaseAll() end
+  if not focused then
+    ctx.input:releaseAll()
+    app:event("suspend")
+  end
+end
+
+function love.visible(visible)
+  if not visible then app:event("suspend") end
+end
+
+function love.quit()
+  app:event("suspend")
+  return false
 end
 
 function love.keypressed(key) ctx.input:keyPressed(key) end

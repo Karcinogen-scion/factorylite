@@ -75,6 +75,13 @@ T["precision cursor stays within build range"] = function(t)
   t.ok(D.inRange(d, d.cursorTx, d.cursorTy))
 end
 
+T["screen-sized build range uses a rectangle"] = function(t)
+  local d = D.new(D.tileCenter(50), D.tileCenter(50))
+  d.rangeRect = { 7, 7 }
+  t.ok(D.inRange(d, 57, 57), "corner of a 15x15 square is in range")
+  t.ok(not D.inRange(d, 58, 50))
+end
+
 T["leaving precision returns targeting to the drone's tile"] = function(t)
   local d = D.new(D.tileCenter(10), D.tileCenter(10))
   run(d, 0.1, 0, 0, false, true)

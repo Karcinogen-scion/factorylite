@@ -1,0 +1,50 @@
+local Goals = require("src.game.goals")
+local Run = require("src.app.run")
+
+local T = {}
+
+local defs = {
+  { id = "a", text = "A", check = "flag", arg = "a" },
+  { id = "b", text = "B", check = "flag", arg = "b" },
+  { id = "c", text = "C", check = "flag", arg = "c" },
+  { id = "d", text = "D", check = "flag", arg = "d" },
+}
+
+T["shows at most three unfinished goals in order"] = function(t)
+  local g = Goals.new(defs)
+  local v = Goals.visible(g)
+  t.eq(#v, 3); t.eq(v[1].def.id, "a"); t.eq(v[3].def.id, "c")
+end
+
+T["completing a goal ticks it, then it leaves"] = function(t)
+  local g = Goals.new(defs)
+  local flags = { b = true }
+  local checks = { flag = function(k) return flags[k] end }
+  local newly = Goals.update(g, 0.1, checks)
+  t.eq(#newly, 1); t.eq(newly[1], "b")
+  local v = Goals.visible(g)
+  t.eq(v[1].def.id, "b"); t.ok(v[1].done)
+  Goals.update(g, 2.0, checks)
+  v = Goals.visible(g)
+  t.eq(v[1].def.id, "a"); t.eq(v[3].def.id, "d", "next goal moves up")
+end
+
+T["only visible goals are checked"] = function(t)
+  local g = Goals.new(defs)
+  Goals.update(g, 0.1, { flag = function(k) return k == "d" end })
+  t.ok(not g.done.d, "d is not visible yet")
+end
+
+T["restores finished goals from a save"] = function(t)
+  local g = Goals.new(defs, { a = true, b = true })
+  t.eq(Goals.visible(g)[1].def.id, "c")
+end
+
+T["run description"] = function(t)
+  local r = Run.new(1, 2, 123)
+  t.eq(Run.describe(r), "LEVEL 1 - SILVER - DAY 1")
+  r.daynight = { t = 0, nights = 2 }
+  t.eq(Run.describe(r), "LEVEL 1 - SILVER - NIGHT 2")
+end
+
+return T

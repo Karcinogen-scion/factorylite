@@ -19,4 +19,15 @@ return {
 
   -- day/night (D25): Level 1 starts late in the day so night falls ~4 min in
   dayStart = 180,   -- seconds into the 7-minute day
+
+  -- Goals panel. PLACEHOLDERS until building exists (Stages 5-7 replace these
+  -- with "Belt iron into a furnace", "Make Pip Seeds", "Research Victory"...).
+  goals = {
+    { id = "fly", text = "FLY AROUND WITH THE D-PAD", check = "flown", arg = 160 },
+    { id = "iron", text = "FIND THE IRON ORE", check = "nearOre", arg = "iron" },
+    { id = "coal", text = "FIND THE COAL", check = "nearOre", arg = "coal" },
+    { id = "aim", text = "HOLD L2 TO AIM PRECISELY", check = "precision" },
+    { id = "copper", text = "SPOT THE LOCKED COPPER", check = "nearOre", arg = "copper" },
+    { id = "night", text = "WATCH THE SUN SET", check = "night" },
+  },
 }

@@ -1,0 +1,47 @@
+--- Player settings (persisted). Applied live; saved whenever changed.
+
+local Storage = require("src.platform.storage")
+
+local M = {}
+
+M.DEFAULTS = {
+  scale = nil,              -- nil = automatic (3x on the RG Rotate)
+  rotation = 0,             -- screen rotation in degrees: 0 / 90 / 180 / 270
+  swap_face = false,        -- swap A/B and X/Y
+  buildRange = 6,           -- tiles (D29); see buildRangeScreen
+  buildRangeScreen = false, -- "entire screen" build range
+  goals = true,             -- show the Goals panel
+  tuning = { drone = {}, camera = {} },   -- overrides from the tuning menu
+}
+
+local function copyDefaults()
+  local s = {}
+  for k, v in pairs(M.DEFAULTS) do
+    if type(v) == "table" then
+      s[k] = { drone = {}, camera = {} }
+    else
+      s[k] = v
+    end
+  end
+  return s
+end
+
+function M.load(fs)
+  local s = copyDefaults()
+  local saved = fs and Storage.load(fs, "settings")
+  if type(saved) == "table" then
+    for k, v in pairs(saved) do
+      if M.DEFAULTS[k] ~= nil or k == "scale" then s[k] = v end
+    end
+  end
+  s.tuning = s.tuning or { drone = {}, camera = {} }
+  s.tuning.drone = s.tuning.drone or {}
+  s.tuning.camera = s.tuning.camera or {}
+  return s
+end
+
+function M.save(fs, s)
+  if fs then Storage.save(fs, "settings", s, 2) end
+end
+
+return M

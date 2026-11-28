@@ -128,6 +128,31 @@ def export_sprites():
     Image.fromarray(S.core(0).a, "RGBA").save(os.path.join(d, "core.png"))
 
 
+def export_shell():
+    """Start-up / level-select art: medals, logo, planet per healing stage."""
+    import screens as SCR
+    import ui as UI
+    d = os.path.join(ROOT, "assets", "sprites")
+    os.makedirs(d, exist_ok=True)
+    # medals: bronze, silver, gold, empty  (11x13 each)
+    kinds = [("bronze", True), ("silver", True), ("gold", True), ("bronze", False)]
+    strip = pix.Canvas(11 * len(kinds), 13)
+    for i, (k, earned) in enumerate(kinds):
+        strip.blit(SCR.medal(k, earned), i * 11, 0)
+    Image.fromarray(strip.a, "RGBA").save(os.path.join(d, "medals.png"))
+    logo = UI.big_text("FACTORYLITE", 3, pix.C("leaf", 5), pix.C("leaf", 3), outline2=pix.C("leaf", 0))
+    Image.fromarray(logo.a, "RGBA").save(os.path.join(d, "logo.png"))
+    leaf = UI.leaf_glyph()
+    Image.fromarray(leaf.a, "RGBA").save(os.path.join(d, "leaf.png"))
+    # planet: 8 healing stages (0 = all Blight east of centre ... 7 = healed)
+    R = 62
+    for stage in range(8):
+        cv = pix.Canvas(2 * R + 6, 2 * R + 6)
+        heal = -0.55 + stage * (1.75 / 7)
+        SCR.planet(cv, R + 3, R + 3, R, heal_x=heal)
+        Image.fromarray(cv.a, "RGBA").save(os.path.join(d, "planet_%d.png" % stage))
+
+
 def export_testmap():
     """TEMPORARY backdrop for Stage 2 flight testing (replaced by the real
     world generator in Stage 3): the concept-art world rendered at 1x."""
@@ -145,5 +170,6 @@ if __name__ == "__main__":
     export_icons()
     print("icons   -> packaging/android/icons/")
     export_sprites()
-    print("sprites -> assets/sprites/")
+    export_shell()
+    print("sprites -> assets/sprites/ (drone, core, medals, logo, planets)")
 

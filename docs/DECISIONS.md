@@ -64,6 +64,7 @@ Where an entry has been revised, it shows the current answer and notes what chan
 | D46 | Vacuum machines | Machines **suck** needed items off belts (strong particles, D35) and **spit** products out. **For now: suck only from the back, spit only from the front, fluids only through the sides.** Y rotates; auto-faces with its back to an adjacent belt. Front can feed another machine directly. Rows of machines share a belt (end-of-row balancing). | Your design (replaced direct insertion). May be reworked later |
 | D47 | Failure | If the Core falls, the level is lost and you choose **retry from the start** or **reload the last autosave** | Was P8, approved |
 | D48 | Multiplayer | **None** | Was P11, approved |
+| D49 | Screen rotation | **Settings → Screen rotation (0/90/180/270°)**, done inside the game (instant, no rebuild) instead of the Android orientation setting | Your request; covers a wrongly-oriented picture on the Rotate |
 | D9 | Tile size | 16×16 px | |
 | D10 | Screen size | Dynamic: view = screen ÷ integer scale | |
 | D11 | Art references | Golden Sun + Advance Wars | |

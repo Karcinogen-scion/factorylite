@@ -9,6 +9,8 @@
 --             screen at their exact position, rounded to physical pixels.
 --   3. HUD    drawn into a view-sized canvas at integer positions.
 
+local Resolution = require("src.platform.resolution")
+
 local View = {}
 View.__index = View
 
@@ -70,8 +72,16 @@ end
 function View:present()
   local L = self.layout
   local s = L.scale
+  love.graphics.push()
+  if (L.rotation or 0) ~= 0 then
+    -- Settings -> Screen rotation: turn the whole picture about the screen centre
+    love.graphics.translate(L.realW / 2, L.realH / 2)
+    love.graphics.rotate(math.rad(L.rotation))
+    love.graphics.translate(-L.screenW / 2, -L.screenH / 2)
+  end
   love.graphics.setColor(1, 1, 1, 1)
-  love.graphics.setScissor(L.offsetX, L.offsetY, L.viewW * s, L.viewH * s)
+  -- scissor rectangles ignore transforms, so map the view rect to the real screen
+  love.graphics.setScissor(Resolution.rectToReal(L, L.offsetX, L.offsetY, L.viewW * s, L.viewH * s))
   if self.usedWorld then
     local sx = L.offsetX + math.floor((-1 - self.fx) * s + 0.5)
     local sy = L.offsetY + math.floor((-1 - self.fy) * s + 0.5)
@@ -91,6 +101,7 @@ function View:present()
   end
   love.graphics.draw(self.hud, L.offsetX, L.offsetY, 0, s, s)
   love.graphics.setScissor()
+  love.graphics.pop()
   self.movers = {}
   self.usedWorld = false
 end

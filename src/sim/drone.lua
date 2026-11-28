@@ -44,10 +44,14 @@ function M.new(x, y, params)
 end
 
 --- Is tile (tx, ty) within build range of the drone's tile?
+-- Default is a circle of `buildRange` tiles (D29). If `rangeRect` = {hw, hh} is
+-- set (Settings -> Build range -> Screen), the range is that rectangle instead.
 function M.inRange(d, tx, ty)
   local dtx, dty = M.tileOf(d.x), M.tileOf(d.y)
-  local r = d.params.buildRange
   local ddx, ddy = tx - dtx, ty - dty
+  local rect = d.rangeRect
+  if rect then return math.abs(ddx) <= rect[1] and math.abs(ddy) <= rect[2] end
+  local r = d.params.buildRange
   return ddx * ddx + ddy * ddy <= r * r
 end
 

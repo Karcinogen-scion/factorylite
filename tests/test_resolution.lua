@@ -52,4 +52,23 @@ T["screen to view coordinates"] = function(t)
   t.eq(x, 120); t.eq(y, 30)
 end
 
+T["rotation swaps the layout on non-square screens"] = function(t)
+  local L = R.computeRotated(640, 480, nil, 90)
+  t.eq(L.viewW, 240); t.eq(L.viewH, 320); t.eq(L.realW, 640)
+end
+
+T["rotated points round-trip and rects stay on screen"] = function(t)
+  for _, rot in ipairs({ 0, 90, 180, 270 }) do
+    local L = R.computeRotated(720, 720, nil, rot)
+    local rx, ry = R.virtualToReal(L, 100, 30)
+    local vx, vy = R.realToVirtual(L, rx, ry)
+    t.near(vx, 100, 1e-9, "x at " .. rot); t.near(vy, 30, 1e-9, "y at " .. rot)
+    local x, y, w, h = R.rectToReal(L, 0, 0, 720, 720)
+    t.eq(x, 0); t.eq(y, 0); t.eq(w, 720); t.eq(h, 720)
+  end
+  local L = R.computeRotated(720, 720, nil, 90)
+  local x, y = R.virtualToReal(L, 0, 0)      -- virtual top-left -> real top-right
+  t.eq(x, 720); t.eq(y, 0)
+end
+
 return T
