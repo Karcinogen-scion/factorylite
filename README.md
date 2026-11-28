@@ -1,4 +1,4 @@
-# FactoryLite *(working title)*
+# Sprout & Sprocket
 
 A cozy **solarpunk factory-building game** made for **small retro handhelds**, first of all the Anbernic **RG Rotate** (720×720, D-pad, no sticks).
 Inspired by **Factorio** (logistics depth, pollution) and **Mindustry** (smooth drone flight), drawn like a **GBA** game (**Golden Sun** × **Advance Wars**).
@@ -47,9 +47,9 @@ make concept
 |---------|--------------|
 | `make run` | Run the game on desktop (needs [LÖVE 11.5](https://love2d.org)) |
 | `make test` | Headless tests (needs LuaJIT) |
-| `make love` | Package `build/factorylite.love` |
+| `make love` | Package `build/factorylite.love` (internal names keep the old working title, so saves carry over) |
 | `make assets` | Regenerate palette, fonts and Android icons from `tools/concept_art` |
 
 **Desktop keys:** arrows = D-pad, X = A, Z = B, S = X, A = Y, Q/W = L1/R1, 1/2 = L2/R2, Enter = Start, Right Shift = Select.
 
-**RG Rotate:** every push builds a debug-signed APK in GitHub Actions (the `factorylite-apk` artifact on the run's page), ready to sideload. See [docs/TECH.md](docs/TECH.md) §10.
+**RG Rotate:** every push builds a debug-signed APK in GitHub Actions (the `sprout-and-sprocket-apk` artifact on the run's page), ready to sideload. See [docs/TECH.md](docs/TECH.md) §10.

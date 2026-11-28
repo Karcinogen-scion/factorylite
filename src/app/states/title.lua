@@ -103,7 +103,6 @@ function S.draw(app)
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.draw(S.medals, S.medalQuads[medal], mx + 13 + fonts.text:getWidth("CONTINUE") + 4, my + 3)
   end
-  U.text(fonts.text, "NAME TBD", 4, vh - 10, C("cream", 2), C("ink", 0))
   U.text(fonts.text, "V0.1", vw - 4 - fonts.text:getWidth("V0.1"), vh - 10, C("cream", 2), C("ink", 0))
   view:endHud()
 end

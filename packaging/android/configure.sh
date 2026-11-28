@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prepare a love-android checkout to build FactoryLite as an embedded APK.
+# Prepare a love-android checkout to build Sprout & Sprocket as an embedded APK.
 #
 # Usage: packaging/android/configure.sh <love-android-dir> <game.love> [version_code] [version_name]
 #
@@ -13,8 +13,8 @@ VERSION_CODE="${3:-1}"
 VERSION_NAME="${4:-0.1.0}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
-APP_NAME="FactoryLite"
-APP_ID="com.factorylite.game"
+APP_NAME="Sprout & Sprocket"   # love-android puts it in the manifest as a placeholder (escaped there)
+APP_ID="com.factorylite.game"  # kept from the working title: changing it would make a new app and lose saves
 
 props="$LA_DIR/gradle.properties"
 test -f "$props" || { echo "gradle.properties not found in $LA_DIR" >&2; exit 1; }

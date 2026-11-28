@@ -82,15 +82,19 @@ jobs:
           ./gradlew --no-daemon assembleEmbedNoRecordDebug \
             || { echo "--- available embed tasks ---"; ./gradlew --no-daemon tasks --all | grep -i embed; exit 1; }
 
+      - name: Show the app name Android will display
+        run: |
+          grep -rho 'android:label="[^"]*"' love-android/app/build/intermediates/*manifest* 2>/dev/null | sort -u || true
+
       - name: Collect APK
         run: |
           mkdir -p dist
           apk="$(find love-android/app/build/outputs/apk -name '*.apk' | head -n 1)"
           test -n "$apk" || { echo "No APK produced" >&2; exit 1; }
-          cp "$apk" "dist/factorylite-${{ github.run_number }}.apk"
+          cp "$apk" "dist/sprout-and-sprocket-${{ github.run_number }}.apk"
           ls -la dist
 
       - uses: actions/upload-artifact@v4
         with:
-          name: factorylite-apk
+          name: sprout-and-sprocket-apk
           path: dist/*.apk

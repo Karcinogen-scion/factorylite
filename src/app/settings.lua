@@ -14,13 +14,16 @@ M.DEFAULTS = {
   musicVolume = 7,          -- 0..10
   sfxVolume = 8,            -- 0..10
   tuning = { drone = {}, camera = {} },   -- overrides from the tuning menu
+  bindings = {},            -- action -> list of input codes (Settings → Controls); missing = defaults
 }
 
 local function copyDefaults()
   local s = {}
   for k, v in pairs(M.DEFAULTS) do
-    if type(v) == "table" then
+    if k == "tuning" then
       s[k] = { drone = {}, camera = {} }
+    elseif type(v) == "table" then
+      s[k] = {}
     else
       s[k] = v
     end
@@ -39,6 +42,7 @@ function M.load(fs)
   s.tuning = s.tuning or { drone = {}, camera = {} }
   s.tuning.drone = s.tuning.drone or {}
   s.tuning.camera = s.tuning.camera or {}
+  if type(s.bindings) ~= "table" then s.bindings = {} end
   return s
 end
 

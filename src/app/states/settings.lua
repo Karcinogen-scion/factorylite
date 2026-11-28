@@ -88,6 +88,7 @@ function S.enter(app, returnTo)
         S.flash = 1.2
       end,
     },
+    { label = "CONTROLS", action = function() app:switch(require("src.app.states.controls"), S) end },
     { label = "INPUT TEST", action = function() app:switch(require("src.app.states.devtest"), S) end },
     { label = "BACK", action = back },
   })

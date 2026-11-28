@@ -53,7 +53,7 @@ function S.update(app, dt)
     if input:pressed("menu") and S.returnTo then app:switch(S.returnTo); return end
     if input:pressed("prev") then app.ctx.changeScale(-1) end
     if input:pressed("next") then app.ctx.changeScale(1) end
-    if input:pressed("rotate") then settings.swap_face = not settings.swap_face end
+    if input:pressed("rotate") then settings.swap_face = not settings.swap_face; app.ctx.applySettings() end
   end
 end
 
@@ -78,7 +78,7 @@ function S.drawContents(app)
   -- info window
   local wx, wy, ww = 8, 8, vw - 16
   window(wx, wy, ww, 62)
-  text("FACTORYLITE", wx + 6, wy + 5, C("leaf", 1), fonts.text)
+  text("SPROUT & SPROCKET", wx + 6, wy + 5, C("leaf", 1), fonts.text)
   text("INPUT TEST", wx + 6, wy + 15, C("ink", 2), fonts.text)
   text(("SCREEN %dX%d"):format(L.screenW, L.screenH), wx + 6, wy + 27, C("ink", 0), fonts.text)
   text(("SCALE %dX  VIEW %dX%d"):format(L.scale, vw, vh), wx + 6, wy + 37, C("ink", 0), fonts.text)
@@ -107,8 +107,11 @@ function S.drawContents(app)
   button(app, "A", "confirm", fx + 10, fy - 6, 14, 13)
   button(app, "SEL", "map", cx - 34, by + 46, 30, 11)
   button(app, "START", "pause", cx + 2, by + 46, 34, 11)
-  local raw = app.ctx.input.lastRaw or "PRESS ANY BUTTON"
-  text("LAST: " .. raw:upper(), bx + 8, by + 84, C("ink", 2), fonts.text)
+  local code = app.ctx.input.lastRaw
+  local raw = code and require("src.platform.input").label(code) or "PRESS ANY BUTTON"
+  local acts = code and app.ctx.input.map[code]
+  if code then raw = raw .. " -> " .. (acts and table.concat(acts, ","):upper() or "NOTHING") end
+  text("LAST: " .. raw, bx + 8, by + 84, C("ink", 2), fonts.text)
   text(app.ctx.settings.swap_face and "A/B SWAPPED" or "A/B NORMAL", bx + 8, by + 96, C("leaf", 1), fonts.text)
   -- connected controllers (name + whether SDL treats it as a gamepad)
   local js = love.joystick.getJoysticks()

@@ -78,7 +78,7 @@ In menus: D-pad navigates, A confirms, B goes back, L1/R1 switch tabs, and X/Y a
 | **Research** | Start → Research, or A on a Seed Library | Tech tree you can pan around, the queue, seeds waiting in libraries, and "LV N" teasers beyond the level cap. A queues, X un-queues. (`concept/mockup_research.png`) |
 | **Map** | Select | Zoomed-out minimap; D-pad pans, L1/R1 zoom; smog and Blight overlays |
 | **Pause** | Start | Resume, Settings, Save & Quit (Research and Goals join as they're built) |
-| **Settings** | Start-up screen or pause | Screen rotation (0/90/180/270°, D49), pixel scale, swap A/B and X/Y, build range (3–12 tiles or Screen), Goals panel on/off, reset flight tuning, input test |
+| **Settings** | Start-up screen or pause | Screen rotation (0/90/180/270°, D49), pixel scale, swap A/B and X/Y, build range (3–12 tiles or Screen), music and sound volume, Goals panel on/off, reset flight tuning, **Controls** (rebind any action to any button; rows can be tapped, D60), input test |
 | **Start-up** | Launch | Continue (shows level, medal, night), Campaign, Sandbox, Settings (`concept/mockup_startup.png`) |
 | **Level select** | Campaign | Levels on the planet with best medals; Bronze/Silver/Gold cards; seed (Y to enter one); A to start (`concept/mockup_level_select.png`) |
 

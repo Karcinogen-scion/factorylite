@@ -105,7 +105,7 @@ packaging/    android/, desktop/
 ## 8. Input
 
 - An action layer: fly, confirm/paint, cancel/boost, build menu, rotate/pipette, hotbar ±, precision, deconstruct/fire, map, pause. Game logic only ever sees actions.
-- Sources: SDL gamepad, keyboard, touch. Nintendo face layout by default (D20), plus remapping.
+- Sources: SDL gamepad, raw joystick buttons/axes/hats, keyboard, touch (menu taps). Nintendo face layout by default (D20); Settings → Controls rebinds any action to any source (D60, `src/platform/input.lua`).
 
 ## 9. Testing & tools
 
@@ -120,7 +120,7 @@ GitHub Actions on every push to the dev branch:
 
 | Artifact | For |
 |----------|-----|
-| `factorylite.apk` (debug-signed) | **Sideload on the RG Rotate**, once per finished level (D27) |
+| `sprout-and-sprocket-<N>.apk` (debug-signed) | **Sideload on the RG Rotate**, once per finished level (D27) |
 | `factorylite.love` | Desktop testing with any LÖVE install |
 
 ## 11. Technical risks

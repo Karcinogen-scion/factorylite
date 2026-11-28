@@ -3,7 +3,7 @@
 ## Installing on the RG Rotate
 
 1. Open the latest **build** run on the repo's **Actions** tab (on the `claude/wizardly-faraday-45ogn3` branch).
-2. Under **Artifacts**, download **factorylite-apk**. GitHub delivers it as a `.zip`; unzip it to get `factorylite-<N>.apk`.
+2. Under **Artifacts**, download **sprout-and-sprocket-apk**. GitHub delivers it as a `.zip`; unzip it to get `sprout-and-sprocket-<N>.apk`.
 3. Copy the `.apk` to the Rotate (USB or SD card) and open it with the file manager. Allow "install unknown apps" for the file manager if Android asks.
 4. Installing a newer build over an older one keeps your saves.
 
@@ -49,11 +49,12 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 9. **Saving:** put the device to sleep or press Home mid-game, then come back. Does Continue drop you where you were?
 10. Anything that felt clunky or confusing, or anything you wanted to do but couldn't.
 
-If the picture is sideways: Start → Settings → Screen rotation. If A/B are swapped: Settings → Swap A/B and X/Y. If a button does nothing, Settings → Input test shows how the Rotate reports it; send me a photo.
+If the picture is sideways: Start → Settings → Screen rotation. If A/B are swapped: Settings → Swap A/B and X/Y.
+
+**If a button does nothing: Settings → Controls.** Pick the action (D-pad and A, or just tap the row on the touchscreen), then press the button you want for it. It accepts anything the Rotate reports, including buttons Android doesn't recognise as gamepad buttons. Y resets one action; "Reset all to defaults" undoes everything. Settings → Input test shows what each button is bound to ("LAST: BUTTON 9 -> PRECISION"); a photo of it helps me fix the defaults.
 
 ## Known rough edges
 
-- The game is still "NAME TBD" (O1).
 - Sandbox is greyed out ("LATER"), and Levels 2–7 are locked or "coming soon".
 - No map view yet (Select is only a debug modifier).
 - Blight Hearts can't be destroyed in Level 1, and there's no healing yet (later levels).

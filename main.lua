@@ -1,4 +1,4 @@
---- FactoryLite entry point.
+--- Sprout & Sprocket entry point.
 -- Renders everything into a small "view" canvas (game pixels), then scales it
 -- up by a whole number to the screen (src/platform/resolution.lua).
 
@@ -26,6 +26,7 @@ end
 
 --- Re-apply settings that affect the screen (scale, rotation) and save them.
 function ctx.applySettings()
+  ctx.input:rebind()                    -- bindings / swap A-B may have changed
   rebuildLayout()
   if app then app:resize() end
   Settings.save(ctx.fs, ctx.settings)
@@ -248,25 +249,70 @@ function love.quit()
   return false
 end
 
+-- Taps on the touchscreen (LÖVE turns touches into mouse presses): menus can
+-- be tapped, so a button that doesn't work can't lock you out of Settings.
+function love.mousepressed(x, y)
+  local L = ctx.layout
+  local vx, vy = Resolution.realToVirtual(L, x, y)
+  ctx.input:setTap(Resolution.toView(L, vx, vy))
+end
+
 function love.keypressed(key) ctx.input:keyPressed(key) end
 function love.keyreleased(key) ctx.input:keyReleased(key) end
 function love.gamepadpressed(_, button) ctx.input:gamepadPressed(button) end
 function love.gamepadreleased(_, button) ctx.input:gamepadReleased(button) end
 function love.gamepadaxis(_, axis, value) ctx.input:gamepadAxis(axis, value) end
 
--- Raw joystick events (controllers SDL doesn't recognise as a gamepad, or extra
--- buttons): not mapped to actions, but shown on the input test screen so a
--- photo of it tells us how the device reports its controls.
-function love.joystickpressed(j, button)
-  if not j:isGamepad() then ctx.input.lastRaw = ("JOY %d BTN %d"):format(j:getID(), button) end
+-- Raw joystick events. On a controller SDL knows as a gamepad, the inputs its
+-- gamepad mapping covers arrive as gamepad events above; anything it *doesn't*
+-- cover (often L2/R2 or extra buttons on handhelds) arrives only here, as raw
+-- buttons, axes and hats. Those can be bound in Settings → Controls.
+local GP_BUTTONS = { "a", "b", "x", "y", "back", "guide", "start", "leftstick", "rightstick",
+                     "leftshoulder", "rightshoulder", "dpup", "dpdown", "dpleft", "dpright" }
+local GP_AXES = { "leftx", "lefty", "rightx", "righty", "triggerleft", "triggerright" }
+local covered = {}   -- joystick id -> {button = {}, axis = {}, hat = {}} used by its gamepad mapping
+
+local function coveredBy(j)
+  local id = j:getID()
+  if covered[id] then return covered[id] end
+  local c = { button = {}, axis = {}, hat = {} }
+  if j:isGamepad() then
+    for _, list in ipairs({ GP_BUTTONS, GP_AXES }) do
+      for _, name in ipairs(list) do
+        local ok, kind, index = pcall(j.getGamepadMapping, j, name)
+        if ok and kind and c[kind] then c[kind][index] = true end
+      end
+    end
+  end
+  covered[id] = c
+  return c
 end
-function love.joystickaxis(j, axis, value)
-  if not j:isGamepad() and math.abs(value) > 0.5 then
-    ctx.input.lastRaw = ("JOY %d AXIS %d %.1f"):format(j:getID(), axis, value)
+
+function love.joystickadded(j)
+  covered[j:getID()] = nil
+  local c = coveredBy(j)
+  for i = 1, j:getAxisCount() do                          -- where each axis rests (triggers: often -1)
+    if not c.axis[i] then ctx.input:axisInit("joy:axis:" .. i, j:getAxis(i)) end
+  end
+  if j:isGamepad() then
+    for _, a in ipairs({ "triggerleft", "triggerright" }) do
+      ctx.input:axisInit("axis:" .. a, j:getGamepadAxis(a))
+    end
   end
 end
+function love.joystickremoved(j) covered[j:getID()] = nil; ctx.input:releaseAll() end
+
+function love.joystickpressed(j, button)
+  if not coveredBy(j).button[button] then ctx.input:joyButton(button, true) end
+end
+function love.joystickreleased(j, button)
+  if not coveredBy(j).button[button] then ctx.input:joyButton(button, false) end
+end
+function love.joystickaxis(j, axis, value)
+  if not coveredBy(j).axis[axis] then ctx.input:joyAxis(axis, value) end
+end
 function love.joystickhat(j, hat, dir)
-  if not j:isGamepad() and dir ~= "c" then ctx.input.lastRaw = ("JOY %d HAT %d %s"):format(j:getID(), hat, dir) end
+  if not coveredBy(j).hat[hat] then ctx.input:joyHat(hat, dir) end
 end
 
 -- Headless dev runs (screenshots / scripts): print the error and quit instead

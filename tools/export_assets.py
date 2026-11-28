@@ -140,7 +140,18 @@ def export_shell():
     for i, (k, earned) in enumerate(kinds):
         strip.blit(SCR.medal(k, earned), i * 11, 0)
     Image.fromarray(strip.a, "RGBA").save(os.path.join(d, "medals.png"))
-    logo = UI.big_text("FACTORYLITE", 3, pix.C("leaf", 5), pix.C("leaf", 3), outline2=pix.C("leaf", 0))
+    # "SPROUT & SPROCKET" (D60): the sprout in leaf green, the sprocket in brass
+    sprout = UI.big_text("SPROUT", 3, pix.C("leaf", 5), pix.C("leaf", 3), outline2=pix.C("leaf", 0))
+    amp = UI.big_text("&", 3, pix.C("cream", 3), pix.C("cream", 1), outline2=pix.C("sun", 0))
+    sprocket = UI.big_text("SPROCKET", 3, pix.C("sun", 4), pix.C("sun", 2), outline2=pix.C("sun", 0))
+    gap = 4
+    top_w = sprout.w + gap + amp.w
+    w = max(top_w, sprocket.w)
+    logo = pix.Canvas(w, sprout.h + sprocket.h - 3)
+    x0 = (w - top_w) // 2
+    logo.blit(sprout, x0, 0)
+    logo.blit(amp, x0 + sprout.w + gap, (sprout.h - amp.h) // 2)
+    logo.blit(sprocket, (w - sprocket.w) // 2, sprout.h - 3)
     Image.fromarray(logo.a, "RGBA").save(os.path.join(d, "logo.png"))
     leaf = UI.leaf_glyph()
     Image.fromarray(leaf.a, "RGBA").save(os.path.join(d, "leaf.png"))

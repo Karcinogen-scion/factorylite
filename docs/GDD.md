@@ -1,6 +1,6 @@
 # Game Design Document
 
-> Working title **FactoryLite** (name TBD: `concept/name_ideas.png`).
+> **Sprout & Sprocket** (D60; the working title was *FactoryLite*).
 > Decision numbers like **(D32)** point to [DECISIONS.md](DECISIONS.md), which is the source of truth if anything here ever disagrees. **(P#)** marks a proposal still awaiting your OK.
 
 ![Gameplay on the RG Rotate at 3x](concept/mockup_rotate_3x.png)

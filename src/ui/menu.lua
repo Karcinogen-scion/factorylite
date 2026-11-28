@@ -47,6 +47,21 @@ local function sound(name) if Menu.sound then Menu.sound(name) end end
 Menu.play = sound
 
 function Menu:update(input, dt)
+  -- touchscreen: tap a row to pick it (and press it)
+  local tap = input.tap
+  if tap and self.rects then
+    for i, r in ipairs(self.rects) do
+      if tap.x >= r[1] and tap.x < r[1] + r[3] and tap.y >= r[2] and tap.y < r[2] + r[4] then
+        local it = self.items[i]
+        if isEnabled(it) then
+          self.sel = i
+          sound("ui_select")
+          if it.action then it.action() elseif it.change then it.change(1) end
+        end
+        return
+      end
+    end
+  end
   if repeating(self, input, "up", dt) then self:move(-1); sound("ui_move") end
   if repeating(self, input, "down", dt) then self:move(1); sound("ui_move") end
   local it = self.items[self.sel]
@@ -69,8 +84,10 @@ end
 
 function Menu:draw(fonts, x, y, w)
   local f = fonts.text
+  self.rects = {}
   for i, it in ipairs(self.items) do
     local h = it.sub and 20 or 11
+    self.rects[i] = { x, y - 2, w, h }
     local on = i == self.sel
     local enabled = isEnabled(it)
     if on then
