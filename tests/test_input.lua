@@ -73,13 +73,13 @@ T["raw joystick buttons do nothing until bound, then act like any button"] = fun
 end
 
 T["a raw trigger that rests at -1 presses past half-way"] = function(t)
-  local st = { bindings = { deconstruct = { "joy:axis:5+" } } }
+  local st = { bindings = { fast = { "joy:axis:5+" } } }
   local i = Input.new(st)
   i:axisInit("joy:axis:5", -1)
-  i:joyAxis(5, -0.98); t.ok(not i:down("deconstruct"), "resting")
-  i:joyAxis(5, 0.2); t.ok(i:down("deconstruct"), "past half its travel")
-  i:joyAxis(5, -0.2); t.ok(i:down("deconstruct"), "hysteresis: still held at 40%")
-  i:joyAxis(5, -0.9); t.ok(not i:down("deconstruct"))
+  i:joyAxis(5, -0.98); t.ok(not i:down("fast"), "resting")
+  i:joyAxis(5, 0.2); t.ok(i:down("fast"), "past half its travel")
+  i:joyAxis(5, -0.2); t.ok(i:down("fast"), "hysteresis: still held at 40%")
+  i:joyAxis(5, -0.9); t.ok(not i:down("fast"))
 end
 
 T["hats press and release their directions"] = function(t)
@@ -105,10 +105,10 @@ end
 
 T["binding a button takes it away from its old action"] = function(t)
   local st = {}
-  local orphans = Input.bind(st, "deconstruct", "pad:b")
+  local orphans = Input.bind(st, "fast", "pad:b")
   t.eq(orphans[1], "cancel", "B had only one pad binding")
   local i = Input.new(st)
-  i:gamepadPressed("b"); t.ok(i:down("deconstruct")); t.ok(not i:down("cancel"))
+  i:gamepadPressed("b"); t.ok(i:down("fast")); t.ok(not i:down("cancel"))
   t.eq(Input.label("pad:b"), "B"); t.eq(Input.label("joy:btn:7"), "BUTTON 7")
   t.eq(Input.label("axis:triggerleft+"), "L2"); t.eq(Input.label("joy:hat:1:u"), "HAT 1 UP")
 end

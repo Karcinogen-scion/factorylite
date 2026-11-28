@@ -1,10 +1,11 @@
---- Building controls (CONTROLS_UX §2, §4, D63): two hotbars (BUILD and TOOLS,
--- R2 flips), hand, place/paint, tools, rotate, pipette, remove/erase, and the
--- tap-vs-hold rules. Pure Lua; `input` is any object with down(action) /
+--- Building controls (CONTROLS_UX §2, §4, D63, D65): two hotbars (BUILD and
+-- TOOLS; Select flips them via M.toggleBar), hand, place/paint, tools, rotate,
+-- pipette, remove/erase. Pure Lua; `input` is any object with down(action) /
 -- pressed(action) / released(action).
---   B, empty hand, standing still: tap removes what's under the cursor; hold
---   ERASE_HOLD then fly to erase along the path. B with something in hand: tap
---   empties it. Hold B while flying: boost (the drone handles that).
+--   A interacts, B undoes (D65):
+--   B with something in hand: empties it.
+--   B with an empty hand: removes what's under the cursor; keep holding and move
+--   (flying, or the precision cursor) to erase along the path.
 
 local Factory = require("src.sim.factory")
 local Build = require("src.sim.build")
@@ -12,9 +13,7 @@ local BUILDINGS = require("data.buildings")
 
 local M = {}
 
-M.TAP = 0.25          -- B shorter than this (without flying) is a tap
-M.ERASE_HOLD = 0.5    -- hold B this long, still and empty-handed, to start erasing
-M.TOOLS = { "till", "water", "plant_pip", "harvest" }   -- the tool bar (D63)
+M.TOOLS = { "till", "water", "plant_pip" }   -- the tool bar (D63; A harvests, D65)
 M.PIPETTE_HOLD = 0.4  -- hold Y this long to copy the building under the cursor
 M.MSG_TIME = 1.2
 
@@ -49,6 +48,17 @@ end
 
 --- Anything in hand at all?
 function M.holding(b) return M.handType(b) ~= nil or M.handTool(b) ~= nil end
+
+--- Flip between the BUILD and TOOLS bars (Select, D65). Returns ok, message.
+function M.toggleBar(b)
+  if #M.toolsAvailable(b) == 0 then
+    M.say(b, "RESEARCH CULTIVATION FOR TOOLS")
+    return false
+  end
+  b.bar = (b.bar == "build") and "tools" or "build"
+  b.stroke, b.tstroke = nil, nil
+  return true
+end
 
 --- Tools unlocked so far, in bar order.
 function M.toolsAvailable(b)
@@ -112,16 +122,6 @@ function M.update(b, f, input, dt, tx, ty, flying)
   -- hotbar
   -- hotbar: with an empty hand the first press re-arms the current slot;
   -- otherwise move to the previous/next slot that holds something
-  -- R2: flip between the BUILD and TOOLS bars (D63)
-  if input:pressed("deconstruct") then
-    if #M.toolsAvailable(b) == 0 then
-      M.say(b, "RESEARCH CULTIVATION FOR TOOLS")
-    else
-      b.bar = (b.bar == "build") and "tools" or "build"
-      b.stroke, b.tstroke = nil, nil
-      ev.barSwitched = true
-    end
-  end
   if input:pressed("prev") or input:pressed("next") then
     local dir = input:pressed("prev") and -1 or 1
     if b.bar == "tools" then
@@ -144,28 +144,18 @@ function M.update(b, f, input, dt, tx, ty, flying)
     end
   end
 
-  -- B: tap = empty hand, or (empty hand, still) remove; hold still = erase; hold while flying = boost
+  -- B: empty the hand, or remove under the cursor and erase while held (D65)
   if input:pressed("cancel") then
-    b.bT, b.bMoved, b.bHad = 0, flying, M.holding(b)
+    if M.holding(b) then
+      b.armed, b.toolArmed = false, false; b.stroke, b.tstroke = nil, nil
+      b.erase = nil
+    else
+      b.erase = { last = nil }
+    end
   end
-  if b.bT then
-    b.bT = b.bT + dt
-    if flying and not b.erase then b.bMoved = true end
-    if not b.bHad and not b.bMoved and not b.erase and b.bT >= M.ERASE_HOLD then
-      b.erase = { last = nil }                    -- start erasing; flying now drags the eraser
-      M.say(b, "ERASING")
-    end
-    if b.erase then ev.removed = ev.removed + M.removeAt(b, f, tx, ty, b.erase) end
-    if input:released("cancel") or not input:down("cancel") then
-      if b.bT < M.TAP and not b.bMoved and not b.erase then
-        if b.bHad then
-          b.armed, b.toolArmed = false, false; b.stroke, b.tstroke = nil, nil
-        else
-          ev.removed = ev.removed + M.removeAt(b, f, tx, ty, { last = nil })
-        end
-      end
-      b.bT, b.erase = nil, nil
-    end
+  if b.erase then
+    if input:down("cancel") then ev.removed = ev.removed + M.removeAt(b, f, tx, ty, b.erase)
+    else b.erase = nil end
   end
 
   -- Y: tap = rotate, hold = pipette

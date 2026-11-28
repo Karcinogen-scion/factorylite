@@ -1,10 +1,11 @@
 --- Gameplay state: a generated level, flown by Sprig, where you build.
---   D-pad fly · B tap empty hand / hold boost · L2 precision cursor
---   A place (hold + fly: paint) · Y rotate (hold: copy) · R2 remove (hold + fly: erase)
---   L1/R1 hotbar · X build menu · START pause
---   SELECT+START tuning · SELECT+X input test
---   START pause menu · SELECT+L1/R1 skip time -/+30 s (debug, for now)
---   SELECT+R2 spawn a Smogling near Sprig (debug)
+-- Controls v3 (D65): A interacts, B undoes.
+--   D-pad fly · R2 toggle fast flight · L2 precision cursor
+--   A place / interact / harvest (hold + fly: paint, harvest a row)
+--   B empty the hand; empty hand: remove (hold + move: erase), fire when locked on
+--   Y rotate (hold: copy) · L1/R1 hotbar · SELECT flip BUILD/TOOLS · X menu · START pause
+--   debug (hold SELECT): +START tuning · +X input test · +L1/R1 time -/+30 s
+--   · +R2 spawn a Smogling near Sprig
 
 local Drone = require("src.sim.drone")
 local Camera = require("src.game.camera")
@@ -225,21 +226,26 @@ function S.startRun(app, run)
     if os.getenv("FL_DEMO") == "1" then require("src.dev.demo").build(S.factory) end
   end
   S.builder = Builder.new(run.hotbar or level.hotbar)
+  -- dev: FL_HAND=stone_furnace puts a kit of it in your hand (screenshots)
+  local devHand = os.getenv("FL_HAND")
+  if devHand then
+    S.factory.kits[devHand] = (S.factory.kits[devHand] or 0) + 1
+    Builder.setHand(S.builder, devHand)
+  end
   if run.hotbarSel then S.builder.sel = run.hotbarSel end
   S.factory.minable = S.builder.opts.minable     -- drills ignore locked ores (copper)
   S.factory.unlocked = S.builder.opts.unlocked   -- the Fabricator only offers kits you can build
   -- the tool bar (D63): what each tool does on a tile
   S.builder.opts.toolAct = function(tool, f, x, y)
+    local tile = Farm.tile(f, x, y)
+    if tile and Farm.ripe(tile.crop) then           -- A picks a ripe plant first (D65)
+      S.harvestAt(x, y)
+      if tool == "plant_pip" then Farm.plant(f, x, y, "pip") end   -- and the seed tool replants
+      return true
+    end
     if tool == "till" then return Farm.till(f, x, y)
     elseif tool == "water" then return Farm.water(f, x, y, Water.coreSource(f))
     elseif tool == "plant_pip" then return Farm.plant(f, x, y, "pip")
-    elseif tool == "harvest" then
-      local seed, n = Farm.harvest(f, x, y)
-      if not seed then return false, "NOT RIPE YET" end
-      Factory.addItem(f, seed, n)
-      Particles.fly(S.particles, seed, x * T + 4, y * T + 4, S.drone.x - 4, S.drone.y - 8, 0.35, 6)
-      Builder.say(S.builder, ("+%d PIP SEEDS"):format(n))
-      return true
     end
     return false
   end
@@ -274,6 +280,7 @@ function S.startRun(app, run)
   if run.tutorial == nil then S.askGuidance() end
   S.particles = Particles.new()
   S.bugs = Bugs.new()                            -- ambient butterflies, bees, beetles, fireflies (D63)
+  S.slide = { t = 0 }                            -- which menu is sliding in, and for how long
   S.smogT = 0
   S.sfxT = { suck = 0, spit = 0 }
   S.app = app
@@ -417,6 +424,23 @@ local function edgePoint(e, side)
   return cx + d[1] * s, cy + d[2] * s
 end
 
+--- A on a ripe plant picks it: its seeds go to the Core (D65: A interacts; no Harvest tool).
+function S.harvestAt(x, y)
+  local seed, n = Farm.harvest(S.factory, x, y)
+  if not seed then return false end
+  Factory.addItem(S.factory, seed, n)
+  Particles.fly(S.particles, seed, x * T + 4, y * T + 4, S.drone.x - 4, S.drone.y - 8, 0.35, 6)
+  Builder.say(S.builder, ("+%d PIP SEEDS"):format(n))
+  S.app.ctx.sfxKey("place", 0.6)
+  return true
+end
+
+--- Is there a ripe plant at (x, y)?
+function S.ripeAt(x, y)
+  local t = Farm.tile(S.factory, x, y)
+  return t ~= nil and Farm.ripe(t.crop)
+end
+
 --- A with an empty hand: open a machine's panel, or start hand-mining ore.
 function S.interact(tx, ty)
   local e = Factory.at(S.factory, tx, ty)
@@ -533,8 +557,7 @@ function S.threatEvent(ev)
     end
   elseif ev.kind == "spawn" then
     S.eventTip("smoglings", {
-      "[worried] UH-OH, SMOGLINGS! THE BLIGHT SENDS THEM AFTER OUR SMOKY MACHINES.",
-      "WHEN ONE GETS CLOSE I LOCK ON. PRESS B TO ZAP IT WITH MY LASER! HEDGES AND PEBBLE THROWERS HELP TOO.",
+      "[worried] SMOGLINGS! WHEN ONE GETS CLOSE I LOCK ON: PRESS B TO ZAP IT.",
     })
   elseif ev.kind == "withering" then
     if S.t - (S.witherWarnT or -99) > 20 then
@@ -689,7 +712,7 @@ function S.musicMix()
   return mix
 end
 
---- `input` with one action hidden (the laser owns R2 while locked).
+--- `input` with one action hidden (the laser owns B while locked; a harvest tap owns A).
 function S.masked(input, action)
   return {
     down = function(_, a) return a ~= action and input:down(a) end,
@@ -700,6 +723,7 @@ end
 
 function S.update(app, dt)
   local input = app.ctx.input
+  S.slide.t = S.slide.t + dt                     -- menu slide-in clock
   if app.ctx.music then
     app.ctx.music.duck = (S.pause or S.menu or S.panel or S.chest or S.tuning.open) and 0.55
                          or (S.dialogue and 0.8)
@@ -738,12 +762,22 @@ function S.update(app, dt)
     end
     return
   end
+  if S.pause or S.menu or S.panel or S.chest then S.frameTap(input) end
   if S.pause then                                -- menus pause the game (D33)
     if input:pressed("cancel") or input:pressed("pause") then S.pause = nil; return end
     S.pause:update(input, dt)
     return
   end
-  if input:down("map") then                      -- SELECT is a modifier for debug combos
+  -- SELECT: a tap flips the BUILD/TOOLS hotbar; held, it's the debug modifier (D65)
+  if input:pressed("select") then S.selUsed = false end
+  if input:released("select") and S.selUsed == false then
+    S.selUsed = nil
+    if Builder.toggleBar(S.builder) then app.ctx.sfx("ui_move", 0.7) else app.ctx.sfx("error", 0.6) end
+  end
+  if input:down("select") then
+    for _, a in ipairs({ "pause", "menu", "next", "prev", "fast", "rotate" }) do
+      if input:pressed(a) then S.selUsed = true end    -- a combo, not a tap
+    end
     if input:pressed("pause") then
       S.tuning.open = not S.tuning.open
       if not S.tuning.open then saveTuning(app) end
@@ -751,7 +785,7 @@ function S.update(app, dt)
     if input:pressed("menu") then app:switch(require("src.app.states.devtest"), S) end
     if input:pressed("next") then S.daynight.t = S.daynight.t + 30 end
     if input:pressed("prev") then S.daynight.t = math.max(0, S.daynight.t - 30) end
-    if input:pressed("deconstruct") then     -- SELECT+R2: a test Smogling
+    if input:pressed("fast") then     -- SELECT+R2: a test Smogling
       Enemies.spawn(S.threats.enemies, "smogling", S.drone.x + 36, S.drone.y + 4)
     end
     return
@@ -793,9 +827,12 @@ function S.update(app, dt)
   S.sfxT.suck, S.sfxT.spit = S.sfxT.suck - dt, S.sfxT.spit - dt
   local ix, iy = input:dpad()
   local d = S.drone
-  -- B boosts while flying, unless the laser has it (locked on) or you're erasing
-  local boost = input:down("cancel") and not S.laser.target and not S.builder.erase
-  Drone.update(d, dt, ix, iy, boost, input:down("precision"))
+  -- R2 toggles fast flight (D65)
+  if input:pressed("fast") then
+    S.fast = not S.fast
+    app.ctx.sfx("ui_move", 0.6)
+  end
+  Drone.update(d, dt, ix, iy, S.fast, input:down("precision"))
   S.flown = S.flown + math.sqrt((d.x - S.lastX) ^ 2 + (d.y - S.lastY) ^ 2)
   S.lastX, S.lastY = d.x, d.y
   local L = app.ctx.layout
@@ -805,7 +842,7 @@ function S.update(app, dt)
   -- building: the target is the tile under the drone, or the precision cursor
   local tx, ty = Drone.targetTile(d)
   local prevMsg = S.builder.msg
-  -- the laser takes R2 while it's locked on (D30)
+  -- the laser takes B while it's locked on (D30, D63)
   local laserEvents = {}
   local hadLock = S.laser.target ~= nil
   local laserOwns = Laser.update(S.laser, S.threats.enemies, input, dt, d.x, d.y, d.precision, tx, ty, laserEvents)
@@ -814,8 +851,15 @@ function S.update(app, dt)
     app.ctx.sfx("ui_move", 0.8)
     if not S.run.seen.laser then S.run.seen.laser = true; S.say("LOCKED ON: B FIRES YOUR LASER", 3.5) end
   end
-  local ev = Builder.update(S.builder, S.factory, laserOwns and S.masked(input, "cancel") or input,
-                            dt, tx, ty, ix ~= 0 or iy ~= 0)
+  -- A harvests (D65): an empty hand picks ripe plants as you hold A and fly; with a
+  -- building in hand, a tap on a ripe plant picks it instead of trying to build there.
+  -- (A tool in hand harvests through toolAct.)
+  local bin = laserOwns and S.masked(input, "cancel") or input
+  if not Builder.handTool(S.builder) and S.ripeAt(tx, ty) then
+    if not Builder.holding(S.builder) and input:down("confirm") then S.harvestAt(tx, ty)
+    elseif input:pressed("confirm") then S.harvestAt(tx, ty); bin = S.masked(bin, "confirm") end
+  end
+  local ev = Builder.update(S.builder, S.factory, bin, dt, tx, ty, ix ~= 0 or iy ~= 0)
   if ev.placed > 0 then app.ctx.sfxKey(input:pressed("confirm") and "place" or "paint", 0.8) end
   if ev.removed > 0 then app.ctx.sfxKey("remove", 0.8) end
   if ev.rotated then app.ctx.sfxKey("rotate", 0.7) end
@@ -909,7 +953,7 @@ local function drawProps(view, L)
 end
 
 --- Bottom HUD: held building tag, hotbar with kit counts, craft queue, messages.
-local TOOL_LABEL = { till = "TILL", water = "WATER", plant_pip = "PIP SEED", harvest = "HARVEST" }
+local TOOL_LABEL = { till = "TILL", water = "WATER", plant_pip = "PIP SEED" }
 
 local function toolIcon(tool, x, y, alpha)
   if not S.img.tools then
@@ -981,12 +1025,12 @@ local function drawHotbar(fonts, L)
   end
   U.text(txt, "L", x0 - 10, y0 + 5, C("sun", 3), C("ink", 0))
   U.text(txt, "R", x0 + total + 5, y0 + 5, C("sun", 3), C("ink", 0))
-  -- BUILD | R2 | TOOLS tabs, once there are tools (D63, mock-up A)
+  -- BUILD | SEL | TOOLS tabs, once there are tools (D63 mock-up A; Select flips them, D65)
   local tabsEnd = x0 - 2
   if #Builder.toolsAvailable(b) > 0 then
     local tx = x0
     tx = tx + tag(txt, "BUILD", tx, y0 - 15, tools and C("cream", 0) or C("sun", 3)) + 1
-    tx = tx + tag(txt, "R2", tx, y0 - 15, C("ink", 1), C("sun", 3)) + 1
+    tx = tx + tag(txt, "SEL", tx, y0 - 15, C("ink", 1), C("sun", 3)) + 1
     tabsEnd = tx + tag(txt, "TOOLS", tx, y0 - 15, tools and C("leaf", 4) or C("cream", 0))
   end
   -- held tag (right side; a row higher if it would run into the tabs)
@@ -994,7 +1038,7 @@ local function drawHotbar(fonts, L)
   local type, tool = Builder.handType(b), Builder.handTool(b)
   if type then label = ("%s X%d"):format(Factory.def(type).name, Factory.kitCount(f, type))
   elseif tool then label = TOOL_LABEL[tool] .. ": HOLD A + FLY"
-  elseif S.removeHint then label, fill, ink = S.removeHint, C("red", 2), P.white end
+  end
   local tagRow = y0 - 15
   if label then
     local lx = x0 + total - txt:getWidth(label) - 8
@@ -1080,7 +1124,6 @@ function S.drawResearchBar(fonts, L)
   local def = Research.def(cur)
   local w, h = 74, 18
   local x, y = L.viewW - w - 2, 14
-  if S.goalsRect and S.goalsRect[1] > x - 2 then y = S.goalsRect[2] + 2 end   -- under a wide Goals panel
   U.rect(x - 1, y - 1, w + 2, h + 2, C("ink", 0))
   U.strip(x, y, w, h, 0.9)
   ResearchUI.icon(cur, x + 1, y + 1)
@@ -1099,32 +1142,53 @@ function S.drawResearchBar(fonts, L)
   return h + 2
 end
 
---- Goals panel: up to 3 hints under the top bar; finished ones tick and fade.
-function S.drawGoals(fonts, L)
-  S.goalsRect = nil
-  local list = Goals.visible(S.goals)
-  if #list == 0 then return end
-  local f = fonts.text
-  local w = 0
-  for _, g in ipairs(list) do w = math.max(w, f:getWidth(g.def.text)) end
-  w = w + 16
-  local x, y = 2, 14
-  S.goalsRect = { x + w, y + #list * 10 + 3 }
-  U.strip(x, y, w, #list * 10 + 3, 0.55)
-  for i, g in ipairs(list) do
-    local ry = y + 2 + (i - 1) * 10
-    U.rect(x + 3, ry + 1, 6, 6, C("ink", 0))
-    U.rect(x + 4, ry + 2, 4, 4, g.done and C("leaf", 3) or C("cream", 1))
-    if g.done then U.rect(x + 5, ry + 3, 2, 2, C("leaf", 0)) end
-    U.text(f, g.def.text, x + 12, ry, g.done and C("leaf", 4) or C("cream", 3))
+-- Menus sit inside a margin (Settings → Menu margin, playtest #2) and slide up
+-- from the bottom when they open.
+local SLIDE_TIME = 0.2
+
+--- The margin in view pixels, and the layout a menu inside it sees.
+function S.menuFrame(L)
+  local pct = (S.app and S.app.ctx.settings.menuMargin or 8) / 100
+  local m = math.floor(math.min(L.viewW, L.viewH) * pct + 0.5)
+  return m, { viewW = L.viewW - 2 * m, viewH = L.viewH - 2 * m }
+end
+
+--- Dim the game, then draw `fn(innerLayout)` inside the margin, sliding up as it opens.
+function S.drawFramed(L, open, fn)
+  local sl = S.slide
+  if sl.obj ~= open then sl.obj, sl.t = open, 0 end
+  local p = math.min(1, sl.t / SLIDE_TIME)
+  local e = 1 - (1 - p) ^ 3                       -- ease out
+  local n = C("ink", 0)
+  love.graphics.setColor(n[1], n[2], n[3], 0.5 * e)
+  love.graphics.rectangle("fill", 0, 0, L.viewW, L.viewH)
+  local m, IL = S.menuFrame(L)
+  love.graphics.push()
+  love.graphics.translate(m, m + math.floor((1 - e) * (L.viewH - m)))
+  fn(IL)
+  love.graphics.pop()
+end
+
+--- Taps arrive in screen pixels; menus think inside their margin.
+function S.frameTap(input)
+  if input.tap and S.app then
+    local m = S.menuFrame(S.app.ctx.layout)
+    input.tap = { x = input.tap.x - m, y = input.tap.y - m }
   end
+end
+
+--- R2 fast flight is on: a small tag top-left (D65).
+local function drawFast(fonts)
+  if not S.fast then return end
+  local f = fonts.text
+  local t = ">> FAST"
+  U.rect(2, 14, f:getWidth(t) + 8, 11, C("ink", 0))
+  U.rect(3, 15, f:getWidth(t) + 6, 9, C("sun", 2))
+  U.text(f, t, 6, 16, C("ink", 0))
 end
 
 function S.drawPause(fonts, L)
   local vw, vh = L.viewW, L.viewH
-  local n = C("ink", 0)
-  love.graphics.setColor(n[1], n[2], n[3], 0.55)
-  love.graphics.rectangle("fill", 0, 0, vw, vh)
   local mw, mh = 140, S.pause:height() + 10
   local mx, my = math.floor((vw - mw) / 2), math.floor((vh - mh) / 2)
   U.window(mx, my, mw, mh)
@@ -1245,18 +1309,13 @@ function S.draw(app)
     end
   end
   if d.precision then drawRange(d, true) elseif Builder.handType(S.builder) then drawRange(d, false) end
-  -- empty hand and standing still: B would remove what's under the cursor (D63)
-  S.removeHint = nil
-  if not Builder.holding(S.builder) and not S.laser.target and not S.menu and Drone.speed(d) < 8 then
+  -- while B is held to remove, a thin red outline shows what goes (no prompt, D65)
+  if S.builder.erase and not S.laser.target then
     local e = Factory.at(S.factory, tx, ty)
     if e and e.type ~= "core" then
       local px, py, sz = e.x * T, e.y * T, e.size * T
-      local r = C("red", 2)
-      love.graphics.setColor(r[1], r[2], r[3], 0.25)
-      love.graphics.rectangle("fill", px, py, sz, sz)
-      love.graphics.setColor(r)
+      love.graphics.setColor(C("red", 2))
       love.graphics.rectangle("line", px + 0.5, py + 0.5, sz - 1, sz - 1)
-      S.removeHint = "B: REMOVE " .. Factory.def(e.type).name
     end
   end
   local pulse = (math.floor(S.t * 4) % 2 == 0) and P.white or C("cream", 2)
@@ -1299,23 +1358,21 @@ function S.draw(app)
   drawClock(fonts, L)
   local menuOpen = S.pause or S.tuning.open or S.menu or S.panel or S.chest or S.victory or S.fallen or S.dialogue
   if not menuOpen then ThreatsR.drawArrows(S.threats, S.camera.x, S.camera.y, L.viewW, L.viewH, S.t) end
-  S.goalsRect = nil
-  if app.ctx.settings.goals and not menuOpen and os.getenv("FL_NOHUD") ~= "1" then S.drawGoals(fonts, L) end
   local rbH = 0
   local noHud = os.getenv("FL_NOHUD") == "1"       -- dev: clean frames for mockups
-  if not menuOpen and not noHud then rbH = S.drawResearchBar(fonts, L); drawHotbar(fonts, L) end
+  -- no Goals panel: Sprig's tips carry the objectives (playtest #2)
+  if not menuOpen and not noHud then rbH = S.drawResearchBar(fonts, L); drawHotbar(fonts, L); drawFast(fonts) end
   if S.tuning.open then
     Tuning.draw(S.tuning, fonts, L.viewW)
   elseif S.pause then
-    S.drawPause(fonts, L)
+    S.drawFramed(L, S.pause, function(IL) S.drawPause(fonts, IL) end)
   elseif S.menu then
-    PlayerMenu.draw(S.menu, fonts, L)
+    S.drawFramed(L, S.menu, function(IL) PlayerMenu.draw(S.menu, fonts, IL) end)
   elseif S.panel then
-    MachinePanel.draw(S.panel, S.factory, fonts, L)
+    S.drawFramed(L, S.panel, function(IL) MachinePanel.draw(S.panel, S.factory, fonts, IL) end)
   elseif S.chest then
-    ChestPanel.draw(S.chest, fonts, L)
+    S.drawFramed(L, S.chest, function(IL) ChestPanel.draw(S.chest, fonts, IL) end)
   elseif S.dialogue then
-    if app.ctx.settings.goals then S.drawGoals(fonts, L) end     -- keep the goal in view while she talks
     Dialogue.draw(S.dialogue, fonts, L, S.drawPortrait)
   elseif S.victory then
     S.drawVictory(fonts, L)

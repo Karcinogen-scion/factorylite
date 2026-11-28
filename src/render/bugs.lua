@@ -1,7 +1,8 @@
 --- Ambient bugs (D63): pure life, no gameplay. Butterflies and beetles wander
 -- anywhere, bees hover around farms, fireflies come out at night and glow.
--- Each fades in, lives about a minute, fades out; a new one appears every
--- 15 s to 2 min (up to CAP at once). None near the Blight.
+-- Each fades in, lives about a minute, fades out; a new one appears in view every
+-- 8 to 30 s (up to CAP at once), so you see about one a minute (playtest #2: only
+-- ~2 a game were spotted at 15 s-2 min and 2-px sprites). None near the Blight.
 
 local World = require("src.sim.world")
 local P = require("src.gfx.palette")
@@ -9,10 +10,11 @@ local C = P.C
 
 local M = {}
 
-M.CAP = 6
+M.CAP = 8
 M.LIFE = 60
 M.FADE = 2.5
-M.SPAWN_MIN, M.SPAWN_MAX = 15, 120
+M.SPAWN_MIN, M.SPAWN_MAX = 8, 30
+M.FAR = 320            -- px from the camera: a bug left behind flits off early
 
 function M.new() return { list = {}, spawnT = 4 } end
 
@@ -39,8 +41,8 @@ end
 local function spawn(b, f, camX, camY, dark)
   local w = f.world
   for _ = 1, 10 do
-    local x = camX + math.random(-110, 110)
-    local y = camY + math.random(-100, 100)
+    local x = camX + math.random(-96, 96)          -- in view (240 x 240)
+    local y = camY + math.random(-88, 88)
     local tx, ty = math.floor(x / 16), math.floor(y / 16)
     if World.inBounds(w, tx, ty) and World.tile(w, tx, ty) ~= World.WATER and not nearBlight(w, tx, ty) then
       local kind
@@ -97,6 +99,9 @@ function M.update(b, f, dt, camX, camY, dark)
       end
       g.x, g.y = g.x + g.vx * dt, g.y + g.vy * dt
     end
+    if g.t < g.life - M.FADE and (math.abs(g.x - camX) > M.FAR or math.abs(g.y - camY) > M.FAR) then
+      g.t = g.life - M.FADE                          -- out of sight: fade out, make room
+    end
     if g.t < g.life then keep[#keep + 1] = g end
   end
   b.list = keep
@@ -111,24 +116,42 @@ local function px(x, y, col, a)
   love.graphics.rectangle("fill", math.floor(x), math.floor(y), 1, 1)
 end
 
+-- little sprites: one char per pixel; "." = none, "k" ink, "c" the bug's colour,
+-- "h" highlight, "y" bee yellow, "w" white wings
+local SPR = {
+  butterfly_open = { "cc.cc", "chkhc", ".ckc.", "c...c" },
+  butterfly_shut = { ".c.c.", ".ckc.", "..k..", "....." },
+  beetle = { ".kk.", "khck", "kcck", ".kk." },
+  bee_a = { ".ww.", "ykyk", ".yky" },
+  bee_b = { "....", "ykyk", ".yky" },
+}
+
+local function sprite(rows, x, y, cols, a)
+  for r, row in ipairs(rows) do
+    for c = 1, #row do
+      local col = cols[row:sub(c, c)]
+      if col then px(x + c - 1, y + r - 1, col, a) end
+    end
+  end
+end
+
 --- Draw in world space (fireflies after lighting look best: see M.lights).
 function M.draw(b)
   local ink = C("ink", 0)
   for _, g in ipairs(b.list) do
     local a = alpha(g)
-    local x, y = g.x, g.y
+    local x, y = math.floor(g.x), math.floor(g.y)
     if g.kind == "butterfly" then
       local open = math.floor(g.phase * 8) % 2 == 0
       local c = C(g.col[1], g.col[2])
-      px(x, y, ink, a)
-      if open then px(x - 1, y - 1, c, a); px(x + 1, y - 1, c, a); px(x - 1, y, c, a); px(x + 1, y, c, a)
-      else px(x - 1, y, c, a); px(x + 1, y, c, a) end
+      local cols = { k = ink, c = c, h = P.white }
+      px(x, y + 4, ink, a * 0.25)                   -- a faint shadow below
+      sprite(open and SPR.butterfly_open or SPR.butterfly_shut, x - 2, y - 2, cols, a)
     elseif g.kind == "beetle" then
-      px(x, y, ink, a); px(x + 1, y, ink, a); px(x, y + 1, ink, a); px(x + 1, y + 1, ink, a)
-      px(x, y, C("teal", 2), a)
+      sprite(SPR.beetle, x - 2, y - 2, { k = ink, c = C("teal", 2), h = C("teal", 3) }, a)
     elseif g.kind == "bee" then
-      px(x, y, C("sun", 2), a); px(x + 1, y, ink, a); px(x + 2, y, C("sun", 2), a)
-      if math.floor(g.phase * 20) % 2 == 0 then px(x + 1, y - 1, P.white, a * 0.8) end
+      local wings = math.floor(g.phase * 20) % 2 == 0
+      sprite(wings and SPR.bee_a or SPR.bee_b, x - 2, y - 1, { k = ink, y = C("sun", 3), w = P.white }, a)
     end                                             -- fireflies: see M.drawGlow (after lighting)
   end
 end

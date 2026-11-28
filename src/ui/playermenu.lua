@@ -55,8 +55,10 @@ end
 function M.draw(m, fonts, L)
   local vw, vh = L.viewW, L.viewH
   local txt = fonts.text
+  -- (the caller dims the game and places the menu inside the screen margin)
   local n = C("ink", 0)
-  love.graphics.setColor(n[1], n[2], n[3], 0.6)
+  U.rect(-1, -1, vw + 2, vh + 2, n)
+  love.graphics.setColor(n[1], n[2], n[3], 0.55)
   love.graphics.rectangle("fill", 0, 0, vw, vh)
   -- tab bar
   U.strip(0, 0, vw, M.TOP, 0.9)

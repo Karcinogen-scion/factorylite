@@ -46,7 +46,7 @@ return {
   pipe_ug        = { name = "UNDERGROUND PIPE", size = 1, hp = 6, rotates = true, category = "farming", locked = true,
                      kit = { iron_plate = 3 }, desc = "PAIRS UP TO 5 TILES AWAY." },
   irrigator      = { name = "IRRIGATOR", size = 1, hp = 8, category = "farming", locked = true,
-                     kit = { iron_plate = 4, stone = 2 }, desc = "WATERS FARMLAND 4 TILES AROUND." },
+                     kit = { iron_plate = 4, stone = 2 }, desc = "WATERS FARMLAND 2 TILES AROUND." },
   harvester      = { name = "HARVESTER", size = 2, hp = 16, rotates = true, category = "farming", locked = true,
                      kit = { iron_plate = 8 }, desc = "PICKS RIPE PLANTS NEARBY." },
 }

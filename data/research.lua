@@ -14,7 +14,7 @@ return {
                desc = { "OUR FIRST RESEARCH SEED. THE", "GREENHOUSE GROWS THEM." } },
   -- agriculture (D63)
   cultivation = { name = "CULTIVATION", level = 1, cost = 5, seed = "pip_seed", needs = { "pip_seed" },
-                  unlocks = { "water_pump", "pipe" }, tools = { "till", "water", "plant_pip", "harvest" },
+                  unlocks = { "water_pump", "pipe" }, tools = { "till", "water", "plant_pip" },
                   icon = "till", pos = { 1, 1 },
                   desc = { "TILL, WATER AND PLANT FARMS.", "PUMPS AND PIPES BRING WATER." } },
   irrigation = { name = "IRRIGATION", level = 1, cost = 8, seed = "pip_seed", needs = { "cultivation" },

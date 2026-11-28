@@ -71,10 +71,7 @@ end
 
 function M.draw(m, fonts, L)
   local txt = fonts.text
-  local vw, vh = L.viewW, L.viewH
-  local n = C("ink", 0)
-  love.graphics.setColor(n[1], n[2], n[3], 0.45)
-  love.graphics.rectangle("fill", 0, 0, vw, vh)
+  local vw, vh = L.viewW, L.viewH                -- (the caller dims the game)
   local list = M.stacks(m.e)
   local rows = math.max(1, math.min(#list, 8))
   local w, h = math.min(196, vw - 16), 46 + rows * 11

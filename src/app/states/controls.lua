@@ -16,11 +16,11 @@ local S = {}
 
 S.ROWS = {
   { "up", "UP" }, { "down", "DOWN" }, { "left", "LEFT" }, { "right", "RIGHT" },
-  { "confirm", "A  PLACE / OK" }, { "cancel", "B  BACK / BOOST" },
-  { "menu", "X  BUILD MENU" }, { "rotate", "Y  ROTATE / COPY" },
+  { "confirm", "A  PLACE / OK" }, { "cancel", "B  BACK / REMOVE" },
+  { "menu", "X  MENU" }, { "rotate", "Y  ROTATE / COPY" },
   { "prev", "L1  HOTBAR LEFT" }, { "next", "R1  HOTBAR RIGHT" },
-  { "precision", "L2  PRECISION" }, { "deconstruct", "R2  REMOVE / FIRE" },
-  { "map", "SELECT" }, { "pause", "START  MENU" },
+  { "precision", "L2  PRECISION" }, { "fast", "R2  FAST FLIGHT" },
+  { "select", "SELECT  BUILD/TOOLS" }, { "pause", "START  MENU" },
 }
 local CAPTURE_TIME = 6
 local NAMES = {}

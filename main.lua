@@ -129,7 +129,7 @@ local function applyScript(dt)
   local want = {}
   for _, a in ipairs(seg.actions) do want[a] = true end
   for _, a in ipairs({ "up", "down", "left", "right", "confirm", "cancel", "menu", "rotate",
-                       "prev", "next", "precision", "deconstruct", "map", "pause" }) do
+                       "prev", "next", "precision", "fast", "select", "pause" }) do
     local src = "script:" .. a
     if want[a] and not ctx.input.sources[src] then ctx.input:_press(src, a)
     elseif not want[a] and ctx.input.sources[src] then ctx.input:_release(src) end
@@ -171,7 +171,7 @@ local perf = { on = false, upd = 0, drw = 0, worst = 0, worstT = 0 }
 function love.update(dt)
   dt = math.min(dt, 1 / 20)   -- avoid huge steps after a stall or suspend
   if script then dt = 1 / 60; applyScript(dt) end
-  if ctx.input:down("map") and ctx.input:pressed("rotate") then perf.on = not perf.on end
+  if ctx.input:down("select") and ctx.input:pressed("rotate") then perf.on = not perf.on end
   local t0 = love.timer.getTime()
   app:update(dt)
   local u = (love.timer.getTime() - t0) * 1000

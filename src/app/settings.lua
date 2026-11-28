@@ -10,7 +10,7 @@ M.DEFAULTS = {
   swap_face = false,        -- swap A/B and X/Y
   buildRange = 6,           -- tiles (D29); see buildRangeScreen
   buildRangeScreen = false, -- "entire screen" build range
-  goals = true,             -- show the Goals panel
+  menuMargin = 8,           -- % of the screen kept clear around menus (playtest #2)
   musicVolume = 7,          -- 0..10
   sfxVolume = 8,            -- 0..10
   tuning = { drone = {}, camera = {} },   -- overrides from the tuning menu
@@ -43,6 +43,10 @@ function M.load(fs)
   s.tuning.drone = s.tuning.drone or {}
   s.tuning.camera = s.tuning.camera or {}
   if type(s.bindings) ~= "table" then s.bindings = {} end
+  -- D65 renamed two actions: R2 "deconstruct" -> "fast", Select "map" -> "select"
+  if s.bindings.deconstruct and not s.bindings.fast then s.bindings.fast = s.bindings.deconstruct end
+  if s.bindings.map and not s.bindings.select then s.bindings.select = s.bindings.map end
+  s.bindings.deconstruct, s.bindings.map = nil, nil
   return s
 end
 

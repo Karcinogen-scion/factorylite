@@ -116,12 +116,13 @@ Iron ore · coal · stone · iron plate · **Pip Seed** (Gear and copper exist i
 
 ## Teaching (no text walls)
 
-- A **Goals panel** with 3 live hints: "Mine iron ore", "Belt iron into a furnace", "Make Pip Seeds"…
+- **Sprig's tips** (if you asked for guidance): one short tip each time the next goal comes up. The goals run in order: fly → mine 10 iron by hand → craft and load a furnace → drill on iron, belted to the furnace → belt coal to the Core → Greenhouse → Seed Library → Cultivation → pipe water to the Core → plant 3 → harvest → Victory. There's no Goals panel since playtest #2 (D65).
+- Tips never assume where things are: the iron is never next to the Core, so the drill tip says to belt its ore to the furnace.
 - Short Archivist dialogue boxes at key moments (first plate, first night, Victory), if we want story (O4).
 
 ## Fuel (decided, D42)
 
 **Burner machines draw coal straight from the Core's stock.** No fuel belts. You still have to mine coal *into* the Core (a second, simple mining line), and every burner still smokes. That smog is what makes the Blight creep in Silver.
 
-- If the Core runs out of coal, burners stop and show a "no fuel" badge. The Goals panel suggests building a coal line.
+- If the Core runs out of coal, burners stop and show a "no fuel" badge. Sprig's coal tip suggests building a coal line.
 - This keeps Level 1 single-ingredient (D38). Option C (no fuel) was rejected because it would remove smog, and Creeping (Silver) depends on smog.

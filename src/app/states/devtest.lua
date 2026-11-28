@@ -49,7 +49,7 @@ end
 function S.update(app, dt)
   S.t = S.t + dt
   local input, settings = app.ctx.input, app.ctx.settings
-  if input:down("map") then
+  if input:down("select") then
     if input:pressed("menu") and S.returnTo then app:switch(S.returnTo); return end
     if input:pressed("prev") then app.ctx.changeScale(-1) end
     if input:pressed("next") then app.ctx.changeScale(1) end
@@ -91,7 +91,7 @@ function S.drawContents(app)
   local bx, by = cx - 110, cy
   button(app, "L1", "prev", bx + 8, by + 6, 26, 11)
   button(app, "L2", "precision", bx + 38, by + 6, 26, 11)
-  button(app, "R2", "deconstruct", bx + 156, by + 6, 26, 11)
+  button(app, "R2", "fast", bx + 156, by + 6, 26, 11)
   button(app, "R1", "next", bx + 186, by + 6, 26, 11)
   -- D-pad
   local dx, dy = bx + 40, by + 52
@@ -105,7 +105,7 @@ function S.drawContents(app)
   button(app, "B", "cancel", fx - 7, fy + 9, 14, 13)
   button(app, "Y", "rotate", fx - 24, fy - 6, 14, 13)
   button(app, "A", "confirm", fx + 10, fy - 6, 14, 13)
-  button(app, "SEL", "map", cx - 34, by + 46, 30, 11)
+  button(app, "SEL", "select", cx - 34, by + 46, 30, 11)
   button(app, "START", "pause", cx + 2, by + 46, 34, 11)
   local code = app.ctx.input.lastRaw
   local raw = code and require("src.platform.input").label(code) or "PRESS ANY BUTTON"

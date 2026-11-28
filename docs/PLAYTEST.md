@@ -14,13 +14,14 @@ It's a debug build, so Android may warn that it's from an unknown developer. Tha
 | Button | What it does |
 |--------|--------------|
 | D-pad | Fly |
-| A | Place the held building or use the held tool · hold A + fly: paint (belts, pipes, tilling, watering, planting) · empty hand: open a machine or chest, hold on ore to hand-mine, hold on a damaged building to repair |
-| B | Empty your hand · **empty hand, standing still: remove** the building under the cursor (it glows red) · hold half a second, then fly: erase a path · hold while flying: boost · **locked on a creature: fire the laser** |
+| A | **Interact.** Place the held building or use the held tool · hold A + fly: paint (belts, pipes, tilling, watering, planting) · open a machine or chest · hold on ore to hand-mine · hold on a damaged building to repair · **on a ripe plant: harvest** (hold A + fly for a row) |
+| B | **Undo.** Empty your hand · close menus · **empty hand: remove** the building under the cursor, or un-till farmland · hold B and move (or D-pad in precision mode): erase a path · **locked on a creature: fire the laser** |
 | X | **Player menu**: Inventory · Crafting · Research (L1/R1 switch tabs). Crafting: UP/DOWN section, LEFT/RIGHT item, A put in hand, Y craft a kit, hold Y craft 5 |
 | Y | Tap: rotate · hold: copy the building under you |
 | L1 / R1 | Hotbar slot (building or tool) |
 | L2 (hold) | Precision cursor (drone stops, D-pad moves the cursor). Breaks the laser lock |
-| R2 | **Flip the hotbar between BUILD and TOOLS** (once Cultivation is researched) |
+| R2 | **Toggle fast flight** (FAST shows top-left) |
+| Select | **Flip the hotbar between BUILD and TOOLS** (once Cultivation is researched) |
 | Start | Pause menu: Resume · Sprig's tips · Settings · Save & Quit |
 | Select + Y | Performance overlay (FPS, update/draw time) |
 | Select + Start | Flight tuning menu |
@@ -32,7 +33,7 @@ It's a debug build, so Android may warn that it's from an unknown developer. Tha
 
 Everything Level 1 needs is in: flight, building, belts and machines, the soundtrack, research, Victory and the medal, and all three difficulties.
 
-- **Goal:** make Pip Seeds (2 iron plates each in a Fabricator), feed them to a Seed Library, and research **Victory** (60 seeds) from Start → Research. The Goals panel walks you through it.
+- **Goal:** make Pip Seeds (2 iron plates each in a Fabricator), feed them to a Seed Library, and research **Victory** (60 seeds) from Start → Research. Sprig's tips walk you through it.
 - **Bronze** is peaceful. **Silver**: your smog makes the Blight creep, and angry Blight Hearts send a few Smoglings at your burners. **Gold**: Silver plus a wave every night (2–3 Smoglings the first night).
 - Clearing Level 1 awards its medal and unlocks Level 2 on the planet. Level 2 itself isn't built yet.
 
@@ -47,7 +48,17 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: you start with nothing (D64)
+## Newest: playtest #2 fixes (D65)
+
+- **Controls:** A interacts, B undoes. **Select** flips BUILD/TOOLS, **R2** toggles fast flight, B removes (no prompt; hold B and move to erase, also in precision mode). **L2/R2 work without rebinding** (buttons 16/17 are now defaults). If you rebound them, Settings → Controls → Reset all puts the new defaults in.
+- **A harvests** ripe plants (no Harvest tool). **B on farmland un-tills it.**
+- **No Goals panel;** Sprig's tips are about half as long, and they no longer assume the iron is next to the Core.
+- **Irrigators** reach 2 tiles.
+- **More bugs:** one shows up in view every 8–30 s, and they're bigger.
+- **Menus slide up** and leave a gap around the screen: Settings → Menu margin (default 8%).
+- **Facing:** bigger spouts, and arrows on a held machine show where it spits out (gold) and takes in (cream).
+
+## Earlier: you start with nothing (D64)
 
 Only 20 coal. Hand-mine iron ore (hold A on it), craft a Stone Furnace (X → Crafting → Y), put it with its spout against the Core, and **load it by hand** (A on it, then Y). Your first plates make your first drill. Sprig's tips walk you through it.
 
@@ -56,11 +67,11 @@ Only 20 coal. Hand-mine iron ore (hold A on it), craft a Stone Furnace (X → Cr
 ## New since the player-menu build: agriculture (D63, [AGRICULTURE.md](AGRICULTURE.md))
 
 - **Seeds grow now.** A starting **Greenhouse** makes the first Pip Seeds (slower at night). The Fabricator makes kits only.
-- **Cultivation** (5 seeds) unlocks the **tool bar (R2)**: Till, Water, Pip Seed, Harvest. Paint them with A like belts.
+- **Cultivation** (5 seeds) unlocks the **tool bar (Select)**: Till, Water, Pip Seed. Paint them with A like belts.
 - **Water**: a **Water Pump** next to the pond fills **pipes**. Pipes hold water like a long chest. Connect the Core to water by hand. **Underground pipes** pair up to 5 tiles apart (Irrigation).
-- A Pip plant on wet farmland ripens in 60 s and gives 3 seeds. **Irrigators** water farmland within 4 tiles; the **Harvester** picks and replants.
+- A Pip plant on wet farmland ripens in 60 s and gives 3 seeds; A picks it. **Irrigators** water farmland within 2 tiles; the **Harvester** picks and replants.
 - **Seeds pay for defense:** Bramble Hedge kits cost seeds, Pebble Thrower kits plates + seeds.
-- **B removes** (empty hand, standing still) and **fires the laser**; **R2** flips the bars.
+- **B removes** (empty hand) and **fires the laser**.
 - **Chests** open with A: send a stack or everything to the Core.
 - **Sprig** has a new round portrait with expressions.
 - **Bugs**: butterflies, beetles, bees by farms, fireflies at night.
@@ -87,7 +98,7 @@ If the picture is sideways: Start → Settings → Screen rotation. If A/B are s
 ## Known rough edges
 
 - Sandbox is greyed out ("LATER"), and Levels 2–7 are locked or "coming soon".
-- No map view yet (Select is only a debug modifier).
+- No map view yet (unbound for now, D65).
 - Blight Hearts can't be destroyed in Level 1, and there's no healing yet (later levels).
 - The performance overlay ignores the screen-rotation setting.
 - Art and sounds are mine and placeholder-quality in places (O3).

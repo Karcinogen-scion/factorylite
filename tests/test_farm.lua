@@ -129,16 +129,16 @@ T["underground pipes pair up to 5 tiles apart, under anything, and join only at 
   t.eq(Water.partner(f, c), nil)
 end
 
-T["an Irrigator keeps farmland within 4 tiles wet, using water"] = function(t)
+T["an Irrigator keeps farmland within 2 tiles wet, using water"] = function(t)
   local f = setup()
   Build.place(f, "water_pump", 3, 3, 0, OPEN)
   pipeLine(f, 4, 3, 4, 12)
   local irr = Build.place(f, "irrigator", 5, 12, 0, OPEN)
-  for x = 7, 9 do Farm.till(f, x, 12) end
-  Farm.till(f, 10, 12)                                        -- 5 tiles away: out of range
+  for x = 6, 7 do Farm.till(f, x, 12) end
+  Farm.till(f, 8, 12)                                         -- 3 tiles away: out of range (playtest #2)
   run(f, 10)
-  t.ok(Farm.tile(f, 7, 12).wet and Farm.tile(f, 9, 12).wet)
-  t.eq(Farm.tile(f, 10, 12).wet, false, "out of reach")
+  t.ok(Farm.tile(f, 6, 12).wet and Farm.tile(f, 7, 12).wet)
+  t.eq(Farm.tile(f, 8, 12).wet, false, "out of reach")
   t.eq(irr.status, "idle", "nothing left to water")
 end
 

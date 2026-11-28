@@ -28,8 +28,8 @@ M.ACTIONS = {
   "prev",        -- L1: hotbar previous / tab left
   "next",        -- R1: hotbar next / tab right
   "precision",   -- L2: precision cursor
-  "deconstruct", -- R2: deconstruct / fire
-  "map",         -- Select
+  "fast",        -- R2: toggle fast flight (D65)
+  "select",      -- Select: flip BUILD/TOOLS hotbar; held: debug modifier (D65)
   "pause",       -- Start
 }
 
@@ -48,9 +48,10 @@ M.DEFAULTS = {
   rotate = { "pad:y", "key:a" },
   prev = { "pad:leftshoulder", "key:q" },
   next = { "pad:rightshoulder", "key:w" },
-  precision = { "axis:triggerleft+", "key:1" },
-  deconstruct = { "axis:triggerright+", "key:2" },
-  map = { "pad:back", "key:rshift", "key:backspace" },
+  -- L2/R2: SDL's triggers, or buttons 16/17 where the RG Rotate reports them (playtest #2)
+  precision = { "axis:triggerleft+", "joy:btn:16", "key:1" },
+  fast = { "axis:triggerright+", "joy:btn:17", "key:2" },
+  select = { "pad:back", "key:rshift", "key:backspace" },
   pause = { "pad:start", "pad:guide", "key:return", "key:escape" },
 }
 local FACE_SWAP = { ["pad:a"] = "pad:b", ["pad:b"] = "pad:a", ["pad:x"] = "pad:y", ["pad:y"] = "pad:x" }

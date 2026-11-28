@@ -18,7 +18,7 @@ local M = {}
 M.CAP = 50                 -- water per pipe tile
 M.PUMP_RATE = 20           -- water per second from a pump on the shore
 M.MAX_GAP = 5              -- tiles between a pair of underground pipes
-M.IRRIGATOR_RANGE = 4      -- tiles
+M.IRRIGATOR_RANGE = 2      -- tiles
 M.IRRIGATE_EVERY = 0.25    -- s between tiles an irrigator waters
 M.PIPES = { pipe = true, pipe_ug = true }
 M.MEMBERS = { water_pump = true, irrigator = true, core = true }

@@ -74,10 +74,9 @@ function S.enter(app, returnTo)
       change = function(dir) st.sfxVolume = math.max(0, math.min(10, st.sfxVolume + dir)); ctx.applySettings() end,
     },
     {
-      label = "GOALS PANEL",
-      value = function() return st.goals and "ON" or "OFF" end,
-      change = function() st.goals = not st.goals; ctx.applySettings() end,
-      action = function() st.goals = not st.goals; ctx.applySettings() end,
+      label = "MENU MARGIN",
+      value = function() return (st.menuMargin or 8) .. "%" end,
+      change = function(dir) st.menuMargin = math.max(0, math.min(15, (st.menuMargin or 8) + dir)); ctx.applySettings() end,
     },
     {
       label = "RESET FLIGHT TUNING",

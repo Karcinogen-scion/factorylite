@@ -71,15 +71,21 @@ function M.drawFacing(x, y, size, rot, alpha)
   local ink, gold, light = C("ink", 0), C("sun", 2), C("sun", 4)
   local a = alpha or 1
   local function col(c) return { c[1], c[2], c[3], a } end
-  -- spout on the front edge
+  -- spout on the front edge: 8 x 5, sticking 1 px out past the edge (playtest #2:
+  -- the old 6 x 3 one was hard to read)
   local fx, fy, fw, fh
-  if rot == 0 then fx, fy, fw, fh = cx - 3, y, 6, 3
-  elseif rot == 1 then fx, fy, fw, fh = x + s - 3, cy - 3, 3, 6
-  elseif rot == 2 then fx, fy, fw, fh = cx - 3, y + s - 3, 6, 3
-  else fx, fy, fw, fh = x, cy - 3, 3, 6 end
+  if rot == 0 then fx, fy, fw, fh = cx - 4, y - 1, 8, 5
+  elseif rot == 1 then fx, fy, fw, fh = x + s - 4, cy - 4, 5, 8
+  elseif rot == 2 then fx, fy, fw, fh = cx - 4, y + s - 4, 8, 5
+  else fx, fy, fw, fh = x - 1, cy - 4, 5, 8 end
   rect(fx, fy, fw, fh, col(ink))
   rect(fx + 1, fy + 1, fw - 2, fh - 2, col(gold))
   rect(fx + 1, fy + 1, 1, 1, col(light))
+  -- the dark mouth on the outer edge
+  if rot == 0 then rect(fx + 2, fy + 1, fw - 4, 1, col(C("sun", 0)))
+  elseif rot == 1 then rect(fx + fw - 2, fy + 2, 1, fh - 4, col(C("sun", 0)))
+  elseif rot == 2 then rect(fx + 2, fy + fh - 2, fw - 4, 1, col(C("sun", 0)))
+  else rect(fx + 1, fy + 2, 1, fh - 4, col(C("sun", 0))) end
   -- intake grille on the back edge
   local back = (rot + 2) % 4
   local gx, gy, gw, gh
@@ -215,6 +221,41 @@ function M.drawBadges(f, t, left, top, right, bottom)
   end
 end
 
+local DIRS = { [0] = { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } }
+
+--- A filled 7 x 4 arrowhead with its tip at (ax, ay), pointing along `rot` (0 up, 1 right...).
+local function chevron(ax, ay, rot, fill, a)
+  local dx, dy = DIRS[rot][1], DIRS[rot][2]
+  local sx, sy = -dy, dx                         -- sideways
+  local ink = C("ink", 0)
+  for pass = 1, 2 do                             -- an ink outline first, then the colour
+    local c = pass == 1 and ink or fill
+    love.graphics.setColor(c[1], c[2], c[3], a)
+    for k = 0, 3 do                              -- k: rows from the tip back
+      for j = -k, k do
+        local px = math.floor(ax - dx * k + sx * j)
+        local py = math.floor(ay - dy * k + sy * j)
+        if pass == 1 then love.graphics.rectangle("fill", px - 1, py - 1, 3, 3)
+        else love.graphics.rectangle("fill", px, py, 1, 1) end
+      end
+    end
+  end
+end
+
+--- While a machine is in hand: arrows show where it spits out (gold, in front)
+-- and where it takes in (cream, behind), before it's put down (playtest #2).
+function M.drawFacingArrows(x, y, size, rot, t)
+  local s = size * 16
+  local cx, cy = x + s / 2, y + s / 2
+  local nudge = math.floor(t * 4) % 2              -- a little step outwards
+  local d = DIRS[rot]
+  local out = s / 2 + 7 + nudge                     -- tip, out in front of the spout
+  chevron(math.floor(cx + d[1] * out), math.floor(cy + d[2] * out), rot, C("sun", 2), 1)
+  local b = DIRS[(rot + 2) % 4]
+  local inn = s / 2 + 2 - nudge                     -- behind, pointing in: the way things flow
+  chevron(math.floor(cx + b[1] * inn), math.floor(cy + b[2] * inn), rot, C("cream", 3), 0.9)
+end
+
 --- The placement ghost: teal when OK, red when not (CONTROLS_UX §4).
 function M.drawGhost(f, g, t)
   if not g then return end
@@ -229,7 +270,10 @@ function M.drawGhost(f, g, t)
   local px, py = g.x * 16, g.y * 16
   if g.ok then love.graphics.setColor(0.6, 1, 0.9, 0.62) else love.graphics.setColor(1, 0.45, 0.45, 0.62) end
   love.graphics.draw(image, quads[name], px, py)
-  if def.rotates and g.type ~= "conveyor" then M.drawFacing(px, py, def.size, g.rot, 0.8) end
+  if def.rotates and g.type ~= "conveyor" then
+    M.drawFacing(px, py, def.size, g.rot, 0.8)
+    if not FLAT[g.type] then M.drawFacingArrows(px, py, def.size, g.rot, t) end
+  end
   -- outline the footprint
   local s = def.size * 16
   love.graphics.setColor(g.ok and C("teal", 3) or C("red", 2))

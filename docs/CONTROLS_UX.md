@@ -8,23 +8,24 @@ Decision numbers like **(D29)** point to [DECISIONS.md](DECISIONS.md).
 
 1. **The D-pad is the analog stick.** Flight must feel smooth on 8 digital directions (§3).
 2. **Hotkeys for common actions, menus for rare ones.** Placing, painting, rotating, deleting and shooting never open a menu.
-3. **Hold = continuous, tap = single.** Hold A to paint, hold R2 to erase or keep firing, hold L2 for precision.
-4. **Never more than 2 buttons at once** for anything you do often.
-5. **Nintendo layout by default** (A right, B bottom), matching the Rotate (D20). An Xbox preset is in settings.
+3. **Hold = continuous, tap = single.** Hold A to paint, hold B to erase or keep firing, hold L2 for precision.
+4. **A interacts, B undoes (D65).** A places, opens, mines, repairs and harvests. B empties your hand, closes menus and removes. New controls follow this rule.
+5. **Never more than 2 buttons at once** for anything you do often.
+6. **Nintendo layout by default** (A right, B bottom), matching the Rotate (D20). An Xbox preset is in settings.
 
 ## 2. Button map (in the world)
 
 | Button | Tap | Hold |
 |--------|-----|------|
 | **D-pad** | Fly (8-way) | Keep flying |
-| **A** | Place the held building (uses a kit) · open the panel of the building under you · hand-mine ore | **Paint**: place along your flight path (belts auto-orient) · hand-mine continuously · repair a damaged building |
-| **B** | Cancel: empty your hand, close a panel · **empty hand, still: remove** the building under the cursor (red highlight) · **locked on a creature: fire the laser** (D63) | **Boost** while flying · empty hand, held 0.5 s still then fly: **erase** a path · keep firing when locked on |
-| **X** | Open the **Build menu** | — |
+| **A** | Place the held building (uses a kit) · open the panel of the building under you · hand-mine ore · **harvest a ripe plant** (D65) | **Paint**: place along your flight path (belts auto-orient) · hand-mine continuously · repair a damaged building · harvest a row of ripe plants |
+| **B** | Cancel: empty your hand, close a panel · **empty hand: remove** the building under the cursor, or un-till farmland · **locked on a creature: fire the laser** (D63) | Empty hand, move (or D-pad the precision cursor): **erase** a path (thin red outline) · keep firing when locked on |
+| **X** | Open the **player menu** (Inventory · Crafting · Research) | — |
 | **Y** | **Rotate** the held building or the one under you (for machines this turns the spout) | **Pipette**: copy the building under you (type, rotation, recipe, Reach) |
 | **L1 / R1** | Previous / next **hotbar** slot (8 slots) | — |
 | **L2** | — | **Precision cursor**: the drone stops and the D-pad moves a cursor within build range. **Also breaks laser lock-on.** |
-| **R2** | **Flip the hotbar** between BUILD and TOOLS (Till, Water, Pip Seed, Harvest; once Cultivation is researched, D63) | — |
-| **Select** | **Map** (overview, smog overlay) | — |
+| **R2** | **Toggle fast flight** (×1.7; a FAST tag shows top-left, D65) | — |
+| **Select** | **Flip the hotbar** between BUILD and TOOLS (Till, Water, Pip Seed; once Cultivation is researched, D65) | Debug modifier (Select + another button) |
 | **Start** | **Pause menu**: Research · Goals · Save · Settings · Quit | — |
 
 In menus: D-pad navigates, A confirms, B goes back, L1/R1 switch tabs, and X/Y are context actions shown in a hint bar.
@@ -34,7 +35,7 @@ In menus: D-pad navigates, A confirms, B goes back, L1/R1 switch tabs, and X/Y a
 | Parameter | Start value (tune on device) | Why |
 |-----------|-----------------------------|-----|
 | Max speed | 7 tiles/s (112 game px/s) | Crosses a 15-tile screen in ~2 s |
-| Boost | ×1.7 (hold B) | Long trips without fast travel |
+| Fast flight | ×1.7 (R2 toggles it, D65) | Long trips without fast travel |
 | Acceleration | 0 → max in **0.12 s** | Responsive, not twitchy |
 | Deceleration (glide) | max → 0 in **0.18 s** | A brief, satisfying drift |
 | Diagonals | Normalised | No faster diagonal |
@@ -45,7 +46,7 @@ In menus: D-pad navigates, A confirms, B goes back, L1/R1 switch tabs, and X/Y a
 
 **Camera:** a critically damped follow plus up to 2 tiles of *look-ahead* in the flight direction. **Sub-pixel scrolling:** the world is drawn at integer pixels, then the whole canvas is shifted by the fractional remainder at *screen* scale, so slow drifts never judder (TECH.md §4).
 
-**Feel details:** the drone leans into turns, the leaf-propeller spins faster under boost, the body bobs ±1 px over a steady shadow, and petals puff up when you boost low over grass.
+**Feel details:** the drone leans into turns, the leaf-propeller spins faster in fast flight, the body bobs ±1 px over a steady shadow, and petals puff up when you boost low over grass.
 
 ## 4. Building
 
@@ -57,17 +58,19 @@ In menus: D-pad navigates, A confirms, B goes back, L1/R1 switch tabs, and X/Y a
 
 **Machines** suck from their **back**, spit from their **front** spout, and take fluids from their **sides** (D46). When placed next to a belt they auto-face with their back to it. Press Y to rotate.
 
-**Precision cursor (hold L2)** (`concept/mockup_aim.png`): the drone stops and everything outside build range dims. The D-pad moves a tile cursor (key repeat: 180 ms delay, 60 ms rate). A places, Y rotates, R2 removes or shoots whatever is under the cursor.
+**Precision cursor (hold L2)** (`concept/mockup_aim.png`): the drone stops and everything outside build range dims. The D-pad moves a tile cursor (key repeat: 180 ms delay, 60 ms rate). A places, Y rotates, B removes (hold B and move the cursor to erase a path, D65).
 
-**Deconstruct:** tap R2 to remove the building under you, or hold R2 and fly to erase a path. **Kits go back to the Core**, along with any items inside the building.
+**Facing (D65):** spouts are 8×5 and stick out past the building. While you hold a machine, a gold arrow points out of its spout and a cream arrow into its back.
+
+**Deconstruct:** with an empty hand, tap B to remove the building under you, or hold B and fly to erase a path. No prompt; a thin red outline shows while B is held. B on farmland turns it back to grass. **Kits go back to the Core**, along with any items inside the building.
 
 ## 5. Laser (D30)
 
 - When a Blight enemy comes within **3 tiles**, the drone **auto-locks the nearest one**. Red corner brackets mark the target and a small crosshair appears on the drone.
-- While locked, **R2 fires** (tap = one shot, hold = continuous). It's weak, but shots are unlimited.
+- While locked, **B fires** (tap = one shot, hold = continuous; D63). It's weak, but shots are unlimited.
 - The lock moves to the next-nearest enemy when the target dies or leaves range.
 - **Hold A on a damaged building** (empty hand) to repair it. A damaged machine is repaired rather than opening its panel.
-- **Hold L2 to break the lock.** In precision mode, R2 acts on what's under the cursor: an enemy is shot, a building is removed. That's how you deconstruct near enemies.
+- **Hold L2 to break the lock.** That's how you deconstruct near enemies.
 
 ## 6. Menus
 
@@ -77,13 +80,12 @@ In menus: D-pad navigates, A confirms, B goes back, L1/R1 switch tabs, and X/Y a
 | **Building panel** | A on a building (Y loads it from the Core, X takes its output to the Core, D64) | Recipe picker, input/output buffers, status, **Reach** (once Long Suction is researched, D36), spout direction |
 | **Player menu** | X (opens on the last tab used; L1/R1 or tap to switch) | **Inventory**: raw materials, building kits and research progress. **Crafting**: Logistics, Production and Defense rows (UP/DOWN section, LEFT/RIGHT item, A hand, Y craft). **Research**: the tech tree (A on a Seed Library jumps here). D62 |
 | **Research** | X → Research tab, or A on a Seed Library | Tech tree you can pan around, the queue, seeds waiting in libraries, and "LV N" teasers beyond the level cap. A queues, X un-queues. (`concept/mockup_research.png`) |
-| **Map** | Select | Zoomed-out minimap; D-pad pans, L1/R1 zoom; smog and Blight overlays |
 | **Pause** | Start | Resume, Settings, Save & Quit (Research and Goals join as they're built) |
-| **Settings** | Start-up screen or pause | Screen rotation (0/90/180/270°, D49), pixel scale, swap A/B and X/Y, build range (3–12 tiles or Screen), music and sound volume, Goals panel on/off, reset flight tuning, **Controls** (rebind any action to any button; rows can be tapped, D60), input test |
+| **Settings** | Start-up screen or pause | Screen rotation (0/90/180/270°, D49), pixel scale, swap A/B and X/Y, build range (3–12 tiles or Screen), music and sound volume, **menu margin** (0–15% of the screen kept clear around menus, D65), reset flight tuning, **Controls** (rebind any action to any button; rows can be tapped, D60), input test |
 | **Start-up** | Launch | Continue (shows level, medal, night), Campaign, Sandbox, Settings (`concept/mockup_startup.png`) |
 | **Level select** | Campaign | Levels on the planet with best medals; Bronze/Silver/Gold cards; seed (Y to enter one); A to start (`concept/mockup_level_select.png`) |
 
-**All menus pause the game (D33).**
+**All menus pause the game (D33).** In play, menus **slide up from the bottom** and sit inside the menu margin, so the game stays visible around them (D65).
 
 ## 7. HUD (240×240 view at 3x)
 

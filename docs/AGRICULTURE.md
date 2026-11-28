@@ -11,7 +11,7 @@ The factory loop worked, but Victory's 60 seeds only added waiting. Seeds now **
 
 1. Build a small ore factory (drills, furnaces, belts), as before.
 2. A **Greenhouse** (craft it: 6 plates + 4 stone; nothing is given at the start, D64) makes the first Pip Seeds on its own: slowly by day, half speed at night.
-3. Spend 5 of them on the research **Cultivation**. It unlocks the tool bar (Till, Water, Pip Seed, Harvest), the **Water Pump** and **Pipes**.
+3. Spend 5 of them on the research **Cultivation**. It unlocks the tool bar (Till, Water, Pip Seed), the **Water Pump** and **Pipes**.
 4. Till grass into farmland, water it, plant Pip Seeds. **Each plant grows in 60 s and gives 3 seeds.**
 5. Seeds feed **Seed Libraries** (research) or come back to the Core for **defense kits**:
    - a Bramble Hedge kit costs 2 Pip Seeds;
@@ -30,9 +30,9 @@ The Fabricator no longer makes Pip Seeds. It makes **kits only**.
 - **Plant.** The Pip Seed tool plants one seed from the Core on a tilled tile.
 - **Grow.** A plant goes through 3 visible stages (sprout, young, ripe) over **60 s**. It grows at full speed day and night, and stays ripe until harvested.
 - **Harvest.**
-  - **By hand:** the Harvest tool on a ripe plant sends **3 Pip Seeds** to the Core, and the tile becomes dry and empty.
+  - **By hand:** **A** on a ripe plant sends **3 Pip Seeds** to the Core, and the tile becomes dry and empty. Hold A and fly to pick a row. With a tool in hand, a ripe plant is picked first (the Pip Seed tool then replants). There's no Harvest tool (D65).
   - **Harvester:** described under the farm buildings below.
-- **Tools** are painted like belts: hold A and fly. They live on a **second hotbar** that **R2 flips** to, with tabs BUILD | R2 | TOOLS above it (mock-up A). Tools only appear once Cultivation is researched.
+- **Tools** are painted like belts: hold A and fly. They live on a **second hotbar** that **Select flips** to (D65; R2 until playtest #2), with tabs BUILD | SEL | TOOLS above it (mock-up A). Tools only appear once Cultivation is researched.
 
 ## Water
 
@@ -44,7 +44,7 @@ The Fabricator no longer makes Pip Seeds. It makes **kits only**.
 - **Underground pipes** work like Factorio's. An entrance and an exit face each other in a straight line, up to **5 tiles apart** with anything in between. Only their open back side joins normal pipes. This also teases underground belts in later levels.
 - **Pipes and belts never share a tile.**
 - Buildings touching a pipe tile are **connected**: Pump, Irrigator, Core.
-- **Irrigator** (1×1, connected by a pipe): keeps farmland within **4 tiles** wet, re-watering up to 4 dry tiles a second at 5 water each.
+- **Irrigator** (1×1, connected by a pipe): keeps farmland within **2 tiles** wet (4 until playtest #2), re-watering up to 4 dry tiles a second at 5 water each.
 
 ## Farm buildings
 
@@ -54,7 +54,7 @@ The Fabricator no longer makes Pip Seeds. It makes **kits only**.
 | Water Pump | 1×1 | 4 iron plate | Next to water: +20 water/s into its pipes |
 | Pipe | 1×1 | 1 iron plate | Joins a network |
 | Underground Pipe | 1×1 | 3 iron plate | Pairs with another up to 5 tiles away |
-| Irrigator | 1×1 | 4 iron plate + 2 stone | Waters farmland within 4 tiles |
+| Irrigator | 1×1 | 4 iron plate + 2 stone | Waters farmland within 2 tiles |
 | Harvester | 2×2 | 8 iron plate | Picks ripe plants within 2 tiles of it (one a second), replants one seed, spits the other 2 out of its spout: onto a belt, into a Seed Library or the Core, like machines |
 
 ## Research (Level 1)
@@ -70,16 +70,13 @@ The Fabricator no longer makes Pip Seeds. It makes **kits only**.
 | Drone Tune-up | 8 | — | +20% flight speed |
 | **Victory** | 60 | Cultivation | Wins the level |
 
-## Controls (mock-ups `concept/mockup_tools_A.png`, `concept/mockup_remove.png`)
+## Controls (superseded by D65, controls v3)
 
-- **R2** flips the hotbar between BUILD and TOOLS. That's its only job now.
-- **B is the action button.**
+Playtest #2 found B overloaded. Now **A interacts and B undoes**; **Select** flips BUILD/TOOLS and **R2** toggles fast flight. See [CONTROLS_UX.md](CONTROLS_UX.md) §2.
+
 - **B while the laser is locked on a creature:** fires (tap for one shot, hold to keep firing, even while flying). This replaces R2 firing (D30).
-- **B with an empty hand, standing still:**
-  - tap: removes the building under the cursor (it glows red with a "B: REMOVE ..." prompt);
-  - hold half a second, then fly: erases along the path.
-- **B with something in hand:** tap empties the hand.
-- **Hold B while flying** (nothing locked): boost, as before.
+- **B with something in hand:** empties the hand.
+- **B with an empty hand:** removes the building under the cursor; hold B and move to erase a path. On farmland, it un-tills.
 
 ## The Blight and farms (Silver, Gold)
 
@@ -101,7 +98,7 @@ A on a chest (empty hand) opens it:
   - butterflies and beetles wander anywhere;
   - bees stay near flowers and crops;
   - fireflies come out at night and each gives a little light.
-- Each one fades in, lives about a minute, then fades out. A new one appears every 15 s to 2 min, a few at a time on screen. None near the Blight.
+- Each one fades in, lives about a minute, then fades out. A new one appears in view every 8 to 30 s, up to 8 at a time (playtest #2: at 15 s–2 min, only about 2 were seen in a game). None near the Blight.
 
 ## Sprig
 

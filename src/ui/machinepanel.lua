@@ -99,7 +99,7 @@ end
 local function drawFabricator(m, f, fonts, L)
   local e, txt = m.e, fonts.text
   local vw, vh = L.viewW, L.viewH
-  local x, y, w, h = 6, 10, vw - 12, vh - 16
+  local x, y, w, h = 0, 6, vw, vh - 6
   U.window(x, y, w, h)
   header(txt, "FABRICATOR", x, y)
   local st = STATUS[e.status] or STATUS.idle
@@ -118,17 +118,9 @@ end
 function M.draw(m, f, fonts, L)
   local e = m.e
   Machines.init(e)
-  if m.picker then
-    local n0 = C("ink", 0)
-    love.graphics.setColor(n0[1], n0[2], n0[3], 0.45)
-    love.graphics.rectangle("fill", 0, 0, L.viewW, L.viewH)
-    return drawFabricator(m, f, fonts, L)
-  end
+  if m.picker then return drawFabricator(m, f, fonts, L) end   -- (the caller dims the game)
   local txt, mini = fonts.text, fonts.mini
   local vw, vh = L.viewW, L.viewH
-  local n = C("ink", 0)
-  love.graphics.setColor(n[1], n[2], n[3], 0.45)
-  love.graphics.rectangle("fill", 0, 0, vw, vh)
   local w, h = math.min(200, vw - 16), 104
   local x, y = math.floor((vw - w) / 2), math.floor((vh - h) / 2)
   U.window(x, y, w, h)
