@@ -19,7 +19,8 @@ Research **Victory** (D37).
 | Time | What's happening |
 |------|------------------|
 | 0:00 | Late afternoon. Fly around, find iron and coal, hand-mine a little |
-| ~2:00 | First Burner Drill on iron, belt into a Stone Furnace, plates into the Core |
+| ~2:00 | Hand-mine ore, hand-craft a furnace, load it by hand: the first plates (D64) |
+| ~3:30 | First Burner Drill on iron feeding the furnace: the first automation |
 | ~4:00 | **Dusk.** Second line: coal into the Core |
 | ~4:30–7:30 | **Night** (3 min). Lights glow, fireflies. In Gold, the first tiny wave |
 | ~5:00 | The **Greenhouse** grows the first Pip Seeds into a Seed Library (D63) |
@@ -41,20 +42,17 @@ Research **Victory** (D37).
   - 1–2 **Blight** patches at the map edge, ≥ 20 tiles from the Core. In Bronze they're just scenery. In Silver they creep. In Gold, one has a small **Blight Heart** that sends night waves.
   - A pond or stream for looks (no pumps yet).
 
-## Starting Core inventory: machine kits, not resources (D43)
+## Starting Core inventory: nothing but coal (D64)
 
-You start with **machine kits** instead of raw materials, so you can't soft-lock by spending badly.
+You start with **20 coal** and nothing else. Overcoming manual labour is what makes automation satisfying, so you earn every machine.
 
-| Kit | Amount | For |
-|-----|--------|-----|
-| Burner Drill | 2 | One on iron, one on coal |
-| Stone Furnace | 1 | Iron ore → plates |
-| Fabricator | 1 | Plates → kits |
-| Greenhouse | 1 | Grows the first Pip Seeds (D63) |
-| Seed Library | 1 | Research |
-| Conveyor | 40 | Enough to reach ore 12–14 tiles away and connect everything |
-| Junction | 2 | Belt crossings |
-| **Coal** (fuel only) | 20 | Keeps burners running until your coal line delivers. Not a building material |
+1. **Hand-mine** 10 iron ore: hold A on ore with an empty hand. It goes straight to the Core.
+2. **Hand-craft** a Stone Furnace: X → Crafting → Y (1 s).
+3. Place it with its gold spout **against the Core** and **load it by hand**: A on it, then Y loads ore from the Core (X takes output out). Plates go straight into the Core.
+4. 8 plates make the first **Burner Drill**. Put it on iron with its spout into the furnace's back, and the factory starts running itself.
+5. Stone (for the Greenhouse and Seed Library) is hand-mined from the tan boulders, and coal from the coal patch, until drills take over.
+
+The 20 coal keeps the first furnace and drill burning while you set up a coal line; coal can also be hand-mined. Nothing can soft-lock: mining, crafting and loading by hand always work.
 
 - Placing a building **always uses a kit**. Resources are never spent at placement (D32). More kits must be crafted first: in a Fabricator, or queued by hand at the Core from the build menu (1 s per kit, D44).
 - **Deconstructing returns a kit**, so nothing is ever lost.

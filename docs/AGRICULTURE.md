@@ -10,7 +10,7 @@ The factory loop worked, but Victory's 60 seeds only added waiting. Seeds now **
 ## The Level 1 loop
 
 1. Build a small ore factory (drills, furnaces, belts), as before.
-2. A starting **Greenhouse** makes the first Pip Seeds on its own: slowly by day, half speed at night.
+2. A **Greenhouse** (craft it: 6 plates + 4 stone; nothing is given at the start, D64) makes the first Pip Seeds on its own: slowly by day, half speed at night.
 3. Spend 5 of them on the research **Cultivation**. It unlocks the tool bar (Till, Water, Pip Seed, Harvest), the **Water Pump** and **Pipes**.
 4. Till grass into farmland, water it, plant Pip Seeds. **Each plant grows in 60 s and gives 3 seeds.**
 5. Seeds feed **Seed Libraries** (research) or come back to the Core for **defense kits**:
@@ -50,7 +50,7 @@ The Fabricator no longer makes Pip Seeds. It makes **kits only**.
 
 | Building | Size | Kit | Does |
 |----------|------|-----|------|
-| Greenhouse | 2×2 | 6 iron plate + 4 stone | 1 Pip Seed every 15 s by day (30 s at night), out of its spout. Start with one |
+| Greenhouse | 2×2 | 6 iron plate + 4 stone | 1 Pip Seed every 15 s by day (30 s at night), out of its spout |
 | Water Pump | 1×1 | 4 iron plate | Next to water: +20 water/s into its pipes |
 | Pipe | 1×1 | 1 iron plate | Joins a network |
 | Underground Pipe | 1×1 | 3 iron plate | Pairs with another up to 5 tiles away |

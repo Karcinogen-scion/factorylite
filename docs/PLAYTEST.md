@@ -47,6 +47,12 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
+## Newest: you start with nothing (D64)
+
+Only 20 coal. Hand-mine iron ore (hold A on it), craft a Stone Furnace (X → Crafting → Y), put it with its spout against the Core, and **load it by hand** (A on it, then Y). Your first plates make your first drill. Sprig's tips walk you through it.
+
+**What I'd like to know:** does the manual start feel like a satisfying climb, or a chore? How long until your first drill?
+
 ## New since the player-menu build: agriculture (D63, [AGRICULTURE.md](AGRICULTURE.md))
 
 - **Seeds grow now.** A starting **Greenhouse** makes the first Pip Seeds (slower at night). The Fabricator makes kits only.

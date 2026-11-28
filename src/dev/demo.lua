@@ -31,6 +31,10 @@ local function belt(f, ax, ay, bx, by)
 end
 
 function M.build(f)
+  -- the player starts with no kits (D64); the demo brings its own
+  for k, n in pairs({ burner_drill = 2, stone_furnace = 1, seed_library = 1, conveyor = 40, junction = 2 }) do
+    f.kits[k] = (f.kits[k] or 0) + n
+  end
   local w = f.world
   local core = w.core
   local cx, cy = core.x + 1, core.y + 1

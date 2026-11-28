@@ -222,4 +222,24 @@ T["a Fabricator can make defense kits once they're researched (playtest bug)"] =
   t.eq(Line.line({ iron_plate = 2 }, "pip_seed", 1, 4), "2 PLATE → 1 SEED · 4 S", "ratio line format")
 end
 
+T["from nothing but coal: hand-mined ore, a hand-crafted furnace loaded by hand makes the first plates (D64)"] = function(t)
+  local Machines = require("src.sim.machines")
+  local w = World.new(30, 20)
+  w.core = { x = 20, y = 8 }
+  local level = require("data.levels.level01")
+  local f = Factory.new(w, level)
+  t.eq(next(f.kits), nil, "no starting kits")
+  t.eq(Factory.count(f, "coal"), 20, "just a little coal")
+  Factory.addItem(f, "iron_ore", 18)                        -- (hand-mined: hold A on ore)
+  t.ok(Factory.queueCraft(f, "stone_furnace"), "10 iron ore crafts a furnace")
+  run(f, 1.1)
+  t.eq(Factory.kitCount(f, "stone_furnace"), 1)
+  local fur = Build.place(f, "stone_furnace", 18, 9, 1)     -- spout east, against the Core
+  t.ok(fur)
+  t.eq(Machines.loadFromCore(f, fur), 8, "loaded by hand from the Core")
+  run(f, 8 * 2 + 1)
+  t.eq(Factory.count(f, "iron_plate"), 8, "plates went straight into the Core")
+  t.ok(Factory.queueCraft(f, "burner_drill"), "and the first drill can be crafted")
+end
+
 return T

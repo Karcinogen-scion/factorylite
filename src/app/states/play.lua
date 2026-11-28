@@ -364,6 +364,12 @@ local function goalChecks()
     flown = function(px) return S.flown >= px end,
     precision = function() return d.precision end,
     night = function() return DayNight.phase(S.daynight) == "night" or (S.daynight.nights or 0) >= 1 end,
+    handMined = function(a) return ((S.factory.handMined or {})[a[1]] or 0) >= a[2] end,
+    hasBuilding = function(type)
+      if Factory.kitCount(S.factory, type) > 0 then return true end
+      for _, e in pairs(S.factory.entities) do if e.type == type then return true end end
+      return false
+    end,
     coreWater = function() local n = Water.coreNet(S.factory); return n ~= nil and n.amount > 0 end,
     planted = function(k) return Farm.counts(S.factory).planted >= k end,
     harvested = function(k) return (S.factory.farm.harvested or 0) >= k end,
@@ -473,6 +479,8 @@ function S.updateMining(input, dt, tx, ty)
   if m.t >= HANDMINE_TIME then
     m.t = 0
     Factory.addItem(S.factory, m.item, 1)
+    S.factory.handMined = S.factory.handMined or {}
+    S.factory.handMined[m.item] = (S.factory.handMined[m.item] or 0) + 1
     S.app.ctx.sfxBeat("mine", nil, nil, 0.8)
     Particles.fly(S.particles, m.item, cx - 4, cy - 4, S.drone.x - 4, S.drone.y - 8, 0.3, 6)
     Builder.say(S.builder, "+1 " .. require("data.items")[m.item].name)

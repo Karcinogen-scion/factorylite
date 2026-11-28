@@ -74,7 +74,7 @@ In menus: D-pad navigates, A confirms, B goes back, L1/R1 switch tabs, and X/Y a
 | Menu | Open with | Contents |
 |------|-----------|----------|
 | **Build** | X | Category tabs (L1/R1). A grid of buildings, each showing its **kit count**. The info panel shows the kit recipe, power and **smog yes/no**. **A** puts it in your hand (and the current hotbar slot). **Y** queues **1 kit** to hand-craft at the Core (1 s each, D44); **hold Y** queues 5. Buildings with 0 kits are greyed but can still be crafted. (`concept/mockup_build_menu.png`, to be updated) |
-| **Building panel** | A on a building | Recipe picker, input/output buffers, status, **Reach** (once Long Suction is researched, D36), spout direction |
+| **Building panel** | A on a building (Y loads it from the Core, X takes its output to the Core, D64) | Recipe picker, input/output buffers, status, **Reach** (once Long Suction is researched, D36), spout direction |
 | **Player menu** | X (opens on the last tab used; L1/R1 or tap to switch) | **Inventory**: raw materials, building kits and research progress. **Crafting**: Logistics, Production and Defense rows (UP/DOWN section, LEFT/RIGHT item, A hand, Y craft). **Research**: the tech tree (A on a Seed Library jumps here). D62 |
 | **Research** | X → Research tab, or A on a Seed Library | Tech tree you can pan around, the queue, seeds waiting in libraries, and "LV N" teasers beyond the level cap. A queues, X un-queues. (`concept/mockup_research.png`) |
 | **Map** | Select | Zoomed-out minimap; D-pad pans, L1/R1 zoom; smog and Blight overlays |

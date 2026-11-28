@@ -180,7 +180,8 @@ function M.serialize(f)
     end
   end
   return { entities = ents, items = f.items, kits = f.kits, queue = f.queue, craftT = f.craftT, smog = f.smog,
-           delivered = f.delivered, farm = f.farm and require("src.sim.farm").serialize(f.farm) or nil }
+           delivered = f.delivered, farm = f.farm and require("src.sim.farm").serialize(f.farm) or nil,
+           handMined = f.handMined }
 end
 
 function M.restore(world, data)
@@ -198,6 +199,7 @@ function M.restore(world, data)
   f.smog = data.smog or 0
   f.delivered = data.delivered or {}
   f.farm = require("src.sim.farm").new(data.farm)
+  f.handMined = data.handMined or {}
   return f
 end
 

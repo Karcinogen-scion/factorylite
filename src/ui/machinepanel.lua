@@ -2,6 +2,8 @@
 -- Every machine shows its recipe as a ratio line ("2 PLATE → 1 SEED · 4 S", D63).
 -- The Fabricator's recipe picker is the Crafting grid (src/ui/crafting.lua):
 --   UP/DOWN section · LEFT/RIGHT kit · A make this kit · B close
+-- Any machine: Y loads it from the Core, X takes its output to the Core (D64:
+-- you start with nothing, so the first machines are fed by hand).
 
 local Machines = require("src.sim.machines")
 local Factory = require("src.sim.factory")
@@ -57,8 +59,22 @@ end
 --- Returns "close" when done, or "research" to open the research menu (Seed Library).
 function M.update(m, input, dt)
   local e = m.e
+  m.msgT = math.max(0, (m.msgT or 0) - (dt or 1 / 60))
   if e.type == "seed_library" and input:pressed("confirm") then return "research" end
   if input:pressed("cancel") or input:pressed("pause") then return "close" end
+  -- hand-loading (D64)
+  if input:pressed("rotate") and Machines.handLoadable(e) then
+    local n = Machines.loadFromCore(m.f, e)
+    m.msg, m.msgT = n > 0 and ("LOADED %d FROM THE CORE"):format(n) or "NOTHING TO LOAD IN THE CORE", 1.6
+    require("src.ui.menu").play(n > 0 and "kit" or "error")
+    return nil
+  end
+  if input:pressed("menu") then
+    local n = Machines.takeOutput(m.f, e)
+    m.msg, m.msgT = n > 0 and ("%d SENT TO THE CORE"):format(n) or "NOTHING TO TAKE OUT", 1.6
+    require("src.ui.menu").play(n > 0 and "ui_select" or "error")
+    return nil
+  end
   if m.picker then
     local r = Crafting.update(m.picker, m.f, input, dt or 1 / 60)
     if r and r.pick and m.picker.fab.current ~= r.pick then
@@ -94,7 +110,9 @@ local function drawFabricator(m, f, fonts, L)
     U.rect(x + 6, y + 16, w - 12, 4, C("ink", 0))
     U.rect(x + 7, y + 17, math.floor((w - 14) * math.min(1, e.progress / r.time)), 2, C("leaf", 3))
   end
-  Crafting.draw(m.picker, f, fonts, x, y + 24, w, h - 24)
+  local hint = (m.msgT or 0) > 0 and m.msg or "Y LOAD FROM CORE  X TAKE OUT"
+  U.text(txt, hint, x + 6, y + 22, (m.msgT or 0) > 0 and C("sun", 0) or C("leaf", 1))
+  Crafting.draw(m.picker, f, fonts, x, y + 32, w, h - 32)
 end
 
 function M.draw(m, f, fonts, L)
@@ -176,7 +194,16 @@ function M.draw(m, f, fonts, L)
            x + 20, y + h - 30, C("ink", 2))
   end
   local hint = e.type == "seed_library" and "A RESEARCH  B CLOSE" or "B CLOSE"
-  U.text(txt, hint, x + 8, y + h - 14, C("leaf", 1))
+  local hand = {}
+  if Machines.handLoadable(e) then hand[#hand + 1] = "Y LOAD" end
+  if next(e.outbuf) then
+    local any = false
+    for _, n in pairs(e.outbuf) do if n > 0 then any = true end end
+    if any then hand[#hand + 1] = "X TAKE OUT" end
+  end
+  if #hand > 0 then hint = table.concat(hand, "  ") .. "  " .. hint end
+  if (m.msgT or 0) > 0 then hint = m.msg end
+  U.text(txt, hint, x + 8, y + h - 14, (m.msgT or 0) > 0 and C("sun", 0) or C("leaf", 1))
 end
 
 return M

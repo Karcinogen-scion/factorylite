@@ -20,6 +20,13 @@ Factorio's logistics depth, Mindustry's smooth drone, drawn like a lost GBA cart
 3. **Readable at 3.5 inches.** 16px tiles, single-lane belts, shape-coded items, strong but tidy particles. Clarity beats detail.
 4. **Dirty to clean.** Early tech burns coal and makes smog that feeds the Blight. Research replaces it with clean tech, and the land around you visibly heals (D16).
 5. **Learn by running further.** Every campaign level starts from zero and runs a little further than the last (D21). Practice makes the opening fast and satisfying.
+6. **Earn your automation (D64).** The joy of an automation game is *overcoming manual labour*: doing something tediously by hand, then building the machine that does it for you. So we never hand that relief out for free.
+   - Levels start with **nothing but a little coal**. The first ore is mined by hand, the first kits are hand-crafted, and the first furnace is loaded by hand.
+   - **When designing a feature, ask:** "What's the manual version the player does first, and what does automating it feel like?"
+     - Seeds: the Greenhouse, then hand-planting and harvesting, then irrigators and Harvesters.
+     - Water: watering by hand, then irrigators.
+   - Avoid starting gifts, free resources and unlocks that skip the manual step.
+   - **Every manual step must always be possible.** Hand-mining ore, coal and stone, hand-crafting kits and hand-loading machines must never be removed. That is what keeps a run from soft-locking.
 
 ## 3. Setting & tone
 

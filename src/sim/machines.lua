@@ -306,6 +306,51 @@ local function updateOne(f, e, dt, events)
   end
 end
 
+-- Hand-loading (D64: you start with nothing, so the first machines are fed by hand)
+M.HAND_LOAD_CRAFTS = 10   -- load up to this many crafts' worth of input
+
+--- What `e` can be hand-loaded with: item -> how many it can hold.
+function M.handLoadable(e)
+  init(e)
+  if e.type == "seed_library" then return { pip_seed = M.LIBRARY_CAP } end
+  if e.type == "pebble_thrower" then return { stone = M.AMMO_CAP, iron_plate = M.AMMO_CAP } end
+  local r = M.recipe(e)
+  if not r or not r.inputs or next(r.inputs) == nil then return nil end
+  local out = {}
+  for id, n in pairs(r.inputs) do out[id] = n * M.HAND_LOAD_CRAFTS end
+  return out
+end
+
+--- Move inputs from the Core into `e`, as many as it holds. Returns how many moved.
+function M.loadFromCore(f, e)
+  local caps = M.handLoadable(e)
+  if not caps then return 0 end
+  local moved = 0
+  for id, cap in pairs(caps) do
+    local room = cap - (e.inbuf[id] or 0)
+    if e.type == "pebble_thrower" then room = M.AMMO_CAP - total(e.inbuf) end
+    local n = math.max(0, math.min(room, Factory.count(f, id)))
+    if n > 0 then
+      Factory.takeItem(f, id, n)
+      e.inbuf[id] = (e.inbuf[id] or 0) + n
+      moved = moved + n
+    end
+  end
+  return moved
+end
+
+--- Move everything waiting in `e`'s output to the Core. Returns how many moved.
+function M.takeOutput(f, e)
+  init(e)
+  local moved = 0
+  for id, n in pairs(e.outbuf) do
+    for _ = 1, n do Factory.receive(f, id) end
+    moved = moved + n
+    e.outbuf[id] = 0
+  end
+  return moved
+end
+
 --- Machines in a stable order, cached until the layout changes.
 local function machineList(f)
   if f.machineList and f.machineListVersion == f.version then return f.machineList end
