@@ -90,7 +90,7 @@ Every level has three difficulties, each with its own medal:
 
 **Defense:** Bramble Hedges (walls), Pebble Thrower (belt-fed ammo), Sap Sprayer, Sun Lens, Seed Mortar, a repair node. Plus the **drone's laser** for stragglers (§7).
 
-**Failure (P8, proposed):** if the Core falls, the level is lost, and you choose **retry from the start** or **reload the last autosave**.
+**Failure (D47):** if the Core falls, the level is lost, and you choose **retry from the start** or **reload the last autosave**.
 
 ## 7. The drone: Sprig (D6–D8, D29, D30)
 
@@ -229,4 +229,4 @@ Machines show small badges: starved (missing input icon), blocked (output full),
 
 - **Audio:** GBA-style chiptune, tracker music, satisfying SFX (belt tick, bloom-in chime, suction whoosh). Source is still open (O2).
 - **Accessibility:** remapping (Nintendo layout by default, D20), Blight marked by pattern as well as colour, items shape-coded, screen shake off, HUD auto-hide.
-- **Not planned / later:** multiplayer (P11), logistics drones, Linux CFW handhelds for now (D1), rail until a level needs it (D12), blueprints (O5).
+- **Not planned / later:** multiplayer (D48), logistics drones, Linux CFW handhelds for now (D1), rail until a level needs it (D12), blueprints (O5).

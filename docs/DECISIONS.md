@@ -62,6 +62,8 @@ Where an entry has been revised, it shows the current answer and notes what chan
 | D44 | Kit crafting | Kits are crafted **in machines** (e.g. a Fabricator set to Conveyor kits) **and** by **explicit hand-crafting queued at the Core** from the build menu: **1 second per kit**, using Core resources only when you order it. | Machines remain the way to mass-produce kits |
 | D45 | Level 1 spec | **Approved**: [levels/LEVEL_01.md](levels/LEVEL_01.md) ("First Light") | Numbers tuned in playtesting |
 | D46 | Vacuum machines | Machines **suck** needed items off belts (strong particles, D35) and **spit** products out. **For now: suck only from the back, spit only from the front, fluids only through the sides.** Y rotates; auto-faces with its back to an adjacent belt. Front can feed another machine directly. Rows of machines share a belt (end-of-row balancing). | Your design (replaced direct insertion). May be reworked later |
+| D47 | Failure | If the Core falls, the level is lost and you choose **retry from the start** or **reload the last autosave** | Was P8, approved |
+| D48 | Multiplayer | **None** | Was P11, approved |
 | D9 | Tile size | 16×16 px | |
 | D10 | Screen size | Dynamic: view = screen ÷ integer scale | |
 | D11 | Art references | Golden Sun + Advance Wars | |
@@ -70,15 +72,6 @@ Where an entry has been revised, it shows the current answer and notes what chan
 | D13 | Enemy | **The Blight** | |
 | D16 | Pollution | Dirty-to-clean arc: early tech emits smog that feeds the Blight | |
 | D18 | Name | Working title *FactoryLite* until you pick | `concept/name_ideas.png` |
-
----
-
-## Proposed: still waiting on you
-
-| # | Topic | Proposal | Alternative |
-|---|-------|----------|-------------|
-| P8 | Failure | If the Core falls: **level lost**, and you choose **retry from the start or reload the last autosave** (important now that late levels can be long) | Restart only |
-| P11 | Multiplayer | **Not planned** | Co-op |
 
 ---
 
