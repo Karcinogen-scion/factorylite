@@ -61,6 +61,7 @@ Where an entry has been revised, it shows the current answer and notes what chan
 | D43 | Machine kits | Levels start with **machine kits** in the Core instead of raw resources. **Deconstructing returns a kit.** Hand-mining is the backstop. | Prevents soft-locks from wasted resources. See D32 |
 | D44 | Kit crafting | Kits are crafted **in machines** (e.g. a Fabricator set to Conveyor kits) **and** by **explicit hand-crafting queued at the Core** from the build menu: **1 second per kit**, using Core resources only when you order it. | Machines remain the way to mass-produce kits |
 | D45 | Level 1 spec | **Approved**: [levels/LEVEL_01.md](levels/LEVEL_01.md) ("First Light") | Numbers tuned in playtesting |
+| D46 | Vacuum machines | Machines **suck** needed items off belts (strong particles, D35) and **spit** products out. **For now: suck only from the back, spit only from the front, fluids only through the sides.** Y rotates; auto-faces with its back to an adjacent belt. Front can feed another machine directly. Rows of machines share a belt (end-of-row balancing). | Your design (replaced direct insertion). May be reworked later |
 | D9 | Tile size | 16×16 px | |
 | D10 | Screen size | Dynamic: view = screen ÷ integer scale | |
 | D11 | Art references | Golden Sun + Advance Wars | |
@@ -76,7 +77,6 @@ Where an entry has been revised, it shows the current answer and notes what chan
 
 | # | Topic | Proposal | Alternative |
 |---|-------|----------|-------------|
-| P2 | Getting items into and out of machines | **Your idea: vacuum machines.** Machines suck what they need off adjacent belts (white particles show the pull) and spit products out the opposite side. A row of machines can share one belt, with Factorio's end-of-row balancing challenge. **My refinement to confirm:** each machine has a visible **front spout** (Y rotates it). It sucks from belts on its **back and both sides**, always spits out the **front**, and auto-faces away from the belt when placed. If the front tile is a machine that wants the item, it spits straight into it. Particle intensity: see `concept/vacuum_particles.gif`. | Grabber arms, fixed ports (original direct insertion was denied) |
 | P8 | Failure | If the Core falls: **level lost**, and you choose **retry from the start or reload the last autosave** (important now that late levels can be long) | Restart only |
 | P11 | Multiplayer | **Not planned** | Co-op |
 
@@ -86,7 +86,6 @@ Where an entry has been revised, it shows the current answer and notes what chan
 
 | # | Question | Needed by |
 |---|----------|-----------|
-| O8 | **Vacuum machines:** confirm the front-spout rule (P2). The docs are written assuming it. | Level 1 |
 | O11 | **Sandbox research:** everything already unlocked, or research the whole tree with no cap? | Sandbox |
 | O12 | **Sandbox world:** a fixed set of continents (one World Tree each) or an endless world? What makes each continent unique? | Sandbox |
 | O1 | Game **name** | Any time |

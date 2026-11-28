@@ -55,7 +55,7 @@ In menus: D-pad navigates, A confirms, B goes back, L1/R1 switch tabs, and X/Y a
 
 **Paint (hold A while flying):** every new tile you enter gets the held building. Belts and pipes face the direction you're leaving the tile, so turns produce correct corners automatically. Correct tiles are skipped. Painting over a belt with a different direction re-orients it. Painting stops when kits run out ("NO KIT" pops up).
 
-**Machines** auto-face their **spout** away from an adjacent belt when placed (P2). Press Y to rotate the spout.
+**Machines** suck from their **back**, spit from their **front** spout, and take fluids from their **sides** (D46). When placed next to a belt they auto-face with their back to it. Press Y to rotate.
 
 **Precision cursor (hold L2)** (`concept/mockup_aim.png`): the drone stops and everything outside build range dims. The D-pad moves a tile cursor (key repeat: 180 ms delay, 60 ms rate). A places, Y rotates, R2 removes or shoots whatever is under the cursor.
 

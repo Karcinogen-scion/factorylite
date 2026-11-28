@@ -57,8 +57,9 @@ Bright, saturated meadows with dithered grass and hand-placed flowers (Golden Su
 
 | Element | Spec |
 |---------|------|
-| **Intake grille** | Dark slotted strip on each intake side. **1–3 small bars** show the machine's Reach (D36) |
-| **Spout** | Gold chute on the **front** edge. It's the one place output leaves (P2) |
+| **Intake grille** | Dark slotted strip on the **back** edge (the only intake side). **1–3 small bars** show the machine's Reach (D36) |
+| **Spout** | Gold chute on the **front** edge. It's the one place output leaves (D46) |
+| **Pipe ports** | Small teal collars on the **side** edges, only on machines that use fluids |
 | **Suction** | Strong white/teal streams converging on the intake, a teal glow arc while pulling, a white puff when spitting (D35) |
 | **Status badges** | 8×8 icon in the top-right corner: missing input, output blocked, no fuel, no power |
 | **Kit counts** | "×12" in the 3×5 number font on build-menu tiles and hotbar slots |

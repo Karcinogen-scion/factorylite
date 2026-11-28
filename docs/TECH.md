@@ -78,8 +78,8 @@ packaging/    android/, desktop/
 
 - **Fixed timestep, 60 updates/s** (30 in battery-saver mode), with render interpolation for moving things.
 - **Belts:** consecutive belt tiles merge into **transport lines**. Items are stored as gaps, and only the line's head moves each tick. Stopped or compressed lines sleep.
-- **Suction (vacuum machines):** each machine registers **suction points** on the belt tiles it can reach: its back and side tiles at reach 1, plus tiles 2 or 3 deep when Reach is raised. When a wanted item passes a suction point and the machine's buffer has room (≈ 2 crafts), the item leaves the line and becomes a short "flying" item animation into the machine. On a shared belt, upstream machines naturally get first pick, which is the intended balancing puzzle.
-- **Spout output:** finished items go out the **front** (P2). Priority: a machine in front that accepts the item → a belt in front → otherwise the machine waits ("blocked" badge).
+- **Suction (vacuum machines):** each machine registers **suction points** on the belt tiles it can reach: the belt tiles directly **behind** it at reach 1, plus tiles 2 or 3 deep behind it when Reach is raised (D46). Sides connect only to pipes. When a wanted item passes a suction point and the machine's buffer has room (≈ 2 crafts), the item leaves the line and becomes a short "flying" item animation into the machine. On a shared belt, upstream machines naturally get first pick, which is the intended balancing puzzle.
+- **Spout output:** finished items go out the **front** (D46). Priority: a machine in front that accepts the item → a belt in front → otherwise the machine waits ("blocked" badge).
 - **Machines:** small state machines (`starved → working → blocked / no fuel / no power`). Idle machines sleep until something wakes them.
 - **Fuel (D42):** burners draw coal from the Core's stock (a single shared counter, so it's very cheap) and add smog while running.
 - **Kits (D32, D44):** the Core holds kit counts. Placing decrements one and deconstructing increments one. The hand-craft queue turns Core resources into kits at 1 s each. Fabricators can output kits like any other product.

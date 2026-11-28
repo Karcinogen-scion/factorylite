@@ -121,17 +121,22 @@ Every level has three difficulties, each with its own medal:
 - Junctions (crossings), bridges (hop 4 tiles), splitters, sorters, overflow gates, chests.
 - **Belts pointing into the Core deliver straight into it.** The Core accepts anything.
 
-### 9.2 Vacuum machines (your design; see P2 for the spout rule)
-- Machines **suck** the items they need off adjacent belts, with **strong white suction particles** (D35, `concept/vacuum_particles.gif`), and **spit** their products out.
-- **Spout rule (P2, awaiting your confirmation):** each machine has a visible **front spout** (Y rotates it). It sucks from belts on its **back and sides** and always spits out the **front**. When placed next to a belt it auto-faces away from it. If the front tile is a machine that wants the item, it spits straight into it, so machines can chain directly.
-- A row of machines can share one belt. The last machine in the row gets fed less, which is Factorio's classic balancing puzzle.
+### 9.2 Vacuum machines (D46)
+- Machines **suck** the items they need off belts and **spit** their products out, with **strong white suction particles** (D35, `concept/vacuum_particles.gif`).
+- **One direction through every machine (for now):**
+  - **Back:** the only side that sucks items in (from belts behind it; how deep depends on Reach, §9.3).
+  - **Front:** a visible gold **spout**, the only side items come out. If the front tile is a machine that wants the item, it spits straight into it, so machines can chain directly. Otherwise it goes onto the belt in front.
+  - **Sides:** **fluids only** (pipes connect here).
+- **Y rotates** a machine, which turns its back, front and sides together. When placed next to a belt, a machine auto-faces with its back to the belt.
+- A row of machines can share one belt behind them. The last machine in the row gets fed less, which is Factorio's classic balancing puzzle.
 - Machines only pull what their recipe needs, with a small buffer (about 2 crafts' worth).
+- We can rework the side rules later if layouts need it.
 
 ### 9.3 Suction reach (D36)
-- **Short suction (default):** only belts directly touching the machine.
-- **Long Suction** (research): each machine gets a **Reach** setting, 1 or 2 belts deep (default 1), so two ingredient belts can run side by side next to a machine row (`concept/two_input_options.png`). It's set in the machine's panel, copied by the pipette, and shown as 1–3 bars on the intake grille.
+- **Short suction (default):** only the belt directly behind the machine.
+- **Long Suction** (research): each machine gets a **Reach** setting, 1 or 2 belts deep behind it (default 1), so two ingredient belts can run side by side behind a machine row (`concept/two_input_options.png`). It's set in the machine's panel, copied by the pipette, and shown as 1–3 bars on the intake grille.
 - **Reach 3** is a late-game research.
-- Recipes use **at most 2 belt ingredients** until Reach 3. Any extra ingredient arrives as a fluid by pipe.
+- Recipes use **at most 2 belt ingredients** until Reach 3. Any extra ingredient arrives as a fluid by pipe, through the machine's sides.
 
 ### 9.4 Fuel (D42)
 - For now, in every level, **burner machines draw coal straight from the Core**. No fuel belts. You still have to mine coal into the Core, and burners still smoke.
