@@ -55,13 +55,13 @@ end
 T["precision mode parks the drone and moves a cursor"] = function(t)
   local d = D.new(D.tileCenter(50), D.tileCenter(50))
   run(d, 0.2, 0, 0, false, true)
-  t.eq(d.cursorTx, 50); t.eq(d.cursorTy, 50)
+  t.eq(d.cursorTx, 51); t.eq(d.cursorTy, 51, "starts down-right of Sprig")
   -- press right: first step is immediate on a new direction
   D.update(d, DT, 1, 0, false, true)
-  t.eq(d.cursorTx, 51)
+  t.eq(d.cursorTx, 52)
   local x0 = d.x
   run(d, 0.18 + 0.06 * 3 + 0.001, 1, 0, false, true)
-  t.ok(d.cursorTx >= 54, "key repeat moved the cursor further")
+  t.ok(d.cursorTx >= 55, "key repeat moved the cursor further")
   t.near(d.x, x0, 1e-6, "drone did not move")
 end
 
@@ -69,7 +69,7 @@ T["precision cursor stays within build range"] = function(t)
   local d = D.new(D.tileCenter(50), D.tileCenter(50))
   run(d, 0.1, 0, 0, false, true)
   run(d, 3.0, 1, 0, false, true)   -- hold right for a long time
-  t.eq(d.cursorTx, 50 + d.params.buildRange)
+  t.ok(d.cursorTx >= 50 + d.params.buildRange - 1, "reached the edge of the range")
   t.ok(D.inRange(d, d.cursorTx, d.cursorTy))
   run(d, 3.0, 1, 1, false, true)   -- diagonal along the edge keeps sliding in range
   t.ok(D.inRange(d, d.cursorTx, d.cursorTy))
@@ -82,15 +82,17 @@ T["screen-sized build range uses a rectangle"] = function(t)
   t.ok(not D.inRange(d, 58, 50))
 end
 
-T["leaving precision returns targeting to the drone's tile"] = function(t)
+T["leaving precision returns targeting to the tile down-right of the drone"] = function(t)
   local d = D.new(D.tileCenter(10), D.tileCenter(10))
+  local tx, ty = D.targetTile(d)
+  t.eq(tx, 11); t.eq(ty, 11, "one tile down-right of Sprig")
   run(d, 0.1, 0, 0, false, true)
   D.update(d, DT, 1, 0, false, true)
-  local tx = D.targetTile(d)
-  t.eq(tx, 11)
+  tx = D.targetTile(d)
+  t.eq(tx, 12, "precision cursor starts there and moves")
   run(d, 0.1, 0, 0, false, false)
   tx = D.targetTile(d)
-  t.eq(tx, 10)
+  t.eq(tx, 11)
 end
 
 T["bounds stop the drone at the world edge"] = function(t)

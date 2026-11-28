@@ -69,7 +69,7 @@ Iron ore · coal · stone · iron plate · **Pip Seed** (Gear and copper exist i
 | Core (Seed Vault) | 3×3 | pre-placed | Accepts anything belted into it |
 | Burner Drill | 2×2 | 8 iron plate | Burns coal, emits smog |
 | Conveyor (T1) | 1×1 | 1 iron plate | |
-| Stone Furnace | 2×2 | 10 stone | Burns coal, emits smog |
+| Stone Furnace | 2×2 | 10 iron ore | Burns coal, emits smog. Iron ore (not stone) so the first extra furnace points you at your iron line (playtest #1) |
 | Fabricator (burner) | 2×2 | 12 iron plate | Iron plate → Pip Seed |
 | Seed Library | 2×2 | 10 iron plate + 5 stone | Consumes Pip Seeds to research |
 | Chest | 1×1 | 4 iron plate | |

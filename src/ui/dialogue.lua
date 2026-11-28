@@ -1,0 +1,153 @@
+--- Sprig talks (playtest #1): a dialogue box with her portrait, text that types
+-- itself out, pages, and an optional yes/no choice on the last page.
+--   A: finish the line / next page / pick · UP/DOWN: choose · tap: same as A
+-- Pauses the game while it's open (like the menus, D33).
+
+local Menu = require("src.ui.menu")
+local U = require("src.ui.draw")
+local P = require("src.gfx.palette")
+local C = P.C
+
+local M = {}
+
+M.CPS = 45            -- characters per second while typing
+M.LINES = 4           -- lines per page
+
+--- Word-wrap `text` to `width` pixels with `font`.
+function M.wrap(font, text, width)
+  local lines, cur = {}, ""
+  for word in text:gmatch("%S+") do
+    local try = cur == "" and word or (cur .. " " .. word)
+    if font:getWidth(try) > width and cur ~= "" then
+      lines[#lines + 1] = cur
+      cur = word
+    else
+      cur = try
+    end
+  end
+  if cur ~= "" then lines[#lines + 1] = cur end
+  return lines
+end
+
+--- texts: list of strings (each one or more pages). opts.choices = {"YES", "NO"},
+-- opts.onChoice(i) called with the picked index; opts.onDone() when closed.
+function M.new(texts, opts)
+  return { texts = texts, opts = opts or {}, pages = nil, page = 1, shown = 0, t = 0, choice = 1 }
+end
+
+-- Lay out pages once the font and width are known (first draw/update).
+local function layout(d, font, width)
+  if d.pages and d.width == width then return end
+  d.width = width
+  d.pages = {}
+  for _, text in ipairs(d.texts) do
+    local lines = M.wrap(font, text, width)
+    for i = 1, #lines, M.LINES do
+      local page = {}
+      for k = i, math.min(#lines, i + M.LINES - 1) do page[#page + 1] = lines[k] end
+      d.pages[#d.pages + 1] = page
+    end
+  end
+end
+
+local function pageLen(page)
+  local n = 0
+  for _, l in ipairs(page) do n = n + #l end
+  return n
+end
+
+--- Returns "done" when the conversation is over.
+function M.update(d, input, dt, font, width)
+  layout(d, font, width)
+  d.t = d.t + dt
+  local page = d.pages[d.page]
+  local full = pageLen(page)
+  d.shown = math.min(full, d.shown + dt * M.CPS)
+  local last = d.page == #d.pages
+  local choosing = last and d.opts.choices and d.shown >= full
+  if choosing then
+    if input:pressed("up") or input:pressed("left") then d.choice = math.max(1, d.choice - 1); Menu.play("ui_move") end
+    if input:pressed("down") or input:pressed("right") then d.choice = math.min(#d.opts.choices, d.choice + 1); Menu.play("ui_move") end
+    if input.tap and d.choiceRects then
+      for i, r in ipairs(d.choiceRects) do
+        if input.tap.x >= r[1] and input.tap.x < r[1] + r[3] and input.tap.y >= r[2] and input.tap.y < r[2] + r[4] then
+          d.choice = i
+          Menu.play("ui_select")
+          if d.opts.onChoice then d.opts.onChoice(i) end
+          return "done"
+        end
+      end
+    end
+  end
+  if input:pressed("confirm") or (input.tap and not choosing) then
+    if d.shown < full then
+      d.shown = full                                 -- show the whole page at once
+    elseif choosing then
+      Menu.play("ui_select")
+      if d.opts.onChoice then d.opts.onChoice(d.choice) end
+      return "done"
+    elseif last then
+      Menu.play("ui_select")
+      if d.opts.onDone then d.opts.onDone() end
+      return "done"
+    else
+      Menu.play("ui_move")
+      d.page, d.shown = d.page + 1, 0
+    end
+  end
+  return nil
+end
+
+--- Width of the text column for a layout (play passes it to update).
+function M.textWidth(L) return math.min(232, L.viewW - 8) - 52 end
+
+--- Draw the box along the bottom of the screen. `portrait(x, y, talking, t)` draws Sprig.
+function M.draw(d, fonts, L, portrait)
+  local f = fonts.text
+  local vw, vh = L.viewW, L.viewH
+  local bw, bh = math.min(232, vw - 8), 58
+  local bx, by = math.floor((vw - bw) / 2), vh - bh - 6
+  local textX, textW = bx + 46, bw - 52
+  layout(d, f, textW)
+  U.window(bx, by, bw, bh)
+  -- portrait
+  U.rect(bx + 4, by + 5, 38, 40, C("ink", 0))
+  U.rect(bx + 5, by + 6, 36, 38, C("teal", 1))
+  U.rect(bx + 5, by + 34, 36, 10, C("leaf", 2))
+  local page = d.pages[d.page]
+  local full = pageLen(page)
+  portrait(bx + 5, by + 6, d.shown < full, d.t)
+  -- name tag
+  local name = "SPRIG"
+  U.rect(bx + 8, by - 6, f:getWidth(name) + 10, 11, C("ink", 0))
+  U.rect(bx + 9, by - 5, f:getWidth(name) + 8, 9, C("leaf", 2))
+  U.text(f, name, bx + 13, by - 4, P.white, C("ink", 0))
+  -- text, typed out
+  local left = math.floor(d.shown)
+  for i, line in ipairs(page) do
+    local s = line:sub(1, math.max(0, left))
+    left = left - #line
+    U.text(f, s, textX, by + 6 + (i - 1) * 10, C("ink", 0))
+  end
+  local last = d.page == #d.pages
+  if d.shown >= full then
+    if last and d.opts.choices then
+      d.choiceRects = {}
+      local cx = textX
+      for i, c in ipairs(d.opts.choices) do
+        local w = f:getWidth(c) + 10
+        local on = i == d.choice
+        U.rect(cx, by + bh - 14, w, 11, C("ink", 0))
+        U.rect(cx + 1, by + bh - 13, w - 2, 9, on and C("sun", 2) or C("cream", 1))
+        U.text(f, c, cx + 5, by + bh - 12, C("ink", 0))
+        d.choiceRects[i] = { cx, by + bh - 14, w, 11 }
+        cx = cx + w + 6
+      end
+    elseif math.floor(d.t * 3) % 2 == 0 then        -- "more" arrow
+      local ax, ay = bx + bw - 10, by + bh - 9
+      U.rect(ax, ay, 5, 1, C("leaf", 1)); U.rect(ax + 1, ay + 1, 3, 1, C("leaf", 1)); U.rect(ax + 2, ay + 2, 1, 1, C("leaf", 1))
+    end
+  end
+end
+
+return M

@@ -404,6 +404,24 @@ def chest():
     return cv
 
 
+def lamp(lit=False):
+    """Coal lamp: a brass post with a lantern that glows at night."""
+    cv = Canvas(T, T)
+    cv.rect(4, 13, 8, 2, OUT); cv.rect(5, 13, 6, 1, C("stone", 2))          # base
+    cv.rect(7, 6, 2, 8, OUT); cv.px(7, 7, C("sun", 1)); cv.rect(7, 8, 1, 5, C("sun", 1))
+    cv.rrect(4, 1, 8, 7, C("sun", 1), OUT, r=1)                               # lantern frame
+    glass = C("sun", 4) if lit else C("teal", 1)
+    cv.rect(5, 2, 6, 4, glass)
+    if lit:
+        cv.rect(6, 3, 4, 2, WHITE)
+        cv.px(7, 4, C("sun", 3)); cv.px(8, 4, C("sun", 3))
+    else:
+        cv.px(5, 2, C("teal", 3))
+    cv.rect(6, 0, 4, 1, OUT); cv.px(7, 0, C("sun", 2))                        # cap
+    moss(cv, 10, 12)
+    return cv
+
+
 # ---------------------------------------------------------------------------
 # Production
 # ---------------------------------------------------------------------------
@@ -823,6 +841,7 @@ def blight_heart(frame=0):
 # ---------------------------------------------------------------------------
 ICON_T = {
     "ore": ["..kkk...", ".k323k..", "k33232k.", "k23322kk", "k12221k.", ".k111k..", "..kkk...", "........"],
+    "cobble": [".kkkk...", "k3332k..", "k3221kkk", "k2211332k", ".kkk3221k", "..k22211k", "...kkkkk.", "........"],
     "ingot": ["........", "...kkkkk", "..k3332k", ".k33322k", "k22221k.", "k1111k..", "kkkkk...", "........"],
     "gear": ["...kk...", ".kk33kk.", ".k3223k.", "k32kk23k", "k32kk21k", ".k3221k.", ".kk11kk.", "...kk..."],
     "flask": ["..kkk...", "..kwk...", "..kwk...", ".k333k..", "k32223k.", "k22221k.", "k11111k.", ".kkkkk.."],
@@ -845,7 +864,7 @@ ITEMS = {
     "iron ore": ("ore", "iron", (1, 2, 3)),
     "copper ore": ("ore", "copper", (0, 1, 2)),
     "coal": ("ore", "ink", (0, 1, 2)),
-    "stone": ("ore", "stone", (1, 2, 3)),
+    "stone": ("cobble", "earth", (1, 2, 3)),     # warm tan cobbles: never mistaken for iron ore
     "sunstone": ("crystal", "sun", (1, 3, 4)),
     "iron plate": ("ingot", "iron", (1, 2, 3)),
     "copper plate": ("ingot", "copper", (1, 2, 3)),

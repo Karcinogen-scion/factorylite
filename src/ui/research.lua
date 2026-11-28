@@ -12,7 +12,7 @@ local C = P.C
 
 local M = {}
 
-M.COL, M.ROW = 46, 34       -- tree grid spacing in pixels
+M.COL, M.ROW = 46, 29       -- tree grid spacing in pixels
 local NODE, BIG = 20, 26
 
 local img, quads

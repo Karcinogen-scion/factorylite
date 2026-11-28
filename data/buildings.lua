@@ -22,12 +22,15 @@ return {
   burner_drill  = { name = "BURNER DRILL", size = 2, hp = 16, rotates = true, needsOre = true, smog = true,
                     category = "production", kit = { iron_plate = 8 }, desc = "MINES ORE. BURNS COAL." },
   stone_furnace = { name = "STONE FURNACE", size = 2, hp = 16, rotates = true, smog = true, category = "production",
-                    kit = { stone = 10 }, desc = "SMELTS ORE. BURNS COAL." },
+                    kit = { iron_ore = 10 }, desc = "SMELTS ORE. BURNS COAL." },   -- iron ore: guides you (playtest)
   fabricator    = { name = "FABRICATOR", size = 2, hp = 16, rotates = true, smog = true, category = "production",
                     kit = { iron_plate = 12 }, desc = "CRAFTS PARTS, SEEDS, KITS." },
   seed_library  = { name = "SEED LIBRARY", size = 2, hp = 16, rotates = true, category = "production",
                     kit = { iron_plate = 10, stone = 5 }, desc = "TURNS SEEDS INTO RESEARCH." },
 
+  lamp           = { name = "LAMP", size = 1, hp = 6, category = "logistics", locked = true, smog = true,
+                     fuelPerCoal = 30, smogRate = 0.25, light = 44,
+                     kit = { iron_plate = 3 }, desc = "LIGHTS THE NIGHT. BURNS COAL." },
   bramble_hedge  = { name = "BRAMBLE HEDGE", size = 1, hp = 24, category = "defense", locked = true, onBlightEdge = true,
                      kit = { stone = 2 }, desc = "A THORNY WALL." },
   pebble_thrower = { name = "PEBBLE THROWER", size = 2, hp = 20, rotates = true, category = "defense", locked = true,

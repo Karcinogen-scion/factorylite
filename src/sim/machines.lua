@@ -24,7 +24,8 @@ M.SMOG_PER_SEC = 1       -- smog per second while a dirty machine works (src/sim
 
 local DIRS = Factory.DIRS
 M.MACHINES = { burner_drill = true, stone_furnace = true, fabricator = true, seed_library = true,
-               pebble_thrower = true }
+               pebble_thrower = true, lamp = true }
+M.LAMP_DARK = 0.25       -- lamps light up once it's this dark (f.dark, set by the play state)
 M.AMMO_CAP = 6           -- ammo items a Pebble Thrower holds (src/sim/enemies.lua fires them)
 local AMMO = { stone = true, iron_plate = true }
 
@@ -95,13 +96,15 @@ local function drillOre(f, e)
 end
 
 local function useFuel(f, e, dt)
-  if not BUILDINGS[e.type].smog then return true end      -- clean machines need no fuel
+  local def = BUILDINGS[e.type]
+  if not def.smog then return true end                    -- clean machines need no fuel
   if e.fuel <= 0 then
-    if Factory.takeItem(f, "coal", 1) then e.fuel = e.fuel + R.FUEL_PER_COAL else return false end
+    if Factory.takeItem(f, "coal", 1) then e.fuel = e.fuel + (def.fuelPerCoal or R.FUEL_PER_COAL) else return false end
   end
   e.fuel = e.fuel - dt
-  f.smog = f.smog + M.SMOG_PER_SEC * dt
-  e.emitted = (e.emitted or 0) + M.SMOG_PER_SEC * dt      -- collected by src/sim/smog.lua
+  local smog = (def.smogRate or M.SMOG_PER_SEC) * dt
+  f.smog = f.smog + smog
+  e.emitted = (e.emitted or 0) + smog                     -- collected by src/sim/smog.lua
   return true
 end
 
@@ -210,6 +213,10 @@ local function updateOne(f, e, dt, events)
   -- 2. work
   if e.type == "seed_library" then
     study(f, e, dt, events)
+  elseif e.type == "lamp" then                   -- lit at night, burning a little coal
+    if (f.dark or 0) < M.LAMP_DARK then e.status = "idle"
+    elseif useFuel(f, e, dt) then e.status = "working"
+    else e.status = "nofuel" end
   elseif e.type == "pebble_thrower" then
     -- firing is done by src/sim/enemies.lua; here we just report
     if (e.firingT or 0) > 0 then e.status = "working"

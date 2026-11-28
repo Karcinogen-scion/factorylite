@@ -56,9 +56,13 @@ function M.inRange(d, tx, ty)
 end
 
 --- The tile the player is targeting (under the drone, or the precision cursor).
+-- The build cursor sits one tile down-right of Sprig (playtest #1, D61), so you
+-- can see the building you're placing, and which way it faces, past the drone.
+M.TARGET_OFFSET = { 1, 1 }
+
 function M.targetTile(d)
   if d.precision and d.cursorTx then return d.cursorTx, d.cursorTy end
-  return M.tileOf(d.x), M.tileOf(d.y)
+  return M.tileOf(d.x) + M.TARGET_OFFSET[1], M.tileOf(d.y) + M.TARGET_OFFSET[2]
 end
 
 local function approach(d, tvx, tvy, rate, dt)
@@ -113,7 +117,7 @@ function M.update(d, dt, ix, iy, boost, precision)
   -- entering / leaving precision mode
   if precision and not d.precision then
     d.precision = true
-    d.cursorTx, d.cursorTy = M.tileOf(d.x), M.tileOf(d.y)
+    d.cursorTx, d.cursorTy = M.tileOf(d.x) + M.TARGET_OFFSET[1], M.tileOf(d.y) + M.TARGET_OFFSET[2]
     d.rep.dx, d.rep.dy, d.rep.timer = ix, iy, p.repeatDelay  -- don't jump on the press itself
   elseif not precision and d.precision then
     d.precision = false

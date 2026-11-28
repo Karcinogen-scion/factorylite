@@ -28,13 +28,24 @@ end
 
 function M.new(e, f) return { e = e, f = f } end
 
+--- Fabricator recipes you can pick: kits of unresearched buildings are hidden.
+function M.recipes(f)
+  local out = {}
+  for _, r in ipairs(R.fabricator) do
+    local kit = r.output:match("^kit:(.+)$")
+    local def = kit and BUILDINGS[kit]
+    if not (def and def.locked and not (f.unlocked and f.unlocked[kit])) then out[#out + 1] = r end
+  end
+  return out
+end
+
 --- Returns "close" when done, or "research" to open the research menu (Seed Library).
 function M.update(m, input)
   local e = m.e
   if e.type == "seed_library" and input:pressed("confirm") then return "research" end
   if input:pressed("cancel") or input:pressed("confirm") then return "close" end
   if e.type == "fabricator" then
-    local list = R.fabricator
+    local list = M.recipes(m.f)
     local idx = 1
     for i, r in ipairs(list) do if r.id == (e.recipe or "pip_seed") then idx = i end end
     local dir = (input:pressed("right") and 1 or 0) - (input:pressed("left") and 1 or 0)

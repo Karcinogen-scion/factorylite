@@ -178,6 +178,26 @@ def wither(mask):
     return cv
 
 
+def boulder(seed):
+    """Stone: one chunky tan boulder (plus a pebble), clearly not an ore fleck."""
+    rng = np.random.default_rng(seed)
+    cv = Canvas(T, T)
+    ink = C("earth", 0)
+    x, y = 1 + int(rng.integers(0, 3)), 3 + int(rng.integers(0, 2))
+    w, h = 11 + int(rng.integers(0, 2)), 9
+    cv.rect(x + 1, y + h, w - 1, 1, C("leaf", 0))                        # contact shadow
+    cv.rrect(x, y, w, h, C("earth", 2), ink, r=2)
+    cv.rect(x + 1, y + h - 3, w - 2, 2, C("earth", 1))                   # shaded underside
+    cv.rect(x + 2, y + 1, w - 5, 2, C("earth", 3))                       # sunlit top
+    cv.px(x + 2, y + 1, C("earth", 4)); cv.px(x + 3, y + 1, C("earth", 4))
+    cv.px(x + w // 2, y + 4, ink); cv.px(x + w // 2 + 1, y + 5, ink)        # a crack
+    px, py = (x + w - 2, y + h - 3) if rng.integers(0, 2) else (x - 1, y + h - 2)
+    if 0 <= px < T - 4:
+        cv.rrect(px, py, 4, 3, C("earth", 2), ink, r=1)
+        cv.px(px + 1, py + 1, C("earth", 3))
+    return cv
+
+
 def ore(kind, seed):
     rng = np.random.default_rng(seed)
     cv = Canvas(T, T)
@@ -231,7 +251,8 @@ def main():
         at.add("wither_%d" % mask, wither(mask))
     for kind, code in (("iron", "i"), ("coal", "o"), ("stone", "r"), ("copper", "c")):
         for v in range(4):
-            at.add("ore_%s_%d" % (kind, v), ore(code, 800 + v * 13 + ord(code)))
+            cv = boulder(900 + v * 17) if kind == "stone" else ore(code, 800 + v * 13 + ord(code))
+            at.add("ore_%s_%d" % (kind, v), cv)
     for v in range(3):
         at.add("tree_%d" % v, S.tree(v, "fruit" if v == 2 else "round"))
     for v in range(2):

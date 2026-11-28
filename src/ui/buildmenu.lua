@@ -17,14 +17,18 @@ M.TABS = { { id = "logistics", name = "LOGISTICS" }, { id = "production", name =
            { id = "defense", name = "DEFENSE" } }
 local COLS = 5
 
+--- Only what you can build right now is listed: buildings that still need
+-- research don't show up at all, nor do tabs with nothing in them (playtest #1).
 function M.new(level, unlocked)
   local m = { tab = 1, sel = 1, hold = {}, yT = nil, unlocked = unlocked or {}, msg = nil, msgT = 0 }
-  m.lists = {}
-  for i, tab in ipairs(M.TABS) do
-    m.lists[i] = {}
+  m.lists, m.tabs = {}, {}
+  for _, tab in ipairs(M.TABS) do
+    local list = {}
     for _, id in ipairs(level.buildings or {}) do
-      if BUILDINGS[id] and BUILDINGS[id].category == tab.id then m.lists[i][#m.lists[i] + 1] = id end
+      local def = BUILDINGS[id]
+      if def and def.category == tab.id and not (def.locked and not m.unlocked[id]) then list[#list + 1] = id end
     end
+    if #list > 0 then m.tabs[#m.tabs + 1] = tab; m.lists[#m.lists + 1] = list end
   end
   return m
 end
@@ -42,8 +46,8 @@ function M.update(m, f, input, dt)
     if input:pressed(a) then Menu.play("ui_move"); break end
   end
   local n = #m.lists[m.tab]
-  if Menu.repeating(m, input, "prev", dt) then m.tab = (m.tab - 2) % #M.TABS + 1; m.sel = 1 end
-  if Menu.repeating(m, input, "next", dt) then m.tab = m.tab % #M.TABS + 1; m.sel = 1 end
+  if Menu.repeating(m, input, "prev", dt) then m.tab = (m.tab - 2) % #m.tabs + 1; m.sel = 1 end
+  if Menu.repeating(m, input, "next", dt) then m.tab = m.tab % #m.tabs + 1; m.sel = 1 end
   n = #m.lists[m.tab]
   if n > 0 then
     if Menu.repeating(m, input, "left", dt) then m.sel = math.max(1, m.sel - 1) end
@@ -100,7 +104,7 @@ function M.draw(m, f, fonts, L)
   U.text(txt, "BUILD", wx + 13, wy - 4, P.white, C("ink", 0))
   -- category tabs
   local tx = wx + 6
-  for i, tab in ipairs(M.TABS) do
+  for i, tab in ipairs(m.tabs) do
     local w = txt:getWidth(tab.name) + 8
     local on = i == m.tab
     U.rect(tx, wy + 6, w, 12, C("ink", 0))

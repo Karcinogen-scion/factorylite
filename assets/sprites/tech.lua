@@ -7,4 +7,5 @@ return {
   drone = 4,
   suction = 5,
   victory = 6,
+  lamp = 7,
 }

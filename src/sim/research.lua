@@ -31,12 +31,12 @@ end
 
 function M.def(id) return TECH[id] end
 
---- Techs shown in this level's tree: everything up to the cap, plus the next
--- level's techs as teasers. Sorted for a stable order.
+--- Techs shown in this level's tree: everything up to the level's cap (techs
+-- beyond it don't show at all, playtest #1). Sorted for a stable order.
 function M.visible(r)
   local out = {}
   for id, t in pairs(TECH) do
-    if t.level <= r.cap + 1 and not (t.victory and t.level ~= r.cap) then out[#out + 1] = id end
+    if t.level <= r.cap and not (t.victory and t.level ~= r.cap) then out[#out + 1] = id end
   end
   table.sort(out)
   return out

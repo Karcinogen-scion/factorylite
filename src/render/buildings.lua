@@ -39,6 +39,7 @@ function M.spriteName(f, e, t, working)
   if e.type == "pebble_thrower" and e.aim then     -- head turned toward its target
     return "pebble_thrower_a" .. (math.floor(e.aim / (math.pi / 4) + 0.5) % 8)
   end
+  if e.type == "lamp" then return working and "lamp_1" or "lamp_0" end
   local n = FRAMES[e.type] or 1
   local frame = 0
   if e.type == "core" then frame = math.floor(t * 2) % n

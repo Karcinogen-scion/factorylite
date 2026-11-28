@@ -37,6 +37,8 @@ def node_icon(kind):
         return c
     if kind == "victory":
         return trophy()
+    if kind == "lamp":
+        return S.lamp(True).crop(2, 0, 12, 15)
 
 
 def node(v, x, y, kind, state, big=False, progress=None, queue=None):

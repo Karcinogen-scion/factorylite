@@ -30,6 +30,8 @@ local R = require("data.recipes")
 local Music = require("src.audio.music")
 local Research = require("src.sim.research")
 local ResearchUI = require("src.ui.research")
+local InventoryUI = require("src.ui.inventory")
+local Dialogue = require("src.ui.dialogue")
 local Profile = require("src.app.profile")
 local ITEMS = require("data.items")
 local Threats = require("src.sim.threats")
@@ -117,6 +119,53 @@ function S.applyTuning(app)
   S.applySettings(app)
 end
 
+--- Sprig introduces herself and asks if you'd like guidance.
+function S.askGuidance()
+  S.dialogue = Dialogue.new({
+    "HI! I'M SPRIG, YOUR SEED-DRONE. THE BLIGHT HAS MADE THIS LAND SICK, BUT TOGETHER WE CAN HELP IT GROW AGAIN.",
+    "WOULD YOU LIKE ME TO GUIDE YOU? I'LL SHARE TIPS AS WE GO.",
+  }, {
+    choices = { "YES PLEASE", "NO THANKS" },
+    onChoice = function(i)
+      S.run.tutorial = (i == 1)
+      if i == 2 then
+        S.dialogue = Dialogue.new({ "OKAY! IF YOU CHANGE YOUR MIND, TURN MY TIPS ON IN THE PAUSE MENU (START)." })
+      else
+        S.tipWait = 0.4
+      end
+    end,
+  })
+end
+
+--- If guidance is on, Sprig gives the tip for the goal that just became the main one.
+function S.updateTips(dt)
+  if not S.run.tutorial or S.dialogue then return end
+  local main
+  for _, def in ipairs(S.goals.defs) do
+    if not S.goals.done[def.id] then main = def; break end
+  end
+  if not main or not main.tip or S.run.tipsShown[main.id] then S.tipWait = 1.0; return end
+  S.tipWait = S.tipWait - dt                     -- a beat after the last goal ticks
+  if S.tipWait > 0 then return end
+  S.run.tipsShown[main.id] = true
+  S.dialogue = Dialogue.new(main.tip)
+end
+
+--- A one-time tip about something that just happened (guidance on).
+function S.eventTip(id, texts)
+  if not S.run.tutorial or S.run.tipsShown[id] or S.dialogue then return end
+  S.run.tipsShown[id] = true
+  S.dialogue = Dialogue.new(texts)
+end
+
+--- Sprig's portrait: her sprite at 2x, propeller spinning while she talks.
+function S.drawPortrait(x, y, talking, t)
+  local frame = talking and (math.floor(t * 10) % 2 + 1) or 1
+  local bob = math.floor(math.sin(t * 2 * math.pi * 0.9) + 0.5)
+  love.graphics.setColor(1, 1, 1, 1)
+  love.graphics.draw(S.img.drone, S.droneFrames[frame], x + 0, y + 2 + bob, 0, 2, 2)
+end
+
 --- Apply finished research: unlocked buildings and Sprig's Tune-up.
 function S.applyResearch()
   local un = S.builder.opts.unlocked              -- the build menu shares this table
@@ -161,7 +210,8 @@ function S.startRun(app, run)
   S.builder = Builder.new(run.hotbar or level.hotbar)
   if run.hotbarSel then S.builder.sel = run.hotbarSel end
   S.factory.minable = S.builder.opts.minable     -- drills ignore locked ores (copper)
-  S.buildMenu, S.panel, S.mining, S.researchMenu = nil, nil, nil, nil
+  S.factory.unlocked = S.builder.opts.unlocked   -- the Fabricator only offers kits you can build
+  S.buildMenu, S.panel, S.mining, S.researchMenu, S.inventory = nil, nil, nil, nil, nil
   S.research = Research.new(level.researchCap or 1, run.research)
   S.factory.research = S.research                -- Seed Libraries study for it
   -- dev: FL_RESEARCH="id,+id,id=n" marks done, queues, sets seeds put in (screenshots/tests)
@@ -184,6 +234,10 @@ function S.startRun(app, run)
   S.laser = Laser.new()
   S.fallen, S.repair = nil, nil
   run.seen = run.seen or {}                      -- one-time hints already shown
+  -- Sprig's guidance (playtest #1): asked once per run; tips per main goal
+  run.tipsShown = run.tipsShown or {}
+  S.dialogue, S.tipWait = nil, 1.0
+  if run.tutorial == nil then S.askGuidance() end
   S.particles = Particles.new()
   S.smogT = 0
   S.sfxT = { suck = 0, spit = 0 }
@@ -231,6 +285,10 @@ local function openPause(app)
         local cur = Research.current(S.research)
         return cur and ("NOW: " .. Research.def(cur).name) or "NOTHING QUEUED"
       end },
+    { label = "INVENTORY", action = function() S.pause = nil; S.inventory = InventoryUI.new(S.factory) end },
+    { label = "SPRIG'S TIPS", value = function() return S.run.tutorial and "ON" or "OFF" end,
+      action = function() S.run.tutorial = not S.run.tutorial; S.tipWait = 0.5 end,
+      change = function() S.run.tutorial = not S.run.tutorial; S.tipWait = 0.5 end },
     { label = "SETTINGS", action = function() S.pause = nil; app:switch(require("src.app.states.settings"), S) end },
     { label = "SAVE & QUIT", action = function() S.save(app); S.world = nil; app:switch(require("src.app.states.title")) end },
   })
@@ -258,7 +316,9 @@ function S.enter(app, args)
     S.startRun(app, args.run)
   elseif not S.world then
     -- started directly (developer tools): a throwaway Bronze run
-    S.startRun(app, Run.new(1, tonumber(os.getenv("FL_DIFF") or "1"), tonumber(os.getenv("FL_SEED") or "")))
+    local run = Run.new(1, tonumber(os.getenv("FL_DIFF") or "1"), tonumber(os.getenv("FL_SEED") or ""))
+    if os.getenv("FL_TIPS") ~= "1" then run.tutorial = false end   -- dev runs skip Sprig unless asked
+    S.startRun(app, run)
   else
     S.applySettings(app)                         -- back from Settings / input test
   end
@@ -419,6 +479,11 @@ function S.threatEvent(ev)
       run.seen.creep = true
       S.say("YOUR SMOG MAKES THE BLIGHT CREEP", 3.5)
     end
+  elseif ev.kind == "spawn" then
+    S.eventTip("smoglings", {
+      "UH-OH, SMOGLINGS! THE BLIGHT SENDS THEM AFTER OUR SMOKY MACHINES.",
+      "WHEN ONE GETS CLOSE I LOCK ON. PRESS R2 TO ZAP IT WITH MY LASER! HEDGES AND PEBBLE THROWERS HELP TOO.",
+    })
   elseif ev.kind == "attack" then
     S.say("A BLIGHT HEART SENDS SMOGLINGS!", 3)
     ctx.sfx("error", 0.6)
@@ -574,7 +639,8 @@ end
 function S.update(app, dt)
   local input = app.ctx.input
   if app.ctx.music then
-    app.ctx.music.duck = (S.pause or S.buildMenu or S.panel or S.researchMenu or S.tuning.open) and 0.55
+    app.ctx.music.duck = (S.pause or S.buildMenu or S.panel or S.researchMenu or S.inventory or S.tuning.open) and 0.55
+                         or (S.dialogue and 0.8)
                          or ((S.victory or S.fallen) and 0.7) or 1
   end
   app.ctx.camX, app.ctx.camY = S.camera.x, S.camera.y
@@ -600,6 +666,18 @@ function S.update(app, dt)
       Particles.puff(S.particles, cx + math.random(-24, 24), cy + math.random(-16, 16), 1)
     end
     if v.t > 2.2 then v.menu:update(input, dt) end
+    return
+  end
+  if S.dialogue then                             -- Sprig is talking: the game waits (D33)
+    local d = S.dialogue
+    if Dialogue.update(d, input, dt, app.ctx.fonts.text, Dialogue.textWidth(app.ctx.layout)) == "done"
+       and S.dialogue == d then
+      S.dialogue = nil                           -- (a choice may have opened a new one)
+    end
+    return
+  end
+  if S.inventory then                            -- inventory pauses the game (D33)
+    if InventoryUI.update(S.inventory, input) == "close" then S.inventory = nil end
     return
   end
   if S.researchMenu then                         -- research menu pauses the game (D33)
@@ -650,6 +728,7 @@ function S.update(app, dt)
 
   S.t = S.t + dt
   S.run.playTime = (S.run.playTime or 0) + dt
+  S.factory.dark = DayNight.darkness(S.daynight)   -- lamps light up when it's dark
   local dn = DayNight.update(S.daynight, dt)
   if dn == "nightfall" then
     app.ctx.sfx("nightfall", 0.9)
@@ -700,6 +779,7 @@ function S.update(app, dt)
   S.emitAmbient(dt)
   Particles.update(S.particles, dt)
   Goals.update(S.goals, dt, goalChecks())
+  S.updateTips(dt)
   S.saveTimer = S.saveTimer - dt
   if S.saveTimer <= 0 then S.saveTimer = AUTOSAVE_EVERY; S.save(app) end
 end
@@ -830,10 +910,10 @@ local function drawHotbar(fonts, L)
   end
 end
 
---- Top-left: the Core's key items (iron plate, coal, stone).
+--- Top-left: the Core's key items (iron ore, iron plate, coal, stone).
 local function drawCoreItems(fonts)
   local x = 3
-  for _, id in ipairs({ "iron_plate", "coal", "stone" }) do
+  for _, id in ipairs({ "iron_ore", "iron_plate", "coal", "stone" }) do
     Icons.item(id, x, 2)
     love.graphics.setFont(fonts.mini)
     local s = tostring(Factory.count(S.factory, id))
@@ -883,8 +963,36 @@ local function drawClock(fonts, L)
   end
 end
 
+--- Top-right, under the clock: what's being researched and how far along.
+-- Returns the height it used (0 when nothing is queued).
+function S.drawResearchBar(fonts, L)
+  local cur = Research.current(S.research)
+  if not cur then return 0 end
+  local def = Research.def(cur)
+  local w, h = 74, 18
+  local x, y = L.viewW - w - 2, 14
+  if S.goalsRect and S.goalsRect[1] > x - 2 then y = S.goalsRect[2] + 2 end   -- under a wide Goals panel
+  U.rect(x - 1, y - 1, w + 2, h + 2, C("ink", 0))
+  U.strip(x, y, w, h, 0.9)
+  ResearchUI.icon(cur, x + 1, y + 1)
+  local frac = Research.fraction(S.research, cur)
+  local bx, bw = x + 19, w - 22
+  U.rect(bx, y + 11, bw, 4, C("ink", 0))
+  U.rect(bx + 1, y + 12, math.floor((bw - 2) * frac), 2, C("leaf", 3))
+  love.graphics.setFont(fonts.mini)
+  local s = ("%d/%d"):format(S.research.progress[cur] or 0, def.cost)
+  love.graphics.setColor(C("cream", 3))
+  love.graphics.print(s, bx + bw - fonts.mini:getWidth(s), y + 3)
+  if #S.research.queue > 1 then
+    love.graphics.setColor(C("sun", 3))
+    love.graphics.print("+" .. (#S.research.queue - 1), bx, y + 3)
+  end
+  return h + 2
+end
+
 --- Goals panel: up to 3 hints under the top bar; finished ones tick and fade.
 function S.drawGoals(fonts, L)
+  S.goalsRect = nil
   local list = Goals.visible(S.goals)
   if #list == 0 then return end
   local f = fonts.text
@@ -892,6 +1000,7 @@ function S.drawGoals(fonts, L)
   for _, g in ipairs(list) do w = math.max(w, f:getWidth(g.def.text)) end
   w = w + 16
   local x, y = 2, 14
+  S.goalsRect = { x + w, y + #list * 10 + 3 }
   U.strip(x, y, w, #list * 10 + 3, 0.55)
   for i, g in ipairs(list) do
     local ry = y + 2 + (i - 1) * 10
@@ -1038,9 +1147,11 @@ function S.draw(app)
     { (w.core.x + 1.5) * T, (w.core.y + 1.5) * T, 46, warm[1], warm[2], warm[3] },
     { d.x, d.y + 4, 20, cool[1] * 0.8, cool[2] * 0.8, cool[3] * 0.8 },
   }
-  for _, e in pairs(S.factory.entities) do        -- working furnaces glow at night
+  for _, e in pairs(S.factory.entities) do        -- working furnaces and lamps glow at night
     if e.type == "stone_furnace" and e.status == "working" then
       lights[#lights + 1] = { e.x * 16 + 16, e.y * 16 + 20, 26, warm[1], warm[2] * 0.8, warm[3] * 0.6 }
+    elseif e.type == "lamp" and e.status == "working" then
+      lights[#lights + 1] = { e.x * 16 + 8, e.y * 16 + 4, Factory.def("lamp").light, warm[1], warm[2] * 0.95, warm[3] * 0.8 }
     end
   end
   for _, h in ipairs(w.hearts) do
@@ -1060,9 +1171,12 @@ function S.draw(app)
   drawCoreItems(fonts)
   drawClock(fonts, L)
   local menuOpen = S.pause or S.tuning.open or S.buildMenu or S.panel or S.researchMenu or S.victory or S.fallen
+                   or S.inventory or S.dialogue
   if not menuOpen then ThreatsR.drawArrows(S.threats, S.camera.x, S.camera.y, L.viewW, L.viewH, S.t) end
+  S.goalsRect = nil
   if app.ctx.settings.goals and not menuOpen then S.drawGoals(fonts, L) end
-  if not menuOpen then drawHotbar(fonts, L) end
+  local rbH = 0
+  if not menuOpen then rbH = S.drawResearchBar(fonts, L); drawHotbar(fonts, L) end
   if S.tuning.open then
     Tuning.draw(S.tuning, fonts, L.viewW)
   elseif S.pause then
@@ -1073,6 +1187,11 @@ function S.draw(app)
     MachinePanel.draw(S.panel, S.factory, fonts, L)
   elseif S.researchMenu then
     ResearchUI.draw(S.researchMenu, fonts, L)
+  elseif S.inventory then
+    InventoryUI.draw(S.inventory, fonts, L)
+  elseif S.dialogue then
+    if app.ctx.settings.goals then S.drawGoals(fonts, L) end     -- keep the goal in view while she talks
+    Dialogue.draw(S.dialogue, fonts, L, S.drawPortrait)
   elseif S.victory then
     S.drawVictory(fonts, L)
   elseif S.fallen then
@@ -1087,7 +1206,7 @@ function S.draw(app)
     U.text(f, S.toast.text, tx, ty, P.white, C("ink", 0))
   end
   if S.savedFlash > 0 and not S.researchMenu then
-    U.text(fonts.text, "SAVED", L.viewW - 3 - fonts.text:getWidth("SAVED"), 15, C("leaf", 4), C("ink", 0))
+    U.text(fonts.text, "SAVED", L.viewW - 3 - fonts.text:getWidth("SAVED"), 15 + rbH, C("leaf", 4), C("ink", 0))
   end
   view:endHud()
 end

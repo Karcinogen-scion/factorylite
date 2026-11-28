@@ -9,8 +9,11 @@
 --   icon     cell in assets/sprites/tech.png
 
 return {
-  pip_seed = { name = "PIP SEED", level = 1, cost = 0, known = true, icon = "pip", pos = { 0, 1 },
+  pip_seed = { name = "PIP SEED", level = 1, cost = 0, known = true, icon = "pip", pos = { 0, 1.5 },
                desc = { "A SEED MADE FROM ONE IRON PLATE.", "FEED IT TO A SEED LIBRARY." } },
+  lamps = { name = "LAMPS", level = 1, cost = 4, seed = "pip_seed", needs = { "pip_seed" },
+            unlocks = { "lamp" }, icon = "lamp", pos = { 1, 2 },
+            desc = { "LIGHT UP THE NIGHT. LAMPS", "BURN A LITTLE COAL WHILE LIT." } },
   bramble_hedge = { name = "BRAMBLE HEDGES", level = 1, cost = 5, seed = "pip_seed", needs = { "pip_seed" },
                     unlocks = { "bramble_hedge" }, icon = "hedge", pos = { 1, 0 },
                     desc = { "A THORNY WALL THE BLIGHT", "CAN'T CREEP THROUGH." } },
@@ -21,7 +24,7 @@ return {
                    effect = "drone_speed", icon = "drone", pos = { 1, 1 },
                    desc = { "SPRIG FLIES 20% FASTER.", "" } },
   victory_1 = { name = "VICTORY", level = 1, cost = 60, seed = "pip_seed", needs = { "pip_seed" },
-                victory = true, icon = "victory", pos = { 2, 2 }, big = true,
+                victory = true, icon = "victory", pos = { 2, 3 }, big = true,
                 desc = { "WINS THE LEVEL. THE ARCHIVIST", "WILL BE SO PROUD OF YOU." } },
   -- Level 2 (teasers in Level 1)
   sprout_seed = { name = "SPROUT SEED", level = 2, cost = 0, needs = { "victory_1" }, icon = "sprout", pos = { 3, 0.4 },

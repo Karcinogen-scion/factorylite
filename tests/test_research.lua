@@ -29,7 +29,7 @@ end
 
 local function feed(lib, n) lib.inbuf = lib.inbuf or {}; lib.inbuf.pip_seed = (lib.inbuf.pip_seed or 0) + n end
 
-T["Level 1 tree: four techs to research, Level 2 techs as teasers"] = function(t)
+T["Level 1 tree: five techs to research; Level 2 techs stay hidden"] = function(t)
   local r = Research.new(1)
   t.eq(Research.state(r, "pip_seed"), "done", "Pip Seed is known from the start")
   t.eq(Research.state(r, "bramble_hedge"), "available")
@@ -39,7 +39,7 @@ T["Level 1 tree: four techs to research, Level 2 techs as teasers"] = function(t
   local ok, why = Research.enqueue(r, "long_suction")
   t.eq(ok, false); t.eq(why, "LEVEL 2")
   local vis = table.concat(Research.visible(r), ",")
-  t.eq(vis, "bramble_hedge,drone_tuneup,long_suction,pebble_thrower,pip_seed,sprout_seed,victory_1")
+  t.eq(vis, "bramble_hedge,drone_tuneup,lamps,pebble_thrower,pip_seed,victory_1", "Level 2 techs don't show")
 end
 
 T["queueing a tech queues its missing prerequisites first"] = function(t)

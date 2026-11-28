@@ -155,4 +155,21 @@ T["junction lets a belt cross another"] = function(t)
   t.eq(Factory.count(f, "stone"), 1, "the item crossed the junction")
 end
 
+T["lamps light up in the dark and burn a little coal from the Core"] = function(t)
+  local f = setup({ coal = 2 })
+  f.kits.lamp = 1
+  local lamp = Build.place(f, "lamp", 12, 12, 0, { unlocked = { lamp = true } })
+  t.ok(lamp, "placed once researched")
+  f.dark = 0
+  run(f, 1)
+  t.eq(lamp.status, "idle", "off by day"); t.eq(Factory.count(f, "coal"), 2)
+  f.dark = 1
+  run(f, 1)
+  t.eq(lamp.status, "working"); t.eq(Factory.count(f, "coal"), 1, "one coal lasts 30 s")
+  run(f, 59)
+  t.eq(lamp.status, "working"); t.eq(Factory.count(f, "coal"), 0)
+  run(f, 2)
+  t.eq(lamp.status, "nofuel")
+end
+
 return T

@@ -45,7 +45,6 @@ function S.enter(app)
       action = function() startPlay(app, { run = S.run }) end,
     },
     { label = "CAMPAIGN", action = function() app:switch(require("src.app.states.levelselect")) end },
-    { label = "SANDBOX", value = function() return "LATER" end, enabled = function() return false end },
     { label = "SETTINGS", action = function() app:switch(require("src.app.states.settings"), S) end },
   })
   if not S.run then S.menu.sel = 2 end

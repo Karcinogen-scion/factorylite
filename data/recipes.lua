@@ -17,7 +17,10 @@ local R = {
 }
 
 -- Fabricator kit recipes: same ingredients as hand-crafting, 2 s each.
-local kitOrder = { "conveyor", "junction", "chest", "burner_drill", "stone_furnace", "fabricator", "seed_library" }
+-- Kits for buildings that need research only show once they're researched
+-- (src/ui/machinepanel.lua checks f.unlocked).
+local kitOrder = { "conveyor", "junction", "chest", "burner_drill", "stone_furnace", "fabricator", "seed_library",
+                   "bramble_hedge", "pebble_thrower", "lamp" }
 for _, b in ipairs(kitOrder) do
   local def = BUILDINGS[b]
   if def and def.kit then

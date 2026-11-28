@@ -26,7 +26,7 @@ return {
              "junction", "chest", false },
   -- buildings this level offers (others hidden; locked ones need research)
   buildings = { "conveyor", "junction", "chest", "burner_drill", "stone_furnace", "fabricator",
-                "seed_library", "bramble_hedge", "pebble_thrower" },
+                "seed_library", "lamp", "bramble_hedge", "pebble_thrower" },
 
   -- day/night (D25): Level 1 starts late in the day so night falls ~4 min in
   dayStart = 180,   -- seconds into the 7-minute day
@@ -46,18 +46,43 @@ return {
   -- research (data/research.lua): techs up to this level; the next level's show as teasers
   researchCap = 1,
 
-  -- Goals panel: 3 live hints at a time, in order (GDD §17).
+  -- Goals panel: 3 live hints at a time, in order (GDD §17). `tip`: what Sprig
+  -- says when a goal becomes the main one, if the player asked for guidance.
   goals = {
-    { id = "fly", text = "FLY AROUND WITH THE D-PAD", check = "flown", arg = 160 },
-    { id = "iron", text = "FIND THE IRON ORE", check = "nearOre", arg = "iron" },
-    { id = "drill", text = "PLACE A DRILL ON IRON (L1/R1, A)", check = "working", arg = "burner_drill" },
-    { id = "coal", text = "BELT COAL INTO THE CORE", check = "coreGot", arg = "coal" },
-    { id = "smelt", text = "SMELT IRON IN A FURNACE", check = "working", arg = "stone_furnace" },
-    { id = "plates", text = "GET 20 IRON PLATES TO THE CORE", check = "coreHas", arg = { "iron_plate", 20 } },
-    { id = "pip", text = "MAKE PIP SEEDS IN A FABRICATOR", check = "working", arg = "fabricator" },
-    { id = "library", text = "FEED SEEDS TO THE SEED LIBRARY", check = "libraryFed" },
-    { id = "queue", text = "QUEUE RESEARCH (START)", check = "researchQueued" },
-    { id = "night", text = "WATCH THE SUN SET", check = "night" },
-    { id = "victory", text = "RESEARCH VICTORY", check = "researched", arg = "victory_1" },
+    { id = "fly", text = "FLY AROUND WITH THE D-PAD", check = "flown", arg = 160,
+      tip = { "FLY WITH THE D-PAD. HOLD B TO GO FASTER.",
+              "THE BIG SEED VAULT IS OUR CORE. EVERYTHING WE GATHER ENDS UP IN THERE." } },
+    { id = "iron", text = "FIND THE IRON ORE", check = "nearOre", arg = "iron",
+      tip = { "WE NEED IRON! LOOK FOR LITTLE PALE BLUE ROCKS NEAR THE CORE.",
+              "TIP: TAP B TO EMPTY YOUR HAND, THEN HOLD A ON ORE TO MINE IT BY HAND." } },
+    { id = "drill", text = "PLACE A DRILL ON IRON (L1/R1, A)", check = "working", arg = "burner_drill",
+      tip = { "PICK THE BURNER DRILL WITH L1 AND R1, THEN PRESS A ON THE IRON.",
+              "THE CURSOR SITS JUST BELOW-RIGHT OF ME. THE GOLD SPOUT IS WHERE THE ORE COMES OUT. Y TURNS IT.",
+              "DRILLS BURN COAL FROM THE CORE. WE HAVE A LITTLE TO START WITH." } },
+    { id = "coal", text = "BELT COAL INTO THE CORE", check = "coreGot", arg = "coal",
+      tip = { "EVERY BURNER NEEDS COAL, SO LET'S MINE MORE. PUT A DRILL ON THE DARK COAL ROCKS.",
+              "THEN HOLD A AND FLY TO PAINT A CONVEYOR FROM ITS SPOUT INTO THE CORE." } },
+    { id = "smelt", text = "SMELT IRON IN A FURNACE", check = "working", arg = "stone_furnace",
+      tip = { "A STONE FURNACE TURNS IRON ORE INTO PLATES.",
+              "MACHINES SUCK ITEMS IN AT THEIR BACK (THE DARK GRILLE) AND SPIT THEM OUT OF THE FRONT (THE GOLD SPOUT).",
+              "A DRILL CAN SPIT STRAIGHT INTO A FURNACE, OR YOU CAN BELT ORE TO ITS BACK." } },
+    { id = "plates", text = "GET 20 IRON PLATES TO THE CORE", check = "coreHas", arg = { "iron_plate", 20 },
+      tip = { "BELT THE PLATES INTO THE CORE.",
+              "PLATES BUILD KITS: PRESS X, PICK A BUILDING AND PRESS Y TO CRAFT ONE. A NEW FURNACE COSTS 10 IRON ORE." } },
+    { id = "pip", text = "MAKE PIP SEEDS IN A FABRICATOR", check = "working", arg = "fabricator",
+      tip = { "NOW FOR SEEDS! A FABRICATOR MAKES A PIP SEED FROM 2 IRON PLATES.",
+              "FEED PLATES TO ITS BACK. PRESS A ON IT TO SEE WHAT IT'S MAKING." } },
+    { id = "library", text = "FEED SEEDS TO THE SEED LIBRARY", check = "libraryFed",
+      tip = { "PIP SEEDS ARE HOW WE LEARN. SPIT OR BELT THEM INTO THE SEED LIBRARY." } },
+    { id = "queue", text = "QUEUE RESEARCH (START)", check = "researchQueued",
+      tip = { "PRESS START, THEN RESEARCH, AND PICK SOMETHING TO STUDY.",
+              "LAMPS, HEDGES AND A FASTER ME ARE NICE. VICTORY WINS THE LEVEL!" } },
+    { id = "night", text = "WATCH THE SUN SET", check = "night",
+      tip = { "THE SUN WILL SET SOON. THE BLIGHT STIRS AT NIGHT...",
+              "LAMPS (A RESEARCH) LIGHT UP THE DARK. KEEP THE FACTORY HUMMING!" } },
+    { id = "victory", text = "RESEARCH VICTORY", check = "researched", arg = "victory_1",
+      tip = { "LAST STRETCH! VICTORY NEEDS 60 PIP SEEDS.",
+              "MORE FABRICATORS AND SEED LIBRARIES MAKE IT GO FASTER. YOU'VE GOT THIS!" } },
   },
+
 }

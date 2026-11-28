@@ -50,6 +50,7 @@ def main():
     add("junction", [S.junction()])
     add("core", [S.core(k) for k in range(2)])
     add("bramble_hedge", [S.hedge(())])
+    add("lamp", [S.lamp(False), S.lamp(True)])
     add("pebble_thrower", [S.turret(-0.6)])
     # Stage 8: hedges that join their neighbours (mask N=1 E=2 S=4 W=8), the
     # thrower's head in 8 directions (0 = east, clockwise), the Blight's creatures
@@ -97,7 +98,7 @@ def main():
     # research node icons (16x16 cells): row 0 normal, row 1 silhouette (beyond the level cap)
     import research as RS
     import ui as UI
-    kinds = ["pip", "sprout", "hedge", "turret", "drone", "suction", "victory"]
+    kinds = ["pip", "sprout", "hedge", "turret", "drone", "suction", "victory", "lamp"]
     tech = Canvas(16 * len(kinds), 32)
     for i, k in enumerate(kinds):
         ic = RS.node_icon(k)

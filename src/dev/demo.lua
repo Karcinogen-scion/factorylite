@@ -72,6 +72,13 @@ function M.build(f)
   -- Seeds straight into a Seed Library in front of it
   Build.place(f, "fabricator", core.x + 4, cy - 2, 0)
   Build.place(f, "seed_library", core.x + 4, cy - 4, 0)
+  -- FL_DEMO_LAMPS=1: three lamps around the Core
+  if os.getenv("FL_DEMO_LAMPS") then
+    f.kits.lamp = 3
+    for i, o in ipairs({ { -2, 4 }, { 2, 5 }, { 5, 3 } }) do
+      Build.place(f, "lamp", core.x + o[1], core.y + o[2], 0, { unlocked = { lamp = true } })
+    end
+  end
   -- FL_DEMO=defense: a short hedge wall and a stocked Pebble Thrower west of the Core
   if os.getenv("FL_DEMO_DEFENSE") then
     local open = { unlocked = { bramble_hedge = true, pebble_thrower = true } }
