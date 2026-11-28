@@ -72,7 +72,6 @@ Iron ore · coal · stone · iron plate · **Pip Seed** (Gear and copper exist i
 | Machine | Input | Output | Time |
 |---------|-------|--------|------|
 | Furnace | 1 iron ore | 1 iron plate | 2 s |
-| Furnace | 1 stone (ore) | — | (stone is used raw) |
 | Fabricator | 2 iron plate | 1 Pip Seed | 4 s |
 
 ## Research tree (Level 1 cap)
