@@ -110,6 +110,14 @@ function S.drawContents(app)
   local raw = app.ctx.input.lastRaw or "PRESS ANY BUTTON"
   text("LAST: " .. raw:upper(), bx + 8, by + 84, C("ink", 2), fonts.text)
   text(app.ctx.settings.swap_face and "A/B SWAPPED" or "A/B NORMAL", bx + 8, by + 96, C("leaf", 1), fonts.text)
+  -- connected controllers (name + whether SDL treats it as a gamepad)
+  local js = love.joystick.getJoysticks()
+  local info = #js == 0 and "NO CONTROLLER" or ""
+  for i, j in ipairs(js) do
+    if i > 2 then break end
+    info = info .. (i > 1 and " / " or "") .. j:getName():upper():sub(1, 16) .. (j:isGamepad() and " (PAD)" or " (JOY)")
+  end
+  text(info, bx + 70, by + 96, C("ink", 2), fonts.text)
 
   -- hint strip
   local hint = "SEL+L1/R1 SCALE  SEL+Y SWAP  SEL+X BACK"

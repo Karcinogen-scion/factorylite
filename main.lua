@@ -169,3 +169,18 @@ function love.keyreleased(key) ctx.input:keyReleased(key) end
 function love.gamepadpressed(_, button) ctx.input:gamepadPressed(button) end
 function love.gamepadreleased(_, button) ctx.input:gamepadReleased(button) end
 function love.gamepadaxis(_, axis, value) ctx.input:gamepadAxis(axis, value) end
+
+-- Raw joystick events (controllers SDL doesn't recognise as a gamepad, or extra
+-- buttons): not mapped to actions, but shown on the input test screen so a
+-- photo of it tells us how the device reports its controls.
+function love.joystickpressed(j, button)
+  if not j:isGamepad() then ctx.input.lastRaw = ("JOY %d BTN %d"):format(j:getID(), button) end
+end
+function love.joystickaxis(j, axis, value)
+  if not j:isGamepad() and math.abs(value) > 0.5 then
+    ctx.input.lastRaw = ("JOY %d AXIS %d %.1f"):format(j:getID(), axis, value)
+  end
+end
+function love.joystickhat(j, hat, dir)
+  if not j:isGamepad() and dir ~= "c" then ctx.input.lastRaw = ("JOY %d HAT %d %s"):format(j:getID(), hat, dir) end
+end
