@@ -58,6 +58,22 @@ if STYLE == "bright":
     })
 RAMPS = {k: [hexc(c) for c in v] for k, v in RAMPS.items()}
 
+# Global brightness lift, e.g. FL_BRIGHTEN=0.25 -> every colour 25% brighter
+# (HSV value x1.25). Colours that would clip past white give up a little
+# saturation instead, so light tones still get lighter. Re-quantised to 15-bit.
+BRIGHTEN = float(os.environ.get("FL_BRIGHTEN", "0"))
+if BRIGHTEN:
+    import colorsys
+
+    def _lift(c):
+        h, s, v = colorsys.rgb_to_hsv(*(x / 255 for x in c))
+        want = v * (1 + BRIGHTEN)
+        if want > 1:
+            s = max(0.0, s - (want - 1) * 0.8)
+            want = 1.0
+        return tuple(q5(round(x * 255)) for x in colorsys.hsv_to_rgb(h, s, want))
+    RAMPS = {k: [_lift(c) for c in v] for k, v in RAMPS.items()}
+
 def C(name, i):
     return RAMPS[name][i]
 
