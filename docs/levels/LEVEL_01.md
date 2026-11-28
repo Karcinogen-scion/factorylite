@@ -1,6 +1,6 @@
 # Level 1: "First Light" (DRAFT, awaiting approval)
 
-> Status: **draft**. Anything marked ❓ needs your decision. Numbers are starting values to tune in playtesting.
+> Status: **draft**. Fuel is decided; the rest awaits your approval. Numbers are starting values to tune in playtesting.
 
 ## Purpose
 
@@ -102,12 +102,9 @@ Iron ore · coal · stone · iron plate · **Pip Seed** (Gear and copper exist i
 - A **Goals panel** with 3 live hints: "Mine iron ore", "Belt iron into a furnace", "Make Pip Seeds"…
 - Short Archivist dialogue boxes at key moments (first plate, first night, Victory), if we want story (O4).
 
-## ❓ Open question: fuel
+## Fuel (decided, D42)
 
-**Burner machines need coal, and coal is a second ingredient.** A furnace that smelts ore *and* burns coal is a two-input machine. That's exactly the problem Level 2 is built to introduce with Long Suction. If fuel works like any other ingredient, Level 1 already needs mixed belts, which breaks the "single-ingredient Level 1" beat.
+**Burner machines draw coal straight from the Core's stock.** No fuel belts. You still have to mine coal *into* the Core (a second, simple mining line), and every burner still smokes. That smog is what makes the Blight creep in Silver.
 
-| Option | How it works | Trade-off |
-|--------|-------------|-----------|
-| **A. Fuel from the Core (recommended)** | Burner machines draw coal **straight from the Core's stock**, no belts needed. You still have to mine coal *into* the Core, and smoke still rises from every burner. | Level 1 stays single-ingredient. Coal is still a real job, and the dirty-to-clean arc is intact. Less belt logistics for fuel. |
-| B. Fuel is a normal ingredient | Coal must be belted in like ore | Level 1 needs mixed belts and gets harder. It undermines Level 2's lesson. |
-| C. No fuel in Level 1 | Level 1 machines are hand-cranked or clockwork; coal and smog start in Level 2 or 3 | Simplest, but loses the "dirty start" from minute one |
+- If the Core runs out of coal, burners stop and show a "no fuel" badge. The Goals panel suggests building a coal line.
+- This keeps Level 1 single-ingredient (D38). Option C (no fuel) was rejected because it would remove smog, and Creeping (Silver) depends on smog.
