@@ -36,6 +36,13 @@ Decisions D50–D54 in [DECISIONS.md](DECISIONS.md). Status: **direction agreed;
 - **Gold night waves:** a tension layer (low brass and staccato strings) that comes in while a wave is active, then fades out.
 - **Menus:** music ducks slightly.
 
+### Planned: minor key near the Blight (idea I2)
+
+When you're near the **Creeping Blight** or near **buildings made from Blight tech** (idea I1), the music crossfades to a **minor-key version** of the same parts. Same tempo and same groove; only the mode darkens, then brightens again as you fly away.
+- Every part in every set gets a **minor twin** (planned to start in the parallel minor, which keeps the same tonic so the switch is smooth).
+- The mixer blends major ↔ minor by a "Blight proximity" value, the same way instruments fade by distance.
+- The engine supports this from the first version, even before the minor twins are composed.
+
 ## Technical plan
 
 1. **Composition (offline, Python):** parts written as note data on one tempo grid (~108 BPM to start, in a bright major key), rendered to loops with a custom synth (pads, plucks, FM bells/marimba) and free SoundFont instruments (FluidR3 GM: piano, woodwinds, brass, strings, mallets) via FluidSynth. Mastered to small OGG loops.

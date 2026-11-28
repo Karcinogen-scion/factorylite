@@ -81,6 +81,13 @@ Where an entry has been revised, it shows the current answer and notes what chan
 
 ---
 
+## Ideas parked for later (yours)
+
+| # | Idea | Notes |
+|---|------|-------|
+| I1 | **Blight-derived technology.** The player uses tech built from the Blight, adding to the story (the cure comes partly from the corruption itself). | To design when we reach the relevant levels: which buildings, what they cost, any trade-offs. |
+| I2 | **Minor key near the Blight.** The music shifts to a minor key when you're near the **Creeping Blight** or near **buildings made from Blight tech**. | Every part needs a minor-key twin, and the mixer crossfades major ↔ minor by proximity. Planned into the music engine from the start (MUSIC.md). |
+
 ## Open
 
 | # | Question | Needed by |

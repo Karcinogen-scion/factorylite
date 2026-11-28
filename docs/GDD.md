@@ -90,6 +90,8 @@ Every level has three difficulties, each with its own medal:
 
 **Defense:** Bramble Hedges (walls), Pebble Thrower (belt-fed ammo), Sap Sprayer, Sun Lens, Seed Mortar, a repair node. Plus the **drone's laser** for stragglers (§7).
 
+**Idea parked (I1/I2):** the player eventually uses **Blight-derived technology**, and the music shifts to a minor key near the Creeping Blight or Blight-tech buildings. To be designed later.
+
 **Failure (D47):** if the Core falls, the level is lost, and you choose **retry from the start** or **reload the last autosave**.
 
 ## 7. The drone: Sprig (D6–D8, D29, D30)
