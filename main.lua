@@ -6,19 +6,19 @@ local Resolution = require("src.platform.resolution")
 local Input = require("src.platform.input")
 local Fonts = require("src.gfx.fonts")
 local App = require("src.app.app")
+local View = require("src.render.view")
 local P = require("src.gfx.palette")
 
 local ctx = {
   settings = { swap_face = false, scale = nil },   -- persisted in Stage 4 (Shell)
 }
 local app
-local canvas
 
 local function rebuildLayout()
   local w, h = love.graphics.getDimensions()
   ctx.layout = Resolution.compute(w, h, ctx.settings.scale)
-  canvas = love.graphics.newCanvas(ctx.layout.viewW, ctx.layout.viewH)
-  canvas:setFilter("nearest", "nearest")
+  ctx.view = ctx.view or View.new()
+  ctx.view:resize(ctx.layout)
 end
 
 --- Step the user scale through the scales this screen supports.
@@ -38,7 +38,39 @@ end
 --   FL_SCREENSHOT=path  capture the screen after FL_FRAMES frames (default 30), then quit
 --   FL_HOLD=a,b         actions to hold from the start (e.g. "confirm,prev")
 --   FL_WINDOW=WxH       open the desktop window at this size (e.g. 640x480)
+--   FL_STATE=name       start in src/app/states/<name>.lua (default: flight)
+--   FL_SCRIPT=seg,...   scripted input at a fixed 60 Hz, each seg "action+action:seconds"
+--                       ("none:0.5" holds nothing). Quits when the script ends.
+--   FL_CAPTURE=dir      save every 2nd frame as dir/NNNN.png (for GIFs) while scripted
 local screenshotPath = os.getenv("FL_SCREENSHOT")
+local script, scriptT, captureDir = nil, 0, os.getenv("FL_CAPTURE")
+if os.getenv("FL_SCRIPT") then
+  script = {}
+  local t = 0
+  for seg in os.getenv("FL_SCRIPT"):gmatch("[^,]+") do
+    local acts, dur = seg:match("([^:]+):([%d%.]+)")
+    t = t + tonumber(dur)
+    local list = {}
+    for a in acts:gmatch("[^+]+") do if a ~= "none" then list[#list + 1] = a end end
+    script[#script + 1] = { t = t, actions = list }
+  end
+end
+
+local function applyScript(dt)
+  scriptT = scriptT + dt
+  local seg
+  for _, s in ipairs(script) do if scriptT <= s.t then seg = s; break end end
+  if not seg then love.event.quit(); return end
+  local want = {}
+  for _, a in ipairs(seg.actions) do want[a] = true end
+  for _, a in ipairs({ "up", "down", "left", "right", "confirm", "cancel", "menu", "rotate",
+                       "prev", "next", "precision", "deconstruct", "map", "pause" }) do
+    local src = "script:" .. a
+    if want[a] and not ctx.input.sources[src] then ctx.input:_press(src, a)
+    elseif not want[a] and ctx.input.sources[src] then ctx.input:_release(src) end
+  end
+end
+
 local screenshotFrames = tonumber(os.getenv("FL_FRAMES") or "30")
 local frameCount = 0
 
@@ -59,27 +91,30 @@ function love.load()
   end
   rebuildLayout()
   app = App.new(ctx)
-  app:switch(require("src.app.states.devtest"))
+  app:switch(require("src.app.states." .. (os.getenv("FL_STATE") or "flight")))
 end
 
 function love.update(dt)
   dt = math.min(dt, 1 / 20)   -- avoid huge steps after a stall or suspend
+  if script then dt = 1 / 60; applyScript(dt) end
   app:update(dt)
   ctx.input:endFrame()
 end
 
 function love.draw()
-  local L = ctx.layout
-  love.graphics.setCanvas(canvas)
-  love.graphics.clear(P.C("ink", 1))
-  app:draw()
-  love.graphics.setCanvas()
-
+  app:draw()                            -- states draw into ctx.view's layers
   love.graphics.clear(P.C("ink", 0))   -- border colour for leftover pixels
-  love.graphics.setColor(1, 1, 1)
-  love.graphics.draw(canvas, L.offsetX, L.offsetY, 0, L.scale, L.scale)
+  ctx.view:present()
 
   frameCount = frameCount + 1
+  if script and captureDir and frameCount % 2 == 0 then
+    local n = frameCount / 2
+    love.graphics.captureScreenshot(function(img)
+      local f = assert(io.open(("%s/%04d.png"):format(captureDir, n), "wb"))
+      f:write(img:encode("png"):getString())
+      f:close()
+    end)
+  end
   if screenshotPath and frameCount == screenshotFrames then
     love.graphics.captureScreenshot(function(img)
       local f = assert(io.open(screenshotPath, "wb"))

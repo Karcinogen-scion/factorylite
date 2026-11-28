@@ -41,14 +41,16 @@ local function button(app, label, action, x, y, w, h)
        C("ink", 0), f)
 end
 
-function S.enter(app)
+function S.enter(app, returnTo)
   S.t = 0
+  S.returnTo = returnTo
 end
 
 function S.update(app, dt)
   S.t = S.t + dt
   local input, settings = app.ctx.input, app.ctx.settings
   if input:down("map") then
+    if input:pressed("menu") and S.returnTo then app:switch(S.returnTo); return end
     if input:pressed("prev") then app.ctx.changeScale(-1) end
     if input:pressed("next") then app.ctx.changeScale(1) end
     if input:pressed("rotate") then settings.swap_face = not settings.swap_face end
@@ -56,6 +58,12 @@ function S.update(app, dt)
 end
 
 function S.draw(app)
+  app.ctx.view:beginHud()
+  S.drawContents(app)
+  app.ctx.view:endHud()
+end
+
+function S.drawContents(app)
   local L = app.ctx.layout
   local vw, vh = L.viewW, L.viewH
   local fonts = app.ctx.fonts
@@ -71,7 +79,7 @@ function S.draw(app)
   local wx, wy, ww = 8, 8, vw - 16
   window(wx, wy, ww, 62)
   text("FACTORYLITE", wx + 6, wy + 5, C("leaf", 1), fonts.text)
-  text("STAGE 1: FOUNDATION", wx + 6, wy + 15, C("ink", 2), fonts.text)
+  text("INPUT TEST", wx + 6, wy + 15, C("ink", 2), fonts.text)
   text(("SCREEN %dX%d"):format(L.screenW, L.screenH), wx + 6, wy + 27, C("ink", 0), fonts.text)
   text(("SCALE %dX  VIEW %dX%d"):format(L.scale, vw, vh), wx + 6, wy + 37, C("ink", 0), fonts.text)
   text(("%s  FPS %d"):format(love.system.getOS():upper(), love.timer.getFPS()),
@@ -104,7 +112,7 @@ function S.draw(app)
   text(app.ctx.settings.swap_face and "A/B SWAPPED" or "A/B NORMAL", bx + 8, by + 96, C("leaf", 1), fonts.text)
 
   -- hint strip
-  local hint = "SEL+L1/R1: SCALE   SEL+Y: SWAP A/B"
+  local hint = "SEL+L1/R1 SCALE  SEL+Y SWAP  SEL+X BACK"
   local hw = fonts.text:getWidth(hint)
   rect("fill", 0, vh - 12, vw, 12, C("ink", 0))
   text(hint, math.floor((vw - hw) / 2), vh - 10, C("cream", 3), fonts.text)

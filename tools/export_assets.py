@@ -115,9 +115,35 @@ def export_icons():
         img.resize((size, size), Image.NEAREST).save(os.path.join(d, "love.png"))
 
 
+def export_sprites():
+    """Drone frames (2 propeller frames, outlined) as a horizontal strip."""
+    frames = [S.unit(S.DRONE_A), S.unit(S.DRONE_B)]
+    w, h = frames[0].w, frames[0].h
+    strip = pix.Canvas(w * len(frames), h)
+    for i, f in enumerate(frames):
+        strip.blit(f, i * w, 0)
+    d = os.path.join(ROOT, "assets", "sprites")
+    os.makedirs(d, exist_ok=True)
+    Image.fromarray(strip.a, "RGBA").save(os.path.join(d, "drone.png"))
+
+
+def export_testmap():
+    """TEMPORARY backdrop for Stage 2 flight testing (replaced by the real
+    world generator in Stage 3): the concept-art world rendered at 1x."""
+    import scene as SC
+    world = SC.render_world(0)
+    d = os.path.join(ROOT, "assets", "dev")
+    os.makedirs(d, exist_ok=True)
+    Image.fromarray(world.a, "RGBA").save(os.path.join(d, "testmap.png"))
+
+
 if __name__ == "__main__":
     print("palette ->", export_palette())
     export_fonts()
     print("fonts   -> assets/fonts/")
     export_icons()
     print("icons   -> packaging/android/icons/")
+    export_sprites()
+    print("sprites -> assets/sprites/")
+    export_testmap()
+    print("testmap -> assets/dev/testmap.png (temporary, Stage 2)")
