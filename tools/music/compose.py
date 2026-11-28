@@ -1,6 +1,6 @@
 """Compose and render the adaptive soundtrack (docs/MUSIC.md, D50-D54).
 
-Every layer is written over ONE shared 8-bar progression in D major at 108 BPM,
+Every layer is written over ONE shared 8-bar progression in D major at 126 BPM,
 so any combination of variants works together. Each layer has 3 variants; the
 game picks one per building type per run (seeded).
 
@@ -35,13 +35,13 @@ OUT = os.path.join(ROOT, "assets", "music")
 TMP = os.environ.get("FL_TMP", "/tmp/fl_music")
 SF2 = "/usr/share/sounds/sf2/FluidR3_GM.sf2"
 
-BPM = 108
+BPM = 126
 TPB = 480                    # MIDI ticks per beat
 BARS = 8
 BEATS = BARS * 4
 SR = 22050
-LOOP_SAMPLES = round(BEATS * 60 / BPM * SR)       # 392000 at 108 BPM / 22050 Hz
-TEMPO_US = 555556                                 # 60e6 / 108, rounded
+LOOP_SAMPLES = round(BEATS * 60 / BPM * SR)       # 336000 at 126 BPM / 22050 Hz
+TEMPO_US = round(60e6 / BPM)                      # 476190 µs per beat
 
 # ---------------------------------------------------------------------------
 # Harmony
@@ -81,22 +81,23 @@ def bass_root(bar):
 # Patterns: lists of (start_beat, length_beats, midi_note, velocity)
 # ---------------------------------------------------------------------------
 def piano(v):
+    """The pulse that carries the tempo: 8th-note PAIRS on beats 1 and 3 only,
+    resting on 2 and 4 (X X . . X X . .), so it drives without droning."""
     ev = []
     for bar in range(BARS):
         b0 = bar * 4
         vo = CHORDS[bar][3]
-        if v == 0:      # straight eighth-note chords, gentle accents on the beat
-            for k in range(8):
-                vel = 58 if k % 2 == 0 else 44
-                for n in vo: ev.append((b0 + k * 0.5, 0.45, n, vel))
-        elif v == 1:    # syncopated push: 1, 1&, 2&, 3, 3&, 4&
-            for k in (0, 0.5, 1.5, 2, 2.5, 3.5):
-                vel = 60 if k in (0, 2) else 48
-                for n in vo: ev.append((b0 + k, 0.4, n, vel))
-        else:           # broken chord eighths, up and down
-            seq = vo + [vo[0] + 12] + list(reversed(vo))
-            for k in range(8):
-                ev.append((b0 + k * 0.5, 0.5, seq[k % len(seq)], 54 if k % 2 == 0 else 46))
+        for beat in (0, 2):
+            on, off = b0 + beat, b0 + beat + 0.5
+            if v == 0:      # block chord pairs, the second a touch softer
+                for n in vo: ev.append((on, 0.45, n, 60))
+                for n in vo: ev.append((off, 0.45, n, 48))
+            elif v == 1:    # rocking: full chord, then the top two voices an octave up
+                for n in vo: ev.append((on, 0.45, n, 60))
+                for n in vo[-2:]: ev.append((off, 0.45, n + 12, 46))
+            else:           # broken pair: low half, then high half of the chord
+                for n in vo[:2]: ev.append((on, 0.45, n, 58))
+                for n in vo[1:] + [vo[0] + 12]: ev.append((off, 0.45, n, 50))
         ev.append((b0, 2.0, bass_root(bar) + 24, 40))       # soft left-hand root
     return ev
 
@@ -253,8 +254,8 @@ LAYERS = {
     "lead":    [(lead, 73, False, 95)],     # flute (variant B swaps to clarinet below)
 }
 GAIN = {  # mix level per layer (applied in game, on top of normalisation)
-    "piano": 0.70, "core": 0.55, "belt": 0.45, "drill": 0.55,
-    "bass": 0.65, "marimba": 0.55, "lead": 0.70,
+    "piano": 0.50, "core": 0.55, "belt": 0.45, "drill": 0.55,     # piano quieter (your note)
+    "bass": 0.78, "marimba": 0.55, "lead": 0.70,                 # bass a little louder
 }
 BUILDING = {   # which building each layer follows (docs/MUSIC.md)
     "core": "core", "belt": "conveyor", "drill": "burner_drill",

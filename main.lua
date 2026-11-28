@@ -50,32 +50,35 @@ end
 function ctx.saveProfile() Profile.save(ctx.fs, ctx.profile) end
 
 --- Sound helpers (volumes from Settings, 0..10).
-function ctx.sfx(name, vol, pitch)
-  SFX.play(name, vol, pitch, ctx.settings.sfxVolume / 10)
-end
-function ctx.sfxAt(name, x, y, vol)
-  if ctx.camX then SFX.at(name, x, y, ctx.camX, ctx.camY, vol, ctx.settings.sfxVolume / 10) end
+-- Every sound joins the music (D55): it waits for the next 16th note of the
+-- soundtrack (119 ms at 126 BPM) and pitched ones are transposed to the chord
+-- playing then. With no music running, sounds play immediately.
+local PITCHED = { place = true, remove = true, rotate = true, kit = true,
+                  ui_move = true, ui_select = true, ui_back = true }
+local GRID = 0.25                     -- beats: a 16th note
+
+local function snapped(name, vol, master)
+  local b = ctx.music and Music.beats(ctx.music)
+  if not b then return SFX.play(name, vol, 1, master) end
+  SFX.queue(name, vol, b, GRID, PITCHED[name], master)
 end
 
--- Musical sound effects (MUSIC.md): your own actions play instantly but in key;
--- factory sounds snap to the next 16th note and play along with the music.
-local PITCHED = { place = true, remove = true, rotate = true, kit = true, mine = false }
-function ctx.sfxKey(name, vol)
-  local b = ctx.music and Music.beats(ctx.music)
-  local pitch = (b and PITCHED[name]) and 2 ^ (Music.chordAt(b) / 12) or 1
-  SFX.play(name, vol, pitch, ctx.settings.sfxVolume / 10)
+function ctx.sfx(name, vol)
+  snapped(name, vol or 1, ctx.settings.sfxVolume / 10)
 end
+ctx.sfxKey = ctx.sfx                  -- player actions: same grid as everything else
+
+--- A world sound at pixel (x, y): quieter with distance from the camera.
 function ctx.sfxBeat(name, x, y, vol)
-  local b = ctx.music and Music.beats(ctx.music)
   local att = 1
   if x and ctx.camX then
     local d = math.sqrt((x - ctx.camX) ^ 2 + (y - ctx.camY) ^ 2) / 16
     if d > 12 then return end
     att = (1 - d / 12) ^ 2
   end
-  if not b then return ctx.sfx(name, (vol or 1) * att) end
-  SFX.queue(name, (vol or 1) * att, b, 0.25, PITCHED[name], ctx.settings.sfxVolume / 10)
+  snapped(name, (vol or 1) * att, ctx.settings.sfxVolume / 10)
 end
+ctx.sfxAt = ctx.sfxBeat
 
 --- Swap the soundtrack (new variants for a new run seed, D54).
 function ctx.setMusic(seed)

@@ -6,7 +6,7 @@ local meta = require("assets.music.music")
 local T = {}
 
 T["loop length is a whole number of samples and beats line up"] = function(t)
-  t.eq(meta.loopSamples, 392000)
+  t.eq(meta.loopSamples, 336000)
   t.near(meta.loopSamples / meta.sampleRate, meta.beats * 60 / meta.bpm, 1e-6)
 end
 
@@ -19,11 +19,11 @@ T["queued sounds wait for the next 16th and merge per step"] = function(t)
   t.eq(SFX.pending[1].at, 10.25); t.eq(SFX.pending[1].vol, 0.6)
   local played = {}
   SFX.play = function(name, vol, pitch, master, offset) played[#played + 1] = { name, offset } end
-  SFX.flush(10.2, 108, function() return 0 end)
+  SFX.flush(10.2, 126, function() return 0 end)
   t.eq(#played, 0, "not yet")
-  SFX.flush(10.26, 108, function() return 0 end)
+  SFX.flush(10.26, 126, function() return 0 end)
   t.eq(#played, 2)
-  t.near(played[1][2], 0.01 * 60 / 108, 1e-9, "late by 0.01 beat -> starts that far in")
+  t.near(played[1][2], 0.01 * 60 / 126, 1e-9, "late by 0.01 beat -> starts that far in")
   t.eq(#SFX.pending, 0)
 end
 

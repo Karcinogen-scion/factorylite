@@ -70,7 +70,8 @@ Where an entry has been revised, it shows the current answer and notes what chan
 | D52 | Adaptive music | **Every building is an instrument** that fades in and out with its distance from you. **What each building plays is chosen at random from a pre-generated set** of parts, all written to fit together. | Your design |
 | D53 | Feedback timing | You'll give feedback once **all of Level 1's stages are complete**, to judge everything in context. | Matches D27 |
 | D54 | Music specifics | Take from *Shimmering Sunshine*: **bright woodwinds/brass, driving rhythm, soaring melody**. **Soft piano pulse** carries the tempo. **Blend palette** (acoustic over soft synth). Random parts chosen **per building type** (one per run, seeded). | See [MUSIC.md](MUSIC.md) |
-| D55 | Effects in the music | Your idea: sound effects join the music. **Factory sounds snap to the next 16th note** (139 ms at 108 BPM) and are pitched to the current chord. **Your own actions play instantly, pitched in key.** | Open: should your actions also snap to 32nds (≤ 69 ms)? |
+| D55 | Effects in the music | **All sounds snap to the next 16th note** of the music (119 ms at 126 BPM): factory, your actions and menus. Pitched ones follow the current chord. | Your decision |
+| D56 | Tempo & piano | **126 BPM** (was 108). Piano plays 8th-note **pairs on beats 1 and 3** only; **piano quieter, bass a little louder**. | From your first listen |
 | D9 | Tile size | 16×16 px | |
 | D10 | Screen size | Dynamic: view = screen ÷ integer scale | |
 | D11 | Art references | Golden Sun + Advance Wars | |

@@ -15,7 +15,11 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MUSIC = os.path.join(ROOT, "assets", "music")
 SR = 22050
-GAIN = {"piano": 0.70, "core": 0.55, "belt": 0.45, "drill": 0.55, "bass": 0.65, "marimba": 0.55, "lead": 0.70}
+import re
+
+# mix levels: read from the game's own music data so the preview always matches
+with open(os.path.join(MUSIC, "music.lua")) as _f:
+    GAIN = {m.group(1): float(m.group(2)) for m in re.finditer(r'id = "(\w+)", gain = ([\d.]+)', _f.read())}
 ORDER = ["piano", "core", "bass", "marimba", "drill", "belt", "lead"]
 
 

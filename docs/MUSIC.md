@@ -7,7 +7,7 @@ Decisions D50–D54 in [DECISIONS.md](DECISIONS.md). Status: **built (Stage 6).*
 - **Not chiptune.** Chill, light and **forward moving** (D51).
 - What to take from the references: **bright woodwinds and brass**, a **driving rhythm** and a **soaring melody** (from *Shimmering Sunshine*, Kevin Day), plus Forager's easy, light mood.
 - **Palette: a blend.** Acoustic instruments (woodwinds, brass, mallets, piano) over soft synth pads and gentle beats.
-- **A soft piano pulse carries the tempo.** Steady eighth-note chords that always play, so the music moves from the first second.
+- **A soft piano pulse carries the tempo:** 8th-note **pairs on beats 1 and 3**, resting on 2 and 4 (X X . . X X . .), so it drives without droning (your change).
 - GBA flavour comes from texture (slightly lo-fi samples, gentle filtering), not square waves.
 
 ## The factory is the ensemble (D52)
@@ -45,14 +45,15 @@ When you're near the **Creeping Blight** or near **buildings made from Blight te
 
 ## Sound effects inside the music (D55)
 
-Tempo is **108 BPM**: a beat is 556 ms, an 8th 278 ms, a 16th 139 ms, a 32nd 69 ms.
-- **Factory sounds snap to the music:** suction, spit pops, kit chimes and hand-mining ticks wait for the **next 16th note** and are transposed to the chord playing at that moment. Nobody presses a button for these, so the wait is never felt, and a busy factory becomes extra percussion. Repeats of the same sound in one 16th merge, so it grooves instead of roaring. If a frame boundary makes a sound late, it starts that far into its attack so it still lands on the grid.
-- **Your own actions play instantly, but in key:** placing, removing and rotating are pitched to the current chord, with zero delay. Snapping them to a 32nd-note grid (≤ 69 ms) is possible if you'd prefer (open question).
+Tempo is **126 BPM**: a beat is 476 ms, an 8th 238 ms, a 16th 119 ms.
+- **Every sound snaps to the music** (your decision): factory sounds, your own actions and menu sounds all wait for the **next 16th note** and pitched ones are transposed to the chord playing at that moment.
+- Repeats of the same sound in one 16th merge, so a busy factory grooves instead of roaring.
+- If a frame boundary makes a sound late, it starts that far into its attack so it still lands on the grid.
 - Pitched effects are built only from roots and fifths, so a transposed copy fits every chord in the progression.
 
 ## Technical plan
 
-1. **Composition (offline, Python):** parts written as note data on one tempo grid (~108 BPM to start, in a bright major key), rendered to loops with a custom synth (pads, plucks, FM bells/marimba) and free SoundFont instruments (FluidR3 GM: piano, woodwinds, brass, strings, mallets) via FluidSynth. Mastered to small OGG loops.
+1. **Composition (offline, Python):** parts written as note data on one tempo grid (126 BPM, D major), rendered to loops with a custom synth (pads, plucks, FM bells/marimba) and free SoundFont instruments (FluidR3 GM: piano, woodwinds, brass, strings, mallets) via FluidSynth. Mastered to small OGG loops.
 2. **Playback (in game):** every chosen layer is a loop of identical length (exactly 392,000 samples). All of them start in the same instant (`love.audio.play` with a list) and loop forever, so they stay sample-locked; the game only changes their volumes. Gain per layer = distance falloff × working state × time-of-day mix × menu ducking. The playing position gives a musical clock (beat and current chord) for the effects above.
 3. **Sound effects** come from the same synth, tuned to the music's key: belt ticks, suction whooshes, spit pops, the build "bloom-in" chime.
 4. **Previews:** I render short audio clips and send them here, because I can't listen myself. You're the ear.
@@ -60,4 +61,4 @@ Tempo is **108 BPM**: a beat is 556 ms, an 8th 278 ms, a 16th 139 ms, a 32nd 69 
 ## Open
 
 - Final instrument mapping (table above).
-- Tempo and key: proposed ~108 BPM in a bright major key, to be adjusted from previews.
+- Tempo is 126 BPM (raised from 108 after your first listen); key D major.
