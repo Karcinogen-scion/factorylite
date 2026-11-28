@@ -312,6 +312,4 @@ if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     world = SC.render_world(0)
     SC.device_frame(build_menu(world), 3, label="BUILD MENU (X)").save(f"{out}/mockup_build_menu.png")
-    SC.device_frame(planet_map(), 3, label="CAMPAIGN PLANET MAP").save(f"{out}/mockup_planet_map.png")
-    SC.device_frame(title_screen(world), 3, label="TITLE SCREEN (NAME TBD)").save(f"{out}/mockup_title.png")
     logo_sheet().save(f"{out}/name_ideas.png", 3)

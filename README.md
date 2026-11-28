@@ -6,6 +6,7 @@ Inspired by **Factorio** (logistics depth, pollution) and **Mindustry** (smooth 
 ![Gameplay mockup: RG Rotate at 3x](docs/concept/mockup_rotate_3x.png)
 
 > **Status:** planning and concept art. No game code yet. The engine will be LÖVE2D (Lua).
+> **Note:** the scope was reworked in discussion (7-level campaign with Bronze/Silver/Gold medals, Sandbox, rail deferred). [docs/DECISIONS.md](docs/DECISIONS.md) is the source of truth. GDD, roadmap and controls docs get rewritten to match once the open Level 1 questions are settled.
 
 ## Design docs
 
@@ -23,10 +24,11 @@ Inspired by **Factorio** (logistics depth, pollution) and **Mindustry** (smooth 
 | | |
 |---|---|
 | ![2x](docs/concept/mockup_rotate_2x.png) | ![4:3](docs/concept/mockup_4x3_2x.png) |
-| ![Build menu](docs/concept/mockup_build_menu.png) | ![Planet map](docs/concept/mockup_planet_map.png) |
-| ![Aim mode](docs/concept/mockup_aim.png) | ![Night](docs/concept/mockup_night.png) |
+| ![Start-up screen](docs/concept/mockup_startup.png) | ![Level select](docs/concept/mockup_level_select.png) |
+| ![Build menu](docs/concept/mockup_build_menu.png) | ![Night](docs/concept/mockup_night.png) |
+| ![Aim mode](docs/concept/mockup_aim.png) | ![Style options](docs/concept/style_compare.png) |
 
-Also see [sprites](docs/concept/sprites.png), the [palette](docs/concept/palette.png), [name ideas](docs/concept/name_ideas.png) and the [title screen](docs/concept/mockup_title.png).
+Also see [sprites](docs/concept/sprites.png), the [palette](docs/concept/palette.png), [name ideas](docs/concept/name_ideas.png).
 
 Regenerate all concept art (needs Python 3 + Pillow + NumPy):
 

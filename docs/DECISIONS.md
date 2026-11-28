@@ -2,64 +2,87 @@
 
 Every design choice is recorded here with its status, so nothing gets assumed silently.
 
-- **DECIDED**: you chose it.
-- **PROPOSED**: my recommendation. It goes into the plan, but needs your OK before we build it.
+- **DECIDED**: you chose it (or approved my proposal).
+- **PROPOSED**: my recommendation, waiting for your OK.
 - **OPEN**: needs your input before the milestone that depends on it.
+
+Where an entry has been revised, it shows the current answer and notes what changed.
 
 ---
 
 ## Decided
 
+### Platform, engine, process
+
 | # | Topic | Decision | Notes |
 |---|-------|----------|-------|
-| D1 | Target platforms | **RG Rotate / Android**, **Linux CFW handhelds** (muOS, Knulli, ROCKNIX via PortMaster), **Desktop** (Win/Mac/Linux) | No web build. |
-| D2 | Threat model | **Selectable per save**: Mindustry-style *Waves*, Factorio-style *Spreading* (pollution-driven), or *Peaceful* | All three must be first-class. |
-| D3 | World structure | **Both**: a *Campaign* of finite sectors on a planet map, plus an *Endless Wilds* procedural world | |
+| D1 | Target platforms | **RG Rotate / Android** (primary) + **Desktop** (dev & testing) | *Revised:* Linux CFW handhelds **dropped for now** (no test device). Can come back later. |
+| D5 | Engine / roles | **LÖVE2D (Lua)**. **I write all the code**; you direct and playtest. | |
+| D15 | Ambition | **Personal project** that you'll keep **tinkering with forever** | |
+| D27 | Dev cadence | **One campaign level at a time**: build it, you playtest, we refine until it feels good and polished, then start the next level. **First playtest when Level 1 is complete** (no separate flight-only build, since file management on the Rotate is tedious). | Replaces the old M0–M7 roadmap shape |
+| D20 | Face-button layout | **Nintendo (A on the right)** default; Xbox preset in settings | |
+| D14 | Touch | **Buttons first + touch extras** (tap menus, drag camera) | |
+
+### Game structure
+
+| # | Topic | Decision | Notes |
+|---|-------|----------|-------|
+| D3 | Modes | **Campaign** = a ladder of **7 levels** (number arbitrary for now). **Sandbox** = no objectives except one very late optional goal. | *Revised:* replaces "sector planet + Endless Wilds" |
+| D21 | Campaign levels | Each level **starts from zero** (like a race: Level 1 = mile 0→1, Level 2 = mile 0→2…). It gets more resources, more unlocks, a bigger goal and a longer length. Level 1 ≈ 15 min; later levels can be long. | Repetition is accepted: practice makes the opening faster |
+| D22 | Research | **Research stays.** Each campaign level **caps how far you can research**, and research starts from zero every level. | |
+| D23 | Maps & seeds | **Procedurally generated**. A **new random seed per playthrough** of a level, shared by that playthrough's Bronze/Silver/Gold. A seed can be entered to repeat or share a run. The generator must guarantee each level is winnable (required ores, water, blight patches near the start). | |
+| D24 | Session length | Late levels needn't fit one sitting, **as long as pause/save/resume is instant** | |
+| D2 | Threats ↔ medals | Every level has 3 difficulties, one per medal: **Bronze = Peaceful**, **Silver = Creeping**, **Gold = Creeping + Night Waves** (waves every night, stronger each night survived). Sandbox lets you pick. | *Revised.* "Spreading" is **renamed "Creeping"** |
+| D28 | Progression | **Bronze on Level N unlocks Level N+1.** You can **beat the game on Bronze only**; Silver and Gold are optional throughout. **Gold also awards Silver and Bronze.** | |
+| D25 | Day/night | **Day/night cycle in every difficulty.** Solar sleeps at night. In Gold, nights bring waves. **Level 1 lasts at least one full day/night cycle** (shows the night art and previews Silver/Gold gently). | Was proposal P7 |
+| D17 | End goal | **Several World Trees.** The campaign's last level heals one. Sandbox's late goal is healing **one per continent**, each continent with its own unique limitation (to design later). | *Revised* |
+
+### Feel, look, systems
+
+| # | Topic | Decision | Notes |
+|---|-------|----------|-------|
 | D4 | Setting | **Cozy sci-fi fantasy / solarpunk** | |
-| D5 | Engine / roles | **LÖVE2D (Lua)**, my recommendation. **I write all the code**; you direct and playtest. | |
-| D6 | Avatar | **Flying drone**, Mindustry-style | |
-| D7 | Movement feel | **Smooth, free flight is a must.** No grid-stepping, no getting caught on terrain. | Your follow-up after the first round of questions. |
-| D8 | Build aiming | **Both**: build on the tile under the drone with a *soft snap* by default, plus a *hold-L2 precision cursor* | |
-| D9 | Tile size | **16×16 px** | |
-| D10 | Screen size | **Dynamic**: view = screen ÷ integer scale; extra screen space shows more world. Scale is user-selectable. | See ART.md §2 |
-| D11 | Art references | **Golden Sun** (lush nature) + **Advance Wars** (clean, readable units/buildings/UI) | |
-| D12 | Systems in scope | **Power grid**, **Fluids & pipes**, **Rail / trains** | Logistics drones were *not* chosen. |
-| D13 | Enemy fiction | **The Blight**: creeping corruption (smog, rust, spores) that spawns creatures | |
-| D14 | Touch | **Buttons first + touch extras** (tap menus, drag camera). Not fully touch-playable. | |
-| D15 | Ambition | **Personal project** (fun first, polish later) | Keeps scope honest. |
-| D16 | Pollution | **Dirty-to-clean arc**: early tech emits smog that feeds the Blight; research unlocks clean replacements | |
-| D17 | End goal | **Heal the world**: cleanse sectors and grow the **World Tree** | |
-| D19 | Brightness | **Classic style +25% brighter** is the official look (chosen over the classic and the high-key "bright" variant) | Your inspiration image is cute, bright and cartoony, but you don't want its exact style. `concept/style_compare.png` shows the three options. |
-| D20 | Face-button layout | **Nintendo layout (A on the right)** is the default, matching your RG Rotate. An Xbox preset stays available in settings for other devices. | Answer to O6 |
-| D18 | Name | **Pitch names.** Working title stays *FactoryLite* until you pick. | See `concept/name_ideas.png` |
+| D6 / D7 | Avatar & feel | **Flying drone**; **smooth, free flight is a must**. Nothing blocks it. | |
+| D8 | Build aiming | Soft snap to the tile under the drone **+** hold-L2 precision cursor | |
+| D29 | Build range | **The area the RG Rotate shows at its default scale (15×15 tiles), centred on the drone, on every device.** Bigger screens and the 2x setting show more world but can't build farther. | Was P4 (Root Network). Your version; wording to confirm, see below |
+| D30 | Drone combat | The drone **can't be hurt**. It has a **weak laser** that can only finish off a handful of weak stragglers, so you don't need to dig through menus for one enemy, while real defenses still matter long term. | Was P6. Control scheme to confirm |
+| D31 | Belt lanes | **Single-lane belts** | Was P1, approved |
+| D32 | Build costs | **Paid from the Core's storage**; the drone has no inventory | Was P3, approved |
+| D33 | Menus | **Opening any menu pauses the game** | Was P9, approved |
+| D34 | Default scale | **3x on the Rotate** (240×240, 15×15 tiles), 2x one setting away. **Subject to change after playtesting.** | Was P10, approved |
+| D9 | Tile size | 16×16 px | |
+| D10 | Screen size | Dynamic: view = screen ÷ integer scale | |
+| D11 | Art references | Golden Sun + Advance Wars | |
+| D19 | Brightness | **Classic style +25% brighter** | `concept/style_compare.png` |
+| D12 | Systems | Power grid, fluids & pipes; **rail comes later** (mid-to-late game; we'll design it when we get there) | *Revised:* rail deferred |
+| D13 | Enemy | **The Blight** | |
+| D16 | Pollution | Dirty-to-clean arc: early tech emits smog that feeds the Blight | |
+| D18 | Name | Working title *FactoryLite* until you pick | `concept/name_ideas.png` |
 
 ---
 
-## Proposed: please confirm or change
+## Proposed: still waiting on you
 
-| # | Topic | Proposal | Why | Alternative |
-|---|-------|----------|-----|-------------|
-| P1 | Conveyor lanes | **Single-lane belts** (Mindustry) | Factorio's two lanes are hard to read at 16px on a 3.5" screen and double the UI work for mixing. | Two lanes (Factorio) |
-| P2 | Inserters | **None. Belts feed machines directly**, and machines push into adjacent outgoing belts | Halves the pieces you place with a D-pad. Fewer fiddly 1-tile parts. | Factorio-style inserter arms |
-| P3 | Build costs | **Costs come from the Core's storage** (Mindustry). The drone has no inventory to manage. | No inventory juggling on a tiny screen. | Drone carries a limited inventory (Factorio) |
-| P4 | Build range | **Anywhere inside your "Root Network"** (Core + Relay Beacons, ~20-tile radius each). Aim-mode cursor reach is 6 tiles from the drone. | Lets you fly anywhere freely but keeps outposts meaningful. | Unlimited range |
-| P5 | Research | **Science "Seeds"** (packs) crafted and fed to a **Seed Library** building (Factorio) | Gives automation a purpose. | Spend raw items in a tech-tree menu (Mindustry) |
-| P6 | Drone & combat | The **drone can't be hurt and has no weapon**. It can **repair** buildings (hold A). | Cozy. Defense is about building, not twitch aiming with a D-pad. | Drone has a small zapper / can be knocked out |
-| P7 | Day/night | **Day/night cycle** (≈8 min day / 3 min night). Solar sleeps at night, batteries carry. Toggle per save. | Gives power a puzzle, and night palettes look great. | No cycle |
-| P8 | Failure | Campaign: if the Core falls, the sector is **lost but retryable**. Research and launched resources are kept. Endless: reload last autosave. | No permanent loss in a cozy game | Hardcore option |
-| P9 | Pause behaviour | **Opening any menu pauses** the simulation (in every mode). | Handheld play gets interrupted constantly. | Real-time menus (Factorio) |
-| P10 | Default scale on the Rotate | **3x (240×240 view)**, with 2x (360×360) one setting away | 3x matches real GBA pixel size (≈4.2 mm tiles) | Default to 2x. Compare `mockup_rotate_3x.png` vs `mockup_rotate_2x.png` |
-| P11 | Multiplayer | **Not planned** | Personal project, handheld-first | Local/online co-op (very large scope) |
+| # | Topic | Proposal | Alternative |
+|---|-------|----------|-------------|
+| P2 | Getting items into and out of machines | **DENIED (direct insertion).** Alternatives are under discussion. | See the chat / next update |
+| P5 | How research works | **Science "Seeds"** crafted and fed to a **Seed Library** building | Spend raw items in a tech-tree menu |
+| P8 | Failure | If the Core falls: **level lost**, and you choose **retry from the start or reload the last autosave** (important now that late levels can be long) | Restart only |
+| P11 | Multiplayer | **Not planned** | Co-op |
 
 ---
 
-## Open: needed before the milestone in brackets
+## Open
 
 | # | Question | Needed by |
 |---|----------|-----------|
-| O1 | Which **name** do you like? (or mix-and-match) | M7 (title screen); fine to wait |
-| O2 | **Music & SFX**: should I generate chiptune SFX procedurally and use tracker (.xm/.mod) music from CC0 sources, or do you want to commission or compose? | M7 |
-| O3 | **Art production**: is programmatic/hand-authored pixel art by me (like the concept sheets) the plan, or will a pixel artist or an AI art tool contribute later? (A SpriteCook plugin is installed in this environment, but its connection was blocked by the network policy this session.) | M1 (sets the asset pipeline) |
-| O4 | **Story amount**: just a few Golden Sun-style dialogue boxes from the Seed Vault's AI, or a fuller narrative with characters per biome? | M5 |
-| O5 | **Blueprints** (copy/paste factory sections): must-have early, or late polish? | M4 |
-| O7 | Which **Linux CFW** and device do you own, if any, for testing (e.g. RG35XX + muOS)? | M0 |
+| O8 | **P2 replacement:** how items get into and out of machines | Level 1 |
+| O9 | **Drone laser controls:** fires automatically at nearby enemies, or on a button? | Level 1 (Silver/Gold) |
+| O10 | **Level 1 spec:** unlocks, starting resources, goal (I'll draft it for you) | Level 1 |
+| O11 | **Sandbox research:** everything already unlocked, or research the whole tree with no cap? | Sandbox |
+| O12 | **Sandbox world:** a fixed set of continents (one World Tree each) or an endless world? What makes each continent unique? | Sandbox |
+| O1 | Game **name** | Any time |
+| O2 | **Music & SFX** source | Polish |
+| O3 | **Art production:** my coded pixel art by default, or an artist/tool later? | Any time |
+| O4 | **Story amount** | Later levels |
+| O5 | **Blueprints** priority | Later levels |

@@ -81,8 +81,8 @@ Bright, saturated meadows with dithered grass and hand-placed flowers (Golden Su
 | `concept/mockup_aim.png` | Hold-L2 precision aim mode |
 | `concept/mockup_night.png` | Night lighting |
 | `concept/mockup_build_menu.png` | Build menu with cost, power, and the smog-free note |
-| `concept/mockup_planet_map.png` | Campaign planet map, sectors, World Healed bar |
-| `concept/mockup_title.png` | Title screen (using a name candidate) |
+| `concept/mockup_startup.png` | Start-up screen: Continue (with current run), Campaign, Sandbox, Settings |
+| `concept/mockup_level_select.png` | Campaign level select on the planet: 7 levels, best medal per level, Bronze/Silver/Gold difficulty cards, seed |
 | `concept/name_ideas.png` | 10 name/logo sketches + current title |
 | `concept/sprites.png` | Buildings, tiles, units, items, terrain |
 | `concept/palette.png` | The 15-bit palette ramps |

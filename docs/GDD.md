@@ -1,6 +1,8 @@
 # Game Design Document
 
 > Working title **FactoryLite** (name TBD, see `concept/name_ideas.png`).
+> ⚠️ **Being reworked:** campaign structure, threat modes, research gating, rail timing, build range and drone combat changed in discussion. Where this doc disagrees, [DECISIONS.md](DECISIONS.md) wins. This doc gets fully rewritten once the Level 1 questions are settled.
+>
 > Status markers: items tagged **[P#]** are *proposals* awaiting your OK (see [DECISIONS.md](DECISIONS.md)). Everything else follows your decisions.
 
 ![Gameplay on the RG Rotate at 3x](concept/mockup_rotate_3x.png)
@@ -32,7 +34,7 @@ Factorio's logistics depth plus Mindustry's smooth drone and sector campaign, dr
 
 | Mode | Structure | Goal | Session shape |
 |------|-----------|------|---------------|
-| **Campaign** | ~12 hand-designed + seeded **sectors** on a planet map (see `concept/mockup_planet_map.png`). Each sector is finite (64×64 to 160×160 tiles). | Each sector: a goal (heal X% / destroy N Hearts / survive N waves / produce Y). Finale: plant the World Tree in the Blight's heart. | Bite-sized: 20–90 min per sector, saveable anywhere |
+| **Campaign** | ~12 hand-designed + seeded **sectors** on a planet map (see `concept/mockup_level_select.png`). Each sector is finite (64×64 to 160×160 tiles). | Each sector: a goal (heal X% / destroy N Hearts / survive N waves / produce Y). Finale: plant the World Tree in the Blight's heart. | Bite-sized: 20–90 min per sector, saveable anywhere |
 | **Endless Wilds** | One infinite procedural world (chunked), biomes, ruins, ore fields at increasing distance | Grow the **World Tree** megaproject through 5 stages. Each stage heals a larger radius; the final stage cleanses the world. Keep playing after. | Long-haul save |
 
 **Threat setting (chosen per save, both modes)** *(D2)*:
@@ -196,7 +198,7 @@ Small-screen UX: off-screen threats get **red edge arrows** pointing at them, an
 
 ## 14. Campaign structure
 
-- **Planet map** (`concept/mockup_planet_map.png`): sectors are nodes. Healed ones turn green, Blighted ones are violet, and locked ones are grey. A "World Healed %" bar runs across the top.
+- **Planet map** (`concept/mockup_level_select.png`): sectors are nodes. Healed ones turn green, Blighted ones are violet, and locked ones are grey. A "World Healed %" bar runs across the top.
 - **Biomes (first pass):** *Meadowlands* (tutorial, iron/copper/coal) → *Mangrove Delta* (water, fluids, bio) → *Sunstone Mesa* (sunstone, wind, rail) → *Rust Ruins* (scrap, heavy Blight) → *The Blight Heart* (finale).
 - **Sector goals vary:** heal X%, destroy Hearts, survive N waves, export Y items.
 - **Launch Pods:** export items from a finished sector into a planet-wide pool you can bring into the next sector.

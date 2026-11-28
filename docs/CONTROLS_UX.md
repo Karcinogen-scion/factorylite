@@ -96,7 +96,7 @@ Every UI element is drawn at **game-pixel scale** with the 5×7 font (numbers in
 | **Map** | Select | Zoomed-out minimap (2 px per tile at 3x), with D-pad pan, L1/R1 zoom, filters (smog, power, blight), and A on a beacon to fast-travel |
 | **Pause** | Start | Research tree, Goals, Save/Load, Settings, Quit |
 | **Research** | Start → Research | Pannable node grid; A queues research |
-| **Planet map** (campaign) | Between sectors | `concept/mockup_planet_map.png` |
+| **Planet map** (campaign) | Between sectors | `concept/mockup_level_select.png` |
 
 All menus pause the simulation **[P9]**.
 

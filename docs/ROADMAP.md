@@ -1,5 +1,7 @@
 # Roadmap
 
+> ⚠️ **Superseded:** we agreed to build **one campaign level at a time** (D27). A new level-by-level roadmap replaces this once the Level 1 questions are settled. See [DECISIONS.md](DECISIONS.md).
+
 The ordering rule: **make it feel good, then make it fun, then make it big.** Every milestone ends with a **playtest build** (APK for the RG Rotate + PortMaster zip + .love) and your feedback before the next one starts. No dates are set. This is a personal project (D15), so milestones are sized by content, not calendar.
 
 ```
