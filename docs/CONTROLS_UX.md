@@ -66,6 +66,7 @@ In menus: D-pad navigates, A confirms, B goes back, L1/R1 switch tabs, and X/Y a
 - When a Blight enemy comes within **3 tiles**, the drone **auto-locks the nearest one**. Red corner brackets mark the target and a small crosshair appears on the drone.
 - While locked, **R2 fires** (tap = one shot, hold = continuous). It's weak, but shots are unlimited.
 - The lock moves to the next-nearest enemy when the target dies or leaves range.
+- **Hold A on a damaged building** (empty hand) to repair it. A damaged machine is repaired rather than opening its panel.
 - **Hold L2 to break the lock.** In precision mode, R2 acts on what's under the cursor: an enemy is shot, a building is removed. That's how you deconstruct near enemies.
 
 ## 6. Menus

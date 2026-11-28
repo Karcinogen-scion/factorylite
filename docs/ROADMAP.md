@@ -23,7 +23,7 @@ Level 1 contains most of the game's foundations, so it's the biggest step. I'll 
 | **5. Building** ✅ | Kits in the Core, build menu with kit counts and **hand-craft queue (1 s/kit)**, hotbar, placement, paint, rotate, pipette, deconstruct → kit, build-range ring |
 | **6. Factory** ✅ | Transport-line belts, junctions, burner drill, stone furnace, Fabricator (Pip Seeds + kits), **vacuum suction with strong particles**, spout output, **fuel from the Core**, hand-mining, status badges |
 | **7. Research** ✅ | Seed Library, research menu, Level 1 tree (Hedges, Pebble Thrower, Drone Tune-up), **Victory → level complete** |
-| **8. Threats** | Smog, Creeping Blight (Silver), Blight Heart + **Night Waves** (Gold), Smoglings, **drone laser lock-on**, Bramble Hedge, Pebble Thrower |
+| **8. Threats** ✅ | Smog, Creeping Blight (Silver), Blight Heart + **Night Waves** (Gold), Smoglings, **drone laser lock-on**, Bramble Hedge, Pebble Thrower |
 | **9. Polish** | Tuning to the spec's pacing (~15 min, one full night), SFX placeholders, performance check |
 
 ➡️ **Playtest build #1** (APK). Then we refine Level 1 together until it feels good and polished.

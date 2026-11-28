@@ -172,7 +172,7 @@ function M.serialize(f)
   for _, e in ipairs(M.list(f)) do
     if e.type ~= "core" then
       local st = { items = e.items, store = e.store, inbuf = e.inbuf, outbuf = e.outbuf,
-                   progress = e.progress, recipe = e.recipe, fuel = e.fuel }
+                   progress = e.progress, recipe = e.recipe, fuel = e.fuel, hp = e.hp, shots = e.shots }
       ents[#ents + 1] = { e.type, e.x, e.y, e.rot, st }
     end
   end

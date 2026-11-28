@@ -51,6 +51,21 @@ def main():
     add("core", [S.core(k) for k in range(2)])
     add("bramble_hedge", [S.hedge(())])
     add("pebble_thrower", [S.turret(-0.6)])
+    # Stage 8: hedges that join their neighbours (mask N=1 E=2 S=4 W=8), the
+    # thrower's head in 8 directions (0 = east, clockwise), the Blight's creatures
+    for m in range(16):
+        conn = tuple(L for bit, L in ((1, "N"), (2, "E"), (4, "S"), (8, "W")) if m & bit)
+        at.add("hedge_%d" % m, S.hedge(conn))
+    import math
+    for k in range(8):
+        at.add("pebble_thrower_a%d" % k, S.turret(k * math.pi / 4))
+    smog = S.unit(S.SMOGLING)
+    squash = Canvas(smog.w, smog.h)               # second frame: squashed by a pixel
+    squash.blit(smog.crop(0, 0, smog.w, smog.h - 1), 0, 1)
+    at.add("smogling_0", smog)
+    at.add("smogling_1", squash)
+    at.add("heart_0", S.blight_heart(0))
+    at.add("heart_1", S.blight_heart(1))
 
     img, placed = at.build()
     out = os.path.join(ROOT, "assets", "sprites")

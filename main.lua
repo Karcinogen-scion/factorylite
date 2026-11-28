@@ -53,7 +53,7 @@ function ctx.saveProfile() Profile.save(ctx.fs, ctx.profile) end
 -- Every sound joins the music (D55): it waits for the next 16th note of the
 -- soundtrack (111 ms: 6/8 at 270 eighths a minute) and pitched ones are transposed to the chord
 -- playing then. With no music running, sounds play immediately.
-local PITCHED = { place = true, remove = true, rotate = true, kit = true, research = true,
+local PITCHED = { place = true, remove = true, rotate = true, kit = true, research = true, pop = true,
                   ui_move = true, ui_select = true, ui_back = true }
 
 local function snapped(name, vol, master)

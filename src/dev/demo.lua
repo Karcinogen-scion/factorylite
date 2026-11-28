@@ -72,6 +72,15 @@ function M.build(f)
   -- Seeds straight into a Seed Library in front of it
   Build.place(f, "fabricator", core.x + 4, cy - 2, 0)
   Build.place(f, "seed_library", core.x + 4, cy - 4, 0)
+  -- FL_DEMO=defense: a short hedge wall and a stocked Pebble Thrower west of the Core
+  if os.getenv("FL_DEMO_DEFENSE") then
+    local open = { unlocked = { bramble_hedge = true, pebble_thrower = true } }
+    f.kits.bramble_hedge, f.kits.pebble_thrower, f.kits.chest = 12, 1, (f.kits.chest or 0) + 1
+    for y = core.y - 3, core.y + 5 do Build.place(f, "bramble_hedge", core.x - 6, y, 0, open) end
+    local pt = Build.place(f, "pebble_thrower", core.x - 4, core.y, 3, open)
+    local chest = Build.place(f, "chest", core.x - 2, core.y, 0)
+    if chest then chest.store.stone = 20 end
+  end
 end
 
 return M

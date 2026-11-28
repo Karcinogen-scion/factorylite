@@ -1,9 +1,10 @@
 --- Fixed-timestep factory simulation (TECH.md §5): machines, then belts, then
--- the Core's hand-craft queue. Deterministic: same inputs, same results.
+-- the Core's hand-craft queue, plus the Blight (src/sim/threats.lua) when it's on. Deterministic: same inputs, same results.
 
 local Factory = require("src.sim.factory")
 local Machines = require("src.sim.machines")
 local Belts = require("src.sim.belts")
+local Threats = require("src.sim.threats")
 
 local M = {}
 
@@ -16,6 +17,7 @@ function M.advance(f, dt)
   while f.simAcc >= M.DT do
     f.simAcc = f.simAcc - M.DT
     Machines.update(f, M.DT, events)
+    if f.threats then Threats.update(f.threats, f, M.DT, events) end
     Belts.update(f, M.DT)
     for _, k in ipairs(Factory.update(f, M.DT)) do kits[#kits + 1] = k end
   end

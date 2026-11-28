@@ -100,6 +100,11 @@ SOUNDS = {
     "ui_select": lambda: seq(pluck(88, 0.12), pluck(93, 0.25), gap=-0.08) * 0.55,      # E6 -> A6
     "ui_back":   lambda: seq(pluck(88, 0.12, 0.3), pluck(81, 0.2, 0.3), gap=-0.08) * 0.5,
     "error":     lambda: lowpass(np.sign(np.sin(2 * np.pi * 147 * t(0.16))), 900) * env(int(0.16 * SR), 0.002, 0.05) * 0.35,
+    # threats
+    "laser":  lambda: np.sin(2 * np.pi * np.cumsum(np.linspace(1800, 900, int(0.09 * SR))) / SR) * env(int(0.09 * SR), 0.001, 0.03) * 0.45,
+    "hit":    lambda: (lowpass(noise(0.09), 900) + np.sin(2 * np.pi * 90 * t(0.09)) * 0.6) * env(int(0.09 * SR), 0.001, 0.025) * 0.8,
+    "pop":    lambda: seq(pluck(81, 0.12, 0.8), pluck(86, 0.25, 0.6), gap=-0.08) * 0.6,                # A5 -> D6: a happy pop
+    "throw":  lambda: lowpass(noise(0.06), np.linspace(2500, 600, int(0.06 * SR))) * env(int(0.06 * SR), 0.002, 0.02) * 0.9,
     # research
     "research":  lambda: seq(bell(86, 0.5), bell(90, 0.5), bell(93, 0.5), bell(98, 1.0), gap=-0.38) * 0.42,   # D F# A D
     "victory":   lambda: seq(seq(pluck(74, 0.3), pluck(78, 0.3), pluck(81, 0.3), gap=-0.18),                    # D F# A, then

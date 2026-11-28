@@ -7,27 +7,29 @@
 --   smog      burns coal and makes smog (D16, D42)
 --   category  build menu tab
 --   locked    needs research before it can be crafted/placed (Stage 7)
+--   hp        health against the Blight's creatures (Stage 8)
+--   walkable  creatures walk over it instead of attacking it (belts)
 return {
-  core = { name = "SEED VAULT", size = 3, buildable = false },
+  core = { name = "SEED VAULT", size = 3, hp = 150, buildable = false },
 
-  conveyor = { name = "CONVEYOR", size = 1, rotates = true, paint = true, category = "logistics",
+  conveyor = { name = "CONVEYOR", size = 1, hp = 4, walkable = true, rotates = true, paint = true, category = "logistics",
                kit = { iron_plate = 1 }, desc = "MOVES ITEMS. HOLD A TO PAINT." },
-  junction = { name = "JUNCTION", size = 1, category = "logistics",
+  junction = { name = "JUNCTION", size = 1, hp = 6, walkable = true, category = "logistics",
                kit = { iron_plate = 3 }, desc = "LETS TWO BELTS CROSS." },
-  chest    = { name = "CHEST", size = 1, category = "logistics",
+  chest    = { name = "CHEST", size = 1, hp = 8, category = "logistics",
                kit = { iron_plate = 4 }, desc = "STORES ITEMS." },
 
-  burner_drill  = { name = "BURNER DRILL", size = 2, rotates = true, needsOre = true, smog = true,
+  burner_drill  = { name = "BURNER DRILL", size = 2, hp = 16, rotates = true, needsOre = true, smog = true,
                     category = "production", kit = { iron_plate = 8 }, desc = "MINES ORE. BURNS COAL." },
-  stone_furnace = { name = "STONE FURNACE", size = 2, rotates = true, smog = true, category = "production",
+  stone_furnace = { name = "STONE FURNACE", size = 2, hp = 16, rotates = true, smog = true, category = "production",
                     kit = { stone = 10 }, desc = "SMELTS ORE. BURNS COAL." },
-  fabricator    = { name = "FABRICATOR", size = 2, rotates = true, smog = true, category = "production",
+  fabricator    = { name = "FABRICATOR", size = 2, hp = 16, rotates = true, smog = true, category = "production",
                     kit = { iron_plate = 12 }, desc = "CRAFTS PARTS, SEEDS, KITS." },
-  seed_library  = { name = "SEED LIBRARY", size = 2, rotates = true, category = "production",
+  seed_library  = { name = "SEED LIBRARY", size = 2, hp = 16, rotates = true, category = "production",
                     kit = { iron_plate = 10, stone = 5 }, desc = "TURNS SEEDS INTO RESEARCH." },
 
-  bramble_hedge  = { name = "BRAMBLE HEDGE", size = 1, category = "defense", locked = true, onBlightEdge = true,
+  bramble_hedge  = { name = "BRAMBLE HEDGE", size = 1, hp = 24, category = "defense", locked = true, onBlightEdge = true,
                      kit = { stone = 2 }, desc = "A THORNY WALL." },
-  pebble_thrower = { name = "PEBBLE THROWER", size = 2, rotates = true, category = "defense", locked = true,
-                     onBlightEdge = true, kit = { iron_plate = 10, stone = 5 }, desc = "TURRET. BELT IT STONE." },
+  pebble_thrower = { name = "PEBBLE THROWER", size = 2, hp = 20, rotates = true, category = "defense", locked = true,
+                     onBlightEdge = true, kit = { iron_plate = 10, stone = 5 }, desc = "TURRET. BELT IT STONE OR PLATES." },
 }

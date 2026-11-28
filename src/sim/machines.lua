@@ -20,10 +20,13 @@ M.SPIT_INTERVAL = 0.30   -- s between spits
 M.OUT_CAP = 4            -- output buffer before the machine reports "blocked"
 M.IN_CRAFTS = 2          -- pull inputs for up to this many crafts ahead
 M.LIBRARY_CAP = 10       -- Seed Library holds this many seeds
-M.SMOG_PER_SEC = 1       -- smog while a dirty machine works (Stage 8 spreads it)
+M.SMOG_PER_SEC = 1       -- smog per second while a dirty machine works (src/sim/smog.lua)
 
 local DIRS = Factory.DIRS
-M.MACHINES = { burner_drill = true, stone_furnace = true, fabricator = true, seed_library = true }
+M.MACHINES = { burner_drill = true, stone_furnace = true, fabricator = true, seed_library = true,
+               pebble_thrower = true }
+M.AMMO_CAP = 6           -- ammo items a Pebble Thrower holds (src/sim/enemies.lua fires them)
+local AMMO = { stone = true, iron_plate = true }
 
 function M.isMachine(e) return M.MACHINES[e.type] == true end
 
@@ -68,6 +71,9 @@ function M.wants(e, id)
   if e.type == "seed_library" then
     return id == "pip_seed" and (e.inbuf[id] or 0) < M.LIBRARY_CAP
   end
+  if e.type == "pebble_thrower" then
+    return AMMO[id] == true and total(e.inbuf) < M.AMMO_CAP
+  end
   local r = M.recipe(e)
   if not r or not r.inputs[id] then return false end
   return (e.inbuf[id] or 0) < r.inputs[id] * M.IN_CRAFTS
@@ -95,6 +101,7 @@ local function useFuel(f, e, dt)
   end
   e.fuel = e.fuel - dt
   f.smog = f.smog + M.SMOG_PER_SEC * dt
+  e.emitted = (e.emitted or 0) + M.SMOG_PER_SEC * dt      -- collected by src/sim/smog.lua
   return true
 end
 
@@ -203,6 +210,11 @@ local function updateOne(f, e, dt, events)
   -- 2. work
   if e.type == "seed_library" then
     study(f, e, dt, events)
+  elseif e.type == "pebble_thrower" then
+    -- firing is done by src/sim/enemies.lua; here we just report
+    if (e.firingT or 0) > 0 then e.status = "working"
+    elseif total(e.inbuf) == 0 and (e.shots or 0) == 0 then e.status = "starved"
+    else e.status = "idle" end
   elseif total(e.outbuf) >= M.OUT_CAP then
     e.status = "blocked"
   else

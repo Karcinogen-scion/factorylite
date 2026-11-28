@@ -4,6 +4,7 @@
 --   L1/R1 hotbar · X build menu · START pause
 --   SELECT+START tuning · SELECT+X input test
 --   START pause menu · SELECT+L1/R1 skip time -/+30 s (debug, for now)
+--   SELECT+R2 spawn a Smogling near Sprig (debug)
 
 local Drone = require("src.sim.drone")
 local Camera = require("src.game.camera")
@@ -31,8 +32,14 @@ local Research = require("src.sim.research")
 local ResearchUI = require("src.ui.research")
 local Profile = require("src.app.profile")
 local ITEMS = require("data.items")
+local Threats = require("src.sim.threats")
+local ThreatsR = require("src.render.threats")
+local Enemies = require("src.sim.enemies")
+local Blight = require("src.sim.blight")
+local Laser = require("src.game.laser")
 
 local HANDMINE_TIME = 1.2   -- seconds per ore when hand-mining (hold A on ore)
+local REPAIR_RATE = 6       -- health per second while holding A on a damaged building
 local U = require("src.ui.draw")
 local P = require("src.gfx.palette")
 local C = P.C
@@ -167,6 +174,16 @@ function S.startRun(app, run)
     end
   end
   S.toast, S.victory = nil, nil
+  -- the Blight (Stage 8): Bronze peaceful, Silver creeping, Gold creeping + night waves
+  S.threats = Threats.new(S.factory, run.difficulty or 1, level.threats, run.seed, run.threats)
+  S.factory.threats = S.threats
+  if run.threats then                            -- restored Blight growth: re-bake the ground
+    S.terrain = Terrain.new(S.world)
+    S.terrain:bakeAll()
+  end
+  S.laser = Laser.new()
+  S.fallen, S.repair = nil, nil
+  run.seen = run.seen or {}                      -- one-time hints already shown
   S.particles = Particles.new()
   S.smogT = 0
   S.sfxT = { suck = 0, spit = 0 }
@@ -187,6 +204,7 @@ end
 function S.save(app)
   local run = S.run
   if not run or not app.ctx.fs then return end
+  if S.fallen then return end                    -- keep the last autosave to reload (D47)
   run.drone = { x = S.drone.x, y = S.drone.y }
   run.daynight = { t = S.daynight.t, nights = S.daynight.nights }
   run.goalsDone = {}
@@ -195,6 +213,7 @@ function S.save(app)
   run.hotbar = S.builder.hotbar
   run.hotbarSel = S.builder.sel
   run.research = Research.serialize(S.research)
+  run.threats = Threats.serialize(S.threats)
   Run.save(app.ctx.fs, run)
   S.savedFlash = 1.5
 end
@@ -239,7 +258,7 @@ function S.enter(app, args)
     S.startRun(app, args.run)
   elseif not S.world then
     -- started directly (developer tools): a throwaway Bronze run
-    S.startRun(app, Run.new(1, 1, tonumber(os.getenv("FL_SEED") or "")))
+    S.startRun(app, Run.new(1, tonumber(os.getenv("FL_DIFF") or "1"), tonumber(os.getenv("FL_SEED") or "")))
   else
     S.applySettings(app)                         -- back from Settings / input test
   end
@@ -299,6 +318,10 @@ end
 --- A with an empty hand: open a machine's panel, or start hand-mining ore.
 function S.interact(tx, ty)
   local e = Factory.at(S.factory, tx, ty)
+  if e and e.hp and e.hp < Enemies.maxHp(e) and not e.fallen then   -- hold A to repair
+    S.repair = { e = e, tx = tx, ty = ty }
+    return
+  end
   if e and Machines.isMachine(e) then
     S.panel = MachinePanel.new(e, S.factory)
     return
@@ -310,6 +333,29 @@ function S.interact(tx, ty)
     elseif o > 0 then
       Builder.say(S.builder, "LOCKED FOR NOW")
     end
+  end
+end
+
+--- Hold A on a damaged building (empty hand) to patch it up.
+function S.updateRepair(input, dt, tx, ty)
+  local r = S.repair
+  if not r then return end
+  local e = r.e
+  if not input:down("confirm") or Builder.handType(S.builder) or r.tx ~= tx or r.ty ~= ty
+     or not S.factory.entities[e.id] then
+    S.repair = nil
+    return
+  end
+  e.hp = e.hp + REPAIR_RATE * dt
+  if math.random() < 0.4 then
+    Particles.stream(S.particles, S.drone.x + math.random(-3, 3), S.drone.y, e.x * 16 + e.size * 8 + math.random(-6, 6),
+                     e.y * 16 + e.size * 8 + math.random(-6, 6))
+  end
+  if e.hp >= Enemies.maxHp(e) then
+    e.hp = nil
+    S.repair = nil
+    Builder.say(S.builder, "REPAIRED")
+    S.app.ctx.sfxBeat("kit", nil, nil, 0.5)
   end
 end
 
@@ -357,8 +403,71 @@ function S.handleEvents(events)
       Particles.puff(ps, cx, cy, 4)
     elseif ev.kind == "research" then
       S.onResearch(ev.tech)
+    else
+      S.threatEvent(ev)
     end
   end
+end
+
+--- Something the Blight did (src/sim/threats.lua events).
+function S.threatEvent(ev)
+  local ps, ctx, run = S.particles, S.app.ctx, S.run
+  if ev.kind == "spread" then
+    S.terrain:invalidate(ev.x, ev.y)
+    local cx, cy = S.world.core.x + 1, S.world.core.y + 1
+    if not run.seen.creep and (ev.x - cx) ^ 2 + (ev.y - cy) ^ 2 < 24 * 24 then
+      run.seen.creep = true
+      S.say("YOUR SMOG MAKES THE BLIGHT CREEP", 3.5)
+    end
+  elseif ev.kind == "attack" then
+    S.say("A BLIGHT HEART SENDS SMOGLINGS!", 3)
+    ctx.sfx("error", 0.6)
+  elseif ev.kind == "hit" then
+    if ev.e.type == "core" and S.t - (S.coreWarnT or -99) > 12 then
+      S.coreWarnT = S.t
+      S.say("THE CORE IS UNDER ATTACK!", 2.5)
+    end
+    ctx.sfxBeat("hit", ev.x, ev.y, 0.7)
+  elseif ev.kind == "destroyed" then
+    local e = ev.e
+    Particles.puff(ps, e.x * 16 + e.size * 8, e.y * 16 + e.size * 8, 14)
+    S.say("LOST: " .. Factory.def(e.type).name, 2.5)
+    ctx.sfxBeat("remove", e.x * 16, e.y * 16, 0.9)
+  elseif ev.kind == "killed" then
+    Particles.puff(ps, ev.x, ev.y, 10, "smog")
+    Particles.puff(ps, ev.x, ev.y, 6)
+    ctx.sfxBeat("pop", ev.x, ev.y, 0.8)
+  elseif ev.kind == "throw" then
+    ctx.sfxBeat("throw", ev.x, ev.y, 0.6)
+  elseif ev.kind == "pebble" then
+    Particles.puff(ps, ev.x, ev.y, 3)
+  elseif ev.kind == "laser" then
+    ctx.sfx("laser", 0.6)
+  elseif ev.kind == "corefall" then
+    S.fall()
+  end
+end
+
+--- The Core has fallen (D47): the level is lost; retry or reload the last autosave.
+function S.fall()
+  if S.fallen then return end
+  local app, run = S.app, S.run
+  app.ctx.sfx("nightfall", 1)
+  local saved = app.ctx.fs and Run.load(app.ctx.fs)
+  S.fallen = {
+    t = 0,
+    menu = Menu.new({
+      { label = "RETRY FROM THE START", action = function()
+          local fresh = Run.new(run.level, run.difficulty, run.seed)
+          S.fallen = nil
+          Run.save(app.ctx.fs, fresh)
+          S.startRun(app, fresh)
+        end },
+      { label = "RELOAD LAST AUTOSAVE", enabled = function() return saved ~= nil end,
+        action = function() S.fallen = nil; S.startRun(app, Run.load(app.ctx.fs)) end },
+      { label = "QUIT TO TITLE", action = function() S.world = nil; app:switch(require("src.app.states.title")) end },
+    }),
+  }
 end
 
 --- A tech finished: unlock it, tell the player, and maybe win the level.
@@ -450,11 +559,20 @@ function S.musicMix()
   return mix
 end
 
+--- `input` with one action hidden (the laser owns R2 while locked).
+function S.masked(input, action)
+  return {
+    down = function(_, a) return a ~= action and input:down(a) end,
+    pressed = function(_, a) return a ~= action and input:pressed(a) end,
+    released = function(_, a) return a ~= action and input:released(a) end,
+  }
+end
+
 function S.update(app, dt)
   local input = app.ctx.input
   if app.ctx.music then
     app.ctx.music.duck = (S.pause or S.buildMenu or S.panel or S.researchMenu or S.tuning.open) and 0.55
-                         or (S.victory and 0.7) or 1
+                         or ((S.victory or S.fallen) and 0.7) or 1
   end
   app.ctx.camX, app.ctx.camY = S.camera.x, S.camera.y
   app.ctx.updateMusic(dt, S.musicMix(), DayNight.darkness(S.daynight))
@@ -462,6 +580,12 @@ function S.update(app, dt)
   if S.toast then
     S.toast.t = S.toast.t - dt
     if S.toast.t <= 0 then S.toast = nil end
+  end
+  if S.fallen then                               -- the Core fell: the card waits for a choice
+    S.fallen.t = S.fallen.t + dt
+    Particles.update(S.particles, dt)
+    if S.fallen.t > 1.5 then S.fallen.menu:update(input, dt) end
+    return
   end
   if S.victory then                              -- level complete: a short beat, then the card
     local v = S.victory
@@ -492,6 +616,9 @@ function S.update(app, dt)
     if input:pressed("menu") then app:switch(require("src.app.states.devtest"), S) end
     if input:pressed("next") then S.daynight.t = S.daynight.t + 30 end
     if input:pressed("prev") then S.daynight.t = math.max(0, S.daynight.t - 30) end
+    if input:pressed("deconstruct") then
+      Enemies.spawn(S.threats.enemies, "smogling", S.drone.x + 36, S.drone.y + 4)
+    end
     return
   end
   if S.tuning.open then
@@ -521,7 +648,11 @@ function S.update(app, dt)
   S.t = S.t + dt
   S.run.playTime = (S.run.playTime or 0) + dt
   local dn = DayNight.update(S.daynight, dt)
-  if dn == "nightfall" then app.ctx.sfx("nightfall", 0.9) elseif dn == "daybreak" then app.ctx.sfx("daybreak", 0.9) end
+  if dn == "nightfall" then
+    app.ctx.sfx("nightfall", 0.9)
+    local n = Threats.nightfall(S.threats, S.daynight.nights)
+    if n > 0 then S.say(("NIGHT %d: %d SMOGLINGS ARE COMING"):format(S.daynight.nights, n), 3.5) end
+  elseif dn == "daybreak" then app.ctx.sfx("daybreak", 0.9) end
   S.sfxT.suck, S.sfxT.spit = S.sfxT.suck - dt, S.sfxT.spit - dt
   local ix, iy = input:dpad()
   local d = S.drone
@@ -535,13 +666,27 @@ function S.update(app, dt)
   -- building: the target is the tile under the drone, or the precision cursor
   local tx, ty = Drone.targetTile(d)
   local prevMsg = S.builder.msg
-  local ev = Builder.update(S.builder, S.factory, input, dt, tx, ty, ix ~= 0 or iy ~= 0)
+  -- the laser takes R2 while it's locked on (D30)
+  local laserEvents = {}
+  local hadLock = S.laser.target ~= nil
+  local laserOwns = Laser.update(S.laser, S.threats.enemies, input, dt, d.x, d.y, d.precision, tx, ty, laserEvents)
+  S.handleEvents(laserEvents)
+  if S.laser.target and not hadLock then
+    app.ctx.sfx("ui_move", 0.8)
+    if not S.run.seen.laser then S.run.seen.laser = true; S.say("LOCKED ON: R2 FIRES YOUR LASER", 3.5) end
+  end
+  local ev = Builder.update(S.builder, S.factory, laserOwns and S.masked(input, "deconstruct") or input,
+                            dt, tx, ty, ix ~= 0 or iy ~= 0)
   if ev.placed > 0 then app.ctx.sfxKey(input:pressed("confirm") and "place" or "paint", 0.8) end
   if ev.removed > 0 then app.ctx.sfxKey("remove", 0.8) end
   if ev.rotated then app.ctx.sfxKey("rotate", 0.7) end
   if S.builder.msg ~= prevMsg and ERRORS[S.builder.msg or ""] then app.ctx.sfx("error", 0.7) end
   if ev.interact then S.interact(tx, ty) end
   S.updateMining(input, dt, tx, ty)
+  S.updateRepair(input, dt, tx, ty)
+  for _, e in pairs(S.factory.entities) do
+    if e.hitT then e.hitT = e.hitT - dt; if e.hitT <= 0 then e.hitT = nil end end
+  end
   -- the factory runs in fixed steps
   local events, kits = Sim.advance(S.factory, dt)
   for _, kit in ipairs(kits) do
@@ -585,6 +730,13 @@ local function drawRange(d, dim)
   end
 end
 
+--- Gold: is a night wave about to come? (Hearts pulse faster.)
+function S.waveSoon()
+  if (S.run.difficulty or 1) < Blight.WAVES then return false end
+  local name = DayNight.phase(S.daynight)
+  return name == "dusk" or (name == "day" and DayNight.untilNight(S.daynight) < 30)
+end
+
 --- Trees, bushes and buildings, y-sorted so things lower on screen overlap.
 local function drawProps(view, L)
   local left, top = view.left - 48, view.top - 48
@@ -595,6 +747,7 @@ local function drawProps(view, L)
     if p.x < right and p.x + 48 > left and p.py < bottom and p.py + 48 > top then list[#list + 1] = p end
   end
   BuildR.props(S.factory, S.t, left, top, right, bottom, list)
+  ThreatsR.props(S.threats, S.t, left, top, right, bottom, list, S.waveSoon())
   table.sort(list, function(a, b) return a.y < b.y end)
   for _, p in ipairs(list) do
     if p.draw then
@@ -603,7 +756,12 @@ local function drawProps(view, L)
       local sx = p.kind == "tree" and 3 or 1
       love.graphics.setColor(ink[1], ink[2], ink[3], 0.35)
       love.graphics.draw(S.atlas, p.quad, p.x + sx, p.py + 2)
-      love.graphics.setColor(1, 1, 1, 1)
+      -- trees and bushes the Blight has reached wither (GDD §6)
+      if World.blight(S.world, math.floor((p.x + (p.kind == "tree" and 9 or 0)) / T), math.floor(p.y / T) - 1) then
+        love.graphics.setColor(0.72, 0.56, 0.78, 1)
+      else
+        love.graphics.setColor(1, 1, 1, 1)
+      end
       love.graphics.draw(S.atlas, p.quad, p.x, p.py)
     end
   end
@@ -691,7 +849,10 @@ local function drawClock(fonts, L)
   local dn = S.daynight
   local name, p = DayNight.phase(dn)
   local label
-  if name == "night" then
+  local diff = S.run.difficulty or 1
+  if name == "night" and diff >= Blight.WAVES and S.threats.wave > 0 then
+    label = ("WAVE %d  %s"):format(S.threats.wave, fmtTime(dn.cfg.night * (1 - p)))
+  elseif name == "night" then
     label = "NIGHT " .. fmtTime(dn.cfg.night * (1 - p))
   elseif name == "day" then
     label = "NIGHT IN " .. fmtTime(DayNight.untilNight(dn))
@@ -700,6 +861,14 @@ local function drawClock(fonts, L)
   end
   local x = L.viewW - 3 - fonts.text:getWidth(label)
   U.text(fonts.text, label, x, 3, name == "night" and C("teal", 3) or C("sun", 3))
+  -- Silver/Gold: how close the Blight is to sending Smoglings (its anger)
+  if diff >= Blight.CREEPING then
+    local k = Blight.anger(S.threats.blight)
+    local mx = x - 36
+    U.rect(mx, 4, 22, 5, C("ink", 0))
+    U.rect(mx + 1, 5, math.floor(20 * k), 3, k > 0.8 and C("blight", 4) or C("blight", 3))
+    U.rect(mx - 4, 5, 3, 3, C("blight", 2))
+  end
   -- tiny sun / moon icon
   local ix, iy = x - 10, 3
   if name == "night" or name == "dusk" then
@@ -751,6 +920,28 @@ local function fmtClock(s)
   local h, m = math.floor(s / 3600), math.floor(s / 60) % 60
   if h > 0 then return ("%d:%02d:%02d"):format(h, m, s % 60) end
   return ("%d:%02d"):format(m, s % 60)
+end
+
+--- The failure card (D47).
+function S.drawFallen(fonts, L)
+  local v = S.fallen
+  local vw, vh = L.viewW, L.viewH
+  local f = fonts.text
+  local n = C("blight", 0)
+  love.graphics.setColor(n[1], n[2], n[3], 0.55 * math.min(1, v.t / 1.2))
+  love.graphics.rectangle("fill", 0, 0, vw, vh)
+  if v.t < 1.2 then return end
+  local w, h = math.min(196, vw - 16), 92
+  local x, y = math.floor((vw - w) / 2), math.floor((vh - h) / 2)
+  U.window(x, y, w, h)
+  local title = "THE CORE HAS FALLEN"
+  local tw = f:getWidth(title)
+  U.rect(x + 8, y - 6, tw + 10, 11, C("ink", 0))
+  U.rect(x + 9, y - 5, tw + 8, 9, C("blight", 2))
+  U.text(f, title, x + 13, y - 4, P.white, C("ink", 0))
+  U.text(f, "THE BLIGHT TOOK THE SEED VAULT.", x + 8, y + 10, C("ink", 0))
+  U.text(f, "THE LEVEL IS LOST.", x + 8, y + 20, C("ink", 2))
+  if v.t > 1.5 then v.menu:draw(fonts, x + 2, y + h - 38, w - 4) end
 end
 
 --- The level-complete card (after Victory).
@@ -808,13 +999,28 @@ function S.draw(app)
   BuildR.drawFlat(S.factory, S.t, vl, vt, vr, vb)
   BuildR.drawItems(S.factory, vl, vt, vr, vb)
   drawProps(view, L)
+  ThreatsR.drawShots(S.threats)
+  ThreatsR.drawSmog(S.threats.smog, vl, vt, vr, vb)
+  ThreatsR.drawHealth(S.factory, vl, vt, vr, vb)
+  ThreatsR.drawLaser(S.laser, d, S.t)
   Particles.draw(S.particles, function(id, x, y, sc)
     if sc < 1 then x, y = x + 2, y + 2 end
     Icons.item(id, math.floor(x), math.floor(y), sc)
   end)
   BuildR.drawBadges(S.factory, S.t, vl, vt, vr, vb)
   local tx, ty = Drone.targetTile(d)
-  if not S.buildMenu and not S.pause then BuildR.drawGhost(S.factory, Builder.ghost(S.builder, S.factory, tx, ty), S.t) end
+  if not S.buildMenu and not S.pause then
+    local g = Builder.ghost(S.builder, S.factory, tx, ty)
+    BuildR.drawGhost(S.factory, g, S.t)
+    if g and g.type == "pebble_thrower" then       -- its reach, as a dotted ring
+      local cx, cy, r = g.x * T + T, g.y * T + T, Enemies.TURRET.range
+      for a = 0, 359, 4 do
+        if math.floor(a / 8) % 2 == 0 then
+          U.rect(math.floor(cx + math.cos(math.rad(a)) * r), math.floor(cy + math.sin(math.rad(a)) * r), 1, 1, C("sun", 3))
+        end
+      end
+    end
+  end
   if d.precision then drawRange(d, true) elseif Builder.handType(S.builder) then drawRange(d, false) end
   local pulse = (math.floor(S.t * 4) % 2 == 0) and P.white or C("cream", 2)
   U.brackets(tx * T, ty * T, d.precision and C("sun", 3) or pulse)
@@ -850,7 +1056,8 @@ function S.draw(app)
   U.strip(0, 0, L.viewW, 12)
   drawCoreItems(fonts)
   drawClock(fonts, L)
-  local menuOpen = S.pause or S.tuning.open or S.buildMenu or S.panel or S.researchMenu or S.victory
+  local menuOpen = S.pause or S.tuning.open or S.buildMenu or S.panel or S.researchMenu or S.victory or S.fallen
+  if not menuOpen then ThreatsR.drawArrows(S.threats, S.camera.x, S.camera.y, L.viewW, L.viewH, S.t) end
   if app.ctx.settings.goals and not menuOpen then S.drawGoals(fonts, L) end
   if not menuOpen then drawHotbar(fonts, L) end
   if S.tuning.open then
@@ -865,6 +1072,8 @@ function S.draw(app)
     ResearchUI.draw(S.researchMenu, fonts, L)
   elseif S.victory then
     S.drawVictory(fonts, L)
+  elseif S.fallen then
+    S.drawFallen(fonts, L)
   end
   if S.toast and not S.researchMenu then
     local f = fonts.text

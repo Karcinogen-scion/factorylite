@@ -28,6 +28,17 @@ function M.spriteName(f, e, t, working)
     local shape = Build.beltShape(f, e)
     return ("conveyor_%d_%s_%d"):format(e.rot, shape, math.floor(t * 12) % 8)
   end
+  if e.type == "bramble_hedge" then                -- joins neighbouring hedges
+    local m = 0
+    for i, d in ipairs(Factory.DIRS) do
+      local o = Factory.at(f, e.x + d[1], e.y + d[2])
+      if o and o.type == "bramble_hedge" then m = m + 2 ^ (i - 1) end
+    end
+    return "hedge_" .. m
+  end
+  if e.type == "pebble_thrower" and e.aim then     -- head turned toward its target
+    return "pebble_thrower_a" .. (math.floor(e.aim / (math.pi / 4) + 0.5) % 8)
+  end
   local n = FRAMES[e.type] or 1
   local frame = 0
   if e.type == "core" then frame = math.floor(t * 2) % n
@@ -100,7 +111,8 @@ function M.props(f, t, left, top, right, bottom, out)
           draw = function()
             love.graphics.setColor(ink[1], ink[2], ink[3], 0.35)
             love.graphics.draw(image, quads[name], px + 2, py + 2)
-            love.graphics.setColor(1, 1, 1, 1)
+            if (e.hitT or 0) > 0 then love.graphics.setColor(1, 0.6, 0.6, 1)    -- being bitten
+            else love.graphics.setColor(1, 1, 1, 1) end
             love.graphics.draw(image, quads[name], px, py)
             if Factory.def(e.type).rotates then M.drawFacing(px, py, e.size, e.rot) end
           end,
@@ -159,6 +171,7 @@ function M.drawBadges(f, t, left, top, right, bottom)
           local R = require("src.sim.machines")
           local r = R.recipe(e)
           local need = r and next(r.inputs) or (e.type == "seed_library" and "pip_seed")
+                       or (e.type == "pebble_thrower" and "stone")
           if need then Icons.item(need, bx + 1, by + 1) end
         else
           rect(bx + 4, by + 2, 2, 4, P.white); rect(bx + 4, by + 7, 2, 2, P.white)   -- "!"

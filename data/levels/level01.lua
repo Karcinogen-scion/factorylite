@@ -31,6 +31,18 @@ return {
   -- day/night (D25): Level 1 starts late in the day so night falls ~4 min in
   dayStart = 180,   -- seconds into the 7-minute day
 
+  -- the Blight (src/sim/threats.lua). Calibrated so ~3 burners make it creep
+  -- ~20 tiles and send about one small attack in 15 min on Silver; heavy
+  -- over-building (10 burners) can bring it to your door.
+  threats = {
+    creepPerSmog = 0.3,      -- creep per unit of smog the Blight absorbs
+    creepGrowth = 0.05,      -- each tile costs this much more creep than the last
+    anger = 60,              -- smog a Heart soaks up before it sends Smoglings
+    attackCooldown = 90,     -- seconds between one Heart's attacks
+    attackSize = { 1, 2 },
+    wave = { base = 2, perNight = 2, jitter = 1 },   -- Gold: night 1 = 2-3 Smoglings, +2 a night
+  },
+
   -- research (data/research.lua): techs up to this level; the next level's show as teasers
   researchCap = 1,
 

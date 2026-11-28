@@ -43,6 +43,7 @@ src/
     power.lua      networks + satisfaction
     fluids.lua     network-level fluid pools
     smog.lua       coarse-grid diffusion & absorption
+    threats.lua    runs smog, Blight and creatures inside the factory step
     blight.lua     ground (peaceful / creeping), cleansing, Hearts
     enemies.lua    spawns, night waves, flow fields, combat, drone laser
     research.lua   Seeds → Seed Library → tech tree, level caps, Victory
@@ -85,7 +86,7 @@ packaging/    android/, desktop/
 - **Kits (D32, D44):** the Core holds kit counts. Placing decrements one and deconstructing increments one. The hand-craft queue turns Core resources into kits at 1 s each. Fabricators can output kits like any other product.
 - **Power:** union-find over pole links, rebuilt only when the network changes. Each tick computes supply vs. demand as a satisfaction ratio.
 - **Fluids:** each pipe network is one pool.
-- **Smog & Blight:** smog on an 8×8-tile coarse grid, diffused once per second. Creeping Blight is evaluated only on frontier tiles, in small batches.
+- **Smog & Blight:** smog on a 4×4-tile coarse grid (D58), diffused once per second. Creeping Blight is evaluated only on frontier tiles, in small batches.
 - **Enemies:** flow fields on the coarse grid, rebuilt incrementally. **Night Waves** are scheduled by the day/night clock and scale with nights survived (D2). The drone laser's lock-on picks the nearest enemy within 3 tiles (D30).
 - **Research:** the Seed Library consumes Seeds over time, the level cap filters available techs, and researching Victory triggers the level-complete screen and the medal.
 
