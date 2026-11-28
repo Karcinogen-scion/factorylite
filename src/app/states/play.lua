@@ -40,6 +40,7 @@ local Enemies = require("src.sim.enemies")
 local Blight = require("src.sim.blight")
 local Laser = require("src.game.laser")
 local Farm = require("src.sim.farm")
+local Bugs = require("src.render.bugs")
 local Water = require("src.sim.water")
 
 local HANDMINE_TIME = 1.2   -- seconds per ore when hand-mining (hold A on ore)
@@ -272,6 +273,7 @@ function S.startRun(app, run)
   S.dialogue, S.tipWait = nil, 1.0
   if run.tutorial == nil then S.askGuidance() end
   S.particles = Particles.new()
+  S.bugs = Bugs.new()                            -- ambient butterflies, bees, beetles, fireflies (D63)
   S.smogT = 0
   S.sfxT = { suck = 0, spit = 0 }
   S.app = app
@@ -825,6 +827,7 @@ function S.update(app, dt)
   S.handleEvents(events)
   S.emitAmbient(dt)
   Particles.update(S.particles, dt)
+  Bugs.update(S.bugs, S.factory, dt, S.camera.x, S.camera.y, DayNight.darkness(S.daynight))
   Goals.update(S.goals, dt, goalChecks())
   S.updateTips(dt)
   S.saveTimer = S.saveTimer - dt
@@ -1218,6 +1221,7 @@ function S.draw(app)
     if sc < 1 then x, y = x + 2, y + 2 end
     Icons.item(id, math.floor(x), math.floor(y), sc)
   end)
+  Bugs.draw(S.bugs)
   BuildR.drawBadges(S.factory, S.t, vl, vt, vr, vb)
   local tx, ty = Drone.targetTile(d)
   if not S.menu and not S.pause then
@@ -1267,6 +1271,7 @@ function S.draw(app)
       lights[#lights + 1] = { e.x * 16 + 8, e.y * 16 + 4, Factory.def("lamp").light, warm[1], warm[2] * 0.95, warm[3] * 0.8 }
     end
   end
+  Bugs.lights(S.bugs, lights)
   for _, h in ipairs(w.hearts) do
     local m = C("blight", 4)
     lights[#lights + 1] = { (h.x + 0.5) * T, (h.y + 0.5) * T, 28, m[1] * 0.7, m[2] * 0.7, m[3] * 0.7 }
@@ -1275,6 +1280,7 @@ function S.draw(app)
 
   -- Sprig: smooth screen-space mover, lit by its own little light at night
   local tint = { amb[1] + (1 - amb[1]) * 0.7, amb[2] + (1 - amb[2]) * 0.7, amb[3] + (1 - amb[3]) * 0.7, 1 }
+  Bugs.drawGlow(S.bugs, view)
   view:mover(S.img.shadow, nil, d.x - 5.5, d.y + 5)
   local bob = math.sin(S.t * 2 * math.pi * 1.1)
   view:mover(S.img.drone, S.droneFrames[(math.floor(S.prop) % 2) + 1], d.x - 9, d.y - 14 + bob, tint)
