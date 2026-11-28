@@ -1,0 +1,96 @@
+name: build
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LuaJIT
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq luajit
+      - name: Run headless tests
+        run: luajit tests/run.lua
+
+  love:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package .love
+        run: make love
+      - uses: actions/upload-artifact@v4
+        with:
+          name: factorylite-love
+          path: build/factorylite.love
+
+  android:
+    needs: love
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      NDK_VERSION: "26.1.10909125"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: factorylite-love
+          path: build
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK packages
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "ndk;${NDK_VERSION}" "platforms;android-34" "build-tools;34.0.0" "cmake;3.22.1" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+
+      - name: Fetch love-android (LÖVE 11.5)
+        run: |
+          for ref in 11.5a 11.5; do
+            if git clone --depth 1 --recurse-submodules --shallow-submodules -b "$ref" \
+                 https://github.com/love2d/love-android love-android; then
+              echo "Using love-android ref: $ref"
+              exit 0
+            fi
+            rm -rf love-android
+          done
+          echo "Could not find a love-android 11.5 tag" >&2
+          exit 1
+
+      - name: Configure (name, id, version, icons, embed game)
+        run: |
+          bash packaging/android/configure.sh love-android build/factorylite.love \
+            "${{ github.run_number }}" "0.1.${{ github.run_number }}"
+
+      - name: Build debug APK (embedded game, no microphone)
+        working-directory: love-android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleEmbedNoRecordDebug \
+            || { echo "--- available embed tasks ---"; ./gradlew --no-daemon tasks --all | grep -i embed; exit 1; }
+
+      - name: Collect APK
+        run: |
+          mkdir -p dist
+          apk="$(find love-android/app/build/outputs/apk -name '*.apk' | head -n 1)"
+          test -n "$apk" || { echo "No APK produced" >&2; exit 1; }
+          cp "$apk" "dist/factorylite-${{ github.run_number }}.apk"
+          ls -la dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: factorylite-apk
+          path: dist/*.apk
