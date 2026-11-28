@@ -51,6 +51,9 @@ Where an entry has been revised, it shows the current answer and notes what chan
 | D33 | Menus | **Opening any menu pauses the game** | Was P9, approved |
 | D34 | Default scale | **3x on the Rotate** (240×240, 15×15 tiles), 2x one setting away. **Subject to change after playtesting.** | Was P10, approved |
 | D35 | Suction particles | **Strong** intensity (denser streams, glow arc over the intake, bigger spit puff) | `concept/vacuum_particles.gif`, right panel |
+| D36 | Long Suction | Machines default to **short suction** (only belts touching them). **Long Suction** is a research: once unlocked, each machine gets a **Reach** setting (1 or 2 belts deep; default 1) in its panel, copied by the pipette and shown by bars on the intake grille. **Reach 3** is a late-game research. Recipes use at most 2 belt ingredients until Reach 3 (extra ingredients via pipes). | `concept/two_input_options.png`, option A |
+| D37 | Level win condition | Each level is won by researching its **Victory** tech. Each level's Victory is a different, bigger tech. | Finale's Victory: to confirm |
+| D38 | Level 1 & 2 research beats | **Level 1:** craft a **single-ingredient Seed** (working name *Pip Seed*), research Victory. **Level 2:** make **Sprout Seeds** (2 ingredients, forcing a clumsy mixed belt), research **Long Suction** with them, then use it for longer chains on the way to Level 2's Victory. | Problem, then preview, then elegant solution. Replaces my "discovery tech" idea |
 | D9 | Tile size | 16×16 px | |
 | D10 | Screen size | Dynamic: view = screen ÷ integer scale | |
 | D11 | Art references | Golden Sun + Advance Wars | |
@@ -67,7 +70,7 @@ Where an entry has been revised, it shows the current answer and notes what chan
 | # | Topic | Proposal | Alternative |
 |---|-------|----------|-------------|
 | P2 | Getting items into and out of machines | **Your idea: vacuum machines.** Machines suck what they need off adjacent belts (white particles show the pull) and spit products out the opposite side. A row of machines can share one belt, with Factorio's end-of-row balancing challenge. **My refinement to confirm:** each machine has a visible **front spout** (Y rotates it). It sucks from belts on its **back and both sides**, always spits out the **front**, and auto-faces away from the belt when placed. If the front tile is a machine that wants the item, it spits straight into it. Particle intensity: see `concept/vacuum_particles.gif`. | Grabber arms, fixed ports (original direct insertion was denied) |
-| P5 | How research works | **Science "Seeds"** crafted and fed to a **Seed Library** building | Spend raw items in a tech-tree menu |
+| P5 | How research works | **Science "Seeds"** crafted and fed to a **Seed Library** building. *Implied by D38, awaiting your explicit OK* | Spend raw items in a tech-tree menu |
 | P8 | Failure | If the Core falls: **level lost**, and you choose **retry from the start or reload the last autosave** (important now that late levels can be long) | Restart only |
 | P11 | Multiplayer | **Not planned** | Co-op |
 
