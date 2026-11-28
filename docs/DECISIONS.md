@@ -44,8 +44,8 @@ Where an entry has been revised, it shows the current answer and notes what chan
 | D4 | Setting | **Cozy sci-fi fantasy / solarpunk** | |
 | D6 / D7 | Avatar & feel | **Flying drone**; **smooth, free flight is a must**. Nothing blocks it. | |
 | D8 | Build aiming | Soft snap to the tile under the drone **+** hold-L2 precision cursor | |
-| D29 | Build range | **The area the RG Rotate shows at its default scale (15×15 tiles), centred on the drone, on every device.** Bigger screens and the 2x setting show more world but can't build farther. | Was P4 (Root Network). Your version; wording to confirm, see below |
-| D30 | Drone combat | The drone **can't be hurt**. It has a **weak laser** that can only finish off a handful of weak stragglers, so you don't need to dig through menus for one enemy, while real defenses still matter long term. | Was P6. Control scheme to confirm |
+| D29 | Build range | **Default: a 6-tile circle around the drone.** A setting changes the radius or switches it to "entire screen". No Relay Beacons needed for building. | Was P4 (Root Network). *Revised twice* |
+| D30 | Drone combat | The drone **can't be hurt**. It has a **weak laser** for a handful of weak stragglers; real defenses still matter. **Controls:** when an enemy is in range the drone **auto-locks the nearest one**, and **R2 (deconstruct) fires** instead (hold = keep firing). **Holding L2 (precision cursor) breaks the lock**: the drone stops and R2 acts on whatever is under the cursor (enemy = shoot, building = remove). **Unlimited shots** for now. | Was P6. Lock-on range = build range (proposed) |
 | D31 | Belt lanes | **Single-lane belts** | Was P1, approved |
 | D32 | Build costs | **Paid from the Core's storage**; the drone has no inventory | Was P3, approved |
 | D33 | Menus | **Opening any menu pauses the game** | Was P9, approved |
@@ -65,7 +65,7 @@ Where an entry has been revised, it shows the current answer and notes what chan
 
 | # | Topic | Proposal | Alternative |
 |---|-------|----------|-------------|
-| P2 | Getting items into and out of machines | **DENIED (direct insertion).** Alternatives are under discussion. | See the chat / next update |
+| P2 | Getting items into and out of machines | **Your idea: vacuum machines.** Machines suck what they need off adjacent belts (white particles show the pull) and spit products out the opposite side. A row of machines can share one belt, with Factorio's end-of-row balancing challenge. **My refinement to confirm:** each machine has a visible **front spout** (Y rotates it). It sucks from belts on its **back and both sides**, always spits out the **front**, and auto-faces away from the belt when placed. If the front tile is a machine that wants the item, it spits straight into it. Particle intensity: see `concept/vacuum_particles.gif`. | Grabber arms, fixed ports (original direct insertion was denied) |
 | P5 | How research works | **Science "Seeds"** crafted and fed to a **Seed Library** building | Spend raw items in a tech-tree menu |
 | P8 | Failure | If the Core falls: **level lost**, and you choose **retry from the start or reload the last autosave** (important now that late levels can be long) | Restart only |
 | P11 | Multiplayer | **Not planned** | Co-op |
@@ -76,8 +76,7 @@ Where an entry has been revised, it shows the current answer and notes what chan
 
 | # | Question | Needed by |
 |---|----------|-----------|
-| O8 | **P2 replacement:** how items get into and out of machines | Level 1 |
-| O9 | **Drone laser controls:** fires automatically at nearby enemies, or on a button? | Level 1 (Silver/Gold) |
+| O8 | **Vacuum machines:** confirm the front-spout rule and pick a particle intensity | Level 1 |
 | O10 | **Level 1 spec:** unlocks, starting resources, goal (I'll draft it for you) | Level 1 |
 | O11 | **Sandbox research:** everything already unlocked, or research the whole tree with no cap? | Sandbox |
 | O12 | **Sandbox world:** a fixed set of continents (one World Tree each) or an endless world? What makes each continent unique? | Sandbox |

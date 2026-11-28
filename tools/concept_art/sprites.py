@@ -307,7 +307,7 @@ def bush(seed=0):
 BELT_RAILS = {1: ("stone", 1 if BRIGHT else 2), 2: ("teal", 2), 3: ("sun", 2)}
 
 
-def conveyor(frame=0, tier=1, ins=("W",), out="E"):
+def conveyor(frame=0, tier=1, ins=("W",), out="E", step=2):
     """Conveyor tile. Drawn facing east, then rotated. Corners via `ins`."""
     cv = Canvas(T, T)
     rail = C(*BELT_RAILS[tier])
@@ -315,7 +315,7 @@ def conveyor(frame=0, tier=1, ins=("W",), out="E"):
     cv.rect(0, 0, T, T, surf)
     # chevrons scroll toward the exit
     for k in range(-1, 3):
-        cx = (k * 8 + frame * 2) % 16
+        cx = (k * 8 + frame * step) % 16
         for d in range(4):
             cv.px(cx + d, 4 + d, chev); cv.px(cx + d, 11 - d, chev)
             cv.px(cx + d + 1, 4 + d, chev); cv.px(cx + d + 1, 11 - d, chev)
