@@ -45,11 +45,12 @@ Where an entry has been revised, it shows the current answer and notes what chan
 | D6 / D7 | Avatar & feel | **Flying drone**; **smooth, free flight is a must**. Nothing blocks it. | |
 | D8 | Build aiming | Soft snap to the tile under the drone **+** hold-L2 precision cursor | |
 | D29 | Build range | **Default: a 6-tile circle around the drone.** A setting changes the radius or switches it to "entire screen". No Relay Beacons needed for building. | Was P4 (Root Network). *Revised twice* |
-| D30 | Drone combat | The drone **can't be hurt**. It has a **weak laser** for a handful of weak stragglers; real defenses still matter. **Controls:** when an enemy is in range the drone **auto-locks the nearest one**, and **R2 (deconstruct) fires** instead (hold = keep firing). **Holding L2 (precision cursor) breaks the lock**: the drone stops and R2 acts on whatever is under the cursor (enemy = shoot, building = remove). **Unlimited shots** for now. | Was P6. Lock-on range = build range (proposed) |
+| D30 | Drone combat | The drone **can't be hurt**. It has a **weak laser** for a handful of weak stragglers; real defenses still matter. **Controls:** when an enemy is in range the drone **auto-locks the nearest one**, and **R2 (deconstruct) fires** instead (hold = keep firing). **Holding L2 (precision cursor) breaks the lock**: the drone stops and R2 acts on whatever is under the cursor (enemy = shoot, building = remove). **Unlimited shots** for now. **Lock-on range: 3 tiles** by default. | Was P6 |
 | D31 | Belt lanes | **Single-lane belts** | Was P1, approved |
 | D32 | Build costs | **Paid from the Core's storage**; the drone has no inventory | Was P3, approved |
 | D33 | Menus | **Opening any menu pauses the game** | Was P9, approved |
 | D34 | Default scale | **3x on the Rotate** (240×240, 15×15 tiles), 2x one setting away. **Subject to change after playtesting.** | Was P10, approved |
+| D35 | Suction particles | **Strong** intensity (denser streams, glow arc over the intake, bigger spit puff) | `concept/vacuum_particles.gif`, right panel |
 | D9 | Tile size | 16×16 px | |
 | D10 | Screen size | Dynamic: view = screen ÷ integer scale | |
 | D11 | Art references | Golden Sun + Advance Wars | |
@@ -76,7 +77,7 @@ Where an entry has been revised, it shows the current answer and notes what chan
 
 | # | Question | Needed by |
 |---|----------|-----------|
-| O8 | **Vacuum machines:** confirm the front-spout rule and pick a particle intensity | Level 1 |
+| O8 | **Vacuum machines:** confirm the front-spout rule. (Particles decided: **strong**, D35.) | Level 1 |
 | O10 | **Level 1 spec:** unlocks, starting resources, goal (I'll draft it for you) | Level 1 |
 | O11 | **Sandbox research:** everything already unlocked, or research the whole tree with no cap? | Sandbox |
 | O12 | **Sandbox world:** a fixed set of continents (one World Tree each) or an endless world? What makes each continent unique? | Sandbox |
