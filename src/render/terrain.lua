@@ -1,0 +1,137 @@
+--- Terrain baker: draws the tile map into 32x32-tile chunk canvases using the
+-- pre-rendered atlas from tools/export_tiles.py. Chunks are baked lazily the
+-- first time they're visible, and re-baked when invalidated (e.g. Blight spreads).
+
+local World = require("src.sim.world")
+local Rng = require("src.gen.rng")
+local bit = require("bit")
+
+local T, CH = 16, 32            -- tile size, chunk size in tiles
+local CPX = T * CH              -- chunk size in pixels
+
+local Terrain = {}
+Terrain.__index = Terrain
+
+local atlasImage, atlasQuads, grassBase
+
+local function loadAtlas()
+  if atlasImage then return end
+  atlasImage = love.graphics.newImage("assets/tiles/terrain.png")
+  grassBase = love.graphics.newImage("assets/tiles/grass_base.png")
+  grassBase:setWrap("repeat", "repeat")
+  local meta = require("assets.tiles.terrain")
+  atlasQuads = {}
+  local aw, ah = atlasImage:getDimensions()
+  for name, r in pairs(meta) do
+    atlasQuads[name] = love.graphics.newQuad(r[1], r[2], r[3], r[4], aw, ah)
+  end
+end
+
+function Terrain.new(world)
+  loadAtlas()
+  local self = setmetatable({}, Terrain)
+  self.world = world
+  self.chunks = {}
+  self.cw = math.ceil(world.w / CH)
+  self.ch = math.ceil(world.h / CH)
+  self.baseQuad = love.graphics.newQuad(0, 0, CPX, CPX, grassBase:getDimensions())
+  return self
+end
+
+function Terrain.quads() loadAtlas(); return atlasImage, atlasQuads end
+
+local function variant(x, y, n, salt)
+  return bit.band(Rng.hash(x * 3 + (salt or 0), y), 0x7FFFFFFF) % n
+end
+
+function Terrain:bake(cx, cy)
+  local w = self.world
+  local canvas = self.chunks[cy * self.cw + cx]
+  if not canvas then
+    canvas = love.graphics.newCanvas(CPX, CPX)
+    canvas:setFilter("nearest", "nearest")
+    self.chunks[cy * self.cw + cx] = canvas
+  end
+  love.graphics.push("all")
+  love.graphics.setCanvas(canvas)
+  love.graphics.origin()
+  love.graphics.clear(0, 0, 0, 0)
+  love.graphics.setColor(1, 1, 1, 1)
+  -- seamless grass base, offset so it lines up across chunks
+  self.baseQuad:setViewport(cx * CPX, cy * CPX, CPX, CPX)
+  love.graphics.draw(grassBase, self.baseQuad, 0, 0)
+
+  local q = atlasQuads
+  local isWater = function(x, y) return World.tile(w, x, y) == World.WATER end
+  local notWater = function(x, y) return World.tile(w, x, y) ~= World.WATER end
+  local notBlight = function(x, y) return not World.blight(w, x, y) and World.tile(w, x, y) ~= World.WATER end
+  local isBlight = function(x, y) return World.blight(w, x, y) end
+
+  for ty = cy * CH, math.min(w.h, (cy + 1) * CH) - 1 do
+    for tx = cx * CH, math.min(w.w, (cx + 1) * CH) - 1 do
+      local px, py = (tx - cx * CH) * T, (ty - cy * CH) * T
+      local t = World.tile(w, tx, ty)
+      local blighted = World.blight(w, tx, ty)
+      if t == World.SAND then
+        love.graphics.draw(atlasImage, q["sand_" .. variant(tx, ty, 4)], px, py)
+      elseif t == World.WATER then
+        local m = World.mask(w, tx, ty, notWater, false)
+        love.graphics.draw(atlasImage, q[("water_%d_%d"):format(m, variant(tx, ty, 2))], px, py)
+      end
+      if t ~= World.WATER then
+        if blighted then
+          local m = World.mask(w, tx, ty, notBlight, false)
+          love.graphics.draw(atlasImage, q[("blight_%d_%d"):format(m, variant(tx, ty, 2, 5))], px, py)
+        else
+          if t == World.GRASS and variant(tx, ty, 100, 9) < 38 then
+            love.graphics.draw(atlasImage, q["tuft_" .. variant(tx, ty, 10, 3)], px, py)
+          elseif t == World.TALL then
+            love.graphics.draw(atlasImage, q["tall_" .. variant(tx, ty, 4, 3)], px, py)
+          end
+          local wm = World.mask(w, tx, ty, isBlight, false)
+          if wm > 0 then love.graphics.draw(atlasImage, q["wither_" .. wm], px, py) end
+        end
+        local o = World.ore(w, tx, ty)
+        if o > 0 then
+          love.graphics.draw(atlasImage, q[("ore_%s_%d"):format(World.ORE_NAMES[o], variant(tx, ty, 4, 7))], px, py)
+        end
+      end
+    end
+  end
+  love.graphics.pop()
+  self.dirty = self.dirty or {}
+  self.dirty[cy * self.cw + cx] = nil
+end
+
+--- Mark the chunk containing tile (tx, ty) (and neighbours' edges) for re-baking.
+function Terrain:invalidate(tx, ty)
+  self.dirty = self.dirty or {}
+  for oy = -1, 1 do
+    for ox = -1, 1 do
+      local cx, cy = math.floor((tx + ox) / CH), math.floor((ty + oy) / CH)
+      if cx >= 0 and cy >= 0 and cx < self.cw and cy < self.ch then self.dirty[cy * self.cw + cx] = true end
+    end
+  end
+end
+
+--- Draw the chunks overlapping the given world-pixel rectangle.
+function Terrain:draw(left, top, width, height)
+  local c0x, c0y = math.max(0, math.floor(left / CPX)), math.max(0, math.floor(top / CPX))
+  local c1x = math.min(self.cw - 1, math.floor((left + width) / CPX))
+  local c1y = math.min(self.ch - 1, math.floor((top + height) / CPX))
+  love.graphics.setColor(1, 1, 1, 1)
+  for cy = c0y, c1y do
+    for cx = c0x, c1x do
+      local key = cy * self.cw + cx
+      if not self.chunks[key] or (self.dirty and self.dirty[key]) then self:bake(cx, cy) end
+      love.graphics.draw(self.chunks[key], cx * CPX, cy * CPX)
+    end
+  end
+end
+
+--- Bake everything up front (call during loading).
+function Terrain:bakeAll()
+  for cy = 0, self.ch - 1 do for cx = 0, self.cw - 1 do self:bake(cx, cy) end end
+end
+
+return Terrain

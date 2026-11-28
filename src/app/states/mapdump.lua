@@ -1,0 +1,40 @@
+--- Developer tool: render whole generated maps to PNG files, then quit.
+--   FL_STATE=mapdump FL_DUMP=/path/prefix FL_SEEDS=1,2,3 love .
+
+local Gen = require("src.gen.worldgen")
+local Terrain = require("src.render.terrain")
+
+local S = {}
+
+function S.enter(app)
+  local level = require("data.levels.level01")
+  local prefix = os.getenv("FL_DUMP") or "map"
+  local core = love.graphics.newImage("assets/sprites/core.png")
+  local atlas, quads = Terrain.quads()
+  for seedStr in (os.getenv("FL_SEEDS") or "1"):gmatch("[^,]+") do
+    local w = Gen.generate(level, tonumber(seedStr))
+    local terrain = Terrain.new(w)
+    local canvas = love.graphics.newCanvas(w.w * 16, w.h * 16)
+    love.graphics.push("all")
+    love.graphics.setCanvas(canvas)
+    love.graphics.clear(0, 0, 0, 1)
+    terrain:draw(0, 0, w.w * 16, w.h * 16)
+    love.graphics.setCanvas(canvas)
+    for _, d in ipairs(w.decor) do
+      if d.kind == "tree" then love.graphics.draw(atlas, quads["tree_" .. d.v], d.x * 16 - 9, d.y * 16 - 22)
+      else love.graphics.draw(atlas, quads["bush_" .. d.v], d.x * 16, d.y * 16 + 3) end
+    end
+    love.graphics.draw(core, w.core.x * 16, w.core.y * 16)
+    love.graphics.setCanvas()
+    love.graphics.pop()
+    local data = canvas:newImageData()
+    local f = assert(io.open(("%s_%s.png"):format(prefix, seedStr), "wb"))
+    f:write(data:encode("png"):getString())
+    f:close()
+  end
+  love.event.quit()
+end
+
+function S.draw(app) end
+
+return S

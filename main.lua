@@ -38,7 +38,7 @@ end
 --   FL_SCREENSHOT=path  capture the screen after FL_FRAMES frames (default 30), then quit
 --   FL_HOLD=a,b         actions to hold from the start (e.g. "confirm,prev")
 --   FL_WINDOW=WxH       open the desktop window at this size (e.g. 640x480)
---   FL_STATE=name       start in src/app/states/<name>.lua (default: flight)
+--   FL_STATE=name       start in src/app/states/<name>.lua (default: play)
 --   FL_SCRIPT=seg,...   scripted input at a fixed 60 Hz, each seg "action+action:seconds"
 --                       ("none:0.5" holds nothing). Quits when the script ends.
 --   FL_CAPTURE=dir      save every 2nd frame as dir/NNNN.png (for GIFs) while scripted
@@ -91,7 +91,7 @@ function love.load()
   end
   rebuildLayout()
   app = App.new(ctx)
-  app:switch(require("src.app.states." .. (os.getenv("FL_STATE") or "flight")))
+  app:switch(require("src.app.states." .. (os.getenv("FL_STATE") or "play")))
 end
 
 function love.update(dt)

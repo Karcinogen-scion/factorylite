@@ -125,6 +125,7 @@ def export_sprites():
     d = os.path.join(ROOT, "assets", "sprites")
     os.makedirs(d, exist_ok=True)
     Image.fromarray(strip.a, "RGBA").save(os.path.join(d, "drone.png"))
+    Image.fromarray(S.core(0).a, "RGBA").save(os.path.join(d, "core.png"))
 
 
 def export_testmap():
@@ -145,5 +146,4 @@ if __name__ == "__main__":
     print("icons   -> packaging/android/icons/")
     export_sprites()
     print("sprites -> assets/sprites/")
-    export_testmap()
-    print("testmap -> assets/dev/testmap.png (temporary, Stage 2)")
+

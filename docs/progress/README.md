@@ -1,0 +1,9 @@
+# Progress snapshots
+
+Captured headless from the desktop build between playtests (see docs/ROADMAP.md).
+
+| Stage | Image |
+|-------|-------|
+| 2. Flight | `stage2_flight.gif`: fly, glide & soft snap, diagonal boost, precision cursor with build-range ring |
+| 3. World | `stage3_day_night.png`: the same generated Level 1 spot by day and at night (dithered light pools) |
+| 3. World | `stage3_maps.png`: four whole Level 1 maps from different seeds |

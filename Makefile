@@ -1,5 +1,5 @@
 CONCEPT_OUT := docs/concept
-GAME_FILES := main.lua conf.lua src assets
+GAME_FILES := main.lua conf.lua src assets data
 
 .PHONY: help concept assets test love run clean
 
@@ -15,6 +15,7 @@ concept:
 
 assets:
 	python3 tools/export_assets.py
+	python3 tools/export_tiles.py
 
 test:
 	luajit tests/run.lua
