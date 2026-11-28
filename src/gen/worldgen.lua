@@ -25,8 +25,10 @@ local function shapeLand(w, rng, seed, ccx, ccy)
     for x = 0, w.w - 1 do
       local t = GRASS
       if Noise.fbm(tallSeed, x, y, { 10, 5 }) > 0.64 then t = TALL end
-      local near = math.max(0, (12 - dist(x + 0.5, y + 0.5, ccx, ccy)) / 12)
-      if Noise.fbm(lakeSeed, x, y, { 14, 7 }) > 0.71 + near * 0.35 then t = WATER end
+      -- no water within 7 tiles of the Core; fewer lakes out to 12 tiles
+      local dc = dist(x + 0.5, y + 0.5, ccx, ccy)
+      local near = math.max(0, (12 - dc) / 5)
+      if dc >= 7 and Noise.fbm(lakeSeed, x, y, { 14, 7 }) > 0.71 + near * 0.2 then t = WATER end
       World.setTile(w, x, y, t)
     end
   end
@@ -36,10 +38,11 @@ local function shapeLand(w, rng, seed, ccx, ccy)
     local len = horizontal and w.w or w.h
     local corePos = horizontal and ccy or ccx
     local pos
-    for _ = 1, 20 do
+    for _ = 1, 40 do
       pos = rng:int(math.floor(len * 0.15), math.floor(len * 0.85))
-      if math.abs(pos - corePos) >= 9 then break end
+      if math.abs(pos - corePos) >= 10 then break end
     end
+    if math.abs(pos - corePos) < 10 then return end   -- no room for a stream this time
     local phase, amp = rng:range(0, 6.28), rng:range(1.5, 3.5)
     for i = 0, len - 1 do
       local o = math.floor(pos + math.sin(i * 0.18 + phase) * amp + 0.5)
@@ -239,6 +242,13 @@ function M.validate(level, w)
   for y = w.core.y, w.core.y + 2 do
     for x = w.core.x, w.core.x + 2 do
       if World.tile(w, x, y) == WATER or World.blight(w, x, y) then return false, "core not on land" end
+    end
+  end
+  for y = math.floor(ccy) - 6, math.floor(ccy) + 6 do
+    for x = math.floor(ccx) - 6, math.floor(ccx) + 6 do
+      if World.tile(w, x, y) == WATER and dist(x + 0.5, y + 0.5, ccx, ccy) < 6.5 then
+        return false, "water too close to the core"
+      end
     end
   end
   local function band(kind, name, s)

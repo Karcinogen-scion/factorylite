@@ -1,0 +1,133 @@
+--- Draws placed buildings, the placement ghost and machine facing markers.
+
+local Factory = require("src.sim.factory")
+local Build = require("src.sim.build")
+local P = require("src.gfx.palette")
+local C = P.C
+
+local M = {}
+
+local image, quads, FRAMES
+
+function M.load()
+  if image then return end
+  image = love.graphics.newImage("assets/sprites/buildings.png")
+  local meta = require("assets.sprites.buildings")
+  FRAMES = meta.FRAMES
+  quads = {}
+  local w, h = image:getDimensions()
+  for name, r in pairs(meta.quads) do quads[name] = love.graphics.newQuad(r[1], r[2], r[3], r[4], w, h) end
+end
+
+function M.quad(name) M.load(); return image, quads[name] end
+
+--- Sprite name for an entity at animation time t.
+function M.spriteName(f, e, t, working)
+  if e.type == "conveyor" then
+    local shape = Build.beltShape(f, e)
+    return ("conveyor_%d_%s_%d"):format(e.rot, shape, math.floor(t * 12) % 8)
+  end
+  local n = FRAMES[e.type] or 1
+  local frame = 0
+  if e.type == "core" then frame = math.floor(t * 2) % n
+  elseif working then frame = math.floor(t * 10) % n end
+  return ("%s_%d"):format(e.type, frame)
+end
+
+local function rect(x, y, w, h, col)
+  love.graphics.setColor(col)
+  love.graphics.rectangle("fill", x, y, w, h)
+end
+
+--- Front spout (gold) and back intake grille (dark) on a machine (D46).
+function M.drawFacing(x, y, size, rot, alpha)
+  local s = size * 16
+  local cx, cy = x + s / 2, y + s / 2
+  local ink, gold, light = C("ink", 0), C("sun", 2), C("sun", 4)
+  local a = alpha or 1
+  local function col(c) return { c[1], c[2], c[3], a } end
+  -- spout on the front edge
+  local fx, fy, fw, fh
+  if rot == 0 then fx, fy, fw, fh = cx - 3, y, 6, 3
+  elseif rot == 1 then fx, fy, fw, fh = x + s - 3, cy - 3, 3, 6
+  elseif rot == 2 then fx, fy, fw, fh = cx - 3, y + s - 3, 6, 3
+  else fx, fy, fw, fh = x, cy - 3, 3, 6 end
+  rect(fx, fy, fw, fh, col(ink))
+  rect(fx + 1, fy + 1, fw - 2, fh - 2, col(gold))
+  rect(fx + 1, fy + 1, 1, 1, col(light))
+  -- intake grille on the back edge
+  local back = (rot + 2) % 4
+  local gx, gy, gw, gh
+  if back == 0 then gx, gy, gw, gh = cx - 6, y, 12, 3
+  elseif back == 1 then gx, gy, gw, gh = x + s - 3, cy - 6, 3, 12
+  elseif back == 2 then gx, gy, gw, gh = cx - 6, y + s - 3, 12, 3
+  else gx, gy, gw, gh = x, cy - 6, 3, 12 end
+  rect(gx, gy, gw, gh, col(ink))
+  local slot = col(C("stone", 2))
+  if gw > gh then
+    for k = gx + 1, gx + gw - 2, 2 do rect(k, gy + 1, 1, 1, slot) end
+  else
+    for k = gy + 1, gy + gh - 2, 2 do rect(gx + 1, k, 1, 1, slot) end
+  end
+end
+
+--- Flat things (belts, junctions) — drawn right after the terrain.
+function M.drawFlat(f, t, left, top, right, bottom)
+  M.load()
+  love.graphics.setColor(1, 1, 1, 1)
+  for _, e in pairs(f.entities) do
+    if (e.type == "conveyor" or e.type == "junction") then
+      local px, py = e.x * 16, e.y * 16
+      if px + 16 > left and px < right and py + 16 > top and py < bottom then
+        love.graphics.draw(image, quads[M.spriteName(f, e, t)], px, py)
+      end
+    end
+  end
+end
+
+--- Tall things, for the y-sorted prop list: returns {y=, draw=fn} entries.
+function M.props(f, t, left, top, right, bottom, out)
+  M.load()
+  local ink = C("ink", 0)
+  for _, e in pairs(f.entities) do
+    if e.type ~= "conveyor" and e.type ~= "junction" then
+      local px, py, s = e.x * 16, e.y * 16, e.size * 16
+      if px + s > left and px < right and py + s > top and py < bottom then
+        local name = M.spriteName(f, e, t)
+        out[#out + 1] = {
+          y = py + s,
+          draw = function()
+            love.graphics.setColor(ink[1], ink[2], ink[3], 0.35)
+            love.graphics.draw(image, quads[name], px + 2, py + 2)
+            love.graphics.setColor(1, 1, 1, 1)
+            love.graphics.draw(image, quads[name], px, py)
+            if Factory.def(e.type).rotates then M.drawFacing(px, py, e.size, e.rot) end
+          end,
+        }
+      end
+    end
+  end
+end
+
+--- The placement ghost: teal when OK, red when not (CONTROLS_UX §4).
+function M.drawGhost(f, g, t)
+  if not g then return end
+  M.load()
+  local def = Factory.def(g.type)
+  local name
+  if g.type == "conveyor" then
+    name = ("conveyor_%d_straight_%d"):format(g.rot, math.floor(t * 12) % 8)
+  else
+    name = g.type .. "_0"
+  end
+  local px, py = g.x * 16, g.y * 16
+  if g.ok then love.graphics.setColor(0.6, 1, 0.9, 0.62) else love.graphics.setColor(1, 0.45, 0.45, 0.62) end
+  love.graphics.draw(image, quads[name], px, py)
+  if def.rotates and g.type ~= "conveyor" then M.drawFacing(px, py, def.size, g.rot, 0.8) end
+  -- outline the footprint
+  local s = def.size * 16
+  love.graphics.setColor(g.ok and C("teal", 3) or C("red", 2))
+  love.graphics.rectangle("line", px + 0.5, py + 0.5, s - 1, s - 1)
+end
+
+return M

@@ -17,6 +17,17 @@ return {
     water = { required = true },
   },
 
+  -- starting Core contents: machine kits, not resources (D43), plus fuel-only coal
+  startingKits = { burner_drill = 2, stone_furnace = 1, fabricator = 1, seed_library = 1,
+                   conveyor = 40, junction = 2 },
+  startingItems = { coal = 10 },
+  -- default hotbar (8 slots)
+  hotbar = { "conveyor", "burner_drill", "stone_furnace", "fabricator", "seed_library",
+             "junction", "chest", false },
+  -- buildings this level offers (others hidden; locked ones need research)
+  buildings = { "conveyor", "junction", "chest", "burner_drill", "stone_furnace", "fabricator",
+                "seed_library", "bramble_hedge", "pebble_thrower" },
+
   -- day/night (D25): Level 1 starts late in the day so night falls ~4 min in
   dayStart = 180,   -- seconds into the 7-minute day
 

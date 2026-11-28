@@ -1,5 +1,7 @@
---- Gameplay state. Stage 3: a generated Level 1 map with day/night, flown by Sprig.
---   D-pad fly · B boost · L2 precision cursor
+--- Gameplay state: a generated level, flown by Sprig, where you build.
+--   D-pad fly · B tap empty hand / hold boost · L2 precision cursor
+--   A place (hold + fly: paint) · Y rotate (hold: copy) · R2 remove (hold + fly: erase)
+--   L1/R1 hotbar · X build menu · START pause
 --   SELECT+START tuning · SELECT+X input test
 --   START pause menu · SELECT+L1/R1 skip time -/+30 s (debug, for now)
 
@@ -14,6 +16,11 @@ local Menu = require("src.ui.menu")
 local Goals = require("src.game.goals")
 local Run = require("src.app.run")
 local World = require("src.sim.world")
+local Factory = require("src.sim.factory")
+local Builder = require("src.game.builder")
+local BuildR = require("src.render.buildings")
+local BuildMenu = require("src.ui.buildmenu")
+local Icons = require("src.ui.icons")
 local U = require("src.ui.draw")
 local P = require("src.gfx.palette")
 local C = P.C
@@ -53,7 +60,7 @@ local function loadImages()
   S.lighting = Lighting.new()
 end
 
---- Build the static, y-sorted list of tall things (trees, bushes, the Core).
+--- Static scenery (trees, bushes), drawn y-sorted together with buildings.
 local function buildProps(world)
   local props = {}
   for _, d in ipairs(world.decor) do
@@ -65,8 +72,6 @@ local function buildProps(world)
                             x = d.x * T, py = d.y * T + 3 }
     end
   end
-  props[#props + 1] = { y = (world.core.y + 3) * T, kind = "core", x = world.core.x * T, py = world.core.y * T }
-  table.sort(props, function(a, b) return a.y < b.y end)
   return props
 end
 
@@ -117,6 +122,15 @@ function S.startRun(app, run)
     S.daynight = DayNight.new(level.dayStart + (tonumber(os.getenv("FL_TIME") or "0")))
   end
   S.goals = Goals.new(level.goals, run.goalsDone)
+  -- the factory: placed buildings, Core storage, kits, hand-craft queue
+  if run.factory then S.factory = Factory.restore(S.world, run.factory)
+  else
+    S.factory = Factory.new(S.world, level)
+    if os.getenv("FL_DEMO") == "1" then require("src.dev.demo").build(S.factory) end
+  end
+  S.builder = Builder.new(run.hotbar or level.hotbar)
+  if run.hotbarSel then S.builder.sel = run.hotbarSel end
+  S.buildMenu = nil
   S.flown, S.lastX, S.lastY = 0, dx, dy
   S.saveTimer = AUTOSAVE_EVERY
   S.applySettings(app)
@@ -135,6 +149,9 @@ function S.save(app)
   run.daynight = { t = S.daynight.t, nights = S.daynight.nights }
   run.goalsDone = {}
   for id in pairs(S.goals.done) do run.goalsDone[id] = true end
+  run.factory = Factory.serialize(S.factory)
+  run.hotbar = S.builder.hotbar
+  run.hotbarSel = S.builder.sel
   Run.save(app.ctx.fs, run)
   S.savedFlash = 1.5
 end
@@ -219,7 +236,18 @@ function S.update(app, dt)
     if not S.tuning.open then saveTuning(app) end
     return
   end
+  if S.buildMenu then                            -- build menu pauses the game (D33)
+    local r = BuildMenu.update(S.buildMenu, S.factory, input, dt)
+    if r == "close" then S.buildMenu = nil
+    elseif type(r) == "table" and r.pick then Builder.setHand(S.builder, r.pick); S.buildMenu = nil end
+    return
+  end
   if input:pressed("pause") then openPause(app); return end
+  if input:pressed("menu") then
+    S.save(app)
+    S.buildMenu = BuildMenu.new(S.level, S.builder.opts.unlocked)
+    return
+  end
 
   S.t = S.t + dt
   S.run.playTime = (S.run.playTime or 0) + dt
@@ -233,12 +261,20 @@ function S.update(app, dt)
   Camera.update(S.camera, dt, d.x, d.y, d.vx, d.vy, d.params.maxSpeed, L.viewW, L.viewH)
   local rate = 8 + Drone.speed(d) / d.params.maxSpeed * 8 + (d.boosting and 8 or 0)
   S.prop = S.prop + dt * rate
+  -- building: the target is the tile under the drone, or the precision cursor
+  local tx, ty = Drone.targetTile(d)
+  Builder.update(S.builder, S.factory, input, dt, tx, ty, ix ~= 0 or iy ~= 0)
+  for _, kit in ipairs(Factory.update(S.factory, dt)) do
+    Builder.say(S.builder, "KIT READY: " .. Factory.def(kit).name)
+  end
   Goals.update(S.goals, dt, goalChecks())
   S.saveTimer = S.saveTimer - dt
   if S.saveTimer <= 0 then S.saveTimer = AUTOSAVE_EVERY; S.save(app) end
 end
 
-local function drawRange(d)
+--- Build-range marker (D29). `dim` darkens everything outside (precision mode);
+-- otherwise just the faint dashed ring shown while you hold a building.
+local function drawRange(d, dim)
   local cx, cy = Drone.tileCenter(Drone.tileOf(d.x)), Drone.tileCenter(Drone.tileOf(d.y))
   if d.rangeRect then                            -- Settings -> Build range -> Screen
     local hw, hh = (d.rangeRect[1] + 0.5) * T, (d.rangeRect[2] + 0.5) * T
@@ -247,12 +283,14 @@ local function drawRange(d)
     return
   end
   local r = d.params.buildRange * T + T / 2
-  love.graphics.stencil(function() love.graphics.circle("fill", cx, cy, r, 64) end, "replace", 1)
-  love.graphics.setStencilTest("equal", 0)
-  local n = C("night", 1)
-  love.graphics.setColor(n[1], n[2], n[3], 0.45)
-  love.graphics.rectangle("fill", cx - 2000, cy - 2000, 4000, 4000)
-  love.graphics.setStencilTest()
+  if dim then
+    love.graphics.stencil(function() love.graphics.circle("fill", cx, cy, r, 64) end, "replace", 1)
+    love.graphics.setStencilTest("equal", 0)
+    local n = C("night", 1)
+    love.graphics.setColor(n[1], n[2], n[3], 0.45)
+    love.graphics.rectangle("fill", cx - 2000, cy - 2000, 4000, 4000)
+    love.graphics.setStencilTest()
+  end
   for a = 0, 359, 3 do
     if math.floor(a / 9) % 2 == 0 then
       local x = math.floor(cx + math.cos(math.rad(a)) * r)
@@ -263,25 +301,100 @@ local function drawRange(d)
   end
 end
 
+--- Trees, bushes and buildings, y-sorted so things lower on screen overlap.
 local function drawProps(view, L)
   local left, top = view.left - 48, view.top - 48
   local right, bottom = view.left + L.viewW + 48, view.top + L.viewH + 64
   local ink = C("ink", 0)
+  local list = {}
   for _, p in ipairs(S.props) do
-    if p.x < right and p.x + 48 > left and p.py < bottom and p.py + 48 > top then
-      if p.kind == "core" then
-        love.graphics.setColor(ink[1], ink[2], ink[3], 0.35)
-        love.graphics.draw(S.img.core, p.x + 2, p.py + 2)
-        love.graphics.setColor(1, 1, 1, 1)
-        love.graphics.draw(S.img.core, p.x, p.py)
-      else
-        local sx = p.kind == "tree" and 3 or 1
-        love.graphics.setColor(ink[1], ink[2], ink[3], 0.35)
-        love.graphics.draw(S.atlas, p.quad, p.x + sx, p.py + 2)
-        love.graphics.setColor(1, 1, 1, 1)
-        love.graphics.draw(S.atlas, p.quad, p.x, p.py)
-      end
+    if p.x < right and p.x + 48 > left and p.py < bottom and p.py + 48 > top then list[#list + 1] = p end
+  end
+  BuildR.props(S.factory, S.t, left, top, right, bottom, list)
+  table.sort(list, function(a, b) return a.y < b.y end)
+  for _, p in ipairs(list) do
+    if p.draw then
+      p.draw()
+    else
+      local sx = p.kind == "tree" and 3 or 1
+      love.graphics.setColor(ink[1], ink[2], ink[3], 0.35)
+      love.graphics.draw(S.atlas, p.quad, p.x + sx, p.py + 2)
+      love.graphics.setColor(1, 1, 1, 1)
+      love.graphics.draw(S.atlas, p.quad, p.x, p.py)
     end
+  end
+end
+
+--- Bottom HUD: held building tag, hotbar with kit counts, craft queue, messages.
+local function drawHotbar(fonts, L)
+  local b, f = S.builder, S.factory
+  local txt, mini = fonts.text, fonts.mini
+  local n, sw = 8, 18
+  local total = n * (sw + 1) - 1
+  local x0, y0 = math.floor((L.viewW - total) / 2), L.viewH - sw - 3
+  U.strip(x0 - 14, y0 - 2, total + 28, sw + 4, 0.6)
+  for i = 1, n do
+    local x = x0 + (i - 1) * (sw + 1)
+    local on = (i == b.sel) and b.armed
+    local y = y0 - (on and 2 or 0)
+    U.rect(x, y, sw, sw, on and C("sun", 2) or C("ink", 0))
+    U.rect(x + 1, y + 1, sw - 2, sw - 2, on and C("cream", 3) or C("cream", 1))
+    local type = b.hotbar[i]
+    if type then
+      local img, q = BuildR.quad(type == "conveyor" and "conveyor_1_straight_0" or (type .. "_0"))
+      local _, _, qw = q:getViewport()
+      local sc = qw > 16 and 0.5 or 1          -- 2x2 sprites shown at half size
+      local k = Factory.kitCount(f, type)
+      love.graphics.setColor(1, 1, 1, k > 0 and 1 or 0.45)
+      love.graphics.draw(img, q, x + 1, y + 1, 0, sc * (16 / 16), sc)
+      love.graphics.setFont(mini)
+      local s = tostring(k)
+      love.graphics.setColor(C("ink", 0))
+      love.graphics.print(s, x + sw - 2 - mini:getWidth(s), y + sw - 6)
+      love.graphics.setColor(k > 0 and P.white or C("red", 2))
+      love.graphics.print(s, x + sw - 3 - mini:getWidth(s), y + sw - 7)
+    end
+    if (i == b.sel) and not b.armed then U.rect(x, y + sw, sw, 1, C("sun", 2)) end
+  end
+  U.text(txt, "L", x0 - 10, y0 + 5, C("sun", 3), C("ink", 0))
+  U.text(txt, "R", x0 + total + 5, y0 + 5, C("sun", 3), C("ink", 0))
+  -- held tag
+  local type = Builder.handType(b)
+  if type then
+    local label = ("%s X%d"):format(Factory.def(type).name, Factory.kitCount(f, type))
+    local tw = txt:getWidth(label)
+    U.rect(x0, y0 - 14, tw + 8, 11, C("ink", 0))
+    U.rect(x0 + 1, y0 - 13, tw + 6, 9, C("cream", 3))
+    U.text(txt, label, x0 + 4, y0 - 12, C("ink", 0))
+  end
+  -- hand-craft queue (D44)
+  if #f.queue > 0 then
+    local qx, qy = x0 + total - 40, y0 - 14
+    U.rect(qx, qy, 40, 11, C("ink", 0))
+    U.rect(qx + 1, qy + 1, 38, 9, C("cream", 1))
+    local p = f.craftT / Factory.CRAFT_TIME
+    U.rect(qx + 2, qy + 8, math.floor(36 * p), 1, C("leaf", 2))
+    U.text(txt, "CRAFT " .. #f.queue, qx + 3, qy + 1, C("ink", 0))
+  end
+  -- message toast
+  if b.msg then
+    local mw = txt:getWidth(b.msg)
+    local mx, my = math.floor((L.viewW - mw) / 2), y0 - 28
+    U.strip(mx - 4, my - 2, mw + 8, 11, 0.75)
+    U.text(txt, b.msg, mx, my, C("sun", 3))
+  end
+end
+
+--- Top-left: the Core's key items (iron plate, coal, stone).
+local function drawCoreItems(fonts)
+  local x = 3
+  for _, id in ipairs({ "iron_plate", "coal", "stone" }) do
+    Icons.item(id, x, 2)
+    love.graphics.setFont(fonts.mini)
+    local s = tostring(Factory.count(S.factory, id))
+    love.graphics.setColor(C("ink", 0)); love.graphics.print(s, x + 11, 5)
+    love.graphics.setColor(C("cream", 3)); love.graphics.print(s, x + 10, 4)
+    x = x + 14 + fonts.mini:getWidth(s) + 4
   end
 end
 
@@ -356,9 +469,11 @@ function S.draw(app)
 
   view:beginWorld()
   S.terrain:draw(view.left - 1, view.top - 1, L.viewW + 2, L.viewH + 2)
+  BuildR.drawFlat(S.factory, S.t, view.left - 16, view.top - 16, view.left + L.viewW + 16, view.top + L.viewH + 16)
   drawProps(view, L)
-  if d.precision then drawRange(d) end
   local tx, ty = Drone.targetTile(d)
+  if not S.buildMenu and not S.pause then BuildR.drawGhost(S.factory, Builder.ghost(S.builder, S.factory, tx, ty), S.t) end
+  if d.precision then drawRange(d, true) elseif Builder.handType(S.builder) then drawRange(d, false) end
   local pulse = (math.floor(S.t * 4) % 2 == 0) and P.white or C("cream", 2)
   U.brackets(tx * T, ty * T, d.precision and C("sun", 3) or pulse)
   view:endWorld()
@@ -386,18 +501,17 @@ function S.draw(app)
 
   view:beginHud()
   U.strip(0, 0, L.viewW, 12)
-  local diff = Run.DIFFICULTY[S.run.difficulty].medal
-  U.text(fonts.text, ("LV%d %s"):format(S.run.level, diff), 3, 3, C("leaf", 4))
+  drawCoreItems(fonts)
   drawClock(fonts, L)
-  if app.ctx.settings.goals and not S.pause and not S.tuning.open then S.drawGoals(fonts, L) end
+  local menuOpen = S.pause or S.tuning.open or S.buildMenu
+  if app.ctx.settings.goals and not menuOpen then S.drawGoals(fonts, L) end
+  if not menuOpen then drawHotbar(fonts, L) end
   if S.tuning.open then
     Tuning.draw(S.tuning, fonts, L.viewW)
   elseif S.pause then
     S.drawPause(fonts, L)
-  else
-    local hint = "START MENU  B BOOST  L2 AIM"
-    U.strip(0, L.viewH - 12, L.viewW, 12)
-    U.text(fonts.text, hint, math.floor((L.viewW - fonts.text:getWidth(hint)) / 2), L.viewH - 10, C("cream", 3))
+  elseif S.buildMenu then
+    BuildMenu.draw(S.buildMenu, S.factory, fonts, L)
   end
   if S.savedFlash > 0 then
     U.text(fonts.text, "SAVED", L.viewW - 3 - fonts.text:getWidth("SAVED"), 15, C("leaf", 4), C("ink", 0))

@@ -16,6 +16,7 @@ concept:
 assets:
 	python3 tools/export_assets.py
 	python3 tools/export_tiles.py
+	python3 tools/export_buildings.py
 
 test:
 	luajit tests/run.lua

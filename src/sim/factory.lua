@@ -1,0 +1,160 @@
+--- Factory state: placed buildings on the grid, the Core's storage, its kits
+-- and the hand-craft queue (D32, D43, D44). Pure Lua.
+--
+-- Rotation `rot` is 0..3 = N, E, S, W: a belt's direction of travel, or a
+-- machine's *front* (its spout, D46). Its back is the opposite side.
+
+local World = require("src.sim.world")
+local BUILDINGS = require("data.buildings")
+local ITEMS = require("data.items")
+
+local M = {}
+
+M.CRAFT_TIME = 1.0        -- seconds per hand-crafted kit (D44)
+M.DIRS = World.DIRS       -- index rot+1 -> {dx, dy}
+
+function M.new(world, level)
+  local f = {
+    world = world,
+    entities = {},       -- id -> entity
+    occ = {},            -- tile index -> entity id
+    nextId = 1,
+    items = {},          -- Core storage: item id -> count
+    kits = {},           -- building id -> count
+    queue = {},          -- hand-craft queue: list of building ids
+    craftT = 0,          -- progress of queue[1], seconds
+  }
+  for k, n in pairs(level and level.startingKits or {}) do f.kits[k] = n end
+  for k, n in pairs(level and level.startingItems or {}) do f.items[k] = n end
+  -- the Core itself is an entity so nothing can be built on it
+  if world.core then
+    f.core = M.add(f, "core", world.core.x, world.core.y, 0)
+  end
+  return f
+end
+
+-- Entities -----------------------------------------------------------------------
+
+function M.def(type) return BUILDINGS[type] end
+
+function M.at(f, x, y)
+  if not World.inBounds(f.world, x, y) then return nil end
+  local id = f.occ[World.index(f.world, x, y)]
+  return id and f.entities[id] or nil
+end
+
+--- Add an entity without any checks (used by placement and by loading saves).
+function M.add(f, type, x, y, rot)
+  local def = BUILDINGS[type]
+  local e = { id = f.nextId, type = type, x = x, y = y, rot = rot or 0, size = def.size }
+  f.nextId = f.nextId + 1
+  f.entities[e.id] = e
+  for ty = y, y + def.size - 1 do
+    for tx = x, x + def.size - 1 do f.occ[World.index(f.world, tx, ty)] = e.id end
+  end
+  return e
+end
+
+function M.removeEntity(f, e)
+  for ty = e.y, e.y + e.size - 1 do
+    for tx = e.x, e.x + e.size - 1 do f.occ[World.index(f.world, tx, ty)] = nil end
+  end
+  f.entities[e.id] = nil
+end
+
+--- Iterate entities in a stable order (by id).
+function M.list(f)
+  local out = {}
+  for _, e in pairs(f.entities) do out[#out + 1] = e end
+  table.sort(out, function(a, b) return a.id < b.id end)
+  return out
+end
+
+-- Core storage & kits ---------------------------------------------------------
+
+function M.count(f, item) return f.items[item] or 0 end
+function M.addItem(f, item, n) f.items[item] = (f.items[item] or 0) + n end
+function M.takeItem(f, item, n)
+  if (f.items[item] or 0) < n then return false end
+  f.items[item] = f.items[item] - n
+  return true
+end
+
+function M.kitCount(f, type) return f.kits[type] or 0 end
+
+--- Can the Core afford one kit of `type`? Returns ok, missingItemId.
+function M.canAfford(f, type)
+  for item, n in pairs(BUILDINGS[type].kit or {}) do
+    if M.count(f, item) < n then return false, item end
+  end
+  return true
+end
+
+--- Queue one kit for hand-crafting. Resources are paid *now*, when you order (D44).
+-- Returns ok, reason.
+function M.queueCraft(f, type)
+  local def = BUILDINGS[type]
+  if not def or not def.kit then return false, "CAN'T CRAFT" end
+  local ok, missing = M.canAfford(f, type)
+  if not ok then return false, "NEED " .. ITEMS[missing].name end
+  for item, n in pairs(def.kit) do M.takeItem(f, item, n) end
+  f.queue[#f.queue + 1] = type
+  return true
+end
+
+--- Cancel the last queued kit of `type` (refunds its resources).
+function M.cancelCraft(f, type)
+  for i = #f.queue, 1, -1 do
+    if f.queue[i] == type then
+      table.remove(f.queue, i)
+      if i == 1 then f.craftT = 0 end
+      for item, n in pairs(BUILDINGS[type].kit) do M.addItem(f, item, n) end
+      return true
+    end
+  end
+  return false
+end
+
+--- Advance the hand-craft queue. Returns a list of kits finished this step.
+function M.update(f, dt)
+  local done = {}
+  while #f.queue > 0 and dt > 0 do
+    local need = M.CRAFT_TIME - f.craftT
+    if dt >= need then
+      dt = dt - need
+      local type = table.remove(f.queue, 1)
+      f.kits[type] = (f.kits[type] or 0) + 1
+      f.craftT = 0
+      done[#done + 1] = type
+    else
+      f.craftT = f.craftT + dt
+      dt = 0
+    end
+  end
+  if #f.queue == 0 then f.craftT = 0 end
+  return done
+end
+
+-- Save / load ------------------------------------------------------------------------
+
+function M.serialize(f)
+  local ents = {}
+  for _, e in ipairs(M.list(f)) do
+    if e.type ~= "core" then ents[#ents + 1] = { e.type, e.x, e.y, e.rot } end
+  end
+  return { entities = ents, items = f.items, kits = f.kits, queue = f.queue, craftT = f.craftT }
+end
+
+function M.restore(world, data)
+  local f = M.new(world, nil)
+  for _, r in ipairs(data.entities or {}) do
+    if BUILDINGS[r[1]] then M.add(f, r[1], r[2], r[3], r[4]) end
+  end
+  for k, v in pairs(data.items or {}) do f.items[k] = v end
+  for k, v in pairs(data.kits or {}) do f.kits[k] = v end
+  for i, v in ipairs(data.queue or {}) do f.queue[i] = v end
+  f.craftT = data.craftT or 0
+  return f
+end
+
+return M

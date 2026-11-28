@@ -8,3 +8,4 @@ Captured headless from the desktop build between playtests (see docs/ROADMAP.md)
 | 3. World | `stage3_day_night.png`: the same generated Level 1 spot by day and at night (dithered light pools) |
 | 3. World | `stage3_maps.png`: four whole Level 1 maps from different seeds |
 | 4. Shell | `stage4_shell.png`: start-up screen, level select, settings (with screen rotation), Goals panel, pause menu, Continue after relaunch |
+| 5. Building | `stage5_building.png`: a starter line (drill feeding a furnace, belts with corners into the Core, machine spouts), a red WATER ghost, the build menu with kit counts |
