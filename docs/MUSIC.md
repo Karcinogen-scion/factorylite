@@ -7,7 +7,8 @@ Decisions D50–D54 in [DECISIONS.md](DECISIONS.md). Status: **built (Stage 6).*
 - **Not chiptune.** Chill, light and **forward moving** (D51).
 - What to take from the references: **bright woodwinds and brass**, a **driving rhythm** and a **soaring melody** (from *Shimmering Sunshine*, Kevin Day), plus Forager's easy, light mood.
 - **Palette: a blend.** Acoustic instruments (woodwinds, brass, mallets, piano) over soft synth pads and gentle beats.
-- **A soft piano pulse carries the tempo:** a quiet chord on **every beat as quarter notes** (X . X . X . X .), with a gentle lift on 1 and 3 (your change).
+- **Meter 6/8**, eighth note = 222 ms (dotted quarter = 90): two lilting beats per bar.
+- **A cello carries the beat**, always playing: bass note → fifth → octave, six flowing eighths per bar (the line from the triplet mock-up). Over the slash chords the 'fifth' becomes the nearest chord tone, so nothing clashes.
 - GBA flavour comes from texture (slightly lo-fi samples, gentle filtering), not square waves.
 
 ## The factory is the ensemble (D52)
@@ -21,13 +22,13 @@ Decisions D50–D54 in [DECISIONS.md](DECISIONS.md). Status: **built (Stage 6).*
 
 | Building | Instrument | Role |
 |----------|-----------|------|
-| *(always)* | **Soft piano** | The pulse that carries the tempo |
-| Core (Seed Vault) | Warm woodwind/brass choir pad + soft synth pad | Home harmony: the "you're home" sound |
+| *(always)* | **Cello** | The pulse that carries the tempo |
+| Core (Seed Vault) | Warm pad + French horn | Home harmony: the "you're home" sound |
 | Conveyor | Shaker / brushed hi-hat | Rhythmic shimmer. Many belts = steady groove |
 | Burner Drill | Woodblock + soft kick | The pulse underneath |
-| Stone Furnace | Warm bass (upright/electric) | The low end |
+| Stone Furnace | **Piano**, warm low-middle chords | Harmony underneath |
 | Fabricator | Marimba arpeggios | Bouncy, sunny motion |
-| Seed Library | **Flute / clarinet lead** | The soaring melody: research is the goal, so the tune lives there |
+| Seed Library | **Flute / clarinet lead**: the arpeggio flute melody is the main variant | The melody: research is the goal, so the tune lives there |
 | *Later levels* | Solar → French horn swells · Greenhouse → strings · Wind turbine → harp · Pump/pipes → bells | |
 
 ### Time of day and threats
@@ -45,7 +46,7 @@ When you're near the **Creeping Blight** or near **buildings made from Blight te
 
 ## Sound effects inside the music (D55)
 
-Tempo is **126 BPM**: a beat is 476 ms, an 8th 238 ms, a 16th 119 ms.
+Eighth notes are 222 ms, so a 16th is 111 ms.
 - **Every sound snaps to the music** (your decision): factory sounds, your own actions and menu sounds all wait for the **next 16th note** and pitched ones are transposed to the chord playing at that moment.
 - Repeats of the same sound in one 16th merge, so a busy factory grooves instead of roaring.
 - If a frame boundary makes a sound late, it starts that far into its attack so it still lands on the grid.
@@ -53,12 +54,12 @@ Tempo is **126 BPM**: a beat is 476 ms, an 8th 238 ms, a 16th 119 ms.
 
 ## Technical plan
 
-1. **Composition (offline, Python):** parts written as note data on one tempo grid (126 BPM, D major), rendered to loops with a custom synth (pads, plucks, FM bells/marimba) and free SoundFont instruments (FluidR3 GM: piano, woodwinds, brass, strings, mallets) via FluidSynth. Mastered to small OGG loops.
-2. **Playback (in game):** every chosen layer is a loop of identical length (exactly 392,000 samples). All of them start in the same instant (`love.audio.play` with a list) and loop forever, so they stay sample-locked; the game only changes their volumes. Gain per layer = distance falloff × working state × time-of-day mix × menu ducking. The playing position gives a musical clock (beat and current chord) for the effects above.
+1. **Composition (offline, Python, `tools/music/compose.py`):** parts written in eighth notes over one 6/8 progression in D major (D A/C# Bm G D/F# G Em7 A), every accompaniment note checked to be a chord tone, rendered to loops with a custom synth (pads, plucks, FM bells/marimba) and free SoundFont instruments (FluidR3 GM: piano, woodwinds, brass, strings, mallets) via FluidSynth. Mastered to small OGG loops.
+2. **Playback (in game):** every chosen layer is a loop of identical length (exactly 235,200 samples). All of them start in the same instant (`love.audio.play` with a list) and loop forever, so they stay sample-locked; the game only changes their volumes. Gain per layer = distance falloff × working state × time-of-day mix × menu ducking. The playing position gives a musical clock (beat and current chord) for the effects above.
 3. **Sound effects** come from the same synth, tuned to the music's key: belt ticks, suction whooshes, spit pops, the build "bloom-in" chime.
 4. **Previews:** I render short audio clips and send them here, because I can't listen myself. You're the ear.
 
 ## Open
 
 - Final instrument mapping (table above).
-- Tempo is 126 BPM (raised from 108 after your first listen); key D major.
+- Final for now: 6/8, 270 eighths per minute, D major (after four rounds of your feedback).

@@ -70,8 +70,8 @@ Where an entry has been revised, it shows the current answer and notes what chan
 | D52 | Adaptive music | **Every building is an instrument** that fades in and out with its distance from you. **What each building plays is chosen at random from a pre-generated set** of parts, all written to fit together. | Your design |
 | D53 | Feedback timing | You'll give feedback once **all of Level 1's stages are complete**, to judge everything in context. | Matches D27 |
 | D54 | Music specifics | Take from *Shimmering Sunshine*: **bright woodwinds/brass, driving rhythm, soaring melody**. **Soft piano pulse** carries the tempo. **Blend palette** (acoustic over soft synth). Random parts chosen **per building type** (one per run, seeded). | See [MUSIC.md](MUSIC.md) |
-| D55 | Effects in the music | **All sounds snap to the next 16th note** of the music (119 ms at 126 BPM): factory, your actions and menus. Pitched ones follow the current chord. | Your decision |
-| D56 | Tempo & piano | **126 BPM** (was 108). Piano plays **quarter notes on every beat**, **much quieter** (gain 0.35); **bass a little louder** (0.78). | From your first listen |
+| D55 | Effects in the music | **All sounds snap to the next 16th note** of the music (111 ms): factory, your actions and menus. Pitched ones follow the current chord. | Your decision |
+| D56 | Final music arrangement | **6/8**, 270 eighths/min (dotted quarter = 90). **Cello carries the beat** (bass → fifth → octave in eighths). **Piano** takes the Stone Furnace (chords). The **arpeggio flute melody** is back as the main flute variant. Bass guitar dropped. Every accompaniment note is a chord tone (fixes the clash). | After four rounds of your feedback; "final change" |
 | D9 | Tile size | 16×16 px | |
 | D10 | Screen size | Dynamic: view = screen ÷ integer scale | |
 | D11 | Art references | Golden Sun + Advance Wars | |

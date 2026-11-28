@@ -1,7 +1,7 @@
 """Compose and render the adaptive soundtrack in 6/8 (docs/MUSIC.md).
 
-Meter 6/8: two lilting beats per bar (1 2 3 | 4 5 6). Eighth note = 238 ms
-(252 eighths per minute, dotted quarter = 84). Everything is written in EIGHTH
+Meter 6/8: two lilting beats per bar (1 2 3 | 4 5 6). Eighth note = 222 ms
+(270 eighths per minute, dotted quarter = 90). Everything is written in EIGHTH
 NOTES over one shared 8-bar progression in D major, one chord per bar:
 
     D | A/C# | Bm | G | D/F# | G | Em7 | A
@@ -38,14 +38,14 @@ OUT = os.environ.get("FL_OUT", os.path.join(ROOT, "assets", "music"))
 TMP = os.environ.get("FL_TMP", "/tmp/fl_music")
 SF2 = "/usr/share/sounds/sf2/FluidR3_GM.sf2"
 
-EIGHTH_BPM = 252             # eighth notes per minute (dotted quarter = 84)
+EIGHTH_BPM = 270             # eighth notes per minute (dotted quarter = 90)
 QUARTER_BPM = EIGHTH_BPM / 2
 BAR = 6                      # eighths per bar
 BARS = 8
 EIGHTHS = BAR * BARS
 TPE = 240                    # MIDI ticks per eighth (480 per quarter)
 SR = 22050
-LOOP_SAMPLES = round(EIGHTHS * 60 / EIGHTH_BPM * SR)       # 252000
+LOOP_SAMPLES = round(EIGHTHS * 60 / EIGHTH_BPM * SR)       # 235200
 TEMPO_US = round(60e6 / QUARTER_BPM)                       # µs per quarter note
 
 # ---------------------------------------------------------------------------
@@ -94,21 +94,28 @@ def above(bar, start, k):
 
 # Patterns: lists of (start_eighth, length_eighths, midi_note, velocity)
 # ---------------------------------------------------------------------------
+def near_tone(bar, target):
+    """The chord tone closest to `target` (ties go up)."""
+    best = None
+    for n in chord_tones(bar, target - 6, target + 6):
+        if best is None or abs(n - target) < abs(best - target) or (abs(n - target) == abs(best - target) and n > best):
+            best = n
+    return best
+
+
 def pulse(v):
-    """Cello carries the beat."""
+    """Cello carries the beat with the triplet mock-up's line: bass note -> fifth
+    -> octave, cycling six notes per bar as flowing 6/8 eighths. Over slash chords
+    (A/C#, D/F#) the 'fifth' becomes the nearest chord tone, so nothing clashes."""
+    shapes = [[0, 7, 12], [0, 12, 7], [0, 7, 0]]
     ev = []
     for bar in range(BARS):
         b0 = bar * BAR
-        lo = bass_note(bar, 40)                    # E2..D#3 region
-        if v == 0:      # lilt: long-short, long-short (the 6/8 sway)
-            seq = [(0, 2, lo), (2, 1, above(bar, lo + 1, 0)), (3, 2, above(bar, lo + 1, 1)), (5, 1, above(bar, lo + 1, 0))]
-        elif v == 1:    # rolling eighths up and back
-            t = chord_tones(bar, lo, lo + 24)
-            seq = [(k, 1, t[i]) for k, i in enumerate([0, 1, 2, 3, 2, 1])]
-        else:           # calm: long notes on 1 and 4
-            seq = [(0, 3, lo), (3, 3, above(bar, lo + 1, 1))]
-        for (s, l, n) in seq:
-            ev.append((b0 + s, l * 0.92, n, 70 if s in (0, 3) else 56))
+        lo = bass_note(bar, 40)
+        notes = {0: lo, 12: lo + 12, 7: near_tone(bar, lo + 7)}
+        shape = shapes[v]
+        for k in range(6):
+            ev.append((b0 + k, 0.92, notes[shape[k % 3]], 70 if k in (0, 3) else 56))
     return ev
 
 
@@ -201,15 +208,15 @@ def marimba(v):
 
 # Melodies: (bar, start_eighth, length_eighths, note, octave)
 MELODY = [
-    [  # A: soaring flute
-        (0, 0, 2, "A", 5), (0, 2, 1, "B", 5), (0, 3, 2, "A", 5), (0, 5, 1, "F#", 5),
-        (1, 0, 3, "E", 5), (1, 3, 2, "A", 5), (1, 5, 1, "C#", 6),
-        (2, 0, 3, "D", 6), (2, 3, 2, "C#", 6), (2, 5, 1, "B", 5),
-        (3, 0, 2, "B", 5), (3, 2, 1, "A", 5), (3, 3, 3, "G", 5),
-        (4, 0, 2, "F#", 5), (4, 2, 1, "A", 5), (4, 3, 2, "D", 6), (4, 5, 1, "E", 6),
+    [  # A: the arpeggio flute from the first soundtrack, pitches kept, rhythm in 6/8
+        (0, 0, 1, "A", 5), (0, 1, 1, "F#", 5), (0, 2, 1, "A", 5), (0, 3, 3, "D", 6),
+        (1, 0, 2, "C#", 6), (1, 2, 1, "B", 5), (1, 3, 3, "A", 5),
+        (2, 0, 1, "B", 5), (2, 1, 1, "A", 5), (2, 2, 1, "F#", 5), (2, 3, 3, "D", 5),
+        (3, 0, 2, "G", 5), (3, 2, 1, "A", 5), (3, 3, 3, "B", 5),
+        (4, 0, 1, "A", 5), (4, 1, 1, "D", 6), (4, 2, 3, "F#", 6), (4, 5, 1, "E", 6),
         (5, 0, 3, "D", 6), (5, 3, 2, "B", 5), (5, 5, 1, "G", 5),
-        (6, 0, 2, "E", 5), (6, 2, 1, "G", 5), (6, 3, 2, "B", 5), (6, 5, 1, "D", 6),
-        (7, 0, 3, "C#", 6), (7, 3, 3, "A", 5),
+        (6, 0, 1, "E", 5), (6, 1, 1, "G", 5), (6, 2, 1, "B", 5), (6, 3, 3, "D", 6),
+        (7, 0, 3, "C#", 6), (7, 3, 2, "E", 6), (7, 5, 1, "A", 5),
     ],
     [  # B: lyrical clarinet
         (0, 0, 3, "F#", 5), (0, 3, 2, "E", 5), (0, 5, 1, "D", 5),

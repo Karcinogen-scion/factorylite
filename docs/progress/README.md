@@ -10,6 +10,6 @@ Captured headless from the desktop build between playtests (see docs/ROADMAP.md)
 | 4. Shell | `stage4_shell.png`: start-up screen, level select, settings (with screen rotation), Goals panel, pause menu, Continue after relaunch |
 | 5. Building | `stage5_building.png`: a starter line (drill feeding a furnace, belts with corners into the Core, machine spouts), a red WATER ghost, the build menu with kit counts |
 | 6. Factory | `stage6_factory.gif`: a running line. Drill → furnace → plates on belts, vacuumed into a Fabricator that spits Pip Seeds straight into a Seed Library; suction streams, spit puffs, status badges |
-| 6. Factory | `music_preview_ensemble.mp3`: the adaptive soundtrack building up, from the piano pulse alone to all seven instruments, one joining per loop |
+| 6. Factory | `music_preview_ensemble.mp3`: **the final soundtrack**, 6/8 and a little faster. The cello alone carries the beat with the triplet mock-up's line, then one instrument joins per loop: pad and horn, piano, marimba, drums, and the arpeggio flute melody |
 | Music mock-ups | `music_mockup_sixteenths.mp3` / `music_mockup_triplets.mp3`: bass carries the beat (16ths or quarter-note triplets), piano takes the bass line. The game still uses the current arrangement until you choose |
 | Music mock-up | `music_mockup_68_cello.mp3`: **6/8**, cello carries the beat, piano chords on the Furnace, every part rewritten; the clashing note fixed |
