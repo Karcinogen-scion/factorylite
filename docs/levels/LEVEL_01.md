@@ -24,7 +24,7 @@ Research **Victory** (D37).
 | ~4:30–7:30 | **Night** (3 min). Lights glow, fireflies. In Gold, the first tiny wave |
 | ~7:30 | **Dawn.** Fabricator makes **Pip Seeds** from iron plates, belted into a Seed Library |
 | ~9:00 | Optional small techs (defense, drone speed) |
-| ~12–15:00 | **Victory** researched |
+| ~14–16:00 | **Victory** researched (60 Pip Seeds, D59) |
 
 **Day/night cycle (all levels, D25):** 7 min day, 30 s dusk, 3 min night, 30 s dawn, so **11 min total**. Level 1 starts in **late afternoon**, so night falls about 4 minutes in. Every player sees a full night and the next sunrise before they can realistically finish, even a fast replay.
 
@@ -52,7 +52,7 @@ You start with **machine kits** instead of raw materials, so you can't soft-lock
 | Seed Library | 1 | Research |
 | Conveyor | 40 | Enough to reach ore 12–14 tiles away and connect everything |
 | Junction | 2 | Belt crossings |
-| **Coal** (fuel only) | 10 | Keeps burners running until your coal line delivers. Not a building material |
+| **Coal** (fuel only) | 20 | Keeps burners running until your coal line delivers. Not a building material |
 
 - Placing a building **always uses a kit**. Resources are never spent at placement (D32). More kits must be crafted first: in a Fabricator, or queued by hand at the Core from the build menu (1 s per kit, D44).
 - **Deconstructing returns a kit**, so nothing is ever lost.
@@ -93,11 +93,11 @@ Iron ore · coal · stone · iron plate · **Pip Seed** (Gear and copper exist i
         ├── Pebble Thrower ........ 10 Pip (needs Hedges)
         ├── Drone Tune-up ......... 8 Pip  (+20% flight speed)
         │
-        └── VICTORY ............... 30 Pip
+        └── VICTORY ............... 60 Pip
 ```
 
 - Victory doesn't require the side techs. They're useful in Silver/Gold and feel nice in Bronze.
-- Seed Library research speed: about 1 Pip every 6 s. Victory alone takes ~3 min of research, so it's a satisfying final stretch where you watch the bar fill.
+- Seed Library research speed: about 1 Pip every 6 s per library. Victory alone takes ~6 min with one library (less with more), a satisfying final stretch where you watch the bar fill. Raised from 30 so fast replays still see the night (D59).
 
 ## Difficulty variants
 

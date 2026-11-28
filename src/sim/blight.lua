@@ -60,30 +60,38 @@ end
 
 local DIRS = World.DIRS
 
---- The land tile the Blight creeps onto next: next to the Blight, free of
--- buildings and water, and as smoggy as possible.
-local function pickFrontier(b, world, f, smog)
-  local best, bestScore
-  for ty = 0, world.h - 1 do
-    for tx = 0, world.w - 1 do
-      if not World.blight(world, tx, ty) and World.tile(world, tx, ty) ~= World.WATER
-         and not (f.occ[ty * world.w + tx + 1]) then
-        local touches = false
-        for _, d in ipairs(DIRS) do
-          if World.blight(world, tx + d[1], ty + d[2]) then touches = true; break end
-        end
-        if touches then
-          local score = Smog.at(smog, tx, ty)
-          for _, d in ipairs(DIRS) do
-            score = score + 0.25 * Smog.at(smog, tx + d[1] * Smog.CELL, ty + d[2] * Smog.CELL)
+--- Up to `n` land tiles the Blight creeps onto next: next to the Blight, free
+-- of buildings and water, smoggiest first. One pass over the Blight's own
+-- tiles (not the whole map) per step, so it stays cheap on the handheld.
+local function pickFrontier(b, world, f, smog, n)
+  local W, H, tiles, blight = world.w, world.h, world.tiles, world.blightMap
+  local seen, cands = {}, {}
+  for i = 1, #blight do
+    if blight[i] then
+      local x = (i - 1) % W
+      local y = (i - 1 - x) / W
+      for k = 1, 4 do
+        local d = DIRS[k]
+        local nx, ny = x + d[1], y + d[2]
+        if nx >= 0 and ny >= 0 and nx < W and ny < H then
+          local j = ny * W + nx + 1
+          if not blight[j] and not seen[j] and tiles[j] ~= World.WATER and not f.occ[j] then
+            seen[j] = true
+            local score = Smog.at(smog, nx, ny)
+            for kk = 1, 4 do
+              local dd = DIRS[kk]
+              score = score + 0.25 * Smog.at(smog, nx + dd[1] * Smog.CELL, ny + dd[2] * Smog.CELL)
+            end
+            cands[#cands + 1] = { x = nx, y = ny, s = score + b.rng:random() * 0.05 }
           end
-          score = score + b.rng:random() * 0.05
-          if not bestScore or score > bestScore then best, bestScore = { x = tx, y = ty }, score end
         end
       end
     end
   end
-  return best
+  table.sort(cands, function(a, c) return a.s > c.s end)
+  local out = {}
+  for k = 1, math.min(n, #cands) do out[k] = cands[k] end
+  return out
 end
 
 --- After each smog step. Adds events: {kind="spread", x, y}, {kind="attack", heart, n}.
@@ -99,16 +107,22 @@ function M.update(b, world, f, smog, events)
       if h then h.anger = h.anger + fed end
     end
   end
-  local n = 0
   -- each tile costs a little more than the last, so the Blight can't run away
-  while n < M.MAX_SPREAD and b.creep >= M.tileCost(b) do
-    local t = pickFrontier(b, world, f, smog)
-    if not t then b.creep = 0; break end
-    b.creep = b.creep - M.tileCost(b)
-    World.setBlight(world, t.x, t.y, true)
-    b.added[#b.added + 1] = t.y * world.w + t.x + 1
-    events[#events + 1] = { kind = "spread", x = t.x, y = t.y }
-    n = n + 1
+  local growth = b.cfg.creepGrowth or 0.05
+  local want, budget, cost = 0, b.creep, M.tileCost(b)
+  while want < M.MAX_SPREAD and budget >= cost + want * growth do
+    budget = budget - (cost + want * growth)
+    want = want + 1
+  end
+  if want > 0 then
+    local picks = pickFrontier(b, world, f, smog, want)
+    if #picks == 0 then b.creep = 0 end
+    for _, t in ipairs(picks) do
+      b.creep = b.creep - M.tileCost(b)
+      World.setBlight(world, t.x, t.y, true)
+      b.added[#b.added + 1] = t.y * world.w + t.x + 1
+      events[#events + 1] = { kind = "spread", x = t.x, y = t.y }
+    end
   end
   local size = cfg.attackSize or { 1, 2 }
   for _, h in ipairs(b.hearts) do

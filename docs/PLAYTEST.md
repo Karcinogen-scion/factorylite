@@ -14,36 +14,48 @@ It's a debug build, so Android may warn that it's from an unknown developer. Tha
 | Button | What it does |
 |--------|--------------|
 | D-pad | Fly |
-| A | Place the held building · hold A + fly: paint (belts make corners automatically) |
+| A | Place the held building · hold A + fly: paint (belts make corners automatically) · empty hand: open a machine's panel, hold on ore to hand-mine, hold on a damaged building to repair |
 | B | Tap: empty your hand · hold while flying: boost |
 | X | Build menu (A: put in hand · Y: craft a kit · hold Y: craft 5 · L1/R1: tabs) |
 | Y | Tap: rotate · hold: copy the building under you |
 | L1 / R1 | Hotbar slot |
-| L2 (hold) | Precision cursor (drone stops, D-pad moves the cursor) |
-| R2 | Tap: remove · hold + fly: erase |
-| Start | Pause menu (Resume · Settings · Save & Quit) |
+| L2 (hold) | Precision cursor (drone stops, D-pad moves the cursor). Breaks the laser lock |
+| R2 | Tap: remove · hold + fly: erase · **when locked on a creature: fire the laser** (hold to keep firing) |
+| Start | Pause menu (Resume · Research · Settings · Save & Quit) |
+| Select + Y | Performance overlay (FPS, update/draw time) |
 | Select + Start | Flight tuning menu (adjust speeds, glide, snap, camera live) |
 | Select + L1 / R1 | Skip time −/+30 s (debug, to see dusk and night quickly) |
+| Select + R2 | Spawn a Smogling next to Sprig (debug, to try the laser) |
 | Select + X | Input test screen (Select + X again to go back) |
 
-## What this build can do (stages 1–5 of Level 1)
+## Build #1: all of Level 1 ("First Light")
 
-Fly, build and save. **Items don't move yet**: drills, furnaces and belts are placed but don't run until Stage 6. There's no research, Blight, enemies or Victory yet, so Silver and Gold play the same as Bronze for now.
+Everything Level 1 needs is in: flight, building, belts and machines, the soundtrack, research, Victory and the medal, and all three difficulties.
+
+- **Goal:** make Pip Seeds (2 iron plates each in a Fabricator), feed them to a Seed Library, and research **Victory** (60 seeds) from Start → Research. The Goals panel walks you through it.
+- **Bronze** is peaceful. **Silver**: your smog makes the Blight creep, and angry Blight Hearts send a few Smoglings at your burners. **Gold**: Silver plus a wave every night (2–3 Smoglings the first night).
+- Clearing Level 1 awards its medal and unlocks Level 2 on the planet. Level 2 itself isn't built yet.
 
 ## What I'd most like to know
 
-1. **Does the picture appear the right way up?** If not: Start → Settings → Screen rotation.
-2. **Are A and B the right way round?** If not: Settings → Swap A/B and X/Y. Also tell me, so I can fix the default.
-   **If any button does nothing** (L2/R2 especially), open Settings → Input test, press that button, and send me a photo of the screen. The "LAST:" line and the controller name tell me exactly how the Rotate reports it.
-3. **Flight feel**: speed, acceleration, the glide when you let go, the snap onto tiles, boost. Use Select + Start to tweak numbers live and tell me which values you liked.
-4. **Readability at 3x**: is everything legible? Try Settings → Pixel scale → 2X too.
-5. **Smoothness**: any stutter, slow loading, or heat and battery drain?
-6. **Building**: does painting belts, rotating and copying feel natural with the D-pad?
-7. **Saving**: put the device to sleep or press Home mid-game, then come back. Does Continue drop you where you were?
-8. Anything that felt clunky or confusing, or anything you wanted to do but couldn't.
+1. **Pacing.** How long did Bronze take you? The target is about 15 minutes with one full night. Was there a stretch where you were just waiting?
+2. **Was it always clear what to do next?** Especially the jumps from "plates" to "Pip Seeds" to "research".
+3. **Flight and building feel** with the D-pad: painting belts, rotating, copying, the precision cursor.
+4. **Vacuum and spit:** do the suction and spit particles read well and feel satisfying? Are they too much?
+5. **Music:** does the factory-as-ensemble come through as you fly between buildings? Do the snapped sound effects feel in time or laggy?
+6. **Threats (Silver/Gold):** too gentle, too harsh, or right? Did the laser lock-on feel good? Did you use hedges and the Pebble Thrower?
+7. **Smoothness:** Select + Y shows FPS. Note any stutter (especially at night or during a wave), plus heat and battery drain.
+8. **Readability at 3x:** is everything legible? Try Settings → Pixel scale → 2X too.
+9. **Saving:** put the device to sleep or press Home mid-game, then come back. Does Continue drop you where you were?
+10. Anything that felt clunky or confusing, or anything you wanted to do but couldn't.
+
+If the picture is sideways: Start → Settings → Screen rotation. If A/B are swapped: Settings → Swap A/B and X/Y. If a button does nothing, Settings → Input test shows how the Rotate reports it; send me a photo.
 
 ## Known rough edges
 
-- The Goals panel shows placeholder exploration goals until real factory goals exist.
-- Sandbox is greyed out ("LATER"), and Levels 2–7 are locked.
-- No sound yet.
+- The game is still "NAME TBD" (O1).
+- Sandbox is greyed out ("LATER"), and Levels 2–7 are locked or "coming soon".
+- No map view yet (Select is only a debug modifier).
+- Blight Hearts can't be destroyed in Level 1, and there's no healing yet (later levels).
+- The performance overlay ignores the screen-rotation setting.
+- Art and sounds are mine and placeholder-quality in places (O3).

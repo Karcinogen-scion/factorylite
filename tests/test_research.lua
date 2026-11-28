@@ -48,7 +48,7 @@ T["queueing a tech queues its missing prerequisites first"] = function(t)
   t.eq(table.concat(r.queue, ","), "bramble_hedge,pebble_thrower")
   t.ok(Research.enqueue(r, "victory_1"))
   t.eq(Research.queuePos(r, "victory_1"), 3)
-  t.eq(Research.seedsNeeded(r), 5 + 10 + 30)
+  t.eq(Research.seedsNeeded(r), 5 + 10 + 60)
   local ok, why = Research.enqueue(r, "victory_1")
   t.eq(ok, false); t.eq(why, "ALREADY QUEUED")
 end
@@ -109,7 +109,7 @@ T["Victory wins the level"] = function(t)
   t.eq(Research.won(f.research), false)
   Research.enqueue(f.research, "victory_1")
   feed(libs[1], 10)
-  for _ = 1, 3 do run(f, 6 * 10 + 1); feed(libs[1], 10) end
+  for _ = 1, 6 do run(f, 6 * 10 + 1); feed(libs[1], 10) end
   t.eq(Research.won(f.research), true)
 end
 

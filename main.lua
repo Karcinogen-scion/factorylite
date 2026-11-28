@@ -103,6 +103,8 @@ end
 --                       ("none:0.5" holds nothing). Quits when the script ends.
 --   FL_CAPTURE=dir      save every 2nd frame as dir/NNNN.png (for GIFs) while scripted
 --   FL_RESEARCH=...     play: "id,+id,id=n" = research done, queued, seeds put in
+--   FL_DIFF=1..3        play: difficulty when started directly (FL_STATE=play)
+--   FL_DEMO_DEFENSE=1   with FL_DEMO: also a hedge wall and a stocked Pebble Thrower
 local screenshotPath = os.getenv("FL_SCREENSHOT")
 local script, scriptT, captureDir = nil, 0, os.getenv("FL_CAPTURE")
 if os.getenv("FL_SCRIPT") then
@@ -161,17 +163,49 @@ function love.load()
   app:switch(require("src.app.states." .. (os.getenv("FL_STATE") or "title")))
 end
 
+-- Performance overlay (Select + Y, for playtests): FPS, update/draw time, memory.
+local perf = { on = false, upd = 0, drw = 0, worst = 0, worstT = 0 }
+
 function love.update(dt)
   dt = math.min(dt, 1 / 20)   -- avoid huge steps after a stall or suspend
   if script then dt = 1 / 60; applyScript(dt) end
+  if ctx.input:down("map") and ctx.input:pressed("rotate") then perf.on = not perf.on end
+  local t0 = love.timer.getTime()
   app:update(dt)
+  local u = (love.timer.getTime() - t0) * 1000
+  perf.upd = perf.upd * 0.9 + u * 0.1
+  perf.worstT = perf.worstT - dt
+  if u > perf.worst or perf.worstT <= 0 then perf.worst, perf.worstT = u, 3 end
   ctx.input:endFrame()
 end
 
+local function drawPerf()
+  local lines = {
+    ("FPS %d"):format(love.timer.getFPS()),
+    ("UPDATE %.1f MS (WORST %.1f)"):format(perf.upd, perf.worst),
+    ("DRAW %.1f MS"):format(perf.drw),
+    ("LUA %d KB"):format(collectgarbage("count")),
+  }
+  local f = ctx.fonts.text
+  local s = ctx.layout.scale
+  love.graphics.push()
+  love.graphics.origin()
+  love.graphics.scale(s, s)
+  love.graphics.setColor(0, 0, 0, 0.7)
+  love.graphics.rectangle("fill", 2, 40, 120, #lines * 9 + 4)
+  love.graphics.setFont(f)
+  love.graphics.setColor(1, 1, 0.6, 1)
+  for i, l in ipairs(lines) do love.graphics.print(l, 4, 42 + (i - 1) * 9) end
+  love.graphics.pop()
+end
+
 function love.draw()
+  local t0 = love.timer.getTime()
   app:draw()                            -- states draw into ctx.view's layers
   love.graphics.clear(P.C("ink", 0))   -- border colour for leftover pixels
   ctx.view:present()
+  perf.drw = perf.drw * 0.9 + (love.timer.getTime() - t0) * 1000 * 0.1
+  if perf.on then drawPerf() end
 
   frameCount = frameCount + 1
   if script and captureDir and frameCount % 2 == 0 then

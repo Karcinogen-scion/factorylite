@@ -15,7 +15,7 @@ local M = {}
 
 local T = 16
 M.KINDS = {
-  smogling = { hp = 3, speed = 26, damage = 2, hitEvery = 1.0 },
+  smogling = { hp = 3, speed = 26, damage = 1, hitEvery = 1.0 },   -- Stage 9: a 2x2 machine lasts 16 s per Smogling
 }
 M.FLOW_EVERY = 2.0       -- s between flow-field rebuilds (or when the layout changes)
 M.TURRET = { range = 5.5 * T, every = 0.8, damage = 2, shotsPerItem = 4, speed = 170, maxShots = 40 }
@@ -88,33 +88,36 @@ local function targets(f)
   return list
 end
 
--- Binary heap on (dist, index).
-local function push(h, d, i)
-  local n = #h + 1
-  h[n] = { d, i }
+-- Binary heap on (dist, index), kept in two parallel arrays (no per-entry tables).
+local function push(hd, hi, d, i)
+  local n = #hd + 1
+  hd[n], hi[n] = d, i
   while n > 1 do
-    local p = math.floor(n / 2)
-    if h[p][1] <= h[n][1] then break end
-    h[p], h[n] = h[n], h[p]
+    local p = (n - n % 2) / 2
+    if hd[p] <= hd[n] then break end
+    hd[p], hd[n] = hd[n], hd[p]
+    hi[p], hi[n] = hi[n], hi[p]
     n = p
   end
 end
-local function pop(h)
-  local top = h[1]
-  local last = table.remove(h)
-  if #h > 0 then
-    h[1] = last
-    local n = 1
-    while true do
-      local l, r, m = n * 2, n * 2 + 1, n
-      if h[l] and h[l][1] < h[m][1] then m = l end
-      if h[r] and h[r][1] < h[m][1] then m = r end
-      if m == n then break end
-      h[m], h[n] = h[n], h[m]
-      n = m
-    end
+local function pop(hd, hi)
+  local d, i = hd[1], hi[1]
+  local last = #hd
+  hd[1], hi[1] = hd[last], hi[last]
+  hd[last], hi[last] = nil, nil
+  local size, n = last - 1, 1
+  while true do
+    local l = n * 2
+    if l > size then break end
+    local m = n
+    if hd[l] < hd[m] then m = l end
+    if l + 1 <= size and hd[l + 1] < hd[m] then m = l + 1 end
+    if m == n then break end
+    hd[m], hd[n] = hd[n], hd[m]
+    hi[m], hi[n] = hi[n], hi[m]
+    n = m
   end
-  return top
+  return d, i
 end
 
 --- Cost of stepping onto tile (x, y) for a creature (nil = impassable).
@@ -132,31 +135,41 @@ end
 function M.buildFlow(f)
   local w = f.world
   local dist, ids = {}, {}
-  local heap = {}
+  local hd, hi = {}, {}
+  local W, H, tiles, occ, ents = w.w, w.h, w.tiles, f.occ, f.entities
+  local WATER = World.WATER
   for _, e in ipairs(targets(f)) do
     ids[e.id] = true
     for ty = e.y, e.y + e.size - 1 do
       for tx = e.x, e.x + e.size - 1 do
         local i = ty * w.w + tx + 1
         dist[i] = 0
-        push(heap, 0, i)
+        push(hd, hi, 0, i)
       end
     end
   end
-  while #heap > 0 do
-    local top = pop(heap)
-    local d, i = top[1], top[2]
+  while #hd > 0 do
+    local d, i = pop(hd, hi)
     if d <= (dist[i] or math.huge) then
-      local x, y = (i - 1) % w.w, math.floor((i - 1) / w.w)
+      local x = (i - 1) % W
+      local y = (i - 1 - x) / W
       -- a creature on this tile came from a neighbour: cost of entering *this* tile
-      local c = (d == 0) and 1 or enterCost(f, w, x, y)
-      if c then
-        for _, dd in ipairs(World.DIRS) do
-          local nx, ny = x + dd[1], y + dd[2]
-          if World.inBounds(w, nx, ny) and World.tile(w, nx, ny) ~= World.WATER then
-            local ni = ny * w.w + nx + 1
+      local c = 1
+      if d > 0 then
+        local id = occ[i]
+        if id then
+          local t = ents[id].type
+          if not BUILDINGS[t].walkable then c = (t == "bramble_hedge") and M.HEDGE_COST or M.OBSTACLE_COST end
+        end
+      end
+      for k = 1, 4 do
+        local dd = World.DIRS[k]
+        local nx, ny = x + dd[1], y + dd[2]
+        if nx >= 0 and ny >= 0 and nx < W and ny < H then
+          local ni = ny * W + nx + 1
+          if tiles[ni] ~= WATER then
             local nd = d + c
-            if nd < (dist[ni] or math.huge) then dist[ni] = nd; push(heap, nd, ni) end
+            if nd < (dist[ni] or math.huge) then dist[ni] = nd; push(hd, hi, nd, ni) end
           end
         end
       end

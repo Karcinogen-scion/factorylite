@@ -20,7 +20,7 @@ return {
   -- starting Core contents: machine kits, not resources (D43), plus fuel-only coal
   startingKits = { burner_drill = 2, stone_furnace = 1, fabricator = 1, seed_library = 1,
                    conveyor = 40, junction = 2 },
-  startingItems = { coal = 10 },
+  startingItems = { coal = 20 },
   -- default hotbar (8 slots)
   hotbar = { "conveyor", "burner_drill", "stone_furnace", "fabricator", "seed_library",
              "junction", "chest", false },

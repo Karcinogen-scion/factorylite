@@ -20,7 +20,7 @@ return {
   drone_tuneup = { name = "DRONE TUNE-UP", level = 1, cost = 8, seed = "pip_seed", needs = { "pip_seed" },
                    effect = "drone_speed", icon = "drone", pos = { 1, 1 },
                    desc = { "SPRIG FLIES 20% FASTER.", "" } },
-  victory_1 = { name = "VICTORY", level = 1, cost = 30, seed = "pip_seed", needs = { "pip_seed" },
+  victory_1 = { name = "VICTORY", level = 1, cost = 60, seed = "pip_seed", needs = { "pip_seed" },
                 victory = true, icon = "victory", pos = { 2, 2 }, big = true,
                 desc = { "WINS THE LEVEL. THE ARCHIVIST", "WILL BE SO PROUD OF YOU." } },
   -- Level 2 (teasers in Level 1)

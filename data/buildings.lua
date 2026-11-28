@@ -10,7 +10,7 @@
 --   hp        health against the Blight's creatures (Stage 8)
 --   walkable  creatures walk over it instead of attacking it (belts)
 return {
-  core = { name = "SEED VAULT", size = 3, hp = 150, buildable = false },
+  core = { name = "SEED VAULT", size = 3, hp = 300, buildable = false },
 
   conveyor = { name = "CONVEYOR", size = 1, hp = 4, walkable = true, rotates = true, paint = true, category = "logistics",
                kit = { iron_plate = 1 }, desc = "MOVES ITEMS. HOLD A TO PAINT." },

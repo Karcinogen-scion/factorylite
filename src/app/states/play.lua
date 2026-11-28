@@ -426,6 +426,9 @@ function S.threatEvent(ev)
     if ev.e.type == "core" and S.t - (S.coreWarnT or -99) > 12 then
       S.coreWarnT = S.t
       S.say("THE CORE IS UNDER ATTACK!", 2.5)
+    elseif ev.e.type ~= "core" and S.t - (S.biteWarnT or -99) > 20 then
+      S.biteWarnT = S.t
+      S.say("SMOGLINGS ARE BITING YOUR " .. Factory.def(ev.e.type).name, 2.5)
     end
     ctx.sfxBeat("hit", ev.x, ev.y, 0.7)
   elseif ev.kind == "destroyed" then
