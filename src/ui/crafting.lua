@@ -1,7 +1,9 @@
---- Player menu → Crafting tab (replaces the old build menu).
--- Sections are rows: Logistics, Production, Defense (only what you can build
--- shows, D61).
---   UP/DOWN: section · LEFT/RIGHT: item · A: put in hand · Y: craft 1 kit (hold: +4)
+--- Player menu → Crafting tab (replaces the old build menu), and the
+-- Fabricator's recipe picker (D63: "the same UI").
+-- Sections are rows: Logistics, Production, Farming, Defense (only what you can
+-- build shows, D61).
+--   Crafting:   UP/DOWN section · LEFT/RIGHT item · A put in hand · Y craft 1 kit (hold: +4)
+--   Fabricator: UP/DOWN section · LEFT/RIGHT item · A make this kit
 
 local Factory = require("src.sim.factory")
 local BuildR = require("src.render.buildings")
@@ -10,6 +12,7 @@ local Menu = require("src.ui.menu")
 local U = require("src.ui.draw")
 local P = require("src.gfx.palette")
 local BUILDINGS = require("data.buildings")
+local Line = require("src.ui.recipeline")
 local C = P.C
 
 local M = {}
@@ -17,8 +20,10 @@ local M = {}
 M.SECTIONS = { { id = "logistics", name = "LOGISTICS" }, { id = "production", name = "PRODUCTION" },
                { id = "farming", name = "FARMING" }, { id = "defense", name = "DEFENSE" } }
 
-function M.new(level, unlocked)
-  local m = { sec = 1, sel = {}, hold = {}, yT = nil, unlocked = unlocked or {}, msg = nil, msgT = 0 }
+--- opts.fabricator = {current = building id, time = seconds per kit}: recipe-picker mode.
+function M.new(level, unlocked, opts)
+  local m = { sec = 1, sel = {}, hold = {}, yT = nil, unlocked = unlocked or {}, msg = nil, msgT = 0,
+              fab = opts and opts.fabricator }
   m.sections = {}
   for _, sec in ipairs(M.SECTIONS) do
     local list = {}
@@ -28,7 +33,14 @@ function M.new(level, unlocked)
     end
     if #list > 0 then m.sections[#m.sections + 1] = { id = sec.id, name = sec.name, items = list } end
   end
-  for i = 1, #m.sections do m.sel[i] = 1 end
+  for i = 1, #m.sections do
+    m.sel[i] = 1
+    if m.fab then                                  -- start on the kit being made
+      for k, id in ipairs(m.sections[i].items) do
+        if id == m.fab.current then m.sec, m.sel[i] = i, k end
+      end
+    end
+  end
   return m
 end
 
@@ -60,6 +72,10 @@ function M.update(m, f, input, dt)
     end
   end
   local id = current(m)
+  if m.fab then                                    -- Fabricator: A picks the recipe
+    if input:pressed("confirm") then Menu.play("ui_select"); return { pick = id } end
+    return nil
+  end
   -- Y: craft one kit; keep holding to add 4 more (CONTROLS_UX §6)
   if input:pressed("rotate") then
     m.yT = 0
@@ -120,6 +136,9 @@ function M.draw(m, f, fonts, x, y, w, h)
       love.graphics.setColor(k > 0 and C("cream", 3) or C("red", 2))
       love.graphics.print(s, cx + card - 3 - sw, cy + card - 7)
       if sel then U.brackets(cx + 1, cy + 1, C("sun", 2), card - 2) end
+      if m.fab and id == m.fab.current then          -- the kit being made: a gold corner
+        U.rect(cx + 1, cy + 1, 5, 5, C("sun", 2)); U.rect(cx + 2, cy + 2, 3, 3, C("sun", 4))
+      end
       m.rects[#m.rects + 1] = { cx, cy, card, card, si, i }
     end
     if #sec.items > perRow then U.text(txt, "< >", x + w - 22, ry, C("leaf", 1)) end
@@ -127,33 +146,35 @@ function M.draw(m, f, fonts, x, y, w, h)
   end
   -- info panel for the selection
   local id = current(m)
-  local py = y + h - 56
-  U.rect(x + 2, py, w - 4, 54, C("cream", 2))
+  local infoH = m.fab and 34 or 56                -- the Fabricator's window is shorter
+  local py = y + h - infoH
+  U.rect(x + 2, py, w - 4, infoH - 2, C("cream", 2))
   if not id then return end
   local def = BUILDINGS[id]
   U.text(txt, def.name, x + 7, py + 4, C("ink", 0))
   U.text(txt, ("%dX%d"):format(def.size, def.size), x + 11 + txt:getWidth(def.name), py + 4, C("cream", 0))
-  U.text(txt, def.desc or "", x + 7, py + 14, C("ink", 2))
-  if def.smog then U.text(txt, "DIRTY: MAKES SMOG", x + 7, py + 23, C("blight", 2))
-  else U.text(txt, "CLEAN: NO SMOG", x + 7, py + 23, C("leaf", 1)) end
-  local kx = x + 7
-  U.text(txt, "KIT:", kx, py + 33, C("ink", 2))
-  kx = kx + txt:getWidth("KIT:") + 4
-  for item, need in pairs(def.kit or {}) do
-    Icons.item(item, kx, py + 33)
-    local s = tostring(need)
-    love.graphics.setFont(mini)
-    love.graphics.setColor(Factory.count(f, item) >= need and C("leaf", 1) or C("red", 1))
-    love.graphics.print(s, kx + 10, py + 35)
-    kx = kx + 14 + mini:getWidth(s)
+  local lineY, hintY = py + 33, py + 43
+  if m.fab then
+    lineY, hintY = py + 13, py + 22
+  else
+    U.text(txt, def.desc or "", x + 7, py + 14, C("ink", 2))
+    if def.smog then U.text(txt, "DIRTY: MAKES SMOG", x + 7, py + 23, C("blight", 2))
+    else U.text(txt, "CLEAN: NO SMOG", x + 7, py + 23, C("leaf", 1)) end
   end
+  -- the recipe as a ratio line (by hand at the Core, or in the Fabricator)
+  local craftTime = m.fab and m.fab.time or Factory.CRAFT_TIME
+  local line = Line.line(def.kit or {}, "kit:" .. id, 1, craftTime)
+  local enough = true
+  for item, need in pairs(def.kit or {}) do if Factory.count(f, item) < need then enough = false end end
+  U.text(txt, line, x + 7, lineY, (enough or m.fab) and C("ink", 0) or C("red", 1))
   local kits = ("KITS %d"):format(Factory.kitCount(f, id))
   local q = queued(f, id)
   if q > 0 then kits = kits .. (" +%d"):format(q) end
-  U.text(txt, kits, x + w - 7 - txt:getWidth(kits), py + 33, C("ink", 0))
+  U.text(txt, kits, x + w - 7 - txt:getWidth(kits), py + 4, C("ink", 0))
   local hint = "A HAND  Y CRAFT  UP/DOWN SECTION"
+  if m.fab then hint = (id == m.fab.current) and "MAKING THIS NOW  B CLOSE" or "A MAKE THIS  B CLOSE" end
   if m.msgT > 0 and m.msg then hint = m.msg end
-  U.text(txt, hint, x + 7, py + 43, (m.msgT > 0) and C("sun", 0) or C("leaf", 1))
+  U.text(txt, hint, x + 7, hintY, (m.msgT > 0) and C("sun", 0) or C("leaf", 1))
 end
 
 return M

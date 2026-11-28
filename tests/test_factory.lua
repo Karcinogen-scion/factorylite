@@ -188,4 +188,38 @@ T["a chest's stacks can be sent to the Core, and deconstructing it empties it th
   t.eq(Factory.count(f, "coal"), coalBefore + 3, "deconstructing sends what's left to the Core")
 end
 
+T["a Fabricator can make defense kits once they're researched (playtest bug)"] = function(t)
+  local MachinePanel = require("src.ui.machinepanel")
+  local Line = require("src.ui.recipeline")
+  local f = setup()
+  f.unlocked = {}
+  local fab = Build.place(f, "fabricator", 10, 10, 1)         -- spout east, back west
+  local level = { buildings = { "conveyor", "bramble_hedge", "pebble_thrower" } }
+  local panel = MachinePanel.new(fab, f, level)
+  local names = {}
+  for _, sec in ipairs(panel.picker.sections) do names[#names + 1] = sec.name end
+  t.eq(table.concat(names, ","), "LOGISTICS", "defense hidden before research")
+  f.unlocked.bramble_hedge = true
+  panel = MachinePanel.new(fab, f, level)
+  names = {}
+  for _, sec in ipairs(panel.picker.sections) do names[#names + 1] = sec.name end
+  t.eq(table.concat(names, ","), "LOGISTICS,DEFENSE")
+  -- pick the hedge kit like a player would: DOWN to Defense, A
+  local held, prev = {}, {}
+  local inp = { tap = nil }
+  function inp:down(a) return held[a] end
+  function inp:pressed(a) return held[a] and not prev[a] end
+  local function press(a)
+    held[a] = true; MachinePanel.update(panel, inp, 1 / 60); prev = { [a] = true }
+    held[a] = nil; MachinePanel.update(panel, inp, 1 / 60); prev = {}
+  end
+  press("down"); press("confirm")
+  t.eq(fab.recipe, "kit_bramble_hedge")
+  local chest = Build.place(f, "chest", 9, 10, 0)
+  chest.store.pip_seed = 4
+  for _ = 1, 60 * 6 do Sim.advance(f, 1 / 60) end
+  t.ok(Factory.kitCount(f, "bramble_hedge") >= 1 or (fab.outbuf["kit:bramble_hedge"] or 0) >= 1, "it made a hedge kit")
+  t.eq(Line.line({ iron_plate = 2 }, "pip_seed", 1, 4), "2 PLATE → 1 SEED · 4 S", "ratio line format")
+end
+
 return T

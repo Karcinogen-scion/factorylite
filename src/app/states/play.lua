@@ -419,7 +419,7 @@ function S.interact(tx, ty)
     return
   end
   if e and Machines.isMachine(e) then
-    S.panel = MachinePanel.new(e, S.factory)
+    S.panel = MachinePanel.new(e, S.factory, S.level)
     return
   end
   if e and e.type == "chest" then                -- see what's inside, send it to the Core
@@ -758,7 +758,7 @@ function S.update(app, dt)
     return
   end
   if S.panel then                                -- machine panel pauses the game (D33)
-    local r = MachinePanel.update(S.panel, input)
+    local r = MachinePanel.update(S.panel, input, dt)
     if r == "close" then S.panel = nil
     elseif r == "research" then S.panel = nil; S.openResearch() end
     return
