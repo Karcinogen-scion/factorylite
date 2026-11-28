@@ -1,22 +1,24 @@
 # FactoryLite *(working title)*
 
 A cozy **solarpunk factory-building game** made for **small retro handhelds**, first of all the Anbernic **RG Rotate** (720×720, D-pad, no sticks).
-Inspired by **Factorio** (logistics depth, pollution) and **Mindustry** (smooth drone flight, sector campaign), drawn like a **GBA** game (**Golden Sun** × **Advance Wars**).
+Inspired by **Factorio** (logistics depth, pollution) and **Mindustry** (smooth drone flight), drawn like a **GBA** game (**Golden Sun** × **Advance Wars**).
 
 ![Gameplay mockup: RG Rotate at 3x](docs/concept/mockup_rotate_3x.png)
 
-> **Status:** planning and concept art. No game code yet. The engine will be LÖVE2D (Lua).
-> **Note:** the scope was reworked in discussion (7-level campaign with Bronze/Silver/Gold medals, Sandbox, rail deferred). [docs/DECISIONS.md](docs/DECISIONS.md) is the source of truth. GDD, roadmap and controls docs get rewritten to match once the open Level 1 questions are settled.
+> **Status:** design complete for Level 1; building it next. Engine: LÖVE2D (Lua). Target: the RG Rotate (Android), with desktop for testing.
+
+**The game in one breath:** fly a little seed-drone, build factories where machines *vacuum* items off belts and spit out products, craft Science Seeds to research **Victory**, and climb a ladder of levels that each start from zero and run a little further. Every level can be played for a Bronze (Peaceful), Silver (Creeping Blight) or Gold (Creeping + Night Waves) medal. The finale: **Awaken The World Tree**.
 
 ## Design docs
 
 | Doc | What's in it |
 |-----|--------------|
-| [docs/GDD.md](docs/GDD.md) | Game design: pillars, modes, drone, items, buildings, logistics, power/fluids/rail, the Blight, research, campaign, Endless Wilds |
-| [docs/CONTROLS_UX.md](docs/CONTROLS_UX.md) | Button map, the smooth flight model, building interactions, HUD & menus, touch |
+| [docs/GDD.md](docs/GDD.md) | Game design: campaign ladder & medals, Sandbox, day/night, the Blight, drone, kits, vacuum machines, research, level ladder |
+| [docs/levels/LEVEL_01.md](docs/levels/LEVEL_01.md) | Level 1 "First Light": the full, approved spec |
+| [docs/CONTROLS_UX.md](docs/CONTROLS_UX.md) | Button map, flight model, building, laser lock-on, menus, HUD, touch |
 | [docs/ART.md](docs/ART.md) | Palette, scaling, sprite rules, animation, lighting, concept art index |
-| [docs/TECH.md](docs/TECH.md) | Engine choice, performance budgets, architecture, simulation design, saves, CI |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones M0–M7 and the playtest loop |
+| [docs/TECH.md](docs/TECH.md) | Engine, budgets, architecture, suction/kit simulation, level generation, saves, CI |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Level-by-level plan: Level 1's build stages, then playtest → refine → next level |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Every decision made so far, proposals awaiting approval, open questions |
 
 ## Concept art
@@ -26,9 +28,10 @@ Inspired by **Factorio** (logistics depth, pollution) and **Mindustry** (smooth 
 | ![2x](docs/concept/mockup_rotate_2x.png) | ![4:3](docs/concept/mockup_4x3_2x.png) |
 | ![Start-up screen](docs/concept/mockup_startup.png) | ![Level select](docs/concept/mockup_level_select.png) |
 | ![Build menu](docs/concept/mockup_build_menu.png) | ![Night](docs/concept/mockup_night.png) |
-| ![Aim mode](docs/concept/mockup_aim.png) | ![Style options](docs/concept/style_compare.png) |
+| ![Research](docs/concept/mockup_research.png) | ![Vacuum machines](docs/concept/vacuum_particles.gif) |
+| ![Aim mode](docs/concept/mockup_aim.png) | ![Two-ingredient options](docs/concept/two_input_options.png) |
 
-Also see [sprites](docs/concept/sprites.png), the [palette](docs/concept/palette.png), [name ideas](docs/concept/name_ideas.png).
+Also see [sprites](docs/concept/sprites.png), the [palette](docs/concept/palette.png), [style options](docs/concept/style_compare.png) and [name ideas](docs/concept/name_ideas.png).
 
 Regenerate all concept art (needs Python 3 + Pillow + NumPy):
 

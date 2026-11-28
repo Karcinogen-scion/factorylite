@@ -1,124 +1,133 @@
 # Technical Plan
 
-## 1. Engine choice: LÖVE2D (D5)
+Decision numbers like **(D27)** point to [DECISIONS.md](DECISIONS.md).
+
+## 1. Engine: LÖVE2D (D5)
 
 | Need | How LÖVE covers it |
 |------|--------------------|
-| RG Rotate / Android | Official `love-android` port builds an APK (Gradle). Gamepad via SDL's game controller API. |
-| Linux CFW handhelds | PortMaster ships LÖVE runtimes and many PortMaster games are LÖVE. The binary is tiny and runs within ~1 GB RAM. |
-| Desktop | Native Windows/macOS/Linux builds. Also the dev/test environment. |
-| Pixel-perfect 2D | Canvases + `nearest` filtering + SpriteBatches. That's all we need. |
-| Speed | LuaJIT. **Budgets assume the worst case of interpreter-only Lua**, because JIT availability varies by platform. |
-| Iteration | No editor or compile step. Me editing code + you sideloading a build is the whole loop. |
+| RG Rotate (Android 12) | The official `love-android` port builds an APK (Gradle). Gamepad support comes through SDL's game controller API. |
+| Desktop | Native Windows/macOS/Linux; also the development and test environment |
+| Pixel-perfect 2D | Canvases + `nearest` filtering + SpriteBatches |
+| Speed | LuaJIT. **Budgets assume plain-interpreter Lua as the worst case**, because JIT availability varies by platform. |
+| Iteration | No editor and no compile step |
 
-Version: the latest stable **LÖVE 11.x** (11.5 at time of writing), because that's what PortMaster and love-android ship reliably. Moving to 12.x gets re-evaluated once those runtimes support it.
+**Version:** the latest stable **LÖVE 11.x** (11.5 at time of writing), which love-android ships reliably. Moving to 12.x gets re-evaluated later.
 
-**Rejected:** Godot 4 (heavy on H700-class devices with 1 GB RAM), C + raylib/SDL2 (fastest at runtime but much slower to build features in; kept as a fallback if profiling ever demands a native module).
+Linux CFW handhelds (PortMaster) are **dropped for now** (D1). LÖVE keeps that door open if it's ever wanted.
 
-## 2. Hardware budgets
+## 2. Performance budgets
 
-| Device class | CPU / GPU | Target |
-|--------------|-----------|--------|
-| RG Rotate (primary) | Unisoc T618 (2×A75 + 6×A55), Mali-G52 | 60 fps render, 60 UPS sim with a mid-game factory |
-| H700 CFW handhelds (e.g. RG35XX family) | 4×A53 @ 1.5 GHz, Mali-G31, 1 GB | 60 fps render, sim may drop to 30 UPS on big late-game factories |
+| Device | CPU / GPU | Target |
+|--------|-----------|--------|
+| **RG Rotate** | Unisoc T618 (2×A75 + 6×A55), Mali-G52, 3 GB | 60 fps rendering, 60 simulation updates/s for a late-level factory |
 | Desktop | — | Trivial |
 
-**Reference "big factory" for budgets:** 2,000 buildings, 4,000 belt tiles, 10,000 items on belts, 30 power networks, 20 fluid networks, 6 trains, 150 enemies.
-**Per-frame budget (16.6 ms):** simulation ≤ 6 ms, render ≤ 6 ms, the rest is slack. **Memory** ≤ 250 MB. **Saves** ≤ 2 MB compressed.
+**Reference "big factory" (late campaign):** 1,500 buildings, 3,000 belt tiles, 8,000 items on belts, 20 power networks, 15 fluid networks, 120 enemies.
+**Per frame (16.6 ms):** simulation ≤ 6 ms, rendering ≤ 6 ms. **Memory:** ≤ 300 MB. **Save files:** ≤ 2 MB compressed.
+A **30 updates/s battery-saver mode** is available if needed.
 
 ## 3. Architecture
 
 ```
 main.lua / conf.lua
 src/
-  app/        state machine (title, game, map, menus), timing, settings
-  platform/   input actions (gamepad/keys/touch), resolution manager, lifecycle (suspend/resume), paths
-  sim/        PURE LUA, NO love.* CALLS: deterministic simulation
+  app/        state machine (start-up, level select, game, menus), timing, settings
+  platform/   input actions (gamepad / keyboard / touch), resolution manager, suspend/resume, paths
+  sim/        PURE LUA, NO love.* CALLS, deterministic
     world.lua      grid, chunks, entity registry, spatial index
-    build.lua      placement rules, costs, Root Network
-    belts.lua      transport lines
-    machines.lua   recipe state machines (sleep/wake)
+    kits.lua       Core storage, kit counts, hand-craft queue (D32, D44)
+    build.lua      placement rules, build range, deconstruct → kit refund
+    belts.lua      transport lines (single lane, D31)
+    machines.lua   recipes, suction (reach 1–3), spout output, fuel-from-Core (D36, D42)
     power.lua      networks + satisfaction
     fluids.lua     network-level fluid pools
-    rail.lua       track graph, trains, signals, schedules
-    smog.lua       chunk-grid diffusion & absorption
-    blight.lua     ground spread, cleansing, hearts
-    enemies.lua    spawns, flow fields, combat
-    research.lua   tech tree progress
-  gen/        sector loader + endless worldgen (seeded noise)
-  render/     terrain baker, atlas, sprite batches, lighting, camera, effects
-  ui/         HUD, build menu, inspect panel, map, research tree, planet map
-  save/       serialisation, versioning, migration, autosave
-data/         items, recipes, buildings, tech, sectors, waves (plain Lua tables: easy to tweak & mod)
-assets/       atlas.png (+ .lua metadata), fonts, audio
-tests/        headless sim tests (run with plain LuaJIT, no LÖVE needed)
-tools/        concept_art/, atlas packer, balancing helpers
-packaging/    android/, portmaster/, desktop/
+    smog.lua       coarse-grid diffusion & absorption
+    blight.lua     ground (peaceful / creeping), cleansing, Hearts
+    enemies.lua    spawns, night waves, flow fields, combat, drone laser
+    research.lua   Seeds → Seed Library → tech tree, level caps, Victory
+    daynight.lua   cycle clock; solar output; wave timing
+    level.lua      win check (Victory researched), medal awarding
+  gen/        seeded map generator + per-level guarantees (D23)
+  render/     terrain baker, sprite atlas, batches, particles, lighting, camera
+  ui/         HUD, build menu, building panel, research, map, start-up, level select
+  save/       serialisation, versioning, autosave
+data/
+  items.lua, recipes.lua, buildings.lua, tech.lua
+  levels/level01.lua ...   unlocks, research cap, starting kits, generator guarantees, day/night start time
+assets/       atlas.png (+ metadata), fonts, audio
+tests/        headless sim tests (plain LuaJIT, no LÖVE needed)
+tools/        concept_art/, atlas builder, balancing helpers
+packaging/    android/, desktop/
 ```
 
-**Key rule:** `src/sim` never touches rendering, input or LÖVE APIs. It's fixed-tick and deterministic, so it's testable headless, benchmarkable on desktop, and save/load is straightforward.
+**Key rule:** `src/sim` never touches rendering, input or LÖVE. It runs on a fixed timestep and is deterministic, so it can be tested headless, benchmarked on desktop, and saved or loaded straightforwardly.
+
+**Levels are data.** Each `data/levels/levelNN.lua` declares the unlocked buildings, research cap, starting kits, Victory tech (named "Awaken The World Tree" on the last level), generator guarantees, map size and the time of day it starts. Adding a level is mostly writing one of these files.
 
 ## 4. Rendering
 
-- **Resolution manager:** `scale = user choice or max integer s where screen/s ≥ 240 on the short side`. View = `floor(screen / scale)`. Leftover pixels → themed border.
-- **Sub-pixel smooth scrolling (D7):** draw the world into a canvas of (view + 1 tile) at the *integer* camera position, then draw that canvas to the screen scaled by `s` and offset by `-frac(camera) × s`, rounded to whole *screen* pixels. At 3x the camera moves in ⅓-game-pixel steps, which removes the classic low-res judder. The drone sprite gets the same treatment. The HUD is drawn on its own canvas at integer positions.
-- **Terrain:** baked per chunk (32×32 tiles = 512×512 px canvas) when a chunk becomes visible or changes (blight spread / cleanse re-bakes only dirty 8×8 regions). Bounded LRU cache of chunk canvases (≈ 16 on handhelds).
-- **Entities:** one texture atlas → SpriteBatches for belts, items, buildings, units. Y-sorted only for tall things (trees, buildings); belts/items are flat layers. Culled to the view.
-- **Lighting/night:** one tiny GLSL shader (GLES2-safe): palette tint + a low-res light-mask canvas with Bayer-dithered falloff. Emissive pixels flagged by a second atlas channel or palette index.
-- **Shaders kept minimal** for old-GPU compatibility. Everything must also render correctly with shaders disabled (fallback: no night tint).
+- **Resolution:** scale = user setting, or by default the largest integer that keeps the short side ≥ 240 px. View = `floor(screen / scale)`. 3x on the Rotate gives 240×240 (D34).
+- **Sub-pixel smooth scrolling (D7):** draw the world into a canvas one tile larger than the view, at the *integer* camera position, then draw that canvas to the screen scaled by `s` and offset by `-frac(camera) × s`, rounded to whole *screen* pixels. At 3x the camera moves in ⅓-game-pixel steps, so there's no low-res judder. The HUD is drawn on its own canvas.
+- **Terrain:** baked per 32×32-tile chunk into canvases. Blight changes re-bake only the dirty 8×8 regions.
+- **Entities:** one atlas → SpriteBatches for belts, items, buildings and units, culled to the view.
+- **Particles:** a pooled particle system for suction streams, intake glow arcs and spit puffs (strong intensity, D35), with a hard cap on simultaneous particles. Particles stop when machines go idle.
+- **Night:** one tiny GLSL shader (palette tint + low-res light mask with dithered falloff). Emissive pixels stay bright. Without shaders, a plain tint fallback is used.
 
 ## 5. Simulation
 
-- **Fixed timestep, 60 UPS** (30 UPS "eco" mode for H700 / battery saver), with render interpolation for movers (items, trains, enemies, drone).
-- **Belts, the hot path:** consecutive belt tiles merge into **transport lines** (Factorio-style). Each line stores items as *gaps* from the line's end. Per tick only the first moving item and the line's head are touched. Fully compressed or stopped lines go to sleep. Insert and remove are O(items-in-line) worst case and rare. Junctions, splitters and machines are line endpoints.
-- **Machines:** small state machines (`starved → working → blocked`). Idle machines sleep and are woken by events (item arrived, output freed, power restored). Most of a big factory costs ~0 per tick.
-- **Power:** union-find over pole links, rebuilt only when the topology changes. Per tick: Σ supply vs Σ demand → satisfaction ratio. Batteries buffer.
-- **Fluids:** each pipe network is one pool (volume, fluid type). Pumps add, consumers draw, tanks add capacity. No per-segment flow simulation (fast and predictable).
-- **Rail:** track graph of segments. Trains path with A* over segments. Block signals reserve blocks. Trains are few, so this is cheap.
-- **Smog & Blight:** smog on an 8×8-tile coarse grid, diffused every 60 ticks. Blight spread is evaluated at the border tiles only, a small random batch per tick, capped.
-- **Enemies:** flow fields toward targets on the coarse grid, rebuilt incrementally when buildings change. Off-screen groups move at chunk granularity. Hard cap on simultaneous enemies (default 150).
-- **Endless world:** chunks are generated lazily from a seed. Only chunks containing player structures or active Blight fronts are simulated, so empty wilderness costs nothing.
+- **Fixed timestep, 60 updates/s** (30 in battery-saver mode), with render interpolation for moving things.
+- **Belts:** consecutive belt tiles merge into **transport lines**. Items are stored as gaps, and only the line's head moves each tick. Stopped or compressed lines sleep.
+- **Suction (vacuum machines):** each machine registers **suction points** on the belt tiles it can reach: its back and side tiles at reach 1, plus tiles 2 or 3 deep when Reach is raised. When a wanted item passes a suction point and the machine's buffer has room (≈ 2 crafts), the item leaves the line and becomes a short "flying" item animation into the machine. On a shared belt, upstream machines naturally get first pick, which is the intended balancing puzzle.
+- **Spout output:** finished items go out the **front** (P2). Priority: a machine in front that accepts the item → a belt in front → otherwise the machine waits ("blocked" badge).
+- **Machines:** small state machines (`starved → working → blocked / no fuel / no power`). Idle machines sleep until something wakes them.
+- **Fuel (D42):** burners draw coal from the Core's stock (a single shared counter, so it's very cheap) and add smog while running.
+- **Kits (D32, D44):** the Core holds kit counts. Placing decrements one and deconstructing increments one. The hand-craft queue turns Core resources into kits at 1 s each. Fabricators can output kits like any other product.
+- **Power:** union-find over pole links, rebuilt only when the network changes. Each tick computes supply vs. demand as a satisfaction ratio.
+- **Fluids:** each pipe network is one pool.
+- **Smog & Blight:** smog on an 8×8-tile coarse grid, diffused once per second. Creeping Blight is evaluated only on frontier tiles, in small batches.
+- **Enemies:** flow fields on the coarse grid, rebuilt incrementally. **Night Waves** are scheduled by the day/night clock and scale with nights survived (D2). The drone laser's lock-on picks the nearest enemy within 3 tiles (D30).
+- **Research:** the Seed Library consumes Seeds over time, the level cap filters available techs, and researching Victory triggers the level-complete screen and the medal.
 
-## 6. Saves (handheld-proof)
+## 6. Level generation (D23)
 
-- Binary format: `love.data.pack` + **lz4** compression, with a version header and migration functions per version.
-- **Autosave** every 3 min, on menu open, and on `love.focus(false)` / `love.visible(false)` (Android suspend, CFW sleep). It snapshots in the main thread (fast copy of compact arrays), then **compresses and writes on a `love.thread`**.
-- **Atomic write:** write `save.tmp` → fsync → rename. Keep the last 3 autosaves.
-- Campaign meta (planet progress, global research) is a separate small file.
+- Seeded noise for terrain, water and ore fields, then a **guarantee pass** from the level file. For example: iron (≥ 20 tiles) within 6–12 tiles of the Core, coal within 8–14, Blight at least 20 tiles away. If a check fails, the generator moves to the next seed (deterministically, so the shared seed still reproduces the same map).
+- The seed is stored in the save and shown on the level select.
 
-## 7. Input
+## 7. Saves (instant resume, D24)
 
-- Actions layer: `fly_x/fly_y, confirm, cancel/boost, build_menu, rotate/pipette, hotbar_prev/next, aim, deconstruct, map, pause`. The game logic only ever sees actions.
-- Sources: SDL gamepad (`love.gamepadpressed`, with SDL's controller DB for CFW pads), keyboard (desktop and some Android pads), touch.
-- Remapping UI plus Nintendo/Xbox face-button presets. Per-device profile auto-picked by gamepad name/GUID when it's known.
+- Binary format: `love.data.pack` + **lz4** compression, with a version header and migrations.
+- **Autosave** every 3 min, whenever a menu opens, and on `love.focus(false)` / `love.visible(false)` (Android suspend). It snapshots compact arrays on the main thread, then compresses and writes on a `love.thread`.
+- **Atomic writes:** write a temp file, then rename it over the save. The last 3 autosaves are kept.
+- A separate small **profile file** holds medals, unlocked levels and settings.
 
-## 8. Testing & tools
+## 8. Input
 
-- **Headless sim tests** (`tests/`, plain LuaJIT, a tiny built-in runner): belt throughput, machine ratios, power satisfaction, fluid pools, save → load round-trip equality, determinism (same inputs → same hash after N ticks).
-- **Benchmark saves:** a scripted "big factory" scenario, with a CLI reporting ms/tick, so we can track performance on desktop and on device.
-- **In-game debug overlay** (toggle): fps, ms/tick per subsystem, entity counts, memory.
-- **luacheck** linting.
-- I can run the desktop build headless in the cloud container to take screenshots, so you see progress without sideloading every build.
+- An action layer: fly, confirm/paint, cancel/boost, build menu, rotate/pipette, hotbar ±, precision, deconstruct/fire, map, pause. Game logic only ever sees actions.
+- Sources: SDL gamepad, keyboard, touch. Nintendo face layout by default (D20), plus remapping.
 
-## 9. Build & delivery
+## 9. Testing & tools
+
+- **Headless sim tests** (plain LuaJIT): belt throughput, suction sharing along a machine row, reach 1/2/3, spout chaining, kit accounting (place, deconstruct, craft), fuel from the Core, power satisfaction, save → load round-trip, determinism hash, generator guarantees over thousands of seeds.
+- **Benchmark scenario** with an ms/tick report, run on desktop and checked on the Rotate.
+- **In-game debug overlay:** fps, ms per subsystem, counts, memory.
+- I can run the desktop build headless in the cloud container and send you screenshots or GIFs between playtests, so you can follow progress without sideloading.
+
+## 10. Build & delivery
 
 GitHub Actions on every push to the dev branch:
 
 | Artifact | For |
 |----------|-----|
-| `factorylite.love` | Any LÖVE install (desktop testing) |
-| `factorylite.apk` (debug-signed) | **Sideload on the RG Rotate** |
-| `factorylite-portmaster.zip` | Copy into `ports/` on muOS / Knulli / ROCKNIX |
-| Windows / Linux / macOS builds | Optional, later |
+| `factorylite.apk` (debug-signed) | **Sideload on the RG Rotate**, once per finished level (D27) |
+| `factorylite.love` | Desktop testing with any LÖVE install |
 
-Your playtest loop: I push → CI builds → you download the APK from the Actions run → install on the Rotate → tell me what feels off.
-
-## 10. Technical risks
+## 11. Technical risks
 
 | Risk | Mitigation |
 |------|------------|
-| Lua too slow on H700 for large factories | Transport lines + sleeping machines from day one. Benchmark scenario in M1. 30 UPS eco mode. Fallback: a native C module for belts via LuaJIT FFI on desktop/Linux. |
-| Flight feels wrong on a digital D-pad | M0 is *only* flight and camera, tuned on your device before anything else is built |
-| Android lifecycle kills the app mid-save | Atomic saves, save on suspend, keep 3 backups |
-| GPU/driver quirks on CFW | Shader-free fallback path; test on at least one CFW device (O7) |
-| Scope (campaign + endless + 3 threat modes + rail) | Strict milestone order: the core factory loop is fun before threats; rail and endless come last |
+| Flight feels wrong on a digital D-pad | Built first. Every tunable is exposed in a debug menu, so we can dial it in together during the Level 1 playtest |
+| Suction/particles costly with many machines | Event-driven suction points; capped, pooled particles; idle machines sleep |
+| Lua too slow for late levels | Transport lines + sleeping machines from day one; benchmark scenario; battery-saver mode; a LuaJIT FFI native helper as a last resort |
+| Android kills the app mid-save | Atomic saves, save on suspend, 3 backups |
+| A seed generates an unwinnable map | The guarantee pass + automated tests over thousands of seeds |

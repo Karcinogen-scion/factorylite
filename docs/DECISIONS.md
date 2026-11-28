@@ -60,6 +60,7 @@ Where an entry has been revised, it shows the current answer and notes what chan
 | D42 | Burner fuel | **In every level (for now), burner machines draw coal straight from the Core's stock**; no fuel belts. Mining coal into the Core is still required, and burners still emit smog. | Keeps Level 1 single-ingredient. Clockwork machines were rejected because they would kill smog and with it Creeping (Silver) |
 | D43 | Machine kits | Levels start with **machine kits** in the Core instead of raw resources. **Deconstructing returns a kit.** Hand-mining is the backstop. | Prevents soft-locks from wasted resources. See D32 |
 | D44 | Kit crafting | Kits are crafted **in machines** (e.g. a Fabricator set to Conveyor kits) **and** by **explicit hand-crafting queued at the Core** from the build menu: **1 second per kit**, using Core resources only when you order it. | Machines remain the way to mass-produce kits |
+| D45 | Level 1 spec | **Approved**: [levels/LEVEL_01.md](levels/LEVEL_01.md) ("First Light") | Numbers tuned in playtesting |
 | D9 | Tile size | 16×16 px | |
 | D10 | Screen size | Dynamic: view = screen ÷ integer scale | |
 | D11 | Art references | Golden Sun + Advance Wars | |
@@ -85,8 +86,7 @@ Where an entry has been revised, it shows the current answer and notes what chan
 
 | # | Question | Needed by |
 |---|----------|-----------|
-| O8 | **Vacuum machines:** confirm the front-spout rule. (Particles decided: **strong**, D35.) | Level 1 |
-| O10 | **Level 1 spec:** unlocks, starting resources, goal (I'll draft it for you) | Level 1 |
+| O8 | **Vacuum machines:** confirm the front-spout rule (P2). The docs are written assuming it. | Level 1 |
 | O11 | **Sandbox research:** everything already unlocked, or research the whole tree with no cap? | Sandbox |
 | O12 | **Sandbox world:** a fixed set of continents (one World Tree each) or an endless world? What makes each continent unique? | Sandbox |
 | O1 | Game **name** | Any time |

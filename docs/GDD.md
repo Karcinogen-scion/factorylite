@@ -1,237 +1,227 @@
 # Game Design Document
 
-> Working title **FactoryLite** (name TBD, see `concept/name_ideas.png`).
-> ⚠️ **Being reworked:** campaign structure, threat modes, research gating, rail timing, build range and drone combat changed in discussion. Where this doc disagrees, [DECISIONS.md](DECISIONS.md) wins. This doc gets fully rewritten once the Level 1 questions are settled.
->
-> Status markers: items tagged **[P#]** are *proposals* awaiting your OK (see [DECISIONS.md](DECISIONS.md)). Everything else follows your decisions.
+> Working title **FactoryLite** (name TBD: `concept/name_ideas.png`).
+> Decision numbers like **(D32)** point to [DECISIONS.md](DECISIONS.md), which is the source of truth if anything here ever disagrees. **(P#)** marks a proposal still awaiting your OK.
 
 ![Gameplay on the RG Rotate at 3x](concept/mockup_rotate_3x.png)
 
 ---
 
-## 1. Elevator pitch
+## 1. Pitch
 
-*A cozy solarpunk factory game built for your pocket.* You pilot **Sprig**, a little seed-drone, as it glides over a world choked by **the Blight**. You mine, belt, smelt and assemble, and turn a smoky early industry into a clean, solar-powered, flower-covered machine that pushes the Blight back. Your goal is to grow a **World Tree** and heal the planet.
+*A cozy solarpunk factory game built for your pocket.* You pilot **Sprig**, a little seed-drone, gliding over a world choked by **the Blight**. You mine, belt, smelt and craft. Machines **vacuum** what they need off your belts and spit out what they make. Step by step you turn a smoky start into a clean, flower-covered factory, research your way to **Victory**, and in the end **Awaken The World Tree**.
 
-Factorio's logistics depth plus Mindustry's smooth drone and sector campaign, drawn like a lost GBA cartridge. Made for a D-pad and a 3.5" square screen.
+Factorio's logistics depth, Mindustry's smooth drone, drawn like a lost GBA cartridge. Made for a D-pad and the RG Rotate's 3.5" square screen.
 
 ## 2. Design pillars
 
-1. **Built for the pocket.** Every system must work with a D-pad, ABXY, and shoulders. A 5-minute session must make real progress, and a 5-hour session must stay interesting. Resume in under 3 seconds.
-2. **Smooth as a drone.** Flying is a joy in itself: free 8-way flight, quick acceleration, a gentle glide. Nothing in the world blocks you. *(D7)*
-3. **Readable at 3.5 inches.** Every building, item, and enemy is identifiable at a glance at 16px. Clarity beats detail (Advance Wars rule). Color alone never carries meaning.
-4. **Dirty to clean.** Progress is visible as the factory transforms from smoke-belching burners to sun, wind and greenhouses, and the land around it turns from grey-violet to green. *(D16)*
-5. **Cozy pressure.** Threats are real but tunable per save, never permanently punishing. You always have a way to retry. *(D2, P8)*
+1. **Built for the pocket.** Everything works with a D-pad, ABXY and shoulders. Instant pause, save and resume. Menus pause the game (D33).
+2. **Smooth as a drone.** Free, gliding flight is non-negotiable. Nothing ever blocks the drone (D7).
+3. **Readable at 3.5 inches.** 16px tiles, single-lane belts, shape-coded items, strong but tidy particles. Clarity beats detail.
+4. **Dirty to clean.** Early tech burns coal and makes smog that feeds the Blight. Research replaces it with clean tech, and the land around you visibly heals (D16).
+5. **Learn by running further.** Every campaign level starts from zero and runs a little further than the last (D21). Practice makes the opening fast and satisfying.
 
 ## 3. Setting & tone
 
-- **The world.** A garden planet whose Old Industry ran on smog until the smog came alive as **the Blight**: a slow tide of violet rust, spore-fungus and choking haze. The old cities are ruins full of scrap. The Blight's creatures wander the haze.
-- **You.** **Sprig**, a seed-drone woken by the **Seed Vault** (your Core), a buried archive that holds the planet's last seeds and a gentle, slightly fussy AI (working name *the Archivist*). It talks to you in Golden Sun-style dialogue boxes. *(Amount of story: O4)*
-- **The irony.** At first the only tech you can build is the same dirty tech that caused the Blight. To fight it you must out-research it.
-- **Tone.** Warm, hopeful, a bit whimsical. Machines have moss tufts and gold trim. Healed land bursts into flowers. Enemies are creepy-cute, never gory.
+- **The world:** a garden planet whose old industry ran on smog until the smog came alive as **the Blight**, a slow tide of violet rust, spore-fungus and haze. Old ruins are full of scrap.
+- **You:** **Sprig**, a seed-drone woken by the **Seed Vault** (your Core) and its gentle, slightly fussy AI, *the Archivist* (how much story: O4).
+- **The World Trees:** ancient trees that once kept the world green, now withered by the Blight. Healing one is the campaign finale. Healing one on every continent is Sandbox's long-term goal (D17).
+- **Tone:** warm, hopeful, a little silly. Machines have moss tufts and gold trim. Healed land bursts into flowers. Enemies are creepy-cute, never gory.
 
-## 4. Game modes *(D3)*
+## 4. Game modes
 
-| Mode | Structure | Goal | Session shape |
-|------|-----------|------|---------------|
-| **Campaign** | ~12 hand-designed + seeded **sectors** on a planet map (see `concept/mockup_level_select.png`). Each sector is finite (64×64 to 160×160 tiles). | Each sector: a goal (heal X% / destroy N Hearts / survive N waves / produce Y). Finale: plant the World Tree in the Blight's heart. | Bite-sized: 20–90 min per sector, saveable anywhere |
-| **Endless Wilds** | One infinite procedural world (chunked), biomes, ruins, ore fields at increasing distance | Grow the **World Tree** megaproject through 5 stages. Each stage heals a larger radius; the final stage cleanses the world. Keep playing after. | Long-haul save |
+### 4.1 Campaign: a ladder of levels (D3, D21)
 
-**Threat setting (chosen per save, both modes)** *(D2)*:
+- **7 levels for now** (D41). The count follows the progression.
+- **Every level starts from zero**, like a foot race: Level 1 runs mile 0→1, Level 2 runs mile 0→2. Each level unlocks more of the tech tree, has a bigger goal, and runs longer. Level 1 is about 15 minutes. Later levels can be long, as long as pause/save/resume stays instant (D24).
+- **Win condition:** research the level's **Victory** tech (D37). On the final level the same slot is ominously named **"Awaken The World Tree"**.
+- **Research cap:** each level limits how far up the tree you can go (D22). Techs beyond the cap show as locked "LV N" teasers (`concept/mockup_research.png`).
+- **Maps:** procedurally generated. **Each new playthrough of a level rolls a new random seed**, used for that run's difficulty. You can enter a seed to replay or share a run. The generator **guarantees** each level is winnable (D23, §14).
+- **Starting kit:** each level starts with **machine kits**, not resources (D43).
 
-| Setting | Behaviour |
-|---------|-----------|
-| **Waves** (Mindustry) | Blight Hearts at the map edges launch waves on a visible countdown. Composition escalates. You can *call the next wave early* for bonus resources. Campaign sectors define their own wave tables. |
-| **Spreading** (Factorio) | Your smog drifts across the map. Blighted ground absorbs it and grows. Hearts that soak up enough smog send attack parties at polluters, and new Hearts sprout in smoggy chunks. |
-| **Peaceful** | No attackers. The Blight is static terrain you can't build on until you cleanse it, so it's still a reason to go green. |
+### 4.2 Difficulties = medals (D2, D28)
 
-Plus sliders: Blight aggression, spread speed, starting resources, day/night on/off **[P7]**.
+Every level has three difficulties, each with its own medal:
 
-## 5. Core loop
+| Medal | Threat | What happens |
+|-------|--------|--------------|
+| 🥉 **Bronze** | **Peaceful** | The Blight is static scenery you can't build on until healed. No attacks. |
+| 🥈 **Silver** | **Creeping** | Your smog makes the Blight creep toward your factory and spawn attackers (§6). |
+| 🥇 **Gold** | **Creeping + Night Waves** | Creeping, **plus waves every night**, stronger each night you survive. |
 
-```
- fly & scout ──► find ore ──► place drills + belts ──► smelt / fabricate
-      ▲                                                     │
-      │                                                     ▼
- heal land & ◄── defend vs Blight ◄── research (Seeds) ◄── Core stores items
- expand Root                                │
- Network                                    ▼
-      └──────────── unlock cleaner tech, bigger machines, rail ─────────┘
-```
+- **Bronze on Level N unlocks Level N+1.** The whole game can be beaten on Bronze. Silver and Gold are optional challenges.
+- **Gold also awards Silver and Bronze.**
+- Level select shows your best medal per level (`concept/mockup_level_select.png`).
 
-- **Minute-to-minute:** fly, paint a belt, place a machine, watch items flow, fix a bottleneck.
-- **Session-to-session:** reach a research milestone, push back a Blight front, open an outpost, finish a sector.
-- **Long arc:** dirty → clean → lush, then the World Tree.
+### 4.3 Sandbox (D3, D17)
 
-## 6. The drone (Sprig) *(D6, D7, D8)*
+- No objectives except one **very late, optional goal**: heal the **World Tree on every continent**. Each continent imposes its own unique limitation (to design later, O12).
+- You pick the threat setting (Peaceful / Creeping / Creeping + Night Waves, or custom sliders).
+- Open: does Sandbox start with everything unlocked, or with the whole tree researchable and uncapped (O11)?
 
-- **Flight:** free 8-direction movement on the D-pad with acceleration and glide (numbers in [CONTROLS_UX.md](CONTROLS_UX.md) §3). Flies over everything. Hold **B** while moving to boost.
-- **Soft snap:** when you stop, the drone gently settles over the nearest tile centre, so the build cursor is always exact without the flight ever feeling grid-locked.
-- **Aim mode (hold L2):** the drone parks, and the D-pad moves a precise cursor up to 6 tiles away (`concept/mockup_aim.png`).
-- **Abilities:** hand-mine ore (slow; early game only), build, deconstruct (100% refund), rotate, copy (pipette), repair (hold A on a damaged building) **[P6]**.
-- **Not a fighter, can't be hurt** **[P6]**. Enemies ignore it.
-- **Upgrades (research):** flight speed, mining speed, build speed, aim reach, a light at night.
+## 5. Day & night (D25)
 
-## 7. Building rules
+- A day/night cycle runs in **every difficulty**: about **7 min day, 30 s dusk, 3 min night, 30 s dawn** (11 min total; tune in playtesting).
+- **Solar** sleeps at night; batteries carry. Lights, glowing machines and fireflies make nights pretty (`concept/mockup_night.png`).
+- **In Gold, nights bring waves.**
+- **Level 1 starts in late afternoon** and lasts at least one full cycle, so everyone sees the night and gets a gentle preview of Silver and Gold.
 
-- **Costs are pulled from the Core's storage** wherever you are inside the Root Network **[P3, P4]**. The drone has no inventory screen.
-- **Root Network:** the Core and **Relay Beacons** each project a build radius (~20 tiles). Outposts need a Beacon. Beacons double as fast-travel points on the map.
-- **Construction:** a short "bloom-in" animation (0.2–1.5 s by size), during which the drone beams materials in.
-- **Footprints:** 1×1, 2×2, 3×3, plus one-off large structures (World Tree 7×7).
-- **Blighted ground can't be built on** until cleansed (exception: defensive walls and turrets on the fringe).
-- **Placement feedback:** the ghost is teal-tinted when valid and red when not. A reason pops up ("BLIGHTED", "NO ORE", "NEED POWER").
+## 6. The Blight & threats (D2, D13, D16)
 
-## 8. Items & recipes (first pass)
+**Smog.** Burner machines (coal) emit smog. It drifts over a coarse grid and is absorbed by grass, trees, greenhouses and bio-filters.
 
-Target ≈ **36 items** across 5 tiers. That's deep enough to plan, small enough to read on a hotbar. Icons are 8×8 (see `concept/sprites.png`).
+**Blighted ground.** Violet soil with magenta cracks. You can't build on it (except walls and turrets at its edge). It withers trees and darkens water.
+- **Peaceful:** static.
+- **Creeping:** grows toward smog. Blight Hearts that soak up enough smog send attackers at polluters.
+- **Healing:** Bloom Sprinklers and Purifier Spires (lifewater) cleanse it, and destroying a Blight Heart cleanses its zone. Healed land comes back lush.
 
-| Tier | Theme | Raw | Intermediate | Science Seed |
-|------|-------|-----|--------------|--------------|
-| **0 – Smoke** | Burners & coal (dirty) | iron ore, copper ore, coal, stone | iron plate, copper plate, brick, gear | **Sprout Seed** (green): copper plate + gear |
-| **1 – Spark** | Electricity | sand (from stone) | wire, glass, circuit, pipe, motor | **Gear Seed** (gold): circuit + motor |
-| **2 – Green** | Bio-industry | water (fluid), seeds | biomass, fertilizer, bio-oil (fluid), bioplastic, battery cell, **lifewater** (fluid) | **Bloom Seed** (pink): bioplastic + lifewater |
-| **3 – Sun** | Advanced & rail | sunstone, scrap (salvage) | sun lens, alloy plate, rail, engine, advanced circuit | **Sun Seed** (white-gold): sun lens + adv. circuit |
-| **4 – Heart** | Megaproject | blight spore (enemy drop) | heartwood, seed core, bloom matrix, **nectar** (fluid) | **Heart Seed**, plus World Tree stage inputs |
-
-Fluids *(D12)*: **water, bio-oil, lifewater, nectar**.
-Detail numbers (recipe times, ratios) get balanced in a spreadsheet during M2–M4.
-
-## 9. Buildings (first pass)
-
-Legend: 🟤 dirty (emits smog) · 🟢 clean · ⚡ needs power
-
-| Category | Building | Size | Notes |
-|----------|----------|------|-------|
-| **Core** | Seed Vault (Core) | 3×3 | Storage, build source, item sink. One per campaign sector. |
-| | Relay Beacon | 2×2 | Extends the Root Network; fast-travel point |
-| **Extraction** | Burner Drill 🟤 | 2×2 | Burns coal |
-| | Drill 🟢⚡ | 2×2 | |
-| | Sun Drill 🟢⚡ | 3×3 | Faster, mines sunstone |
-| | Pump 🟢 | 1×1 | Placed on water |
-| | Salvager 🟢⚡ | 2×2 | Strips scrap from ruins |
-| **Processing** | Stone Furnace 🟤 | 2×2 | Coal-fired smelting |
-| | Electric Kiln 🟢⚡ | 2×2 | Clean smelting |
-| | Fabricator 🟢⚡ | 2×2 | General assembler (pick a recipe) |
-| | Greenhouse 🟢 | 3×3 | Water + seeds → biomass. **Absorbs smog.** |
-| | Press 🟢⚡ | 2×2 | Biomass → bio-oil |
-| | Refinery 🟢⚡ | 3×3 | Fluids → bioplastic, lifewater |
-| | Seed Library 🟢⚡ | 2×2 | Research: consumes Science Seeds **[P5]** |
-| **Logistics** | Conveyor T1/T2/T3 | 1×1 | Single lane **[P1]**; rail colour = tier (grey/teal/gold) |
-| | Junction | 1×1 | Belts cross |
-| | Bridge | 1×1 | Hops up to 4 tiles |
-| | Splitter (Router) | 1×1 | Round-robin out |
-| | Sorter / Inverse Sorter | 1×1 | Item filter |
-| | Overflow Gate | 1×1 | Side-output when the front is blocked |
-| | Chest / Unloader | 1×1 | Buffer; unloader pulls from chest/Core |
-| **Power** | Burner Generator 🟤 | 2×2 | Early, coal |
-| | Water Wheel 🟢 | 2×2 | Steady, must sit on a river |
-| | Wind Turbine 🟢 | 2×2 | Output varies with weather |
-| | Solar Panel 🟢 | 2×2 | Day only **[P7]** |
-| | Battery 🟢 | 2×2 | Stores energy |
-| | Sun Reactor 🟢 | 3×3 | Late; burns sunstone |
-| | Power Pole / Tall Pole | 1×1 | Auto-links to poles in range; powers buildings within 2 tiles |
-| **Fluids** | Pipe, Underground Pipe, Tank (2×2), Valve | | Network-level fluid model (see TECH.md) |
-| **Defense** | Bramble Hedge | 1×1 | Walls that merge visually; thorns damage attackers |
-| | Pebble Thrower | 2×2 | Basic turret, ammo by belt (stone/iron) |
-| | Sap Sprayer | 2×2 | Bio-oil: slows and damages in a cone |
-| | Sun Lens | 2×2 ⚡ | Beam turret, anti-flyer |
-| | Seed Mortar | 3×3 | Long range, splash |
-| | Gardener Node | 1×1 ⚡ | Repairs buildings in a radius |
-| **Healing** | Bloom Sprinkler | 2×2 | Lifewater → cleanses blight in a radius (`concept/sprites.png`) |
-| | Purifier Spire | 3×3 ⚡ | Big radius, late game |
-| | Bio-filter | 1×1 | Attaches beside a dirty building and cuts its smog |
-| **Rail** *(D12)* | Rail, Curve, Junction, Signal, Station; Solar Tram (loco), Cargo Wagon, Tank Wagon | | See §11 |
-| **Megaproject** | World Tree | 7×7 | 5 growth stages, each fed huge item/fluid quantities |
-
-## 10. Logistics rules
-
-- **Single-lane belts [P1].** Items ride one line. Readable even at 3x on a small screen. Mixed belts are allowed but not encouraged; sorters split them.
-- **Direct insertion [P2].** A belt pointing *into* a machine feeds it. A machine pushes finished items into any adjacent belt pointing *away* from it (round-robin). Machines never pull from belts that aren't aimed at them.
-- **Painting belts.** Hold **A** while flying and belts are laid on each tile you pass, facing the direction you're flying. Corners form automatically when you turn (CONTROLS_UX §4).
-- **Throughput tiers (to balance):** T1 ≈ 6 items/s, T2 ≈ 12, T3 ≈ 20.
-- **Status icons:** machines show a small badge when starved (input icon), blocked (full output), or unpowered (bolt), so you can debug by flying past.
-
-## 11. Power, fluids & rail *(D12)*
-
-**Power.** Poles auto-link to poles within 7 tiles (no manual wiring on a D-pad) and power buildings within 2 tiles. Each network computes a *satisfaction ratio*; underpowered machines slow down proportionally. HUD shows ⚡%. With the day/night cycle **[P7]**, solar goes to 0 at night and batteries carry the load.
-
-**Fluids.** Pipes form networks. Each network behaves as one shared tank (simple, fast, predictable). Pumps push in, consumers draw out. Underground pipes hop 5 tiles. Distinct fluid colours plus an icon on pipe hubs. Mixing different fluids in one network is blocked when you place the pipe, with a clear message.
-
-**Rail.** Rail moves bulk cargo over long distances and matters most in Endless Wilds and late campaign sectors.
-- Rails are 1-tile wide, with straights, 90° curves (3×3) and T/X junctions. No diagonals, which keeps building simple on a D-pad.
-- The **Solar Tram** is a cute 2-tile locomotive. Wagons are cargo or tank.
-- **Stations** have built-in loaders that belts and pipes feed directly [P2-consistent].
-- **Schedules** are a simple ordered list of stations with conditions (full / empty / timer).
-- **Block signals** only (no chain signals at first). Junction blocks get auto-placed signals if you want.
-- The Blight can attack rails, and Sporeflies love to chew power poles beside them.
-
-## 12. The Blight *(D2, D13, D16)*
-
-**Smog.** Dirty buildings emit smog per minute. Smog lives on a coarse chunk grid (e.g. 8×8 tiles), diffuses to neighbours, and is absorbed by grass, trees (strongly), greenhouses and bio-filters. The smog overlay in Map mode shows it as a violet haze.
-
-**Blighted ground** (violet soil with magenta cracks, see `concept/mockup_rotate_2x.png`):
-- Spreads tile by tile, faster where there's more smog (*Spreading* mode), or follows the sector script (*Waves*).
-- Blocks construction, withers trees, and darkens water.
-- Is **cleansed** by Bloom Sprinklers / Purifier Spires (lifewater), by destroying the Heart that feeds it, and slowly by nearby greenhouses. Cleansed land comes back *lush*: more flowers, plus a fertility bonus for greenhouses.
+**Night Waves (Gold).** Each night, Blight Hearts send a wave. Waves grow with each night survived. Red edge arrows point to off-screen threats.
 
 **Creatures:**
 
-| Unit | Role | Behaviour |
-|------|------|-----------|
-| Smogling | Fodder | Fast blob, goes for the nearest polluter |
-| Rustbeetle | Tank | Armored, prioritises walls & turrets |
-| Sporefly | Flyer | Ignores walls, targets power poles & rails |
-| Creeper Vine | Static | Grows from blight edges, slowly strangles buildings |
-| Blight Hulk | Boss | Slow, huge HP, spawns smoglings on hit |
-| **Blight Heart** | Spawner | Stationary nest; destroying one cleanses its zone |
+| Unit | Role |
+|------|------|
+| Smogling | Fast fodder |
+| Rustbeetle | Armoured; goes for walls and turrets |
+| Sporefly | Flies over walls; goes for power poles |
+| Creeper Vine | Stationary; slowly strangles buildings |
+| Blight Hulk | Boss |
+| **Blight Heart** | Stationary spawner; destroy it to cleanse its zone |
 
-Small-screen UX: off-screen threats get **red edge arrows** pointing at them, and the next wave timer is always in the HUD.
+**Defense:** Bramble Hedges (walls), Pebble Thrower (belt-fed ammo), Sap Sprayer, Sun Lens, Seed Mortar, a repair node. Plus the **drone's laser** for stragglers (§7).
 
-**Failure [P8]:** buildings can be destroyed. If the Core falls in a campaign sector, the sector is lost and can be retried with your research kept. In Endless, you reload the last autosave.
+**Failure (P8, proposed):** if the Core falls, the level is lost, and you choose **retry from the start** or **reload the last autosave**.
 
-## 13. Research *(P5)*
+## 7. The drone: Sprig (D6–D8, D29, D30)
 
-- **Seed Library** buildings consume **Science Seeds** (5 colours, §8) to research technologies.
-- Tech tree screen (Start → Research): a pannable node graph with Advance Wars-style tiles. Shows cost, time, and what each tech unlocks.
-- **Campaign:** research is global across sectors. **Endless:** per save.
-- Key "clean-tech" milestones are highlighted in green on the tree, because they're the story beats: *Electric Drill → Solar → Kiln → Greenhouse → Bio-filter → Lifewater → Purifier*.
+- **Flight:** free 8-way flight on the D-pad with quick acceleration and a short glide. It flies over everything. Hold **B** to boost. Full numbers are in [CONTROLS_UX.md](CONTROLS_UX.md).
+- **Soft snap:** when you stop, the drone settles over the nearest tile, so building is precise without the flight feeling grid-locked.
+- **Precision cursor (hold L2):** the drone stops, and the D-pad moves a cursor within build range.
+- **Build range:** a **6-tile circle** around the drone by default. A setting changes the radius or switches it to "entire screen" (D29).
+- **Laser (D30):** the drone **can't be hurt**. When a Blight enemy is within **3 tiles**, it **auto-locks the nearest one** (red brackets), and **R2 fires** instead of deconstructing (hold to keep firing). Shots are unlimited, but it's weak: enough for a handful of stragglers, not a wave. **Holding L2 breaks the lock**; R2 then acts on whatever is under the cursor.
+- **Hand-mining:** hold **A** over ore to mine slowly into the Core. It's the early-game helper and the soft-lock backstop.
+- **Repair** (hold A on a damaged building): from the original proposal, kept unless you say otherwise.
 
-## 14. Campaign structure
+## 8. Building: kits (D32, D43, D44)
 
-- **Planet map** (`concept/mockup_level_select.png`): sectors are nodes. Healed ones turn green, Blighted ones are violet, and locked ones are grey. A "World Healed %" bar runs across the top.
-- **Biomes (first pass):** *Meadowlands* (tutorial, iron/copper/coal) → *Mangrove Delta* (water, fluids, bio) → *Sunstone Mesa* (sunstone, wind, rail) → *Rust Ruins* (scrap, heavy Blight) → *The Blight Heart* (finale).
-- **Sector goals vary:** heal X%, destroy Hearts, survive N waves, export Y items.
-- **Launch Pods:** export items from a finished sector into a planet-wide pool you can bring into the next sector.
-- **Tutorial (Sector 1):** the Archivist teaches flight → hand-mine → drill → belt → furnace → research → first wave, in about 15 minutes.
+- **Every building is a kit.** Placing a building **always consumes a kit** stored in the Core. **Resources are never spent at placement**, so materials you're saving are safe.
+- **Kits are made by:**
+  - **Machines:** e.g. a Fabricator set to "Conveyor kit". This is how you mass-produce common buildings.
+  - **Hand-crafting at the Core:** queue kits from the build menu. **1 second per kit**, paid from Core resources only when you order it.
+- **Deconstructing returns the kit** to the Core. Nothing is ever lost.
+- **Levels start with machine kits**, not raw resources, so you can't soft-lock by spending badly. Hand-mining backs it up.
+- The build menu and hotbar show **kit counts**. A building with no kits is greyed out, with a one-press "craft" option.
+- Placement feedback: the ghost is teal when valid, red when not, with a plain reason ("NO KIT", "BLIGHTED", "OUT OF RANGE").
 
-## 15. Endless Wilds
+## 9. Machines & logistics
 
-- Infinite chunked world (32×32-tile chunks). Biome bands get harder and richer with distance from spawn.
-- Ruins with scrap and lore fragments. Rare *Sunstone geodes*.
-- Relay Beacons extend the Root Network, so outposts and rail lines matter.
-- **World Tree megaproject:** five stages (Sapling → Young → Grown → Elder → World Tree). Each stage consumes big quantities of Tier 3–4 items, then heals an expanding radius. The final stage cleanses everything and rolls credits. Play continues afterwards.
+### 9.1 Belts (D31)
+- **Single-lane** belts, in 3 tiers with rail colour grey, teal and gold (≈6 / 12 / 20 items/s, to tune).
+- Paint belts by **holding A while flying**. They face your flight direction and corners form automatically.
+- Junctions (crossings), bridges (hop 4 tiles), splitters, sorters, overflow gates, chests.
+- **Belts pointing into the Core deliver straight into it.** The Core accepts anything.
 
-## 16. Session design (handheld-specific)
+### 9.2 Vacuum machines (your design; see P2 for the spout rule)
+- Machines **suck** the items they need off adjacent belts, with **strong white suction particles** (D35, `concept/vacuum_particles.gif`), and **spit** their products out.
+- **Spout rule (P2, awaiting your confirmation):** each machine has a visible **front spout** (Y rotates it). It sucks from belts on its **back and sides** and always spits out the **front**. When placed next to a belt it auto-faces away from it. If the front tile is a machine that wants the item, it spits straight into it, so machines can chain directly.
+- A row of machines can share one belt. The last machine in the row gets fed less, which is Factorio's classic balancing puzzle.
+- Machines only pull what their recipe needs, with a small buffer (about 2 crafts' worth).
 
-- **Autosave** every 3 min (configurable), whenever a menu opens, and on suspend / losing focus. Atomic writes, so a dead battery never corrupts a save.
-- **Instant resume:** title → "Continue" is the default option. Target under 3 s from launch to gameplay on the RG Rotate.
-- **Menus pause the game [P9].** Pick it up, put it down.
-- **Goals panel:** 3 current suggestions ("Automate copper plates", "Build a Seed Library"), so you always know what to do after a break.
-- **Low-battery friendly:** a 30 fps option, plus reduced effects.
+### 9.3 Suction reach (D36)
+- **Short suction (default):** only belts directly touching the machine.
+- **Long Suction** (research): each machine gets a **Reach** setting, 1 or 2 belts deep (default 1), so two ingredient belts can run side by side next to a machine row (`concept/two_input_options.png`). It's set in the machine's panel, copied by the pipette, and shown as 1–3 bars on the intake grille.
+- **Reach 3** is a late-game research.
+- Recipes use **at most 2 belt ingredients** until Reach 3. Any extra ingredient arrives as a fluid by pipe.
 
-## 17. Audio (direction; source is O2)
+### 9.4 Fuel (D42)
+- For now, in every level, **burner machines draw coal straight from the Core**. No fuel belts. You still have to mine coal into the Core, and burners still smoke.
+- An empty Core stops all burners and shows a "no fuel" badge. Electricity takes over from burners in a later level.
 
-- GBA-style chiptune: square/wave/noise channels plus a few samples. Tracker music (.xm/.mod, which LÖVE plays natively).
-- **Adaptive layers:** calm "factory groove" tracks gain percussion as the factory grows, and switch to a tense layer during waves.
-- **Satisfying SFX:** belt place "tick", building bloom-in chime, item-delivered blip at the Core, drone whirr pitch tied to speed.
+### 9.5 Status at a glance
+Machines show small badges: starved (missing input icon), blocked (output full), no fuel, no power. The suction particles stop when a machine is idle, so you can see at a glance whether something is working.
 
-## 18. Accessibility & options
+## 10. Items & recipes (first pass)
 
-- Full button remapping, plus a Nintendo (default, D20) / Xbox face-button preset.
-- Colour-blind safety: the Blight has its own *pattern* (cracks, dither) as well as its colour. Items differ by *shape*, not only hue.
-- Screen shake off, flashing reduced, text size (font scale ×1/×2 on 2x screens), HUD auto-hide.
-- Game-speed / difficulty sliders per save.
+| Tier | Theme | Key items | Science Seed |
+|------|-------|-----------|--------------|
+| **0 – Smoke** | Burners & coal (dirty) | iron ore, coal, stone, iron plate, copper ore, copper plate, gear | **Pip Seed** (brown): iron plate only (D40) · **Sprout Seed** (green): copper plate + gear |
+| **1 – Spark** | Electricity | sand, glass, wire, circuit, motor, pipe | **Gear Seed** (gold) |
+| **2 – Green** | Bio-industry | water, biomass, fertilizer, bio-oil, bioplastic, battery cell, **lifewater** | **Bloom Seed** (pink) |
+| **3 – Sun** | Advanced | sunstone, scrap, sun lens, alloy, advanced circuit | **Sun Seed** (white-gold) |
+| **4 – Heart** | World Tree | blight spore, heartwood, seed core, bloom matrix, nectar | **Heart Seed** |
 
-## 19. Out of scope (for now)
+- **Seeds are seed-shaped icons, one colour per tier** (`concept/mockup_research.png`).
+- Fluids: water, bio-oil, lifewater, nectar.
+- Rates and recipe times are balanced level by level during playtesting.
 
-Multiplayer **[P11]**, logistics drones (not chosen in D12), circuit/logic networks, modding API (data files will be mod-friendly anyway), web build.
+## 11. Buildings (first pass)
+
+| Category | Buildings |
+|----------|-----------|
+| Core | **Seed Vault** (3×3): storage, kit store, hand-crafting queue, fuel source, item sink |
+| Extraction | Burner Drill (dirty), Drill (power), Sun Drill (3×3), Pump (on water), Salvager |
+| Processing | Stone Furnace (dirty), Electric Kiln, **Fabricator** (crafts parts, Seeds and kits), Greenhouse (3×3, absorbs smog), Press, Refinery |
+| Research | **Seed Library**: consumes Seeds (D39) |
+| Logistics | Conveyor T1–T3, Junction, Bridge, Splitter, Sorter, Overflow Gate, Chest |
+| Power | Burner Generator (dirty), Water Wheel, Wind Turbine, Solar Panel, Battery, Sun Reactor, Power Pole (auto-links) |
+| Fluids | Pipe, Underground Pipe, Tank, Valve |
+| Defense | Bramble Hedge, Pebble Thrower, Sap Sprayer, Sun Lens, Seed Mortar, Gardener Node (repair) |
+| Healing | Bloom Sprinkler, Purifier Spire, Bio-filter |
+| Finale | **World Tree** (7×7) |
+| Later | **Rail** (D12): designed when a mid-to-late level needs it |
+
+## 12. Power & fluids
+
+- **Power:** poles auto-link to poles within 7 tiles and power buildings within 2 tiles (no manual wiring). Each network has a satisfaction %, and underpowered machines slow down. Solar plus batteries play off the day/night cycle.
+- **Fluids:** each pipe network acts as one shared pool (simple and predictable). Pumps push in, consumers draw. Mixing two fluids is blocked at placement with a clear message.
+
+## 13. Research (D22, D37–D40)
+
+- **Science Seeds** are crafted, belted into a **Seed Library**, and consumed to research techs. The Seed Library vacuums them like any machine.
+- **Research menu** (Start → Research): a tree of tech nodes you can pan around. It shows done, available and in-progress nodes, a queue, and locked "LV N" teasers beyond the level's cap (`concept/mockup_research.png`).
+- **The Victory node** sits where you'd expect it, at the end of the level's tree. On the final level it's **"Awaken The World Tree"**.
+- **Story beats through research (D38):**
+  - **Level 1:** Pip Seeds (one ingredient) → **Victory**.
+  - **Level 2:** **Sprout Seeds** need two ingredients, so you build a clumsy mixed belt → Sprout Seeds pay for **Long Suction** → you rebuild elegantly with side-by-side belts → longer chains → **Victory**.
+- The clean-tech techs are highlighted in green on the tree.
+
+## 14. Level generation (D23)
+
+- Seeded procedural maps. Each level defines **generator guarantees**: required ores and distances from the Core, water, blight placement, map size. The generator retries seeds until every guarantee passes, so every seed is winnable.
+- Seeds are shown on the level select and can be entered to replay or share a run.
+
+## 15. Level ladder (tentative; each level is designed in detail when we reach it)
+
+| # | Name (working) | New ideas | Spec |
+|---|----------------|-----------|------|
+| 1 | **First Light** | Flight, hand-mining, burner drill, belts, furnace, Fabricator, Pip Seeds, Seed Library, kits, first night | ✅ [levels/LEVEL_01.md](levels/LEVEL_01.md) |
+| 2 | Copper Creek | Copper, gears, **Sprout Seeds**, mixed-belt problem → **Long Suction**, automating kits | to design |
+| 3 | *TBD* | Electricity: generator, poles, electric drill, **solar + batteries vs night** | to design |
+| 4 | *TBD* | Fluids & bio: pumps, greenhouses, lifewater, **healing the Blight** | to design |
+| 5 | *TBD* | Clean replacements (kiln, bio-filter), smog control, bigger defenses | to design |
+| 6 | *TBD* | Sun tier, Reach 3, advanced chains | to design |
+| 7 | *The First Tree* | Everything, ending in **"Awaken The World Tree"** | to design |
+
+## 16. Screens (all at 240×240 game pixels on the Rotate)
+
+| Screen | Mockup |
+|--------|--------|
+| Start-up: Continue (shows current run), Campaign, Sandbox, Settings | `concept/mockup_startup.png` |
+| Level select on the planet: best medal per level, Bronze/Silver/Gold cards, seed | `concept/mockup_level_select.png` |
+| Gameplay HUD | `concept/mockup_rotate_3x.png`, `mockup_rotate_2x.png` |
+| Precision cursor (L2) | `concept/mockup_aim.png` |
+| Build menu (X) | `concept/mockup_build_menu.png` (to be updated with kit counts and craft) |
+| Research menu | `concept/mockup_research.png` |
+
+## 17. Session design
+
+- **Autosave** every 3 min, whenever a menu opens, and when the device suspends. Writes are atomic.
+- **Continue** is the default option on the start-up screen. It aims to get you back in under 3 s.
+- **Goals panel:** 3 live hints ("Belt iron into a furnace", "Make Pip Seeds"…), so you always know what to do after a break.
+- **Menus pause** the game (D33).
+
+## 18. Audio, accessibility, scope
+
+- **Audio:** GBA-style chiptune, tracker music, satisfying SFX (belt tick, bloom-in chime, suction whoosh). Source is still open (O2).
+- **Accessibility:** remapping (Nintendo layout by default, D20), Blight marked by pattern as well as colour, items shape-coded, screen shake off, HUD auto-hide.
+- **Not planned / later:** multiplayer (P11), logistics drones, Linux CFW handhelds for now (D1), rail until a level needs it (D12), blueprints (O5).

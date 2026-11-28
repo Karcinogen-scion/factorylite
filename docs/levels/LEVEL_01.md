@@ -1,6 +1,6 @@
-# Level 1: "First Light" (DRAFT, awaiting approval)
+# Level 1: "First Light"
 
-> Status: **draft**. Fuel is decided; the rest awaits your approval. Numbers are starting values to tune in playtesting.
+> Status: **approved** (D45). Numbers are starting values to tune in playtesting.
 
 ## Purpose
 
@@ -26,7 +26,7 @@ Research **Victory** (D37).
 | ~9:00 | Optional small techs (defense, drone speed) |
 | ~12–15:00 | **Victory** researched |
 
-**Day/night cycle (proposed for all levels):** 7 min day, 30 s dusk, 3 min night, 30 s dawn, so **11 min total**. Level 1 starts in **late afternoon**, so night falls about 4 minutes in. Every player sees a full night and the next sunrise before they can realistically finish, even a fast replay.
+**Day/night cycle (all levels, D25):** 7 min day, 30 s dusk, 3 min night, 30 s dawn, so **11 min total**. Level 1 starts in **late afternoon**, so night falls about 4 minutes in. Every player sees a full night and the next sunrise before they can realistically finish, even a fast replay.
 
 ## Map (generated from a random seed, D23)
 

@@ -1,83 +1,62 @@
 # Roadmap
 
-> ⚠️ **Superseded:** we agreed to build **one campaign level at a time** (D27). A new level-by-level roadmap replaces this once the Level 1 questions are settled. See [DECISIONS.md](DECISIONS.md).
-
-The ordering rule: **make it feel good, then make it fun, then make it big.** Every milestone ends with a **playtest build** (APK for the RG Rotate + PortMaster zip + .love) and your feedback before the next one starts. No dates are set. This is a personal project (D15), so milestones are sized by content, not calendar.
+We build **one campaign level at a time** (D27):
 
 ```
-M0 Feel ─► M1 First Factory ─► M2 Depth ─► M3 Fluids & Bio ─► M4 The Blight ─► M5 Campaign ─► M6 Rail & Endless ─► M7 Polish
+Build level → you playtest on the RG Rotate → refine until it feels good & polished → next level
 ```
+
+The first playtest build arrives **when Level 1 is complete**, not before, since moving files onto the Rotate is tedious. Between playtests I'll send screenshots and short GIFs from the desktop build so you can follow along and steer without sideloading anything. No dates: this is a personal project you'll tinker with forever (D15).
 
 ---
 
-### M0: Skeleton & Feel *(the most important milestone)*
-**Goal:** flying Sprig over a meadow on your RG Rotate feels great.
-- LÖVE project, folder structure, settings file, CI producing APK / PortMaster / .love
-- Resolution manager (integer scale, 2x/3x toggle), sub-pixel camera
-- Input action layer (gamepad, keyboard, touch drag), button-layout preset
-- Static test map with terrain baker (grass, water, ore), trees
-- Drone flight model + camera look-ahead + soft snap + aim-mode cursor (no building yet)
-- Debug overlay (fps, ms)
-- **Exit:** you fly around on the Rotate and say "yes, that's the feel". Tunables exposed in a debug menu so we can dial them in together.
+## Level 1, "First Light" ([spec](levels/LEVEL_01.md))
 
-### M1: First Factory
-**Goal:** the core Factorio loop works: mine → belt → smelt → Core.
-- Sim core (`src/sim`), fixed timestep, headless test runner
-- Core (Seed Vault), hand-mining, burner drill, stone furnace, chest
-- Belts as transport lines; **paint-to-build**; rotate, deconstruct, pipette
-- Build menu + hotbar + HUD top bar
-- Save/load + autosave + suspend-safe writes
-- Benchmark scenario v1
-- **Exit:** a 15-minute session building a small iron/copper line feels satisfying, and the benchmark meets budget on the Rotate.
+Level 1 contains most of the game's foundations, so it's the biggest step. I'll work through these internal stages (not separate playtests), with screenshots or GIFs as they land:
 
-### M2: Production Depth
-**Goal:** real factory planning.
-- Fabricator + recipe picker, inspect panel, machine status badges
-- Logistics set: junction, bridge, splitter, sorters, overflow gate, unloader, T2/T3 belts
-- Power: burner generator, poles (auto-link), solar, wind, battery, **day/night cycle** [P7]
-- Seed Library + Science Seeds + research tree UI [P5]
-- Map mode (Select), Goals panel
-- **Exit:** a sandbox map is playable for a couple of hours with a meaningful tech progression from Smoke → Spark.
+| Stage | What gets built |
+|-------|-----------------|
+| **1. Foundation** | LÖVE project, CI producing the APK + .love, resolution manager (3x default, D34), input layer (Nintendo layout), headless test runner |
+| **2. Flight** | Drone flight model, soft snap, camera look-ahead, sub-pixel scrolling, precision cursor. All tunables exposed in a debug menu |
+| **3. World** | Seeded generator with Level 1 guarantees, terrain baker, ore, water, Blight patches, trees; **day/night cycle** and night lighting |
+| **4. Building** | Kits in the Core, build menu with kit counts and **hand-craft queue (1 s/kit)**, hotbar, placement, paint, rotate, pipette, deconstruct → kit, build-range ring |
+| **5. Factory** | Transport-line belts, junctions, burner drill, stone furnace, Fabricator (Pip Seeds + kits), **vacuum suction with strong particles**, spout output, **fuel from the Core**, hand-mining, status badges |
+| **6. Research** | Seed Library, research menu, Level 1 tree (Hedges, Pebble Thrower, Drone Tune-up), **Victory → level complete** |
+| **7. Threats** | Smog, Creeping Blight (Silver), Blight Heart + **Night Waves** (Gold), Smoglings, **drone laser lock-on**, Bramble Hedge, Pebble Thrower |
+| **8. Shell** | Start-up screen, level select with medals and seeds, save / autosave / Continue, settings (build range, scale), Goals panel |
+| **9. Polish** | Tuning to the spec's pacing (~15 min, one full night), SFX placeholders, performance check |
 
-### M3: Fluids & Bio (the "green" tier)
-- Pipes, underground pipes, pumps, tanks, valve; network-level fluids
-- Greenhouse, press, refinery; biomass, bio-oil, bioplastic, **lifewater**
-- Electric kiln, bio-filter: the clean replacements for every dirty building
-- **Exit:** you can fully convert a factory from dirty to clean, and it *looks* different (art pass on the clean set).
+➡️ **Playtest build #1** (APK). Then we refine Level 1 together until it feels good and polished.
 
-### M4: The Blight
-- Smog grid + Map overlay; blighted ground (spread, withering, cleansing)
-- Enemies (Smogling, Rustbeetle, Sporefly, Creeper Vine, Hulk) + Blight Hearts; flow fields
-- Defense: hedges, Pebble Thrower, Sap Sprayer, Sun Lens, Seed Mortar, Gardener Node
-- Healing: Bloom Sprinkler, Purifier Spire; lush regrowth
-- **All three threat modes** + per-save sliders; off-screen alerts; wave HUD
-- **Exit:** each threat mode is fun on a test map, and Peaceful is still compelling.
+## Level 2, "Copper Creek" (to design)
 
-### M5: Campaign
-- Planet map UI, sector loader, sector goals, Launch Pods, global research
-- Tutorial sector with the Archivist's dialogue boxes (story amount: O4)
-- First 5 sectors (Meadowlands + Mangrove Delta)
-- **Exit:** a new player can go from the title screen to clearing sector 5 without outside help.
+Copper, gears, **Sprout Seeds** (two ingredients) → the mixed-belt problem → **Long Suction** research and the per-machine **Reach** setting → longer chains → Victory. Kit automation becomes worthwhile.
+Process: I draft `levels/LEVEL_02.md` → you approve → build → playtest → refine.
 
-### M6: Rail & Endless Wilds
-- Endless worldgen (biomes, ores by distance, ruins), Relay Beacons, fast travel
-- Rail: tracks, curves, junctions, Solar Tram, wagons, stations, schedules, block signals
-- Sunstone tier, Sun Reactor, World Tree megaproject (5 stages) + ending
-- Remaining campaign sectors (Mesa, Ruins, Blight Heart finale) and campaign ending
-- **Exit:** you can finish both modes.
+## Levels 3–7 (tentative, each designed when we reach it)
 
-### M7: Polish
-- Final name & title screen (O1), music & SFX (O2), juice (bloom-ins, petals, screen-safe shake)
-- Accessibility options, remapping UI, performance pass on H700 CFW devices
-- Blueprints, if not done earlier (O5)
-- **Exit:** a build you'd happily leave on your handheld forever (and maybe share later).
+| Level | Likely focus |
+|-------|--------------|
+| 3 | Electricity: generator, poles, electric drill, **solar + batteries vs. night** |
+| 4 | Fluids & bio: pumps, greenhouses, lifewater, **healing the Blight** |
+| 5 | Clean replacements (kiln, bio-filter), smog control, stronger defenses |
+| 6 | Sun tier, **Reach 3**, advanced chains; rail if it's needed here (D12) |
+| 7 | The finale: **"Awaken The World Tree"** |
+
+The level count can change to fit the progression (D41).
+
+## Sandbox (timing open)
+
+Sandbox mostly reuses campaign systems. It can arrive whenever you want a free-play mode, for example after Level 3 once power exists. Its research rules (O11) and continents with their World Trees (O12) get designed then.
+
+## Later / someday
+
+Rail (when a level needs it), blueprints (O5), music & SFX (O2), story depth (O4), final name (O1), Linux CFW handhelds (D1).
 
 ---
 
-## What I need from you at each checkpoint
+## What I need from you at each playtest
 
-1. Install the build on the RG Rotate (and a CFW device if you have one).
-2. Play for 10–30 minutes.
-3. Tell me: what felt good, what felt clunky, what was unreadable, and what you wanted to do but couldn't.
-
-The open questions in [DECISIONS.md](DECISIONS.md) are tagged with the milestone that needs them, so you don't have to answer everything up front.
+1. Install the APK on the Rotate.
+2. Play the level (Bronze first; Silver and Gold if you're curious).
+3. Tell me what felt good, what felt clunky, what was unreadable, and what you wanted to do but couldn't.

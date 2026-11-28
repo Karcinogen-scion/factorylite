@@ -1,119 +1,111 @@
 # Controls & UX
 
-Designed for the **Anbernic RG Rotate**: 3.5" 720×720 touchscreen that swivels over the controls; D-pad, A/B/X/Y, Start/Select, L1/R1/L2/R2, **no analog sticks**; Unisoc T618, 3 GB RAM, Android 12. Everything must also work on 640×480 Linux CFW handhelds and on desktop (keyboard or gamepad).
+Designed for the **Anbernic RG Rotate**: a 3.5" 720×720 touchscreen that swivels over the controls; D-pad, A/B/X/Y, Start/Select, L1/R1/L2/R2, **no analog sticks**; Unisoc T618, 3 GB RAM, Android 12. Desktop (keyboard or gamepad) is supported for development and testing (D1).
+
+Decision numbers like **(D29)** point to [DECISIONS.md](DECISIONS.md).
 
 ## 1. Principles
 
 1. **The D-pad is the analog stick.** Flight must feel smooth on 8 digital directions (§3).
-2. **One-handed hotkeys for common actions, menus for rare ones.** Placing, painting, rotating and deleting never open a menu.
-3. **Hold = continuous, tap = single.** Hold A to paint belts, hold R2 to erase, hold L2 to aim.
+2. **Hotkeys for common actions, menus for rare ones.** Placing, painting, rotating, deleting and shooting never open a menu.
+3. **Hold = continuous, tap = single.** Hold A to paint, hold R2 to erase or keep firing, hold L2 for precision.
 4. **Never more than 2 buttons at once** for anything you do often.
-5. Labels say "A" / "B" logically. **Default is the Nintendo layout (A right, B bottom), matching the RG Rotate (D20).** A settings preset swaps to Xbox positions for other devices.
+5. **Nintendo layout by default** (A right, B bottom), matching the Rotate (D20). An Xbox preset is in settings.
 
-## 2. Button map (in the world, default)
+## 2. Button map (in the world)
 
 | Button | Tap | Hold |
 |--------|-----|------|
 | **D-pad** | Fly (8-way) | Keep flying |
-| **A** | Place held building / interact with the building under you (inspect, pick recipe) / hand-mine ore | **Paint**: place along your flight path (belts auto-orient) · hand-mine continuously · repair a damaged building |
-| **B** | Cancel: empty your hand, close panel | **Boost** while flying (B + D-pad) |
-| **X** | Open **Build menu** | — |
-| **Y** | **Rotate** held building (or the building under you) | **Pipette**: copy the building under you into your hand |
+| **A** | Place the held building (uses a kit) · open the panel of the building under you · hand-mine ore | **Paint**: place along your flight path (belts auto-orient) · hand-mine continuously · repair a damaged building |
+| **B** | Cancel: empty your hand, close a panel | **Boost** while flying |
+| **X** | Open the **Build menu** | — |
+| **Y** | **Rotate** the held building or the one under you (for machines this turns the spout) | **Pipette**: copy the building under you (type, rotation, recipe, Reach) |
 | **L1 / R1** | Previous / next **hotbar** slot (8 slots) | — |
-| **L2** | — | **Aim mode**: drone parks, D-pad moves a precise cursor ≤ 6 tiles away; A places; release to return |
-| **R2** | **Deconstruct** the building under you | **Erase**: remove along your flight path |
-| **Select** | **Map** (zoomed-out overview, beacons, smog overlay) | — |
+| **L2** | — | **Precision cursor**: the drone stops and the D-pad moves a cursor within build range. **Also breaks laser lock-on.** |
+| **R2** | **Deconstruct** the building under you (its kit returns to the Core). **When locked on an enemy: fire the laser.** | **Erase** along your flight path · **keep firing** when locked on |
+| **Select** | **Map** (overview, smog overlay) | — |
 | **Start** | **Pause menu**: Research · Goals · Save · Settings · Quit | — |
 
-In menus: D-pad navigates, A confirms, B goes back, L1/R1 switch tabs, X/Y are context actions (shown in a hint bar).
+In menus: D-pad navigates, A confirms, B goes back, L1/R1 switch tabs, and X/Y are context actions shown in a hint bar.
 
-## 3. Flight model (the "Mindustry smooth" requirement, D7)
+## 3. Flight model (D7)
 
 | Parameter | Start value (tune on device) | Why |
 |-----------|-----------------------------|-----|
 | Max speed | 7 tiles/s (112 game px/s) | Crosses a 15-tile screen in ~2 s |
-| Boost | ×1.7 (hold B) | Long trips without a fast-travel menu |
+| Boost | ×1.7 (hold B) | Long trips without fast travel |
 | Acceleration | 0 → max in **0.12 s** | Responsive, not twitchy |
 | Deceleration (glide) | max → 0 in **0.18 s** | A brief, satisfying drift |
-| Diagonals | Normalised (no faster diagonal) | |
-| Turn | Velocity steers toward the input direction (no instant snap) | Smooth arcs on a digital pad |
+| Diagonals | Normalised | No faster diagonal |
+| Turning | Velocity steers toward the input direction | Smooth arcs on a digital pad |
 | Position | Floating point, sub-pixel | Smooth at every scale |
-| **Soft snap** | After ~80 ms with no input and speed < 1 tile/s, a spring eases the drone to the nearest tile centre (~120 ms) | Exact build placement without grid-locking flight (D8) |
-| Collision | **None.** Flies over everything | No getting caught (D7) |
+| **Soft snap** | After ~80 ms with no input and speed < 1 tile/s, a spring eases the drone to the nearest tile centre (~120 ms) | Exact placement without grid-locked flight (D8) |
+| Collision | **None** | Nothing ever blocks the drone |
 
-**Camera:** critically damped follow, plus a *look-ahead* of up to 2 tiles in the flight direction so you see where you're going on a small screen. Rendering uses a **sub-pixel scroll** (the world is drawn to the internal canvas at integer pixels, then shifted by the fractional remainder at the *screen* scale), so slow drifts don't judder in 1-game-pixel steps. Details in TECH.md §4.
+**Camera:** a critically damped follow plus up to 2 tiles of *look-ahead* in the flight direction. **Sub-pixel scrolling:** the world is drawn at integer pixels, then the whole canvas is shifted by the fractional remainder at *screen* scale, so slow drifts never judder (TECH.md §4).
 
-**Feel details:** the sprite tilts into the direction of travel (±1 frame lean), the propeller-leaf spins faster under boost, the shadow sits 7 px below and stays put while the body bobs ±1 px, and dust/petals puff up when boosting low over grass.
+**Feel details:** the drone leans into turns, the leaf-propeller spins faster under boost, the body bobs ±1 px over a steady shadow, and petals puff up when you boost low over grass.
 
-## 4. Building interactions
+## 4. Building
 
-**Place:** the cursor is the tile under the drone (corner brackets, see the mockups). A teal-tinted ghost of the held building shows exactly what you'll get. Press A.
+**Build range (D29):** a **6-tile circle** around the drone by default, drawn as a faint ring while you hold a building. Settings → Build range offers a different radius or **Entire screen**.
 
-**Paint lines (hold A while flying):**
-- Each tile you newly enter gets the held building.
-- **Belts/pipes/rails** face the direction you're *leaving* the tile, so a turn produces a correct corner automatically.
-- Already-correct tiles are skipped. Painting over a belt with a different direction re-orients it (with a small "flip" animation).
-- Painting stops at obstacles and resumes after them. Bridges are not auto-placed (yet).
+**Place:** the cursor is the tile under the drone (corner brackets). A ghost of the held building shows the result: **teal = OK**, **red = not allowed**, with a plain reason ("NO KIT", "BLIGHTED", "OUT OF RANGE"). Press A. **Each placement uses one kit from the Core (D32).**
 
-**Aim mode (hold L2)** (`concept/mockup_aim.png`):
-- The drone stops and the world outside a 6-tile radius dims.
-- The D-pad moves a tile cursor (key repeat: 180 ms delay, 60 ms rate). A places, Y rotates, R2 removes.
-- Useful for placing a turret behind a wall or a building next to the drone without flying over it.
+**Paint (hold A while flying):** every new tile you enter gets the held building. Belts and pipes face the direction you're leaving the tile, so turns produce correct corners automatically. Correct tiles are skipped. Painting over a belt with a different direction re-orients it. Painting stops when kits run out ("NO KIT" pops up).
 
-**Deconstruct:** tap R2 for the building under you. Hold R2 and fly to erase a path. Items inside go to the Core.
+**Machines** auto-face their **spout** away from an adjacent belt when placed (P2). Press Y to rotate the spout.
 
-**Copy (pipette):** hold Y over a building to take its type, rotation and recipe.
+**Precision cursor (hold L2)** (`concept/mockup_aim.png`): the drone stops and everything outside build range dims. The D-pad moves a tile cursor (key repeat: 180 ms delay, 60 ms rate). A places, Y rotates, R2 removes or shoots whatever is under the cursor.
 
-**Blueprints** (timing is O5): Select-hold + L2 to drag out a rectangle, then A to copy, then place like a building.
+**Deconstruct:** tap R2 to remove the building under you, or hold R2 and fly to erase a path. **Kits go back to the Core**, along with any items inside the building.
 
-## 5. Screen layout
+## 5. Laser (D30)
 
-Every UI element is drawn at **game-pixel scale** with the 5×7 font (numbers in 3×5), so text is ≥ 2.1 mm tall at 3x on the Rotate.
-
-```
-┌──────────────────────────────────────────────┐
-│ [icon]248 [icon]96 [icon]37    ⚡86%  WAVE 4 1:24 │ ← top bar (12 px, translucent)
-│                                              │
-│                                          [!] │ ← off-screen threat arrow
-│                     ⌜🛸⌝                      │ ← drone + cursor, screen centre
-│                                              │
-│              ┌──────────┐                    │
-│              │ CONVEYOR │                    │ ← held item label
-│  L [▣][▣][▣][▣][▣][▣][▣][▣] R               │ ← hotbar (8 × 18 px)
-└──────────────────────────────────────────────┘
-```
-
-- **Top bar:** the 3 most relevant Core items (configurable / context-sensitive), power satisfaction, and the threat indicator (wave countdown, or a smog/expansion meter in Spreading mode).
-- **Bottom:** hotbar and held-item label. It auto-hides when idle for 3 s, if enabled.
-- **Inspect panel:** pressing A on a building opens a compact panel docked to whichever half of the screen the building *isn't* on.
-- **Wider screens** (2x on the Rotate, 4:3, 16:9) keep the same HUD pixel size, so you just see more world (`concept/mockup_rotate_2x.png`, `concept/mockup_4x3_2x.png`).
+- When a Blight enemy comes within **3 tiles**, the drone **auto-locks the nearest one**. Red corner brackets mark the target and a small crosshair appears on the drone.
+- While locked, **R2 fires** (tap = one shot, hold = continuous). It's weak, but shots are unlimited.
+- The lock moves to the next-nearest enemy when the target dies or leaves range.
+- **Hold L2 to break the lock.** In precision mode, R2 acts on what's under the cursor: an enemy is shot, a building is removed. That's how you deconstruct near enemies.
 
 ## 6. Menus
 
-| Menu | Open with | Layout |
-|------|-----------|--------|
-| **Build** | X | Category tabs (Logistics, Production, Power, Fluids, Defense, Rail, Nature), with L1/R1 to switch; 5×2 grid; info panel shows cost (red when short), power, and **smog yes/no**. A puts it in your hand and the current hotbar slot. Y assigns it to another slot. (`concept/mockup_build_menu.png`) |
-| **Map** | Select | Zoomed-out minimap (2 px per tile at 3x), with D-pad pan, L1/R1 zoom, filters (smog, power, blight), and A on a beacon to fast-travel |
-| **Pause** | Start | Research tree, Goals, Save/Load, Settings, Quit |
-| **Research** | Start → Research | Pannable node grid; A queues research |
-| **Planet map** (campaign) | Between sectors | `concept/mockup_level_select.png` |
+| Menu | Open with | Contents |
+|------|-----------|----------|
+| **Build** | X | Category tabs (L1/R1). A grid of buildings, each showing its **kit count**. The info panel shows the kit recipe, power and **smog yes/no**. **A** puts it in your hand (and the current hotbar slot). **Y** queues **1 kit** to hand-craft at the Core (1 s each, D44); **hold Y** queues 5. Buildings with 0 kits are greyed but can still be crafted. (`concept/mockup_build_menu.png`, to be updated) |
+| **Building panel** | A on a building | Recipe picker, input/output buffers, status, **Reach** (once Long Suction is researched, D36), spout direction |
+| **Research** | Start → Research | Tech tree you can pan around, the queue, Seeds in the Core, and "LV N" teasers beyond the level cap. A queues, X un-queues. (`concept/mockup_research.png`) |
+| **Map** | Select | Zoomed-out minimap; D-pad pans, L1/R1 zoom; smog and Blight overlays |
+| **Pause** | Start | Research, Goals, Save, Settings, Quit |
+| **Start-up** | Launch | Continue (shows level, medal, night), Campaign, Sandbox, Settings (`concept/mockup_startup.png`) |
+| **Level select** | Campaign | Levels on the planet with best medals; Bronze/Silver/Gold cards; seed (Y to enter one); A to start (`concept/mockup_level_select.png`) |
 
-All menus pause the simulation **[P9]**.
+**All menus pause the game (D33).**
 
-## 7. Touch extras (D14)
+## 7. HUD (240×240 view at 3x)
 
-Buttons stay primary. Touch adds:
-- Tap any menu item / tab / hotbar slot.
-- Drag in the world to **pan the camera**. The drone glides to follow when you let go.
-- Tap a tile: the drone smoothly flies there.
-- Long-press a building: inspect.
-- Two-finger pinch: switch zoom level (map ↔ world).
+```
+┌──────────────────────────────────────────────┐
+│ [icon]248 [icon]96 [icon]37    ⚡86%  WAVE 4 1:24 │  top bar: key Core items, power, threat/clock
+│                                          [!] │  off-screen threat arrow
+│                     ⌜🛸⌝                      │  drone + cursor at screen centre
+│              ┌──────────────┐                │
+│              │ CONVEYOR ×12 │                │  held building + kit count
+│  L [▣][▣][▣][▣][▣][▣][▣][▣] R               │  hotbar (8 slots, kit counts)
+└──────────────────────────────────────────────┘
+```
 
-When the Rotate's screen is swivelled over the controls you can still navigate menus and watch the factory by touch, but building is designed for buttons.
+- **Top bar:** 3 key Core items, power %, and the threat (night countdown and wave number in Gold, a creep meter in Silver, the time of day in Bronze).
+- **Hotbar:** 8 slots with kit counts. The HUD can auto-hide when idle.
+- **UI uses game-pixel fonts** (5×7 text, 3×5 numbers) at the same pixel size on every screen. Larger views just show more world.
 
-## 8. Feedback & notifications
+## 8. Touch extras (D14)
 
-- **Toasts** (top-centre, 2 s): "Research complete: Solar Panel", "Wave incoming".
-- **Edge arrows:** red = enemies off-screen, yellow = an unpowered or blocked machine you recently built.
-- **Rumble:** none (the Rotate has no rumble motor), so audio cues carry the weight.
-- **Placement errors** speak plainly: "BLIGHTED", "NEEDS ORE", "OUT OF RANGE", "NOT ENOUGH IRON PLATE".
+Tap menu items, tabs and hotbar slots. Drag in the world to pan the camera (the drone glides to follow). Tap a tile and the drone flies there. Long-press a building to inspect it. Building itself is designed for buttons.
+
+## 9. Feedback
+
+- **Toasts** (top-centre, 2 s): "Research complete: Drone Tune-up", "Night falls".
+- **Edge arrows:** red = enemies off-screen; yellow = a recently built machine that's blocked, starved or out of fuel.
+- **Suction particles** show which machines are working (strong intensity, D35).
+- There's no rumble motor on the Rotate, so audio cues carry the feedback.
