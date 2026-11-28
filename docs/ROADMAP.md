@@ -34,7 +34,7 @@ Level 1 contains most of the game's foundations, so it's the biggest step. I'll 
 
 ## Level 2, "Copper Creek" ([draft spec](levels/LEVEL_02.md), in review)
 
-Growth: a cramped start ringed by withered ground → Underground Belts and Splitters across the creek to copper → gears → Fertilizer (two ingredients) and Long Suction → Sprout Seeds → the Stone Crusher and **reviving withered ground** → room to scale → higher-tier buildings and stackable upgrades → research at volume → Victory. Costs scale fast.
+Growth: a cramped start ringed by withered ground → Underground Belts and Splitters across the creek to copper → gears → Fertilizer (two ingredients) and Long Suction → Sprout Seeds → the Stone Crusher, Grass Seeds and **regrowing withered ground** → room to scale → higher-tier buildings and stackable upgrades → research at volume → Victory. Costs scale fast.
 Process: I draft `levels/LEVEL_02.md` → you approve → build → playtest → refine.
 
 ## Levels 3–7 (tentative, each designed when we reach it)
