@@ -65,6 +65,10 @@ Where an entry has been revised, it shows the current answer and notes what chan
 | D47 | Failure | If the Core falls, the level is lost and you choose **retry from the start** or **reload the last autosave** | Was P8, approved |
 | D48 | Multiplayer | **None** | Was P11, approved |
 | D49 | Screen rotation | **Settings → Screen rotation (0/90/180/270°)**, done inside the game (instant, no rebuild) instead of the Android orientation setting | Your request; covers a wrongly-oriented picture on the Rotate |
+| D50 | Music source | **I build the music**: composed by me, rendered with my own synth and free SoundFont instruments, mixed live in game. Previews get sent here for you to listen to (I can't hear audio). | Replaces open question O2 |
+| D51 | Music style | **Not chiptune.** Chill, light and *forward moving*, with an instrument that carries the tempo. References: Forager's music; *Shimmering Sunshine* by Kevin Day (a wind ensemble piece). | Details under discussion |
+| D52 | Adaptive music | **Every building is an instrument** that fades in and out with its distance from you. **What each building plays is chosen at random from a pre-generated set** of parts, all written to fit together. | Your design |
+| D53 | Feedback timing | You'll give feedback once **all of Level 1's stages are complete**, to judge everything in context. | Matches D27 |
 | D9 | Tile size | 16×16 px | |
 | D10 | Screen size | Dynamic: view = screen ÷ integer scale | |
 | D11 | Art references | Golden Sun + Advance Wars | |
@@ -72,7 +76,7 @@ Where an entry has been revised, it shows the current answer and notes what chan
 | D12 | Systems | Power grid, fluids & pipes; **rail comes later** (mid-to-late game; we'll design it when we get there) | *Revised:* rail deferred |
 | D13 | Enemy | **The Blight** | |
 | D16 | Pollution | Dirty-to-clean arc: early tech emits smog that feeds the Blight | |
-| D18 | Name | Working title *FactoryLite* until you pick | `concept/name_ideas.png` |
+| D18 | Name | Working title *FactoryLite* until you pick (you're thinking about it) | `concept/name_ideas.png` |
 
 ---
 
@@ -83,7 +87,6 @@ Where an entry has been revised, it shows the current answer and notes what chan
 | O11 | **Sandbox research:** everything already unlocked, or research the whole tree with no cap? | Sandbox |
 | O12 | **Sandbox world:** a fixed set of continents (one World Tree each) or an endless world? What makes each continent unique? | Sandbox |
 | O1 | Game **name** | Any time |
-| O2 | **Music & SFX** source | Polish |
 | O3 | **Art production:** my coded pixel art by default, or an artist/tool later? | Any time |
 | O4 | **Story amount** | Later levels |
 | O5 | **Blueprints** priority | Later levels |
