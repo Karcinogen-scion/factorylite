@@ -436,10 +436,10 @@ end
 T["Level 2: stackable upgrades add up"] = function(t)
   local Research = require("src.sim.research")
   local r = Research.new(2)
-  r.done.drill_speed_1, r.done.drill_speed_2, r.done.growth_1 = true, true, true
+  r.levels.drill_speed, r.levels.growth = 2, 1
   local m = Research.multipliers(r)
   t.eq(m.drill, 1.5); t.near(m.grow, 1.2, 1e-9); t.eq(m.furnace, 1); t.eq(m.library, 1)
-  t.eq(Research.def("drill_speed_2").cost, 2 * Research.def("drill_speed_1").cost, "each level costs twice the last")
+  t.eq(Research.costAt("drill_speed", 2), 2 * Research.costAt("drill_speed", 1), "each level costs twice the last")
 end
 
 return T

@@ -164,7 +164,20 @@ local function drawNode(m, fonts, id, x, y)
     love.graphics.setColor(n[1], n[2], n[3], 0.5)
     love.graphics.rectangle("fill", x0, y0, s, s)
   end
-  if st == "done" then                                     -- tick
+  if def.levels then                                       -- stackable: pips, and a frame by level
+    local lv = Research.level(r, id)
+    local frame = ({ [1] = C("rust", 2), [2] = C("cream", 3), [3] = C("sun", 3) })[lv]
+    if frame then
+      love.graphics.setColor(frame)
+      love.graphics.rectangle("line", x0 + 0.5, y0 + 0.5, s - 1, s - 1)
+      if lv >= 2 then love.graphics.rectangle("line", x0 + 1.5, y0 + 1.5, s - 3, s - 3) end
+    end
+    for k = 1, def.levels do
+      local px = x0 + math.floor(s / 2) - 5 + (k - 1) * 4
+      U.rect(px, y0 + s - 4, 3, 3, C("ink", 0))
+      U.rect(px + 1, y0 + s - 3, 1, 1, k <= lv and C("sun", 3) or C("ink", 2))
+    end
+  elseif st == "done" then                                 -- tick
     for i, d in ipairs({ { 0, 0 }, { 1, 1 }, { 2, 0 }, { 3, -1 }, { 4, -2 } }) do
       U.rect(x0 + s - 7 + d[1], y0 + s - 4 + d[2], 1, 1, C("leaf", 0))
     end
@@ -243,7 +256,18 @@ function M.draw(m, fonts, L)
     m.panX = m.panX + (want - m.panX) * 0.25
     ox = math.floor(m.panX)
   end
-  local oy = py + math.floor((ph - maxY - BIG) / 2) + math.floor(BIG / 2)
+  -- and vertically (playtest #6: paths were cut off at the top and bottom)
+  local oy
+  local treeH = maxY + BIG + 6
+  if treeH <= ph - 4 then
+    oy = py + math.floor((ph - maxY - BIG) / 2) + math.floor(BIG / 2)
+  else
+    local _, sy = pos(m.sel)
+    local want = py + math.floor(ph / 2) - sy
+    want = math.max(py + ph - maxY - math.floor(BIG / 2) - 4, math.min(py + math.floor(BIG / 2) + 4, want))
+    m.panY = (m.panY or want) + (want - (m.panY or want)) * 0.25
+    oy = math.floor(m.panY)
+  end
   -- clip the tree to its panel (Level 2's tree is wider than the screen)
   local prevScissorX, prevScissorY, prevScissorW, prevScissorH = love.graphics.getScissor()
   local sx0, sy0 = love.graphics.transformPoint(px, py)
@@ -278,10 +302,17 @@ function M.draw(m, fonts, L)
   U.text(txt, def.desc[1] or "", ix + 6, iy + 9, C("ink", 0))
   U.text(txt, def.desc[2] or "", ix + 6, iy + 18, C("ink", 0))
   local ly = iy + 30
+  local cost = Research.cost(r, id)                 -- a stackable tech's next level doubles
+  if def.levels then                                -- "LEVEL 2 OF 3"
+    local lv = Research.level(r, id)
+    local s = st == "done" and ("ALL %d LEVELS"):format(def.levels) or ("LEVEL %d OF %d"):format(lv + 1, def.levels)
+    U.text(txt, s, ix + iw - 6 - txt:getWidth(s), iy + 18, C("sun", 0))
+    if st == "done" then cost = Research.costAt(id, def.levels) end
+  end
   if def.cost > 0 then
     Icons.item(def.seed or "pip_seed", ix + 6, ly)
-    U.text(txt, def.cost .. " SEEDS", ix + 17, ly, C("ink", 2))
-    local left = def.cost - (r.progress[id] or 0)
+    U.text(txt, cost .. " SEEDS", ix + 17, ly, C("ink", 2))
+    local left = cost - (r.progress[id] or 0)
     if st ~= "done" and st ~= "capped" then
       U.text(txt, fmtTime(left * Research.SEED_TIME / math.max(1, libs)), ix + 80, ly, C("ink", 2))
     end
@@ -302,8 +333,8 @@ function M.draw(m, fonts, L)
   U.rect(ix + 6, by, iw - 12, 9, C("ink", 0))
   if def.cost > 0 then
     U.rect(ix + 7, by + 1, math.floor((iw - 14) * Research.fraction(r, id)), 7, C("leaf", 3))
-    local p = st == "done" and def.cost or (r.progress[id] or 0)
-    U.text(txt, ("%d / %d"):format(p, def.cost), ix + 10, by + 1, P.white)
+    local p = st == "done" and cost or (r.progress[id] or 0)
+    U.text(txt, ("%d / %d"):format(p, cost), ix + 10, by + 1, P.white)
   end
   -- buttons / message
   local bly = by + 13

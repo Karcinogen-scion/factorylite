@@ -10,11 +10,13 @@ M.SEED_TIME = 6.0
 
 --- `cap`: the level's research cap. `saved`: from M.serialize.
 function M.new(cap, saved)
-  local r = { cap = cap or 1, done = {}, queue = {}, progress = {}, inflight = 0, finished = {} }
+  -- levels: techs researched more than once (stackable upgrades): id -> levels done
+  local r = { cap = cap or 1, done = {}, queue = {}, progress = {}, inflight = 0, finished = {}, levels = {} }
   for id, t in pairs(TECH) do if t.known then r.done[id] = true end end
   if saved then
     for id in pairs(saved.done or {}) do if TECH[id] then r.done[id] = true end end
     for _, id in ipairs(saved.queue or {}) do if TECH[id] and not r.done[id] then r.queue[#r.queue + 1] = id end end
+    for id, n in pairs(saved.levels or {}) do if TECH[id] then r.levels[id] = n end end
     for id, n in pairs(saved.progress or {}) do if TECH[id] then r.progress[id] = n end end
   end
   return r
@@ -26,10 +28,33 @@ function M.serialize(r)
   local done, prog = {}, {}
   for id in pairs(r.done) do done[id] = true end
   for id, n in pairs(r.progress) do prog[id] = n end
-  return { done = done, queue = q, progress = prog }
+  local lv = {}
+  for id, n in pairs(r.levels) do lv[id] = n end
+  return { done = done, queue = q, progress = prog, levels = lv }
 end
 
 function M.def(id) return TECH[id] end
+
+--- Levels of a stackable tech done so far (0 for others).
+function M.level(r, id) return r.levels[id] or 0 end
+
+--- How many times `id` sits in the queue.
+local function queuedCount(r, id)
+  local n = 0
+  for _, q in ipairs(r.queue) do if q == id then n = n + 1 end end
+  return n
+end
+
+--- Seeds for level `k` of `id` (stackable techs double each level).
+function M.costAt(id, k)
+  local t = TECH[id]
+  return t.cost * (2 ^ ((k or 1) - 1))
+end
+
+--- Seeds the tech's next (or current) level costs.
+function M.cost(r, id)
+  return M.costAt(id, M.level(r, id) + 1)
+end
 
 --- Techs shown in this level's tree: everything up to the level's cap (techs
 -- beyond it don't show at all, playtest #1). Sorted for a stable order.
@@ -68,7 +93,9 @@ function M.enqueue(r, id)
   if not t then return false, "UNKNOWN" end
   if r.done[id] then return false, "ALREADY RESEARCHED" end
   if M.capped(r, id) then return false, "LEVEL " .. t.level end
-  if M.queuePos(r, id) then return false, "ALREADY QUEUED" end
+  if t.levels then                                -- stackable: queue the next level, up to the last
+    if M.level(r, id) + queuedCount(r, id) >= t.levels then return false, "ALL LEVELS QUEUED" end
+  elseif M.queuePos(r, id) then return false, "ALREADY QUEUED" end
   for _, n in ipairs(t.needs or {}) do
     if not r.done[n] and not M.queuePos(r, n) then
       local ok, why = M.enqueue(r, n)
@@ -82,7 +109,8 @@ end
 --- Remove `id` from the queue, along with anything queued that needs it.
 -- Seeds already put in are kept for later.
 function M.dequeue(r, id)
-  local pos = M.queuePos(r, id)
+  local pos
+  for i = #r.queue, 1, -1 do if r.queue[i] == id then pos = i; break end end   -- the last one queued
   if not pos then return false end
   table.remove(r.queue, pos)
   local again = true
@@ -104,8 +132,12 @@ function M.current(r) return r.queue[1] end
 
 --- Seeds still needed by everything queued.
 function M.seedsNeeded(r)
-  local n = 0
-  for _, id in ipairs(r.queue) do n = n + TECH[id].cost - (r.progress[id] or 0) end
+  local n, seen = 0, {}
+  for _, id in ipairs(r.queue) do
+    seen[id] = (seen[id] or 0) + 1
+    local k = M.level(r, id) + seen[id]
+    n = n + M.costAt(id, k) - (seen[id] == 1 and (r.progress[id] or 0) or 0)
+  end
   return n
 end
 
@@ -129,9 +161,14 @@ function M.finishSeed(r)
   local id = r.queue[1]
   if not id then return nil end
   r.progress[id] = (r.progress[id] or 0) + 1
-  if r.progress[id] >= TECH[id].cost then
+  if r.progress[id] >= M.cost(r, id) then
     table.remove(r.queue, 1)
-    r.done[id] = true
+    if TECH[id].levels then                       -- one more level; done once they're all in
+      r.levels[id] = M.level(r, id) + 1
+      if r.levels[id] >= TECH[id].levels then r.done[id] = true end
+    else
+      r.done[id] = true
+    end
     r.progress[id] = nil
     r.finished[#r.finished + 1] = id
     return id
@@ -142,7 +179,7 @@ end
 --- 0..1 progress of `id`.
 function M.fraction(r, id)
   if r.done[id] then return 1 end
-  local c = TECH[id].cost
+  local c = M.cost(r, id)
   return c > 0 and (r.progress[id] or 0) / c or 0
 end
 
@@ -176,9 +213,9 @@ end
 -- libraries run, from the levels researched (techs with `upgrade = kind`, `per`).
 function M.multipliers(r)
   local out = { drill = 1, furnace = 1, grow = 1, library = 1 }
-  for id in pairs(r.done) do
+  for id, n in pairs(r.levels) do
     local t = TECH[id]
-    if t.upgrade then out[t.upgrade] = out[t.upgrade] + (t.per or 0.25) end
+    if t and t.upgrade then out[t.upgrade] = out[t.upgrade] + (t.per or 0.25) * n end
   end
   return out
 end

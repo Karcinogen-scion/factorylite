@@ -152,7 +152,7 @@ T["Level 2's tree: everything can be reached, Victory costs 300 Sprout Seeds, Le
   local vis = {}
   for _, id in ipairs(Research.visible(r)) do vis[id] = true end
   t.eq(vis.victory_1, nil, "Level 1's Victory isn't in Level 2")
-  t.ok(vis.victory_2 and vis.logistics_2 and vis.drill_speed_3 and vis.cultivation, "Level 1's techs come back too")
+  t.ok(vis.victory_2 and vis.logistics_2 and vis.drill_speed and vis.cultivation, "Level 1's techs come back too")
   t.ok(Research.enqueue(r, "victory_2"))
   t.eq(Research.def("victory_2").cost, 300); t.eq(Research.def("victory_2").seed, "sprout_seed")
   for _, id in ipairs(Research.visible(r)) do
@@ -162,5 +162,30 @@ T["Level 2's tree: everything can be reached, Victory costs 300 Sprout Seeds, Le
   -- Level 1 never sees Level 2's techs
   local r1 = Research.new(1)
   for _, id in ipairs(Research.visible(r1)) do t.eq(Research.def(id).level, 1, id) end
+end
+
+T["a stackable tech is one node: queue it up to three times, each level costs double"] = function(t)
+  local r = Research.new(2)
+  for _, id in ipairs({ "pip_seed", "cultivation", "copper_gears", "stone_crusher", "regrowth", "geared_drill" }) do
+    r.done[id] = true
+  end
+  t.ok(Research.enqueue(r, "drill_speed")); t.ok(Research.enqueue(r, "drill_speed")); t.ok(Research.enqueue(r, "drill_speed"))
+  local ok, why = Research.enqueue(r, "drill_speed")
+  t.eq(ok, false); t.eq(why, "ALL LEVELS QUEUED")
+  t.eq(Research.seedsNeeded(r), 20 + 40 + 80)
+  for _ = 1, 20 do Research.startSeed(r); Research.finishSeed(r) end
+  t.eq(Research.level(r, "drill_speed"), 1); t.eq(Research.state(r, "drill_speed"), "queued", "two more to go")
+  t.eq(Research.multipliers(r).drill, 1.25)
+  t.eq(Research.cost(r, "drill_speed"), 40)
+  Research.dequeue(r, "drill_speed")
+  t.eq(#r.queue, 1, "un-queues the last level only")
+  for _ = 1, 40 do Research.startSeed(r); Research.finishSeed(r) end
+  t.eq(Research.level(r, "drill_speed"), 2); t.eq(Research.state(r, "drill_speed"), "available")
+  t.ok(Research.enqueue(r, "drill_speed"))
+  for _ = 1, 80 do Research.startSeed(r); Research.finishSeed(r) end
+  t.eq(Research.state(r, "drill_speed"), "done"); t.eq(Research.multipliers(r).drill, 1.75)
+  -- saved and loaded
+  local r2 = Research.new(2, Research.serialize(r))
+  t.eq(Research.level(r2, "drill_speed"), 3)
 end
 return T

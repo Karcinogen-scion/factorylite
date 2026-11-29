@@ -103,7 +103,7 @@ function M.draw(f, research, fonts, x, y, w, h)
   local def = Research.def(cur)
   require("src.ui.research").icon(cur, x + 6, yy - 2)
   U.text(txt, def.name, x + 26, yy, C("ink", 0))
-  local s = ("%d / %d"):format(research.progress[cur] or 0, def.cost)
+  local s = ("%d / %d"):format(research.progress[cur] or 0, Research.cost(research, cur))
   U.text(txt, s, x + w - 6 - txt:getWidth(s), yy, C("ink", 0))
   local bx, bw = x + 26, w - 32
   U.rect(bx, yy + 10, bw, 6, C("ink", 0))

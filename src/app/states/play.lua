@@ -42,6 +42,7 @@ local Blight = require("src.sim.blight")
 local Laser = require("src.game.laser")
 local Farm = require("src.sim.farm")
 local Regrow = require("src.sim.regrow")
+local Fx = require("src.render.fx")
 local Bugs = require("src.render.bugs")
 local Water = require("src.sim.water")
 
@@ -234,6 +235,7 @@ function S.startRun(app, run)
   S.world = Gen.generate(level, run.seed)
   S.terrain = Terrain.new(S.world)
   S.terrain:bakeAll()
+  Fx.init(S.world)                                 -- flowing water, swaying trees (shaders)
   S.props = buildProps(S.world)
   local w = S.world
   local dx, dy = (w.core.x + 1) * T + T / 2, (w.core.y + 3) * T + T / 2   -- just below the Core
@@ -1103,7 +1105,8 @@ local function drawProps(view, L)
       else
         love.graphics.setColor(1, 1, 1, 1)
       end
-      love.graphics.draw(S.atlas, p.quad, p.x, p.py)
+      -- a gentle breeze (playtest #6): the canopy sways, the trunk stays put
+      Fx.drawSwaying(S.atlas, p.quad, p.x, p.py, S.t, p.x * 0.071 + p.py * 0.053, p.kind == "tree" and 1.5 or 0.8)
     end
   end
 end
@@ -1281,7 +1284,7 @@ function S.drawResearchBar(fonts, L)
   U.rect(bx, y + 11, bw, 4, C("ink", 0))
   U.rect(bx + 1, y + 12, math.floor((bw - 2) * frac), 2, C("leaf", 3))
   love.graphics.setFont(fonts.mini)
-  local s = ("%d/%d"):format(S.research.progress[cur] or 0, def.cost)
+  local s = ("%d/%d"):format(S.research.progress[cur] or 0, Research.cost(S.research, cur))
   love.graphics.setColor(C("cream", 3))
   love.graphics.print(s, bx + bw - fonts.mini:getWidth(s), y + 3)
   if #S.research.queue > 1 then
@@ -1474,6 +1477,7 @@ function S.draw(app)
 
   view:beginWorld()
   S.terrain:draw(view.left - 1, view.top - 1, L.viewW + 2, L.viewH + 2)
+  Fx.drawWater(S.t, view.left - 1, view.top - 1, L.viewW + 2, L.viewH + 2)
   local vl, vt, vr, vb = view.left - 16, view.top - 16, view.left + L.viewW + 16, view.top + L.viewH + 16
   BuildR.drawFarm(S.factory, vl, vt, vr, vb)
   S.drawBlooms()
