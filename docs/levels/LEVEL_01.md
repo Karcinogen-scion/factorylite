@@ -39,7 +39,7 @@ Research **Victory** (D37).
   - **Coal** patch (≥ 12 tiles) within 8–14 tiles of the Core, varied the same way.
   - **Stone** boulders nearby, scattered or in clusters (for hand-mining / extra furnaces).
   - **Copper ore** visible somewhere but *not usable yet*. It teases Level 2.
-  - 1–2 **Blight** patches at the map edge, ≥ 20 tiles from the Core. In Bronze they're just scenery. In Silver they creep. In Gold, one has a small **Blight Heart** that sends night waves.
+  - 1–2 **Blight** patches at the map edge, ≥ 20 tiles from the Core, each with a thin withered rim and its own Blight Heart (D68; asleep in Bronze and Silver's start). In Bronze they're just scenery. In Silver they creep. In Gold, one has a small **Blight Heart** that sends night waves.
   - Water within 16 tiles of the Core for the first pump (a pond is dug if the land made none), but none closer than 4.5 tiles.
 - **Landscape flavour (D66):** each seed rolls one: **meadow**, **lakeland** (more lakes, closer in), **forest** (dense woods), **river** (a wide stream past the Core) or **rocky** (boulder fields).
 

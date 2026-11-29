@@ -1,6 +1,6 @@
 # Level 2: "Copper Creek"
 
-> Status: **draft for your review** (fifth pass: Grass Seeds grow in the Greenhouse). Numbers are first guesses for tuning.
+> Status: **draft for your review** (sixth pass: the Blight, withered ground and ore quality). Numbers are first guesses for tuning.
 
 ## Purpose
 
@@ -21,7 +21,8 @@ Decided with you:
 - **A higher-tier kit is crafted from the tier below plus new materials.** For example, Fast Belt = 1 Conveyor kit + gears, so old buildings never pile up.
   - Everything is crafted first.
   - Building an upgrade on top of the old building sends the old kit back to the Core, ready to be crafted into the next upgrade.
-- **Ore never runs out** (for now). **No par time.**
+- **Ore never runs out.** A drill's speed depends on **how much ore is under it and how rich it is**, and richness grows with distance from the Core (D69). **No par time.**
+- **The Blight and withered ground** follow the general rules in D68: withered ground is what the Blight leaves behind when it dies back.
 - **Length:** about 45–50 min on Bronze.
 
 ## Win condition
@@ -73,10 +74,11 @@ Research **Victory** (300 Sprout Seeds).
 
 - **Regrowth** research unlocks **Grass Seeds** (a new Greenhouse choice: 1 Pip Seed in, 1 Grass Seed out) and the **Bloom Sprinkler**.
 - **Regrowing withered ground:** water it, fertilize it with Minerals, plant a Grass Seed and watch it spread. Step by step under [How the ground is revived](#how-the-ground-is-revived) below.
-- **What's under the withered ground:**
-  - **rich ore** (big iron, copper and coal patches);
-  - **lots of land**.
+- **What regrowing gets you:**
+  - **lots of land**;
+  - the way out to **richer ore** farther from the Core, which is more and more often surrounded by withered ground.
 - Grass opens it up. This is the moment the map turns from cramped to open.
+- **The trade-off (Silver and Gold):** withered ground is a firebreak the Blight can't cross. Regrowing it gives you room, but it also opens a path for the Blight, and prepared ground left unplanted is its favourite food. Plant what you prepare, and watch your edges.
 
 ### Act 5: Scale up (34–50 min)
 
@@ -177,22 +179,22 @@ Switching recipes hands any loaded inputs back to the Core, as the Fabricator do
 
 - **Size:** 80×80 (64×64 in Level 1).
 - **The generator must guarantee:**
-  - The Core is in a pocket of good land, about 12 tiles across, with withered ground around it.
+  - The Core is in a pocket of good land, about 12 tiles across. **Withered ground gets more common with distance** from the Core: patchy just outside the pocket, mostly withered far out.
   - **A creek** (3 tiles wide) runs past the pocket, 6–10 tiles from the Core.
   - **Copper** across the creek, in a second small pocket.
   - Small iron and coal patches in the Core's pocket.
-  - **Rich patches** (2–3× bigger) under the withered ground.
+  - **Ore richness by distance** (D69): plain near the Core, rich (×1.5 per tile) farther out, very rich (×2) far away, near the Blight. Rich patches are also bigger.
   - A pond in the pocket.
-  - **Active Blight** at the map edge, as in Level 1. It creeps in Silver.
+  - **Living Blight** at the map edge, **each patch with its Heart** (D68), with a thin withered rim.
 - The landscape flavours (D66) still apply around this layout.
 
 ## Difficulties
 
 | Medal | Threat |
 |-------|--------|
-| Bronze | Peaceful. Withered ground stays dormant |
-| Silver | The edge Blight creeps. **Grass can wither again** if Blight reaches it; a Bloom Sprinkler keeps its area fertile, which holds the Blight back there |
-| Gold | Silver, plus night waves. Regrowing land near a Blight Heart makes it angry sooner |
+| Bronze | Hearts sleep. The only pressure is feeling cramped |
+| Silver | Hearts spread their Blight (faster with your smog) and send attackers at polluters. The Blight eats prepared ground first, then farmland, then grass, but can't cross withered ground |
+| Gold | Silver, plus a wave every night |
 
 ## Sprig's tips (about 10, as in Level 1)
 
@@ -209,4 +211,4 @@ Switching recipes hands any loaded inputs back to the Core, as the Fabricator do
 
 ## Open questions
 
-1. **How withered ground connects to the Blight, in the story and in play.** To define together.
+1. **Killing Blight near the base:** something new, so you can deal with Blight that has crept too close. It can't feed the Blight (so not the Bloom Sprinkler). To design.

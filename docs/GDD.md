@@ -77,10 +77,28 @@ Every level has three difficulties, each with its own medal:
 
 **Smog.** Burner machines (coal) emit smog. It drifts over a coarse grid and is absorbed by grass, trees, greenhouses and bio-filters.
 
-**Blighted ground.** Violet soil with magenta cracks. You can't build on it (except walls and turrets at its edge). It withers trees and darkens water.
-- **Peaceful:** static.
-- **Creeping:** grows toward smog. Blight Hearts that soak up enough smog send attackers at polluters.
-- **Healing:** Bloom Sprinklers and Purifier Spires (lifewater) cleanse it, and destroying a Blight Heart cleanses its zone. Healed land comes back lush.
+**What the Blight is (D68).** Smog that came alive, and it's **hungry for the minerals in the soil**. It grows out of **Blight Hearts** like roots and feeds on living ground. Where it has fed and died back, it leaves **withered ground**: grey, drained land with nothing left for it.
+
+**Living Blight.** Violet soil with magenta cracks. You can't build on it (except walls and turrets at its edge). It withers trees and darkens water.
+- **It only grows outward from a Heart**, through Blight still connected to that Heart.
+- **What it spreads onto**, easiest first:
+  1. **prepared ground**: watered and fertilized with nothing growing on it (all food, no competition);
+  2. farmland;
+  3. grass.
+
+  Spreading onto a tile turns it into living Blight.
+- **It never spreads onto withered ground.** That ground is already eaten.
+- **Blight cut off from its Heart dies back** into withered ground, one tile a second.
+- **Smog feeds the Hearts:** it makes them spread faster and angrier.
+
+**Withered ground.** What the Blight leaves behind. Grey and still. Nothing can be built on it or tilled. It's also a **firebreak**: the Blight can't cross it. You bring it back with water, Minerals and Grass Seeds; once regrown it's ordinary grass again (Level 2, [LEVEL_02.md](levels/LEVEL_02.md)). There's more of it the farther you go from the Core.
+
+**By difficulty:**
+- **Peaceful (Bronze):** Hearts sleep. Nothing spreads or attacks; the Blight and the withered ground only limit where you can build.
+- **Creeping (Silver):** Hearts spread their Blight, faster with your smog, and send attackers at polluters.
+- **Night Waves (Gold):** Silver, plus a wave from the Hearts every night.
+
+**Healing (later levels):** Purifier Spires (lifewater) cleanse living Blight, and destroying a Blight Heart cuts off its zone, which then dies back into withered ground. A way to kill Blight that has crept close to your base is still to be designed (it can't feed the Blight, so not the Bloom Sprinkler).
 
 **Night Waves (Gold).** Each night, Blight Hearts send a wave. Waves grow with each night survived. Red edge arrows point to off-screen threats.
 
@@ -150,6 +168,17 @@ Every level has three difficulties, each with its own medal:
 ### 9.4 Fuel (D42)
 - For now, in every level, **burner machines draw coal straight from the Core**. No fuel belts. You still have to mine coal into the Core, and burners still smoke.
 - An empty Core stops all burners and shows a "no fuel" badge. Electricity takes over from burners in a later level.
+
+### 9.4b Ore quality (D69)
+
+- A drill mines at a speed set by **the ore under it**. Each of a 2×2 drill's 4 tiles counts: 4 ore tiles = 100%, 3 = 75%, 2 = 50%, 1 = 25%.
+- **Richer ore counts for more**, and richness grows with **distance from the Core**:
+  - near the Core: plain ore, each tile ×1;
+  - farther out: rich ore, each tile ×1.5;
+  - far away: very rich ore, each tile ×2.
+
+  A drill fully on very rich ore runs at 200%.
+- **Ore never runs out.** Growing faster means reaching richer ore, which is farther away, more often behind withered ground, and closer to the Blight. Faster, higher-tier drills make the most of it.
 
 ### 9.5 Status at a glance
 Machines show small badges: starved (missing input icon), blocked (output full), no fuel, no power. The suction particles stop when a machine is idle, so you can see at a glance whether something is working.
