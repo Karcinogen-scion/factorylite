@@ -48,7 +48,19 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: Hotbar tab and on-beat sounds (D67)
+## Newest: the rules update (D68–D70), before Level 2
+
+These are game-wide rules, tried out in Level 1 first:
+
+- **The furnace and Greenhouse make nothing until you pick.** Press A on one, choose from its list (UP/DOWN, then A): Iron Plate for the furnace, Pip Seed for the Greenhouse. A "!" badge shows on one that's waiting. Switching hands anything loaded back to the Core.
+- **Drills mine at the speed of the ore under them.** 4 ore tiles = 100%, 3 = 75%, 2 = 50%, 1 = 25%. **Ore far from the Core is richer** and sparkles: gold glints mean ×1.5, more glints ×2. The drill's ghost shows its speed before you place it, and its panel shows the details.
+- **The Blight has rules now.** Every patch grows from its **Heart**. On Silver and Gold it spreads only from Blight still joined to its Heart, going for farmland before grass, and it **can't cross withered ground**.
+- **Withered ground** (grey-brown, cracked) is what the Blight leaves when it dies back. It rims every Blight patch and appears more often the farther you go from the Core. Nothing can be built on it (except defences). Level 2 will let you regrow it.
+- **Precision is a toggle:** tap L2 to turn it on or off.
+
+**What I'd like to know:** do the furnace and Greenhouse lists feel natural or fiddly? Do the drill percentages make you place drills more carefully, or go looking for rich ore? Does withered ground read clearly?
+
+## Hotbar tab and on-beat sounds (D67)
 
 - **X → Hotbar tab** (tabs are now Items · Craft · Hotbar · Research): pick a building from ALL BUILDINGS with A, move to a slot on the BUILD BAR and press A to drop it. A on a slot picks it up to move it; Y clears a slot; B puts back what you're holding. The tool bar can be rearranged the same way.
 - **Crafting-complete and hand-mining sounds land on the beat.** Hand-mining now pops one ore every 2 beats, in time with the music.
