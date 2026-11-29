@@ -236,6 +236,9 @@ function S.startRun(app, run)
     Builder.setHand(S.builder, devHand)
   end
   if run.hotbarSel then S.builder.sel = run.hotbarSel end
+  S.builder.reserved = {}
+  for i = 1, 8 do S.builder.reserved[i] = (run.hotbarReserved or {})[i] or nil end
+  Builder.syncBar(S.builder, S.factory, true)    -- only what you have kits for (playtest #3)
   S.factory.minable = S.builder.opts.minable     -- drills ignore locked ores (copper)
   S.factory.unlocked = S.builder.opts.unlocked   -- the Fabricator only offers kits you can build
   -- the tool bar (D63): what each tool does on a tile
@@ -312,6 +315,8 @@ function S.save(app)
   run.factory = Factory.serialize(S.factory)
   run.hotbar = S.builder.hotbar
   run.toolbar = S.builder.toolbar
+  run.hotbarReserved = {}
+  for i = 1, 8 do run.hotbarReserved[i] = S.builder.reserved and S.builder.reserved[i] or false end
   run.hotbarSel = S.builder.sel
   run.research = Research.serialize(S.research)
   run.threats = Threats.serialize(S.threats, S.world)
@@ -576,6 +581,9 @@ function S.threatEvent(ev)
       "[worried] UH-OH, SMOGLINGS! THE BLIGHT SENDS THEM AFTER OUR SMOKY MACHINES.",
       "WHEN ONE GETS CLOSE I LOCK ON. PRESS B TO ZAP IT WITH MY LASER! HEDGES AND PEBBLE THROWERS HELP TOO.",
     })
+  elseif ev.kind == "wave" and (ev.of or 1) > 1 then
+    S.say(("WAVE %d OF %d!"):format(ev.n, ev.of), 2.5)
+    ctx.sfx("nightfall", 0.6)
   elseif ev.kind == "withering" then
     if S.t - (S.witherWarnT or -99) > 20 then
       S.witherWarnT = S.t
@@ -838,8 +846,11 @@ function S.update(app, dt)
   local dn = DayNight.update(S.daynight, dt)
   if dn == "nightfall" then
     app.ctx.sfx("nightfall", 0.9)
-    local n = Threats.nightfall(S.threats, S.daynight.nights)
-    if n > 0 then S.say(("NIGHT %d: %d SMOGLINGS ARE COMING"):format(S.daynight.nights, n), 3.5) end
+    local n, size, waves = Threats.nightfall(S.threats, S.daynight.nights)
+    if n > 0 then
+      if (waves or 1) > 1 then S.say(("NIGHT %d: %d WAVES OF SMOGLINGS ARE COMING"):format(S.daynight.nights, waves), 3.5)
+      else S.say(("NIGHT %d: %d SMOGLINGS ARE COMING"):format(S.daynight.nights, n), 3.5) end
+    end
   elseif dn == "daybreak" then app.ctx.sfx("daybreak", 0.9) end
   S.sfxT.suck, S.sfxT.spit = S.sfxT.suck - dt, S.sfxT.spit - dt
   local ix, iy = input:dpad()
@@ -881,6 +892,7 @@ function S.update(app, dt)
     if not Builder.holding(S.builder) and input:down("confirm") then S.harvestAt(tx, ty)
     elseif input:pressed("confirm") then S.harvestAt(tx, ty); bin = S.masked(bin, "confirm") end
   end
+  Builder.syncBar(S.builder, S.factory)          -- the bar fills and empties itself
   local ev = Builder.update(S.builder, S.factory, bin, dt, tx, ty, ix ~= 0 or iy ~= 0)
   if ev.placed > 0 then app.ctx.sfxKey(input:pressed("confirm") and "place" or "paint", 0.8) end
   if ev.removed > 0 then app.ctx.sfxKey("remove", 0.8) end
@@ -1017,6 +1029,9 @@ local function drawHotbar(fonts, L)
       end
     else
       local type = b.hotbar[i]
+      if not type and b.reserved and b.reserved[i] then   -- kept for it: a faint outline
+        Icons.building(b.reserved[i], x + 1, y + 1, 0.22)
+      end
       if type then
         local img, q = BuildR.quad(type == "conveyor" and "conveyor_1_straight_0" or (type .. "_0"))
         local _, _, qw = q:getViewport()

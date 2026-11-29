@@ -15,7 +15,8 @@ local M = {}
 
 local T = 16
 M.KINDS = {
-  smogling = { hp = 3, speed = 26, damage = 1, hitEvery = 1.0 },   -- Stage 9: a 2x2 machine lasts 16 s per Smogling
+  -- playtest #3 (Gold was no threat): tougher, harder-hitting, a little quicker
+  smogling = { hp = 5, speed = 30, damage = 2, hitEvery = 1.0 },   -- a 2x2 machine lasts 8 s per Smogling
 }
 M.FLOW_EVERY = 2.0       -- s between flow-field rebuilds (or when the layout changes)
 M.TURRET = { range = 5.5 * T, every = 0.8, damage = 2, shotsPerItem = 4, speed = 170, maxShots = 40 }
@@ -315,16 +316,26 @@ end
 
 -- Waves (Gold) ----------------------------------------------------------------------
 
---- Night `n` falls: every Heart sends its share of the wave (D2: stronger each night).
+--- Night `n` falls: the Hearts send `waves` waves, `gap` seconds apart, each of
+-- base + perNight * (n - 1) creatures (D2: stronger each night; playtest #3: several
+-- big waves a night). Returns the total, and the size and number of waves.
 function M.nightWave(en, hearts, n, cfg)
   local wcfg = cfg.wave or { base = 2, perNight = 2, jitter = 1 }
-  local total = wcfg.base + wcfg.perNight * (n - 1) + en.rng:int(0, wcfg.jitter or 0)
   if #hearts == 0 then return 0 end
-  for i = 1, total do
-    local h = hearts[(i - 1) % #hearts + 1]
-    en.pending[#en.pending + 1] = { t = 2 + (i - 1) * 2.5 + en.rng:range(0, 1), hx = h.x, hy = h.y, kind = "smogling" }
+  local waves, gap = wcfg.waves or 1, wcfg.gap or 60
+  local size = wcfg.base + wcfg.perNight * (n - 1)
+  local total = 0
+  for k = 1, waves do
+    local count = size + en.rng:int(0, wcfg.jitter or 0)
+    for i = 1, count do
+      local h = hearts[(i - 1) % #hearts + 1]
+      en.pending[#en.pending + 1] = { t = 2 + (k - 1) * gap + (i - 1) * 0.7 + en.rng:range(0, 0.5),
+                                      hx = h.x, hy = h.y, kind = "smogling",
+                                      wave = i == 1 and k or nil, waves = waves }
+    end
+    total = total + count
   end
-  return total
+  return total, size, waves
 end
 
 local function spawnPending(en, f, dt, events)
@@ -343,6 +354,7 @@ local function spawnPending(en, f, dt, events)
       end
       local e = M.spawn(en, p.kind, x * T + 8, y * T + 8)
       events[#events + 1] = { kind = "spawn", enemy = e, x = e.x, y = e.y }
+      if p.wave then events[#events + 1] = { kind = "wave", n = p.wave, of = p.waves } end
     else
       keep[#keep + 1] = p
     end

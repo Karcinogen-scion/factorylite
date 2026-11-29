@@ -1,6 +1,7 @@
 --- Player menu → Hotbar tab (D67, mock-up concept/mockup_hotbar_3_tab.png):
 -- arrange the BUILD bar and the TOOL bar.
---   rows: BUILD BAR · TOOL BAR (once tools exist) · ALL BUILDINGS (a grid, 8 a row)
+--   rows: BUILD BAR · TOOL BAR (once tools exist) · YOUR KITS (a grid, 8 a row:
+--   only buildings you have kits for, playtest #3; it scrolls)
 --   D-pad move · A pick up / drop · Y clear a build slot · B put back (or close)
 -- Picking from the grid then dropping on a slot puts that building there (if it
 -- was already on the bar, the two slots swap, so nothing is listed twice).
@@ -29,7 +30,17 @@ function M.new(level, unlocked, b, f)
     local def = BUILDINGS[id]
     if def and not (def.locked and not (unlocked or {})[id]) then list[#list + 1] = id end
   end
-  return { b = b, f = f, list = list, row = 1, col = 1, held = nil, hold = {}, msg = nil, msgT = 0 }
+  local m = { b = b, f = f, all = list, list = {}, row = 1, col = 1, held = nil, hold = {}, msg = nil, msgT = 0,
+              gridTop = 0 }
+  M.refresh(m)
+  return m
+end
+
+--- The grid lists only buildings you have kits for.
+function M.refresh(m)
+  local out = {}
+  for _, id in ipairs(m.all) do if Factory.kitCount(m.f, id) > 0 then out[#out + 1] = id end end
+  m.list = out
 end
 
 local function hasTools(m) return #Builder.toolsAvailable(m.b) > 0 end
@@ -96,6 +107,7 @@ end
 --- Returns true when B was used here (putting a held item back), so the menu stays open.
 function M.update(m, input, dt)
   if m.msgT > 0 then m.msgT = m.msgT - dt end
+  M.refresh(m)
   local rs = rows(m)
   if m.row > #rs then m.row = #rs end
   local moved = false
@@ -179,18 +191,36 @@ function M.draw(m, fonts, x, y, w, h)
   end
   bar(M.BUILD, "BUILD BAR", b.hotbar)
   if hasTools(m) then bar(M.TOOLS, "TOOL BAR", b.toolbar) end
-  -- every building you can build
-  header(fonts, "ALL BUILDINGS", x + 5, yy, w - 6)
+  -- the kits you have (scrolls a row at a time to keep the cursor in view)
+  header(fonts, "YOUR KITS", x + 5, yy, w - 6)
   yy = yy + 11
   local gx = x + 6
   local gw = math.floor((w - 12) / M.COLS)
-  for i, id in ipairs(m.list) do
-    local cx = gx + ((i - 1) % M.COLS) * gw
-    local cy = yy + math.floor((i - 1) / M.COLS) * (SW + 4)
-    local sel = cur[1] == M.GRID and (cur[2] + m.col - 1) == i
-    slot(cx, cy, sel, false, m.held ~= nil and not sel)
-    Icons.building(id, cx + 1, cy + 1, m.held and 0.5 or 1)
+  local rowsFit = math.max(1, math.floor((y + h - 28 - yy) / (SW + 4)))
+  local gridRows = math.ceil(#m.list / M.COLS)
+  if cur[1] == M.GRID then
+    local r = math.floor((cur[2] - 1) / M.COLS)
+    if r < m.gridTop then m.gridTop = r end
+    if r > m.gridTop + rowsFit - 1 then m.gridTop = r - rowsFit + 1 end
   end
+  m.gridTop = math.max(0, math.min(m.gridTop, gridRows - rowsFit))
+  if #m.list == 0 then U.text(txt, "NO KITS YET: CRAFT SOME (CRAFT TAB)", x + 6, yy + 2, C("ink", 2)) end
+  for i, id in ipairs(m.list) do
+    local r = math.floor((i - 1) / M.COLS) - m.gridTop
+    if r >= 0 and r < rowsFit then
+      local cx = gx + ((i - 1) % M.COLS) * gw
+      local cy = yy + r * (SW + 4)
+      local sel = cur[1] == M.GRID and (cur[2] + m.col - 1) == i
+      slot(cx, cy, sel, false, m.held ~= nil and not sel)
+      Icons.building(id, cx + 1, cy + 1, m.held and 0.5 or 1)
+      local k = tostring(Factory.kitCount(f, id))
+      love.graphics.setFont(fonts.mini)
+      love.graphics.setColor(C("ink", 0)); love.graphics.print(k, cx + SW - 2 - fonts.mini:getWidth(k), cy + SW - 6)
+      love.graphics.setColor(P.white); love.graphics.print(k, cx + SW - 3 - fonts.mini:getWidth(k), cy + SW - 7)
+    end
+  end
+  if m.gridTop > 0 then U.text(txt, "^", x + w - 10, yy - 9, C("leaf", 1)) end
+  if m.gridTop + rowsFit < gridRows then U.text(txt, "v", x + w - 10, yy + rowsFit * (SW + 4) - 8, C("leaf", 1)) end
   -- what's selected, and what the buttons do
   local kind, id = under(m)
   local name, line2

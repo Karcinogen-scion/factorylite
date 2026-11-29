@@ -109,7 +109,17 @@ function M.draw(m, f, fonts, x, y, w, h)
   local card, gap = 26, 3
   local rowH = card + 12
   local ry = y + 2
-  for si, sec in ipairs(m.sections) do
+  -- the sections scroll (playtest: Defense fell off the bottom); keep the
+  -- selected one in view
+  local infoH0 = m.fab and 34 or 56
+  local fit = math.max(1, math.floor((h - infoH0 - 2) / rowH))
+  m.top = m.top or 1
+  if m.sec < m.top then m.top = m.sec end
+  if m.sec > m.top + fit - 1 then m.top = m.sec - fit + 1 end
+  m.top = math.max(1, math.min(m.top, #m.sections - fit + 1))
+  local last = math.min(#m.sections, m.top + fit - 1)
+  for si = m.top, last do
+    local sec = m.sections[si]
     local on = si == m.sec
     U.text(txt, sec.name, x + 4, ry, on and C("leaf", 1) or C("ink", 2))
     if on then U.rect(x + 4, ry + 8, txt:getWidth(sec.name), 1, C("leaf", 2)) end
@@ -144,6 +154,12 @@ function M.draw(m, f, fonts, x, y, w, h)
     if #sec.items > perRow then U.text(txt, "< >", x + w - 22, ry, C("leaf", 1)) end
     ry = ry + rowH
   end
+  -- more sections above / below
+  local function arrow(ax, ay, up)
+    for k = 0, 2 do U.rect(ax - k, ay + (up and k or (2 - k)), 1 + 2 * k, 1, C("leaf", 1)) end
+  end
+  if m.top > 1 then arrow(x + w - 40, y + 3, true) end
+  if last < #m.sections then arrow(x + w - 40, y + fit * rowH - 3, false) end
   -- info panel for the selection
   local id = current(m)
   local infoH = m.fab and 34 or 56                -- the Fabricator's window is shorter

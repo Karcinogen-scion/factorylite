@@ -48,7 +48,13 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: the rules update (D68–D70), before Level 2
+## Newest: playtest #3 fixes (D71)
+
+- **The Craft tab scrolls** (UP/DOWN), so Defense is reachable again.
+- **The hotbar fills and empties itself.** Run out of a kit and its slot empties, leaving a faint outline; craft more and it comes back to the same slot. New kits take the first free slot. The **Hotbar tab** still lets you arrange it, and its grid shows only kits you have.
+- **Harder threats.** Smoglings are tougher (5 health), hit twice as hard and are a bit faster. Angry Hearts attack sooner, more often and in bigger groups (3–5). **Gold nights bring 3 waves**, about a minute apart, of 6–7 Smoglings each on night 1, and more each night. Expect to need hedges and Pebble Throwers.
+
+## The rules update (D68–D70), before Level 2
 
 These are game-wide rules, tried out in Level 1 first:
 

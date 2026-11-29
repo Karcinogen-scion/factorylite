@@ -74,6 +74,39 @@ function M.toolsAvailable(b)
   return out
 end
 
+--- The build bar fills and empties itself (playtest #3): a slot whose kits run
+-- out empties, but remembers ("reserves") its building; when you get kits for a
+-- building that isn't on the bar, it goes back to its reserved slot, or else the
+-- first free one. The Hotbar tab still arranges it by hand. `init`: first call
+-- for a run (empties slots you have no kits for, reserving them).
+function M.syncBar(b, f, init)
+  b.reserved = b.reserved or {}
+  b.lastKits = b.lastKits or {}
+  local count = function(t) return Factory.kitCount(f, t) end
+  for i = 1, 8 do
+    local t = b.hotbar[i]
+    if t and count(t) == 0 and (init or (b.lastKits[t] or 0) > 0) then
+      b.hotbar[i] = false
+      b.reserved[i] = t
+      if b.sel == i then b.armed = false; b.stroke = nil end
+    end
+  end
+  local on = {}
+  for i = 1, 8 do if b.hotbar[i] then on[b.hotbar[i]] = true end end
+  for t, n in pairs(f.kits) do
+    if n > 0 and not on[t] and (init or (b.lastKits[t] or 0) == 0) and BUILDINGS[t] then
+      local slot
+      for i = 1, 8 do if not b.hotbar[i] and b.reserved[i] == t then slot = i end end
+      if not slot then for i = 1, 8 do if not slot and not b.hotbar[i] and not b.reserved[i] then slot = i end end end
+      if not slot then for i = 1, 8 do if not slot and not b.hotbar[i] then slot = i end end end
+      if slot then b.hotbar[slot], b.reserved[slot], on[t] = t, nil, true end
+    end
+  end
+  for i = 1, 8 do if b.hotbar[i] then b.reserved[i] = nil end end
+  b.lastKits = {}
+  for t, n in pairs(f.kits) do b.lastKits[t] = n end
+end
+
 local function resetRot(b)
   b.rot, b.manualRot = nil, false
 end

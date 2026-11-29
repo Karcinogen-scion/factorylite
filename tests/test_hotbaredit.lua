@@ -18,7 +18,8 @@ local LEVEL = { buildings = { "conveyor", "junction", "chest", "lamp", "burner_d
 local function setup()
   local b = Builder.new({ "conveyor", "burner_drill", "stone_furnace", false, false, false, false, false })
   local f = Factory.new(World.new(8, 8), { startingItems = {} })
-  return b, HotbarEdit.new(LEVEL, {}, b, f)
+  for _, id in ipairs(LEVEL.buildings) do f.kits[id] = 1 end
+  return b, HotbarEdit.new(LEVEL, {}, b, f), f
 end
 
 local T = {}
@@ -26,6 +27,10 @@ local T = {}
 T["hotbar tab: a building from the grid drops onto a build slot"] = function(t)
   local b, m = setup()
   t.eq(#m.list, 5, "the locked lamp is hidden")
+  local _, m2, f2 = setup()
+  f2.kits.junction = 0
+  HotbarEdit.refresh(m2)
+  t.eq(#m2.list, 4, "only kits you have (playtest #3)")
   m.row, m.col = 2, 3                     -- grid row (no tools yet): chest
   HotbarEdit.update(m, input({ confirm = true }), 0.016)
   t.eq(m.held.id, "chest"); t.eq(m.row, 1, "jumps up to the build bar")
@@ -72,6 +77,27 @@ T["hotbar tab: tools only rearrange on the tool bar"] = function(t)
   t.eq(b.toolbar[3], "till"); t.eq(b.toolbar[1], "plant_pip")
   b.bar, b.toolSel, b.toolArmed = "tools", 3, true
   t.eq(Builder.handTool(b), "till", "the hand follows the slot")
+end
+
+
+T["the build bar empties when kits run out and fills back when they return"] = function(t)
+  local b, _, f = setup()
+  f.kits = { conveyor = 3, burner_drill = 0, stone_furnace = 1 }
+  Builder.syncBar(b, f, true)
+  t.eq(b.hotbar[2], false, "no drill kits: emptied at the start")
+  t.eq(b.reserved[2], "burner_drill", "but its slot is kept for it")
+  f.kits.stone_furnace = 0
+  Builder.syncBar(b, f)
+  t.eq(b.hotbar[3], false, "ran out: auto-empty")
+  f.kits.chest = 2
+  Builder.syncBar(b, f)
+  t.eq(b.hotbar[4], "chest", "a new kit: the first free, unreserved slot")
+  f.kits.burner_drill = 1
+  Builder.syncBar(b, f)
+  t.eq(b.hotbar[2], "burner_drill", "back in its own slot")
+  f.kits.stone_furnace = 2
+  Builder.syncBar(b, f)
+  t.eq(b.hotbar[3], "stone_furnace")
 end
 
 return T

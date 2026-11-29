@@ -191,9 +191,9 @@ T["the laser locks the nearest creature in range and B fires it"] = function(t)
   t.eq(l.target, near)
   held.cancel = "p"
   Laser.update(l, en, input, 1 / 60, 90, 100, false, 0, 0, ev)
-  t.eq(near.hp, 2, "one shot")
+  t.eq(near.hp, Enemies.KINDS.smogling.hp - Laser.DAMAGE, "one shot")
   held.cancel = true
-  for _ = 1, 60 do Laser.update(l, en, input, 1 / 60, 90, 100, false, 0, 0, ev) end
+  for _ = 1, 120 do Laser.update(l, en, input, 1 / 60, 90, 100, false, 0, 0, ev) end
   t.ok(near.dead, "held: keeps firing")
   t.eq(Laser.update(l, en, input, 1 / 60, 300, 300, false, 0, 0, ev), false, "nothing in range: B does its usual jobs")
   t.eq(Laser.update(l, en, input, 1 / 60, 90, 100, true, 30, 30, ev), false, "L2 breaks the lock")
@@ -288,6 +288,19 @@ T["D68: the Blight and withered ground are saved whole"] = function(t)
   local f2, w2 = setup(2)
   f2.threats = Threats.new(f2, 2, CFG, 3, data.th)
   t.ok(World.blight(w2, 10, 10)); t.ok(World.withered(w2, 4, 4)); t.eq(World.blight(w2, 4, 4), false)
+end
+
+
+T["Gold nights bring several waves, each a bunch of Smoglings (playtest #3)"] = function(t)
+  local f = setup(3)
+  local cfg = { wave = { waves = 3, gap = 55, base = 6, perNight = 3, jitter = 0 } }
+  f.threats.cfg = cfg
+  local n, size, waves = Threats.nightfall(f.threats, 2)
+  t.eq(waves, 3); t.eq(size, 9); t.eq(n, 27)
+  local ev = run(f, 3)
+  t.eq(count(ev, "wave"), 1, "the first wave comes at once")
+  ev = run(f, 60)
+  t.eq(count(ev, "wave"), 1, "the second about a minute later")
 end
 
 return T
