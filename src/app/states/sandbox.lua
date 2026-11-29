@@ -47,8 +47,14 @@ local function remember(app)
   if prof then prof.sandbox = SB.clean(S.opts); app.ctx.saveProfile() end
 end
 
+-- Starting draws one "growing the world" frame first: a big map takes a while.
 local function startRun(app)
   remember(app)
+  S.loading = { frames = 0, app = app }
+end
+
+local function reallyStart(app)
+  S.loading = nil
   local run = Run.new(0, SB.difficulty(S.opts), S.seed, SB.clean(S.opts))
   Run.save(app.ctx.fs, run)
   app:switch(require("src.app.states.play"), { run = run, fresh = true })
@@ -74,22 +80,32 @@ local function openSeedEditor()
   local digits = {}
   local str = ("%06d"):format(S.seed or love.math.random(0, 999999))
   for i = 1, 6 do digits[i] = tonumber(str:sub(i, i)) end
-  S.edit = { digits = digits, pos = 1 }
+  S.edit = { digits = digits, pos = 1, title = "ENTER SEED", what = "seed" }
+end
+
+-- type a number option (the map size) digit by digit
+local function openNumberEditor(opt)
+  local digits = {}
+  local str = ("%04d"):format(S.opts[opt.id])
+  for i = 1, 4 do digits[i] = tonumber(str:sub(i, i)) end
+  S.edit = { digits = digits, pos = 1, title = opt.label .. (" (%d-%d)"):format(opt.min, opt.max), what = opt }
 end
 
 local function updateSeedEditor(input, dt)
   local e = S.edit
   if Menu.repeating(S, input, "left", dt) then e.pos = math.max(1, e.pos - 1) end
-  if Menu.repeating(S, input, "right", dt) then e.pos = math.min(6, e.pos + 1) end
+  if Menu.repeating(S, input, "right", dt) then e.pos = math.min(#e.digits, e.pos + 1) end
   local d = 0
   if Menu.repeating(S, input, "up", dt) then d = 1 end
   if Menu.repeating(S, input, "down", dt) then d = -1 end
   if d ~= 0 then e.digits[e.pos] = (e.digits[e.pos] + d) % 10 end
   if input:pressed("confirm") then
-    S.seed = tonumber(table.concat(e.digits))
+    local n = tonumber(table.concat(e.digits))
+    if e.what == "seed" then S.seed = n
+    else S.opts[e.what.id] = math.max(e.what.min, math.min(e.what.max, n)) end
     S.edit = nil
   elseif input:pressed("menu") then
-    S.seed = nil
+    if e.what == "seed" then S.seed = nil else S.opts[e.what.id] = e.what.default end
     S.edit = nil
   elseif input:pressed("cancel") then
     S.edit = nil
@@ -98,6 +114,11 @@ end
 
 function S.update(app, dt)
   S.t = S.t + dt
+  if S.loading then
+    S.loading.frames = S.loading.frames + 1
+    if S.loading.frames >= 2 then reallyStart(app) end   -- after the loading frame is on screen
+    return
+  end
   app.ctx.updateMusic(dt, { core = 0.8 }, 0)
   local input = app.ctx.input
   if S.edit then updateSeedEditor(input, dt); return end
@@ -119,7 +140,13 @@ function S.update(app, dt)
   if Menu.repeating(S, input, "left", dt) then d = -1 end
   if Menu.repeating(S, input, "right", dt) then d = 1 end
   if d ~= 0 then
-    if row.kind == "opt" then
+    if row.kind == "opt" and row.opt.number then
+      local o = row.opt
+      local v = S.opts[o.id]
+      v = d > 0 and (math.floor(v / o.step) + 1) * o.step or (math.ceil(v / o.step) - 1) * o.step
+      S.opts[o.id] = math.max(o.min, math.min(o.max, v))
+      app.ctx.sfx("ui_move")
+    elseif row.kind == "opt" then
       local o = row.opt
       S.opts[o.id] = (S.opts[o.id] - 1 + d) % #o.choices + 1
       app.ctx.sfx("ui_move")
@@ -127,7 +154,9 @@ function S.update(app, dt)
       openSeedEditor()
     end
   end
-  if input:pressed("rotate") then openSeedEditor() end
+  if input:pressed("rotate") then
+    if row.kind == "opt" and row.opt.number then openNumberEditor(row.opt) else openSeedEditor() end
+  end
   if input:pressed("confirm") then
     if row.kind == "seed" then openSeedEditor(); return end
     app.ctx.sfx("ui_select")
@@ -186,7 +215,8 @@ function S.draw(app)
       if row.kind == "seed" then
         label, value = "SEED", S.seed and ("%06d"):format(S.seed) or "RANDOM"
       else
-        label, value = row.opt.label, row.opt.choices[S.opts[row.opt.id]]
+        label, value = row.opt.label, SB.choice(S.opts, row.opt.id)
+        if row.opt.number then value = value .. " X " .. value end
         dim = not relevant(row.opt.id)
       end
       local col = dim and C("stone", 1) or C("ink", 0)
@@ -229,14 +259,24 @@ function S.draw(app)
     local w2, h2 = 150, 58
     local x2, y2 = math.floor((vw - w2) / 2), math.floor((vh - h2) / 2)
     U.window(x2, y2, w2, h2)
-    U.text(f, "ENTER SEED", x2 + 6, y2 + 5, C("leaf", 1))
-    for i = 1, 6 do
-      local dx = x2 + 30 + (i - 1) * 15
+    U.text(f, e.title, x2 + 6, y2 + 5, C("leaf", 1))
+    local n = #e.digits
+    for i = 1, n do
+      local dx = x2 + math.floor((w2 - n * 15) / 2) + (i - 1) * 15
       U.rect(dx, y2 + 18, 12, 14, i == e.pos and C("leaf", 4) or C("cream", 2))
       U.text(f, tostring(e.digits[i]), dx + 4, y2 + 22, C("ink", 0))
       if i == e.pos and math.floor(S.t * 3) % 2 == 0 then U.rect(dx, y2 + 33, 12, 1, C("ink", 0)) end
     end
-    U.text(f, "A OK  X RANDOM  B CANCEL", x2 + 6, y2 + 44, C("ink", 2))
+    U.text(f, e.what == "seed" and "A OK  X RANDOM  B CANCEL" or "A OK  X DEFAULT  B CANCEL", x2 + 6, y2 + 44, C("ink", 2))
+  elseif S.loading then
+    local w2, h2 = 170, 34
+    local x2, y2 = math.floor((vw - w2) / 2), math.floor((vh - h2) / 2)
+    U.window(x2, y2, w2, h2)
+    local msg = "GROWING THE WORLD..."
+    U.text(f, msg, x2 + math.floor((w2 - f:getWidth(msg)) / 2), y2 + 8, C("ink", 0))
+    local sz = SB.choice(S.opts, "size")
+    local sub = sz .. " X " .. sz .. " TILES"
+    U.text(f, sub, x2 + math.floor((w2 - f:getWidth(sub)) / 2), y2 + 19, C("leaf", 1))
   elseif S.confirm then
     local w2, h2 = 170, 40
     local x2, y2 = math.floor((vw - w2) / 2), math.floor((vh - h2) / 2)

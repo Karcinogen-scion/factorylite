@@ -13,24 +13,37 @@ T["options: defaults, and bad values fall back to them"] = function(t)
   local d = SB.defaults()
   for _, o in ipairs(SB.OPTIONS) do t.eq(d[o.id], o.default, o.id) end
   local c = SB.clean({ size = 9, ore = 0, water = "x", trees = 3 })
-  t.eq(c.size, 2); t.eq(c.ore, 2); t.eq(c.water, 2); t.eq(c.trees, 3)
-  t.eq(SB.choice(c, "size"), "MEDIUM")
+  t.eq(c.size, 48); t.eq(c.ore, 2); t.eq(c.water, 2); t.eq(c.trees, 3)   -- size clamps to the minimum
+  t.eq(SB.clean({ size = 5000 }).size, 1024)
+  t.eq(SB.clean({ size = 300 }).size, 300)
+  t.eq(SB.clean({}).size, 96)
+  t.eq(SB.choice(SB.clean({ size = 200 }), "size"), "200")
+end
+
+T["saved options from before the size was a number still work"] = function(t)
+  t.eq(SB.clean({ size = 1 }).size, 64); t.eq(SB.clean({ size = 3 }).size, 128)
+end
+
+T["a big map (400 tiles) generates, with Blight only at the edges"] = function(t)
+  local w = Gen.generate(SB.level({ size = 400, blight = 3 }), 3)
+  t.eq(w.w, 400)
+  t.ok(#w.hearts >= 6)
 end
 
 T["map size option sets the map size"] = function(t)
-  for i, n in ipairs({ 64, 96, 128 }) do
-    local lv = SB.level({ size = i })
+  for _, n in ipairs({ 64, 96, 200 }) do
+    local lv = SB.level({ size = n })
     t.eq(lv.map.width, n); t.eq(lv.map.height, n)
   end
 end
 
 T["every combination of extremes generates a valid map"] = function(t)
   local combos = {
-    { size = 1, ore = 1, water = 1, trees = 1, withered = 3, blight = 3 },
-    { size = 1, ore = 3, water = 3, trees = 3, withered = 1, blight = 1 },
-    { size = 3, ore = 1, water = 3, trees = 3, withered = 3, blight = 3 },
-    { size = 3, ore = 3, water = 1, trees = 1, withered = 1, blight = 1 },
-    { size = 2, landscape = 5 }, { size = 2, landscape = 3, water = 3 },
+    { size = 64, ore = 1, water = 1, trees = 1, withered = 3, blight = 3 },
+    { size = 64, ore = 3, water = 3, trees = 3, withered = 1, blight = 1 },
+    { size = 128, ore = 1, water = 3, trees = 3, withered = 3, blight = 3 },
+    { size = 128, ore = 3, water = 1, trees = 1, withered = 1, blight = 1 },
+    { size = 96, landscape = 5 }, { size = 96, landscape = 3, water = 3 },
   }
   for k, o in ipairs(combos) do
     local lv = SB.level(o)
@@ -48,7 +61,7 @@ T["the open map has every ore, and no Blight when asked for none"] = function(t)
   for i = 1, w.w * w.h do have[w.ore[i]] = true end
   for _, o in ipairs({ World.IRON, World.COAL, World.STONE, World.COPPER, World.SALT }) do t.ok(have[o], "ore " .. o) end
   t.eq(#w.hearts, 0)
-  local w2 = Gen.generate(SB.level({ blight = 3, size = 3 }), 5)
+  local w2 = Gen.generate(SB.level({ blight = 3, size = 128 }), 5)
   t.ok(#w2.hearts >= 3, "many hearts")
 end
 
@@ -99,12 +112,12 @@ T["day length options"] = function(t)
 end
 
 T["a Sandbox run remembers its options and describes itself"] = function(t)
-  local o = SB.defaults(); o.size = 3; o.threat = 2
+  local o = SB.defaults(); o.size = 128; o.threat = 2
   local run = Run.new(0, SB.difficulty(o), 42, o)
   t.eq(run.difficulty, 2)
   local lv = Run.levelData(run)
   t.ok(lv.sandbox); t.eq(lv.map.width, 128)
-  t.eq(Run.describe(run), "SANDBOX - LARGE - DAY 1")
+  t.eq(Run.describe(run), "SANDBOX - 128X128 - DAY 1")
   t.eq(#lv.goals, 0)
   t.eq(Run.levelData(Run.new(2, 1)).name, "COPPER CREEK")
 end

@@ -54,7 +54,9 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 
 - Each world option at its extremes (Large + Lots of withered ground + Many Blight patches, Small + Dry + Few trees). Does every map feel fair to start on?
 - Threats: Night Waves with Enemy count Horde and Strength Strong. Always day: no nights at all.
-- Leave and press Continue: the Sandbox run comes back as it was ("SANDBOX - MEDIUM - DAY 1").
+- Leave and press Continue: the Sandbox run comes back as it was ("SANDBOX - 96X96 - DAY 1").
+- **Map size** is a number now (48–1024; Left/Right steps by 16, Y types it). How long does a 512 or 1024 map take to appear on the Rotate, and does flying around it stay smooth?
+- Fly more than 32 tiles from the Core: a **gold arrow** at the screen edge points home with the distance.
 - Is anything missing from the setup screen you'd want to change?
 
 ## Level 2, Copper Creek, is playable (D74)

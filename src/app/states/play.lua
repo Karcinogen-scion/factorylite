@@ -1125,6 +1125,48 @@ local function drawRange(d, dim)
   end
 end
 
+S.CORE_ARROW = 32       -- tiles from the Core before the arrow home shows
+
+--- Far from home (more than CORE_ARROW tiles): a gold arrow at the screen edge
+-- points back to the Core, with the distance in tiles (like the Smogling arrows).
+function S.drawCoreArrow(fonts, L)
+  local core = S.world.core
+  local cx, cy = (core.x + 1.5) * T, (core.y + 1.5) * T
+  local d = S.drone
+  local tiles = math.sqrt((d.x - cx) ^ 2 + (d.y - cy) ^ 2) / T
+  if tiles <= S.CORE_ARROW then return end
+  local hw, hh = L.viewW / 2, L.viewH / 2
+  local dx, dy = cx - S.camera.x, cy - S.camera.y
+  if math.abs(dx) <= hw and math.abs(dy) <= hh then return end   -- the Core is on screen
+  -- keep clear of the top bar and FAST tag, and of the hotbar at the bottom
+  local my = dy < 0 and (hh - 34) or (hh - 38)
+  local k = math.min((hw - 14) / math.max(1e-6, math.abs(dx)), my / math.max(1e-6, math.abs(dy)))
+  local x, y = math.floor(hw + dx * k + 0.5), math.floor(hh + dy * k + 0.5)
+  local a = math.atan2(dy, dx)
+  local pulse = 1 + 0.12 * math.sin(S.t * 4)
+  local function tri(r, col)
+    love.graphics.setColor(col)
+    love.graphics.polygon("fill", x + math.cos(a) * r, y + math.sin(a) * r,
+      x + math.cos(a + 2.5) * r, y + math.sin(a + 2.5) * r, x + math.cos(a - 2.5) * r, y + math.sin(a - 2.5) * r)
+  end
+  tri(9 * pulse, C("ink", 0))
+  tri(7 * pulse, C("sun", 2))
+  tri(4 * pulse, C("cream", 3))
+  -- the distance, on the inner side of the arrow
+  local label = tostring(math.floor(tiles + 0.5))
+  local f = fonts.mini or fonts.text
+  local lw = f:getWidth(label)
+  local tx = math.floor(x - math.cos(a) * 14 - lw / 2 + 0.5)
+  local ty = math.floor(y - math.sin(a) * 12 - 3 + 0.5)
+  tx = math.max(2, math.min(L.viewW - lw - 2, tx))
+  love.graphics.setFont(f)
+  love.graphics.setColor(C("ink", 0))
+  love.graphics.print(label, tx + 1, ty + 1)
+  love.graphics.setColor(C("sun", 3))
+  love.graphics.print(label, tx, ty)
+  love.graphics.setColor(1, 1, 1, 1)
+end
+
 --- Gold: is a night wave about to come? (Hearts pulse faster.)
 function S.waveSoon()
   if (S.run.difficulty or 1) < Blight.WAVES then return false end
@@ -1621,7 +1663,10 @@ function S.draw(app)
   drawCoreItems(fonts)
   drawClock(fonts, L)
   local menuOpen = S.pause or S.tuning.open or S.menu or S.panel or S.chest or S.victory or S.fallen or S.dialogue
-  if not menuOpen then ThreatsR.drawArrows(S.threats, S.camera.x, S.camera.y, L.viewW, L.viewH, S.t) end
+  if not menuOpen then
+    S.drawCoreArrow(fonts, L)
+    ThreatsR.drawArrows(S.threats, S.camera.x, S.camera.y, L.viewW, L.viewH, S.t)
+  end
   local rbH = 0
   local noHud = os.getenv("FL_NOHUD") == "1"       -- dev: clean frames for mockups
   -- no Goals panel: Sprig's tips carry the objectives (playtest #2)

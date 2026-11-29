@@ -11,15 +11,26 @@ end
 
 local function smooth(t) return t * t * (3 - 2 * t) end
 
+-- The last cell's four corners per seed: neighbouring tiles share a cell, so a
+-- map scan reuses most of them (big Sandbox maps). Same values, far fewer hashes.
+local cache, cached = {}, 0
+
 --- Value noise in [0, 1) at (x, y) with features `cell` units apart.
 function M.value(seed, x, y, cell)
   local fx, fy = x / cell, y / cell
   local ix, iy = math.floor(fx), math.floor(fy)
   local tx, ty = smooth(fx - ix), smooth(fy - iy)
-  local a = lattice(seed, ix, iy)
-  local b = lattice(seed, ix + 1, iy)
-  local c = lattice(seed, ix, iy + 1)
-  local d = lattice(seed, ix + 1, iy + 1)
+  local k = cache[seed]
+  if not k then
+    if cached > 256 then cache, cached = {}, 0 end
+    k = {}; cache[seed] = k; cached = cached + 1
+  end
+  if k[1] ~= ix or k[2] ~= iy then
+    k[1], k[2] = ix, iy
+    k[3], k[4] = lattice(seed, ix, iy), lattice(seed, ix + 1, iy)
+    k[5], k[6] = lattice(seed, ix, iy + 1), lattice(seed, ix + 1, iy + 1)
+  end
+  local a, b, c, d = k[3], k[4], k[5], k[6]
   local top = a + (b - a) * tx
   local bot = c + (d - c) * tx
   return top + (bot - top) * ty

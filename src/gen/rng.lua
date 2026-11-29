@@ -32,11 +32,28 @@ local function mul32(a, b)
 end
 Rng.mul32 = mul32
 
+--- (a * K) mod 2^32, signed, for a constant 0 <= K < 2^32 given as its 16-bit halves
+-- (kl, kh unused beyond kl). Same result as mul32, with less arithmetic: the hash
+-- runs millions of times on a big map (Sandbox). `a` must already be a signed
+-- 32-bit integer, so splitting it with the bit library is safe.
+local function mulK(a, k, kl)
+  local al, ah = band(a, 0xFFFF), rshift(a, 16)       -- 0 .. 65535 each
+  return wrap32(al * k + ah * kl * 65536)             -- both terms < 2^48: exact
+end
+
+local K1, K2, K3 = 374761393, 668265263, 1274126177
+local K1L, K2L, K3L = K1 % 65536, K2 % 65536, K3 % 65536
+local I32 = 2147483648
+
 --- Mix an integer (or two) into a well-spread 32-bit value.
 function Rng.hash(a, b)
-  local h = wrap32(mul32(a, 374761393) + mul32(b or 0, 668265263))
+  b = b or 0
+  local x, y
+  if a >= -I32 and a < I32 and a == math.floor(a) then x = mulK(a, K1, K1L) else x = mul32(a, K1) end
+  if b >= -I32 and b < I32 and b == math.floor(b) then y = mulK(b, K2, K2L) else y = mul32(b, K2) end
+  local h = wrap32(x + y)
   h = bxor(h, rshift(h, 13))
-  h = mul32(h, 1274126177)
+  h = mulK(h, K3, K3L)
   h = bxor(h, rshift(h, 16))
   return h
 end

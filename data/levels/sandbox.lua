@@ -11,7 +11,8 @@ local M = {}
 --- Every option: its id, label, choices (shown left to right) and default.
 -- `group` puts it under a heading on the setup screen.
 M.OPTIONS = {
-  { group = "WORLD", id = "size", label = "MAP SIZE", choices = { "SMALL", "MEDIUM", "LARGE" }, default = 2 },
+  -- a number, not a list (playtest: "test really, really large sizes"): tiles across
+  { group = "WORLD", id = "size", label = "MAP SIZE", number = true, min = 48, max = 1024, step = 16, default = 96 },
   { group = "WORLD", id = "landscape", label = "LANDSCAPE",
     choices = { "RANDOM", "MEADOW", "LAKELAND", "FOREST", "RIVER", "ROCKY" }, default = 1 },
   { group = "WORLD", id = "ore", label = "ORE", choices = { "SCARCE", "NORMAL", "PLENTIFUL" }, default = 2 },
@@ -31,7 +32,7 @@ M.OPTIONS = {
 
 -- One line of help per option (shown under the list on the setup screen).
 M.HELP = {
-  size = "SMALL 64, MEDIUM 96 OR LARGE 128 TILES ACROSS.",
+  size = "TILES ACROSS (48-1024). LEVEL 1 IS 64. LEFT/RIGHT, OR Y TO TYPE. OVER 256 IS SLOW TO MAKE.",
   landscape = "LAKES, FORESTS, A RIVER OR ROCKS. RANDOM PICKS ONE.",
   ore = "HOW BIG THE ORE PATCHES ARE AND HOW MANY.",
   water = "HOW MANY LAKES. THERE'S ALWAYS A POND NEAR THE CORE.",
@@ -57,23 +58,29 @@ function M.defaults()
   return o
 end
 
+local OLD_SIZES = { 64, 96, 128 }                 -- the size used to be Small / Medium / Large
+
 --- Options with anything missing or out of range set to its default.
 function M.clean(opts)
   local o = {}
   for _, opt in ipairs(M.OPTIONS) do
     local v = opts and tonumber(opts[opt.id])
-    o[opt.id] = (v and v >= 1 and v <= #opt.choices) and math.floor(v) or opt.default
+    if opt.number then
+      if v and OLD_SIZES[v] and opt.id == "size" then v = OLD_SIZES[v] end
+      o[opt.id] = v and math.max(opt.min, math.min(opt.max, math.floor(v))) or opt.default
+    else
+      o[opt.id] = (v and v >= 1 and v <= #opt.choices) and math.floor(v) or opt.default
+    end
   end
   return o
 end
 
---- The chosen label of option `id`, e.g. "MEDIUM".
+--- The chosen label of option `id`, e.g. "NORMAL" (a number option: "96").
 function M.choice(opts, id)
   local opt = M.BY_ID[id]
+  if opt.number then return tostring(opts[id] or opt.default) end
   return opt.choices[opts[id] or opt.default]
 end
-
-local SIZES = { 64, 96, 128 }
 local ORE = { 0.6, 1.0, 1.6 }                     -- patch size multiplier
 local ORE_EXTRA = { { 1, 2 }, { 2, 4 }, { 4, 6 } }  -- extra patches per ore on a medium map
 local LAKE_BIAS = { 0.08, 0, -0.07 }              -- higher = fewer lakes
@@ -96,12 +103,13 @@ local function scaled(n, k) return math.max(1, math.floor(n * k + 0.5)) end
 --- The level table for these options (the play state treats it like data/levels/*).
 function M.level(opts)
   opts = M.clean(opts)
-  local size = SIZES[opts.size]
+  local size = opts.size
   local s = size / 96                             -- distances grow with the map
   local area = s * s
   local ore = ORE[opts.ore]
   local ex = ORE_EXTRA[opts.ore]
   local extra = { scaled(ex[1], area), scaled(ex[2], area) }
+  local edge = s                                  -- Blight sits at the map's edge: scale by its length
   local far = { 14, math.floor(size * 0.45) }
   local landscape = opts.landscape > 1 and M.BY_ID.landscape.choices[opts.landscape]:lower() or nil
 
@@ -122,7 +130,7 @@ function M.level(opts)
     map.blight = { patches = { 0, 0 }, minDistance = 0, radius = { 5, 8 } }
   else
     local n = opts.blight == 2 and { 1, 2 } or { 3, 5 }
-    map.blight = { patches = { scaled(n[1], area), scaled(n[2], area) }, minDistance = math.floor(size * 0.27),
+    map.blight = { patches = { scaled(n[1], edge), scaled(n[2], edge) }, minDistance = math.floor(size * 0.27),
                    radius = { 4, 7 } }
   end
   if opts.withered == 2 then
@@ -151,7 +159,7 @@ function M.level(opts)
     name = "SANDBOX",
     sandbox = true,
     map = map,
-    richBands = { math.floor(16 * math.max(1, s)), math.floor(28 * math.max(1, s)) },
+    richBands = { math.floor(16 * math.max(1, math.min(2, s))), math.floor(28 * math.max(1, math.min(2, s))) },
     startingKits = {},
     startingItems = { coal = 20 },
     hotbar = L1.hotbar,

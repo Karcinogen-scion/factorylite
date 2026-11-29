@@ -12,6 +12,10 @@ local CPX = T * CH              -- chunk size in pixels
 local Terrain = {}
 Terrain.__index = Terrain
 
+-- Each chunk canvas is 512x512 px (1 MB of video memory). Big Sandbox maps keep at
+-- most this many and reuse the least recently drawn one for a new chunk.
+Terrain.MAX_CHUNKS = 40
+
 local atlasImage, atlasQuads, grassBase
 
 local function loadAtlas()
@@ -32,6 +36,8 @@ function Terrain.new(world)
   local self = setmetatable({}, Terrain)
   self.world = world
   self.chunks = {}
+  self.used = {}                   -- chunk key -> frame it was last drawn
+  self.count, self.frame = 0, 0
   self.cw = math.ceil(world.w / CH)
   self.ch = math.ceil(world.h / CH)
   self.baseQuad = love.graphics.newQuad(0, 0, CPX, CPX, grassBase:getDimensions())
@@ -46,12 +52,28 @@ end
 
 function Terrain:bake(cx, cy)
   local w = self.world
-  local canvas = self.chunks[cy * self.cw + cx]
+  local key = cy * self.cw + cx
+  local canvas = self.chunks[key]
+  if not canvas and self.count >= Terrain.MAX_CHUNKS then
+    -- reuse the chunk drawn longest ago (not one on screen this frame)
+    local old, oldT
+    for k, t in pairs(self.used) do
+      if self.chunks[k] and t < self.frame and (not oldT or t < oldT) then old, oldT = k, t end
+    end
+    if old then
+      canvas = self.chunks[old]
+      self.chunks[old], self.used[old] = nil, nil
+      if self.dirty then self.dirty[old] = nil end
+      self.chunks[key] = canvas
+    end
+  end
   if not canvas then
     canvas = love.graphics.newCanvas(CPX, CPX)
     canvas:setFilter("nearest", "nearest")
-    self.chunks[cy * self.cw + cx] = canvas
+    self.chunks[key] = canvas
+    self.count = self.count + 1
   end
+  self.used[key] = self.used[key] or self.frame
   love.graphics.push("all")
   love.graphics.setCanvas(canvas)
   love.graphics.origin()
@@ -161,9 +183,11 @@ function Terrain:draw(left, top, width, height)
   local c1x = math.min(self.cw - 1, math.floor((left + width) / CPX))
   local c1y = math.min(self.ch - 1, math.floor((top + height) / CPX))
   love.graphics.setColor(1, 1, 1, 1)
+  self.frame = self.frame + 1
   for cy = c0y, c1y do
     for cx = c0x, c1x do
       local key = cy * self.cw + cx
+      self.used[key] = self.frame
       if not self.chunks[key] or (self.dirty and self.dirty[key]) then self:bake(cx, cy) end
       love.graphics.draw(self.chunks[key], cx * CPX, cy * CPX)
     end
@@ -171,7 +195,9 @@ function Terrain:draw(left, top, width, height)
 end
 
 --- Bake everything up front (call during loading).
+-- Big maps bake as they come into view instead (see MAX_CHUNKS).
 function Terrain:bakeAll()
+  if self.cw * self.ch > Terrain.MAX_CHUNKS then return end
   for cy = 0, self.ch - 1 do for cx = 0, self.cw - 1 do self:bake(cx, cy) end end
 end
 

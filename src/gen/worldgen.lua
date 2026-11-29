@@ -135,19 +135,32 @@ local function witherLand(w, rng, spec, ccx, ccy)
   end
   -- the rim
   local rimSeed = rng:int(1, 1e6)
-  for y = 0, H - 1 do
-    for x = 0, W - 1 do
-      if not World.blight(w, x, y) and World.tile(w, x, y) ~= WATER then
-        local near = 99
-        for oy = -2, 2 do
-          for ox = -2, 2 do
-            if World.blight(w, x + ox, y + oy) then near = math.min(near, math.max(math.abs(ox), math.abs(oy))) end
+  -- distance (in rings) to the nearest Blight, worked out from the Blight tiles only
+  -- (big Sandbox maps: no scanning every tile's neighbours)
+  local near = {}
+  for i = 1, W * H do
+    if blight[i] then
+      local bx = (i - 1) % W
+      local by = (i - 1 - bx) / W
+      for oy = -2, 2 do
+        for ox = -2, 2 do
+          local x, y = bx + ox, by + oy
+          if x >= 0 and y >= 0 and x < W and y < H then
+            local j = y * W + x + 1
+            local d = math.max(math.abs(ox), math.abs(oy))
+            if not near[j] or d < near[j] then near[j] = d end
           end
         end
-        if near == 1 or (near == 2 and Noise.value(rimSeed, x, y, 2) > 0.45) then
-          World.setWithered(w, x, y, true)
-          World.setOre(w, x, y, 0)
-        end
+      end
+    end
+  end
+  for j, d in pairs(near) do
+    local x = (j - 1) % W
+    local y = (j - 1 - x) / W
+    if not blight[j] and World.tile(w, x, y) ~= WATER then
+      if d == 1 or (d == 2 and Noise.value(rimSeed, x, y, 2) > 0.45) then
+        World.setWithered(w, x, y, true)
+        World.setOre(w, x, y, 0)
       end
     end
   end

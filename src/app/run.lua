@@ -58,7 +58,8 @@ function M.describe(run)
   local when = run.won and "WON" or nights > 0 and ("NIGHT " .. nights) or "DAY 1"
   if run.sandbox then
     local SB = require("data.levels.sandbox")
-    return ("SANDBOX - %s - %s"):format(SB.choice(SB.clean(run.sandbox), "size"), when)
+    local n = SB.choice(SB.clean(run.sandbox), "size")
+    return ("SANDBOX - %sX%s - %s"):format(n, n, when)
   end
   return ("LEVEL %d - %s - %s"):format(run.level, d.medal, when)
 end
