@@ -1,6 +1,6 @@
 # Level 2: "Copper Creek"
 
-> Status: **draft for your review** (second pass, with your answers). Numbers are first guesses for tuning.
+> Status: **draft for your review** (third pass, with your answers). Numbers are first guesses for tuning.
 
 ## Purpose
 
@@ -14,8 +14,7 @@ Decided with you:
 - **The Fabricator crafts everything:** gears, Fertilizer, Grass Seeds and all kits. **The Stone Crusher** is the one new machine.
 - **Sprout Seeds come from their own plant, which needs Fertilizer.** The first Sprout Seeds come from a Greenhouse fed with Fertilizer.
 - **Item selectors.**
-  - The **Greenhouse** gets one; it grows **nothing until you pick** what to grow.
-  - The **Stone Furnace** gets one, so copper can be smelted by hand.
+  - The **Greenhouse** and the **Stone Furnace** each get one, and both **make nothing until you pick** a recipe (in Level 1 too).
   - Both are a simple list to scroll through, like the old Fabricator picker.
 - **Costs scale fast.** **Higher-tier buildings** and **stackable upgrades** come in.
 - **A higher-tier kit is crafted from the tier below plus new materials.** For example, Fast Belt = 1 Conveyor kit + gears, so old buildings never pile up.
@@ -40,7 +39,7 @@ Research **Victory** (300 Sprout Seeds).
   - a **small** iron patch and a **small** coal patch;
   - a few boulders;
   - a pond.
-- **The Greenhouse grows nothing until you choose:** A on it opens its list, and you pick **Pip Seed**. Then you set up a Seed Library, research Cultivation again and start a small farm.
+- **The Greenhouse and the furnace make nothing until you choose:** A on one opens its list. Pick **Iron Plate** for the furnace and **Pip Seed** for the Greenhouse. Then you set up a Seed Library, research Cultivation again and start a small farm.
 - **The pressure:** belts, furnaces, the farm and the libraries all compete for the same few tiles. Sprig remarks that it's getting crowded.
 
 ### Act 2: Across the creek (10–18 min)
@@ -49,7 +48,7 @@ Research **Victory** (300 Sprout Seeds).
 - **Logistics II** research unlocks:
   - **Underground Belts**: like underground pipes, up to 5 tiles apart.
   - **Splitters**: one belt in, two out, taking turns.
-- **The Stone Furnace's selector:** **Iron Plate** (the default) or **Copper Plate**. The furnace takes in only the ore for its chosen recipe. Y on the panel loads that ore from the Core, so copper can be smelted by hand before any belts cross the creek.
+- **The Stone Furnace's selector:** **Iron Plate** or **Copper Plate**. The furnace takes in only the ore for its chosen recipe. Y on the panel loads that ore from the Core, so copper can be smelted by hand before any belts cross the creek.
 - **Gears:** the Fabricator makes 1 gear from 2 iron plates.
   - Every new Level 2 kit costs gears and copper.
   - From here, belt-fed Fabricators making kits are worth building.
@@ -72,14 +71,7 @@ Research **Victory** (300 Sprout Seeds).
 ### Act 4: Grass Seeds and the Stone Crusher: taking the land back (26–34 min)
 
 - **Stone Crusher** research. A 2×2 machine that turns **1 stone + 1 iron ore** into **2 Minerals**. It's two ingredients again, so Long Suction pays off a second time.
-- **Grass Seeds** (Fabricator): **1 Mineral + 1 Pip Seed**.
-- **Regrowing withered ground:**
-  1. **Prepare it.** A withered tile must be **watered and fertilized**.
-     - **By hand:** the Water and Fertilize tools work on withered ground too.
-     - **Automated:** the **Bloom Sprinkler** (the Irrigator's next tier) waters and fertilizes withered ground within 3 tiles. It takes water from a pipe and Fertilizer from a belt.
-  2. **Plant a Grass Seed** on a prepared tile with the **Grass Seed** tool.
-  3. **It spreads.** The grass creeps across **prepared** tiles within **4 tiles** of the seed (first guess; range 3–6 to tune), about one tile a second. Unprepared tiles stop it.
-  4. **Only grass can be built on.** Withered and prepared tiles stay off limits until grass covers them.
+- **Regrowing withered ground:** step by step under [How the ground is revived](#how-the-ground-is-revived) below.
 - **What's under the withered ground:**
   - **rich ore** (big iron, copper and coal patches);
   - **lots of land**.
@@ -125,6 +117,51 @@ Each tier costs roughly 3× the one before:
 | ∞ | Sprout | The stackable upgrades | 20 → 120, doubling |
 | Victory | Sprout | — | 300 |
 
+## Every item: where it's made, what it's for
+
+| Item | Made in | From | Used for |
+|------|---------|------|----------|
+| Iron ore, coal, stone, copper ore | Drills, or hand-mining | The ground | Smelting, fuel, recipes |
+| Iron plate, copper plate | Stone Furnace (pick the recipe) | 1 ore | Kits, gears |
+| Gear | Fabricator | 2 iron plate | Level 2 kits and upgrades |
+| Pip Seed | Greenhouse (Pip) or a Pip plant | Sunlight / farming | Tier 1–2 research, Fertilizer, (Grass Seeds?) |
+| Fertilizer | Fabricator | 1 stone + 1 Pip Seed | Sprout plants, the Sprout Greenhouse, preparing withered ground |
+| Sprout Seed | Greenhouse (Sprout, 1 Fertilizer each) or a Sprout plant | Fertilizer / farming | Tier 3+ research and Victory |
+| Minerals | Stone Crusher | 1 stone + 1 iron ore → 2 | **Open: see question 1** |
+| Grass Seed | Fabricator | **Open: see question 1** | Regrowing withered ground |
+
+## How plants are grown (on grassland, as in Level 1)
+
+1. **Till** a grass or sand tile: it becomes farmland.
+2. **Water** it: wet farmland.
+3. **Fertilize** it (Sprout only): 1 Fertilizer from the Core.
+4. **Plant** a seed with the matching tool:
+   - **Pip Seed:** needs wet farmland. Grows in 60 s, gives 3 Pip Seeds.
+   - **Sprout Seed:** needs wet **and fertilized** farmland. Grows in 90 s, gives 3 Sprout Seeds.
+5. **Harvest** with A: the seeds go to the Core, and the tile is dry, unfertilized farmland again. Water it (and fertilize it, for Sprout) before planting again.
+
+Irrigators keep farmland wet. The Bloom Sprinkler also keeps it fertilized.
+
+## How the ground is revived
+
+Withered ground is grey, dead land around the Core's pocket. It can't be tilled or built on.
+
+1. **Water** a withered tile (5 water).
+2. **Fertilize** it (1 Fertilizer). *(Question 1 may add Minerals here.)*
+   - Steps 1 and 2 work **by hand** with the Water and Fertilize tools.
+   - The **Bloom Sprinkler** (the Irrigator's next tier) does both automatically within 3 tiles: water from a pipe, Fertilizer from a belt.
+   - The tile is now **prepared**: dark, damp soil.
+3. **Plant a Grass Seed** on a prepared tile with the Grass Seed tool.
+4. **The grass spreads** across prepared tiles within **4 tiles** of the seed, **one tile a second**, with a cutesy, flowery animation:
+   - each tile greens from its centre;
+   - little flowers pop up with a bounce, and a few petals drift off;
+   - a soft chime plays on the beat as each tile turns.
+
+   Unprepared tiles stop it, so you choose the shape you regrow.
+5. **It's ordinary grassland now**, exactly like Level 1's. The prepared state is gone. To farm it, till, water (and fertilize) it like any other grass.
+
+**Nothing can be built on withered or prepared ground.** Only grass, as in Level 1 (grass or sand).
+
 ## Item selectors (Greenhouse, Stone Furnace)
 
 A on the machine opens its panel, which shows a short list (UP/DOWN to scroll, A to choose) above the usual status, input and progress lines:
@@ -132,7 +169,7 @@ A on the machine opens its panel, which shows a short list (UP/DOWN to scroll, A
 | Machine | Choices | Default |
 |---------|---------|---------|
 | Greenhouse | Nothing · Pip Seed (sunlight only) · Sprout Seed (1 Fertilizer each) | Nothing |
-| Stone Furnace | Iron Plate · Copper Plate | Iron Plate |
+| Stone Furnace | Nothing · Iron Plate · Copper Plate | Nothing |
 
 Switching recipes hands any loaded inputs back to the Core, as the Fabricator does.
 
@@ -172,7 +209,8 @@ Switching recipes hands any loaded inputs back to the Core, as the Fabricator do
 
 ## Open questions
 
-1. **Level 1's Greenhouse:** should it also start on "nothing", so the selector works the same in both levels? (Level 1's tips would then say to pick Pip Seed.)
-2. **Minerals:** I've made them an ingredient of **Grass Seeds**, so the Stone Crusher has a job in regrowing the land. Does that fit, or did you see the Crusher doing something else?
-3. **Fertilizer per tile:** preparing a withered tile takes 1 Fertilizer + 5 water. Is it gone once the grass grows, or does grass keep the tile fertile?
-4. **Grass spread:** 4 tiles at about one tile a second, as a starting point?
+1. **What are Minerals (from the Stone Crusher) for?** In the first draft, a Revive tool used Minerals + water on withered ground. Your grass-seed version prepares ground with water + Fertilizer, so Minerals no longer had a use. That's what I meant by "nothing to do", and I tried to give them one through Grass Seeds. Options:
+   - **(a)** Grass Seed = 1 Mineral + 1 Pip Seed (Fabricator); preparing needs water + Fertilizer.
+   - **(b)** Preparing withered ground needs **water + Minerals** instead of Fertilizer ("the Blight drained the soil"), and Grass Seeds are made from something else. The Bloom Sprinkler would take Minerals by belt.
+   - **(c)** Preparing needs **water + Fertilizer + Minerals**, all three.
+   - **(d)** Something else you have in mind for the Crusher.
