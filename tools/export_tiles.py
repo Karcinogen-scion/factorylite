@@ -285,7 +285,7 @@ def main():
             at.add("blight_%d_%d" % (mask, v), blight(mask, 600 + mask * 7 + v))
             at.add("withered_%d_%d" % (mask, v), withered(mask, 1200 + mask * 7 + v))
         at.add("wither_%d" % mask, wither(mask))
-    for kind, code in (("iron", "i"), ("coal", "o"), ("stone", "r"), ("copper", "c")):
+    for kind, code in (("iron", "i"), ("coal", "o"), ("stone", "r"), ("copper", "c"), ("salt", "s")):
         for v in range(4):
             cv = boulder(900 + v * 17) if kind == "stone" else ore(code, 800 + v * 13 + ord(code))
             at.add("ore_%s_%d" % (kind, v), cv)

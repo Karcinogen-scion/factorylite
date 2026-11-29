@@ -5,8 +5,8 @@ local M = {}
 -- terrain codes
 M.GRASS, M.TALL, M.SAND, M.WATER = 1, 2, 3, 4
 -- ore codes (0 = none)
-M.IRON, M.COAL, M.STONE, M.COPPER = 1, 2, 3, 4
-M.ORE_NAMES = { "iron", "coal", "stone", "copper" }
+M.IRON, M.COAL, M.STONE, M.COPPER, M.SALT = 1, 2, 3, 4, 5
+M.ORE_NAMES = { "iron", "coal", "stone", "copper", "salt" }
 
 M.DIRS = { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } }   -- N E S W (bits 1 2 4 8)
 

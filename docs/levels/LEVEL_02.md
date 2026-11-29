@@ -187,7 +187,7 @@ A on the machine opens its panel, which shows a short list (UP/DOWN to scroll, A
 
 Switching recipes hands any loaded inputs back to the Core, as the Fabricator does.
 
-## Map (generated, D23)
+## Map (generated, D23; built in step 2, D73: see `data/levels/level02.lua` for the exact numbers)
 
 - **Size:** 80×80 (64×64 in Level 1).
 - **The generator must guarantee:**

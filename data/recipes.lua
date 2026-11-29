@@ -34,6 +34,6 @@ end
 R.FUEL_PER_COAL = 10.0
 
 -- Drill output: which item each ore code yields
-R.ORE_ITEM = { [1] = "iron_ore", [2] = "coal", [3] = "stone", [4] = "copper_ore" }
+R.ORE_ITEM = { [1] = "iron_ore", [2] = "coal", [3] = "stone", [4] = "copper_ore", [5] = "salt_rock" }
 
 return R

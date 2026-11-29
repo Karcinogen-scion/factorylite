@@ -252,6 +252,18 @@ def ore(cv, x0, y0, kind, rng):
             cv.px(x - 1, y, C("sun", 0)); cv.px(x + 2, y, C("sun", 0))
             cv.px(x, y + 1, C("sun", 0)); cv.px(x + 1, y + 1, C("sun", 0))
         return
+    if kind == "s":                       # salt (D70): white crystal clusters on pale rock
+        for _ in range(rng.integers(2, 4)):
+            x, y = x0 + rng.integers(2, 11), y0 + rng.integers(4, 12)
+            cv.rect(x - 1, y + 1, 5, 1, C("leaf", 0))                 # contact shadow
+            cv.rrect(x - 1, y - 1, 5, 3, C("stone", 3), C("stone", 1), r=1)
+            h = int(rng.integers(3, 6))
+            for k in range(h):
+                cv.px(x, y - 1 - k, C("cream", 3) if k < h - 1 else WHITE)
+                cv.px(x + 1, y - 1 - k, C("cream", 2))
+            cv.px(x + 2, y - 2, C("cream", 3)); cv.px(x + 2, y - 3, WHITE)
+            cv.px(x - 1, y - 1, C("bloom", 2))
+        return
     ramp, (d, m, l) = ORE_COLORS[kind]
     for _ in range(rng.integers(2, 4)):
         x, y = x0 + rng.integers(1, 10), y0 + rng.integers(2, 11)
@@ -939,6 +951,7 @@ ITEMS = {
     "coal": ("ore", "ink", (0, 1, 2)),
     "stone": ("cobble", "earth", (1, 2, 3)),     # warm tan cobbles: never mistaken for iron ore
     "sunstone": ("crystal", "sun", (1, 3, 4)),
+    "salt rock": ("crystal", "cream", (1, 2, 3)),
     "iron plate": ("ingot", "iron", (1, 2, 3)),
     "copper plate": ("ingot", "copper", (1, 2, 3)),
     "gear": ("gear", "stone", (1, 2, 3)),

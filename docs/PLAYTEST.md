@@ -48,7 +48,18 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: playtest #4 tuning (D72)
+## Newest: Level 2's world, as a preview (D73)
+
+Level 2, **Copper Creek**, is on the level select (once Level 1 has a Bronze medal). Its world is built; its own content isn't yet, so it plays with **Level 1's buildings, research and goals** for now.
+
+- You start in a **small pocket of good land** with a little iron, coal, stone and a pond. Withered ground closes in around it.
+- A **creek** crosses the map nearby. **Copper** is on the far bank, in a small pocket of its own (no way across yet).
+- **Salt** (white crystals) lies in a few deposits farther out.
+- Bigger, **richer ore** lies farther away, mostly among withered ground.
+
+**What I'd like to know:** does the start feel cramped (in a good way)? Is the creek easy to spot? Is there too much or too little withered ground?
+
+## Playtest #4 tuning (D72)
 
 - **Gold nights: 3 waves on night 1, 5 on night 2, 7 on night 3**, and so on, and each wave is a little bigger than the one before.
 - **Research costs about 3× as much** (Cultivation 10, Victory 180), so a few Greenhouses won't carry you: the farm should matter now.

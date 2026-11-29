@@ -7,7 +7,7 @@ local Terrain = require("src.render.terrain")
 local S = {}
 
 function S.enter(app)
-  local level = require("data.levels.level01")
+  local level = require(os.getenv("FL_LEVEL") == "2" and "data.levels.level02" or "data.levels.level01")
   local prefix = os.getenv("FL_DUMP") or "map"
   local core = love.graphics.newImage("assets/sprites/core.png")
   local atlas, quads = Terrain.quads()

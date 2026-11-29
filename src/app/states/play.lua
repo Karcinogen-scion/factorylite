@@ -239,6 +239,7 @@ function S.startRun(app, run)
   S.builder.reserved = {}
   for i = 1, 8 do S.builder.reserved[i] = (run.hotbarReserved or {})[i] or nil end
   Builder.syncBar(S.builder, S.factory, true)    -- only what you have kits for (playtest #3)
+  for _, o in ipairs(level.minable or {}) do S.builder.opts.minable[o] = true end   -- Level 2: copper, salt
   S.factory.minable = S.builder.opts.minable     -- drills ignore locked ores (copper)
   S.factory.unlocked = S.builder.opts.unlocked   -- the Fabricator only offers kits you can build
   -- the tool bar (D63): what each tool does on a tile
@@ -367,7 +368,8 @@ function S.enter(app, args)
     S.startRun(app, args.run)
   elseif not S.world then
     -- started directly (developer tools): a throwaway Bronze run
-    local run = Run.new(1, tonumber(os.getenv("FL_DIFF") or "1"), tonumber(os.getenv("FL_SEED") or ""))
+    local run = Run.new(tonumber(os.getenv("FL_LEVEL") or "1"), tonumber(os.getenv("FL_DIFF") or "1"),
+                        tonumber(os.getenv("FL_SEED") or ""))
     if os.getenv("FL_TIPS") ~= "1" then run.tutorial = false end   -- dev runs skip Sprig unless asked
     S.startRun(app, run)
   else

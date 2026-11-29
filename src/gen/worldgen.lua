@@ -18,7 +18,7 @@ local World = require("src.sim.world")
 local M = {}
 
 local GRASS, TALL, SAND, WATER = World.GRASS, World.TALL, World.SAND, World.WATER
-local IRON, COAL, STONE, COPPER = World.IRON, World.COAL, World.STONE, World.COPPER
+local IRON, COAL, STONE, COPPER, SALT = World.IRON, World.COAL, World.STONE, World.COPPER, World.SALT
 
 local function dist(ax, ay, bx, by) return math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) end
 
@@ -40,13 +40,16 @@ M.FLAVOURS = {
     stream = { 0.4, 10 }, stone = { 1.8, 4 } },
 }
 
-local function pickFlavour(rng)
+-- `allowed`: a set of flavour ids the level permits (nil = all)
+local function pickFlavour(rng, allowed)
   local total = 0
-  for _, f in ipairs(M.FLAVOURS) do total = total + f.weight end
+  for _, f in ipairs(M.FLAVOURS) do if not allowed or allowed[f.id] then total = total + f.weight end end
   local r = rng:random() * total
   for _, f in ipairs(M.FLAVOURS) do
-    r = r - f.weight
-    if r < 0 then return f end
+    if not allowed or allowed[f.id] then
+      r = r - f.weight
+      if r < 0 then return f end
+    end
   end
   return M.FLAVOURS[1]
 end
@@ -68,7 +71,9 @@ local function shapeLand(w, rng, seed, ccx, ccy, fl)
     end
   end
   -- a meandering stream across part of the map, kept clear of the Core
-  if rng:random() < fl.stream[1] then
+  -- (not on a map with a creek: the creek is its river)
+  local streamRoll = rng:random()
+  if streamRoll < fl.stream[1] and not fl.noStream then
     local horizontal = rng:random() < 0.5
     local len = horizontal and w.w or w.h
     local corePos = horizontal and ccy or ccx
@@ -154,12 +159,16 @@ local function witherLand(w, rng, spec, ccx, ccy)
       for x = 0, W - 1 do
         local d = dist(x + 0.5, y + 0.5, ccx, ccy)
         local ramp = math.min(1, math.max(0, (d - ws.from) / (ws.full - ws.from)))
-        if ramp > 0 and World.tile(w, x, y) ~= WATER and not World.blight(w, x, y)
-           and not (ws.keepOre and World.ore(w, x, y) > 0) then
+        local o = World.ore(w, x, y)
+        local keep = ws.keepOre == true and o > 0 or (type(ws.keepOre) == "table" and ws.keepOre[o])
+        local inPocket = false
+        for _, p in ipairs(w.pockets or {}) do
+          if dist(x + 0.5, y + 0.5, p.x, p.y) <= p.r then inPocket = true end
+        end
+        if ramp > 0 and World.tile(w, x, y) ~= WATER and not World.blight(w, x, y) and not keep and not inPocket then
           -- clumpy: noise under a threshold that rises with distance
           if Noise.fbm(seed, x, y, { 9, 4 }) < 0.28 + ramp * ws.max then
             World.setWithered(w, x, y, true)
-            if not ws.keepOre then World.setOre(w, x, y, 0) end
           end
         end
       end
@@ -261,12 +270,64 @@ local function countOre(w, kind)
   return n
 end
 
+--- Level 2's creek (D70): a meandering stream `width` tiles wide that crosses the
+-- whole map, `distance` tiles from the Core, on the side with more room. It
+-- splits the map: what's on the far bank needs Underground Belts to reach.
+local function carveCreek(w, rng, spec, ccx, ccy)
+  local c = spec.creek
+  local horizontal = rng:random() < 0.5
+  local corePos, size = horizontal and ccy or ccx, horizontal and w.h or w.w
+  local side = corePos < size / 2 and 1 or -1
+  local d = rng:range(c.distance[1], c.distance[2])
+  local base = corePos + side * d
+  local phase, amp, freq = rng:range(0, 6.28), rng:range(0.8, 1.6), rng:range(0.1, 0.17)
+  local len = horizontal and w.w or w.h
+  w.creek = { horizontal = horizontal, side = side, base = base }
+  for i = 0, len - 1 do
+    local o = math.floor(base + math.sin(i * freq + phase) * amp + 0.5)
+    for k = 0, c.width - 1 do
+      local p = o + side * k                       -- the near edge is `o`; it widens away from the Core
+      if horizontal then World.setTile(w, i, p, WATER) else World.setTile(w, p, i, WATER) end
+      if horizontal then World.setOre(w, i, p, 0) else World.setOre(w, p, i, 0) end
+    end
+  end
+end
+
+--- Is (x, y) on the Core's bank of the creek (always true with no creek)?
+local function homeBank(w, x, y)
+  local c = w.creek
+  if not c then return true end
+  local p = c.horizontal and y or x
+  return (p - c.base) * c.side < -1
+end
+M.homeBank = homeBank
+
+--- A small pond inside the Core's pocket, away from the creek (Level 2).
+local function pocketPond(w, rng, spec, ccx, ccy)
+  local pr = spec.pocket.radius
+  for _ = 1, 30 do
+    local a = rng:range(0, 2 * math.pi)
+    local d = rng:range(pr - 2.2, pr - 1)
+    local px, py = ccx + math.cos(a) * d, ccy + math.sin(a) * d
+    if homeBank(w, px, py) and homeBank(w, px + 3, py + 3) and homeBank(w, px - 3, py - 3) then
+      local rad = rng:range(1.2, 1.7)
+      for y = math.floor(py - 3), math.ceil(py + 3) do
+        for x = math.floor(px - 3), math.ceil(px + 3) do
+          if dist(x + 0.5, y + 0.5, px, py) <= rad then World.setTile(w, x, y, WATER); World.setOre(w, x, y, 0) end
+        end
+      end
+      return
+    end
+  end
+end
+
 --- One generation attempt. Returns the world (validation happens separately).
 local function attempt(level, seed)
   local spec = level.map
   local rng = Rng.new(seed)
   local w = World.new(spec.width, spec.height)
   w.seed = seed
+  w.richBands = level.richBands               -- D69 distances, if the level sets its own
 
   -- Core: 3x3, somewhere in the centre third
   local r = spec.core.region
@@ -275,9 +336,36 @@ local function attempt(level, seed)
   w.core = { x = cx, y = cy }
   local ccx, ccy = cx + 1.5, cy + 1.5   -- centre of the Core in tile units
 
-  local fl = pickFlavour(rng)
+  local allowed
+  if spec.flavours then allowed = {}; for _, id in ipairs(spec.flavours) do allowed[id] = true end end
+  local fl = pickFlavour(rng, allowed)
+  if spec.lakeBias then                            -- fewer lakes on this level's map
+    local copy = {}
+    for k, v in pairs(fl) do copy[k] = v end
+    copy.lake = fl.lake + spec.lakeBias
+    fl = copy
+  end
+  if spec.creek then
+    local copy = {}
+    for k, v in pairs(fl) do copy[k] = v end
+    copy.noStream = true
+    fl = copy
+  end
   w.flavour = fl.id
   shapeLand(w, rng, seed, ccx, ccy, fl)
+  w.pockets = {}
+  if spec.pocket then
+    -- Level 2: the Core's pocket of good land (no lakes but its own pond)
+    local pr = spec.pocket.radius
+    for y = math.floor(ccy - pr), math.ceil(ccy + pr) do
+      for x = math.floor(ccx - pr), math.ceil(ccx + pr) do
+        if World.inBounds(w, x, y) and dist(x + 0.5, y + 0.5, ccx, ccy) <= pr then World.setTile(w, x, y, GRASS) end
+      end
+    end
+    w.pockets[#w.pockets + 1] = { x = ccx, y = ccy, r = pr }
+  end
+  if spec.creek then carveCreek(w, rng, spec, ccx, ccy) end
+  if spec.pocket and spec.pocket.pond then pocketPond(w, rng, spec, ccx, ccy) end
   ensurePond(w, rng, spec, ccx, ccy, fl)
   clearLand(w, cx - 2, cy - 2, cx + 4, cy + 4)
 
@@ -294,12 +382,13 @@ local function attempt(level, seed)
     if across then return rng:range(1.6, 2.4), a + math.pi / 2 + rng:range(-0.35, 0.35) end
     return rng:range(1.6, 2.6), rng:range(0, math.pi)
   end
-  local function placeAtDistance(kind, dMin, dMax, want, minGap, across)
+  local function placeAtDistance(kind, dMin, dMax, want, minGap, across, cond)
     for _ = 1, 60 do
       local a = rng:range(0, 2 * math.pi)
       local d = rng:range(dMin, dMax)
       local px, py = ccx + math.cos(a) * d, ccy + math.sin(a) * d
-      if px > 4 and py > 4 and px < w.w - 5 and py < w.h - 5 and farFromPatches(px, py, minGap or 8) then
+      if px > 4 and py > 4 and px < w.w - 5 and py < w.h - 5 and farFromPatches(px, py, minGap or 8)
+         and (not cond or cond(px, py)) then
         patches[#patches + 1] = { px, py }
         local st, an = shape(a, across)
         return placePatch(w, rng, kind, px, py, want, avoidCore, st, an), px, py
@@ -310,15 +399,43 @@ local function attempt(level, seed)
 
   -- iron and coal: the nearest ore tile must land inside the spec's band; the main
   -- patch varies in size, and up to two more lie further out
+  local home = function(px, py) return homeBank(w, px, py) end
   local function ore(kind, s)
-    placeAtDistance(kind, s.nearest[1] + 3, s.nearest[2] - 0.5, math.floor(s.minTiles * rng:range(1, 1.6)), 8, true)
-    for _ = 1, rng:int(0, 2) do
-      placeAtDistance(kind, s.nearest[2] + 4, s.nearest[2] + 16, math.floor(s.minTiles * rng:range(0.6, 1.4)), 7)
+    if s.at then                                   -- Level 2: a small patch inside the Core's pocket
+      placeAtDistance(kind, s.at[1], s.at[2], math.floor(s.minTiles * rng:range(1, 1.3)), 4, true, home)
+    else
+      placeAtDistance(kind, s.nearest[1] + 3, s.nearest[2] - 0.5, math.floor(s.minTiles * rng:range(1, 1.6)), 8, true)
+    end
+    local ex = s.extra or { 0, 2 }
+    local ed = s.extraDistance or { s.nearest[2] + 4, s.nearest[2] + 16 }
+    for _ = 1, rng:int(ex[1], ex[2]) do
+      -- farther out is richer (D69), and bigger
+      local want = math.floor(s.minTiles * rng:range(0.6, 1.4) * (s.extraSize or 1))
+      placeAtDistance(kind, ed[1], ed[2], want, 7)
     end
   end
   ore(IRON, spec.iron)
   ore(COAL, spec.coal)
-  placeAtDistance(COPPER, spec.copper.distance[1], spec.copper.distance[2], spec.copper.minTiles)
+  if spec.copper.pocket and w.creek then
+    -- Level 2: copper in a pocket of good land across the creek
+    local c = w.creek
+    local lat = rng:range(-8, 8)
+    local across = c.base + c.side * (spec.creek.width + rng:range(5, 7))
+    local px = c.horizontal and math.max(7, math.min(w.w - 8, ccx + lat)) or across
+    local py = c.horizontal and across or math.max(7, math.min(w.h - 8, ccy + lat))
+    w.copperPocket = { x = px, y = py, r = spec.copper.pocket }
+    w.pockets[#w.pockets + 1] = w.copperPocket
+    patches[#patches + 1] = { px, py }
+    placePatch(w, rng, COPPER, px, py, spec.copper.minTiles, avoidCore)
+    for _ = 1, rng:int(0, 1) do placeAtDistance(COPPER, 26, 38, spec.copper.minTiles, 8) end
+  else
+    placeAtDistance(COPPER, spec.copper.distance[1], spec.copper.distance[2], spec.copper.minTiles)
+  end
+  if spec.salt then                                -- Level 2: salt deposits to find (D70)
+    for _ = 1, rng:int(spec.salt.patches[1], spec.salt.patches[2]) do
+      placeAtDistance(SALT, spec.salt.distance[1], spec.salt.distance[2], spec.salt.minTiles, 7)
+    end
+  end
 
   -- stone boulders around the Core: some scattered, the rest in clusters (flavour)
   local nb = math.max(spec.stone.boulders[1] + 1,
@@ -450,6 +567,56 @@ function M.validate(level, w)
         return false, "blight too close"
       end
     end
+  end
+  -- Level 2 (D70): the pocket is clean, the creek cuts the copper off, salt exists
+  if spec.pocket then
+    local pr = spec.pocket.radius
+    for y = math.floor(ccy - pr), math.ceil(ccy + pr) do
+      for x = math.floor(ccx - pr), math.ceil(ccx + pr) do
+        if dist(x + 0.5, y + 0.5, ccx, ccy) <= pr - 0.5
+           and (World.withered(w, x, y) or World.blight(w, x, y) or not World.inBounds(w, x, y)) then
+          return false, "pocket not clean"
+        end
+      end
+    end
+  end
+  if spec.creek then
+    if not w.creek or not w.copperPocket then return false, "no creek" end
+    -- walk the land from the Core without crossing water
+    local W, H = w.w, w.h
+    local reach, stack = {}, { w.core.y * W + w.core.x + 1 }
+    reach[stack[1]] = true
+    while #stack > 0 do
+      local i = stack[#stack]; stack[#stack] = nil
+      local x = (i - 1) % W
+      local y = (i - 1 - x) / W
+      for _, d in ipairs(World.DIRS) do
+        local nx, ny = x + d[1], y + d[2]
+        local j = ny * W + nx + 1
+        if nx >= 0 and ny >= 0 and nx < W and ny < H and not reach[j] and w.tiles[j] ~= WATER then
+          reach[j] = true; stack[#stack + 1] = j
+        end
+      end
+    end
+    local cp, copperHere, ironHome, coalHome = w.copperPocket, 0, 0, 0
+    for i = 1, W * H do
+      local x = (i - 1) % W
+      local y = (i - 1 - x) / W
+      if w.ore[i] == COPPER and dist(x + 0.5, y + 0.5, cp.x, cp.y) <= cp.r + 2 then
+        if reach[i] then return false, "copper reachable without crossing the creek" end
+        copperHere = copperHere + 1
+      end
+      local inPocket = dist(x + 0.5, y + 0.5, ccx, ccy) <= spec.pocket.radius + 1
+      if inPocket and reach[i] and w.ore[i] == IRON then ironHome = ironHome + 1 end
+      if inPocket and reach[i] and w.ore[i] == COAL then coalHome = coalHome + 1 end
+    end
+    if copperHere < spec.copper.minTiles then return false, "copper pocket too small" end
+    if ironHome < 4 or coalHome < 4 then return false, "no iron or coal in the pocket" end
+  end
+  if spec.salt then
+    local n = 0
+    for i = 1, w.w * w.h do if w.ore[i] == SALT and not w.witheredMap[i] then n = n + 1 end end
+    if n < spec.salt.minTiles then return false, "not enough salt" end
   end
   if spec.water.required then
     local any = false

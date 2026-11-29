@@ -12,8 +12,9 @@ return {
   ["iron plate"] = 72,
   ["lifewater"] = 80,
   ["pip seed"] = 88,
-  ["sprout seed"] = 96,
-  ["stone"] = 104,
-  ["sunstone"] = 112,
-  ["wire"] = 120,
+  ["salt rock"] = 96,
+  ["sprout seed"] = 104,
+  ["stone"] = 112,
+  ["sunstone"] = 120,
+  ["wire"] = 128,
 }

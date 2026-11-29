@@ -91,4 +91,18 @@ T["mask helper"] = function(t)
   t.eq(m, 1 + 8)
 end
 
+
+T["Level 2: 60 seeds all have a clean pocket, a creek that cuts the copper off, and salt (D70)"] = function(t)
+  local level2 = require("data.levels.level02")
+  local retries = 0
+  for seed = 1, 60 do
+    local w = Gen.generate(level2, seed * 13)
+    local ok, why = Gen.validate(level2, w)
+    t.ok(ok, "seed " .. seed .. ": " .. tostring(why))
+    t.ok(w.creek and w.copperPocket, "creek and copper pocket")
+    t.ok(not Gen.homeBank(w, w.copperPocket.x, w.copperPocket.y), "copper across the creek")
+    retries = retries + (w.attempts - 1)
+  end
+  t.ok(retries < 30, "most seeds succeed first try (retries: " .. retries .. ")")
+end
 return T
