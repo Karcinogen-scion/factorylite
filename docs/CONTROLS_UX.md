@@ -8,7 +8,7 @@ Decision numbers like **(D29)** point to [DECISIONS.md](DECISIONS.md).
 
 1. **The D-pad is the analog stick.** Flight must feel smooth on 8 digital directions (§3).
 2. **Hotkeys for common actions, menus for rare ones.** Placing, painting, rotating, deleting and shooting never open a menu.
-3. **Hold = continuous, tap = single.** Hold A to paint, hold B to erase or keep firing, hold L2 for precision.
+3. **Hold = continuous, tap = single.** Hold A to paint, hold B to erase or keep firing. Modes are toggles: R2 fast flight, L2 precision.
 4. **A interacts, B undoes (D65).** A places, opens, mines, repairs and harvests. B empties your hand, closes menus and removes. New controls follow this rule.
 5. **Never more than 2 buttons at once** for anything you do often.
 6. **Nintendo layout by default** (A right, B bottom), matching the Rotate (D20). An Xbox preset is in settings.
@@ -23,7 +23,7 @@ Decision numbers like **(D29)** point to [DECISIONS.md](DECISIONS.md).
 | **X** | Open the **player menu** (Inventory · Crafting · Research) | — |
 | **Y** | **Rotate** the held building or the one under you (for machines this turns the spout) | **Pipette**: copy the building under you (type, rotation, recipe, Reach) |
 | **L1 / R1** | Previous / next **hotbar** slot (8 slots) | — |
-| **L2** | — | **Precision cursor**: the drone stops and the D-pad moves a cursor within build range. **Also breaks laser lock-on.** |
+| **L2** | **Toggle the precision cursor**: the drone stops and the D-pad moves a cursor within build range (a PRECISION tag shows top-left). **Also breaks laser lock-on.** | — |
 | **R2** | **Toggle fast flight** (×1.7; a FAST tag shows top-left, D65) | — |
 | **Select** | **Flip the hotbar** between BUILD and TOOLS (Till, Water, Pip Seed; once Cultivation is researched, D65) | Debug modifier (Select + another button) |
 | **Start** | **Pause menu**: Research · Goals · Save · Settings · Quit | — |
@@ -58,7 +58,7 @@ In menus: D-pad navigates, A confirms, B goes back, L1/R1 switch tabs, and X/Y a
 
 **Machines** suck from their **back**, spit from their **front** spout, and take fluids from their **sides** (D46). When placed next to a belt they auto-face with their back to it. Press Y to rotate.
 
-**Precision cursor (hold L2)** (`concept/mockup_aim.png`): the drone stops and everything outside build range dims. The D-pad moves a tile cursor (key repeat: 180 ms delay, 60 ms rate). A places, Y rotates, B removes (hold B and move the cursor to erase a path, D65).
+**Precision cursor (L2 toggles it)** (`concept/mockup_aim.png`): the drone stops and everything outside build range dims. The D-pad moves a tile cursor (key repeat: 180 ms delay, 60 ms rate). A places, Y rotates, B removes (hold B and move the cursor to erase a path, D65).
 
 **Facing (D65):** spouts are 8×5 and stick out past the building. While you hold a machine, a gold arrow points out of its spout and a cream arrow into its back.
 
@@ -70,7 +70,7 @@ In menus: D-pad navigates, A confirms, B goes back, L1/R1 switch tabs, and X/Y a
 - While locked, **B fires** (tap = one shot, hold = continuous; D63). It's weak, but shots are unlimited.
 - The lock moves to the next-nearest enemy when the target dies or leaves range.
 - **Hold A on a damaged building** (empty hand) to repair it. A damaged machine is repaired rather than opening its panel.
-- **Hold L2 to break the lock.** That's how you deconstruct near enemies.
+- **Precision mode (L2) breaks the lock.** That's how you deconstruct near enemies.
 
 ## 6. Menus
 

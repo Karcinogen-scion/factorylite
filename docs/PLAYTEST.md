@@ -19,7 +19,7 @@ It's a debug build, so Android may warn that it's from an unknown developer. Tha
 | X | **Player menu**: Inventory · Crafting · Research (L1/R1 switch tabs). Crafting: UP/DOWN section, LEFT/RIGHT item, A put in hand, Y craft a kit, hold Y craft 5 |
 | Y | Tap: rotate · hold: copy the building under you |
 | L1 / R1 | Hotbar slot (building or tool) |
-| L2 (hold) | Precision cursor (drone stops, D-pad moves the cursor). Breaks the laser lock |
+| L2 | **Toggle** the precision cursor (drone stops, D-pad moves the cursor). Breaks the laser lock |
 | R2 | **Toggle fast flight** (FAST shows top-left) |
 | Select | **Flip the hotbar between BUILD and TOOLS** (once Cultivation is researched) |
 | Start | Pause menu: Resume · Sprig's tips · Settings · Save & Quit |

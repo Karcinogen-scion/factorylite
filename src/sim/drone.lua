@@ -110,7 +110,7 @@ end
 --- Advance the drone.
 -- @param ix, iy  D-pad direction (-1, 0 or 1 each)
 -- @param boost   B held
--- @param precision  L2 held
+-- @param precision  precision mode on (L2 toggles it)
 function M.update(d, dt, ix, iy, boost, precision)
   local p = d.params
 

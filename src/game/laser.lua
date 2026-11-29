@@ -2,7 +2,7 @@
 -- When a creature is within RANGE of the drone it auto-locks the nearest one
 -- (keeping its lock while the target stays in range); B then fires (D63; it was
 -- R2 in D30): tap = one shot, hold = keep firing, even while flying. Weak but
--- unlimited. Holding L2 (precision) breaks the lock: B shoots a creature under
+-- unlimited. Precision mode (L2 toggles it) breaks the lock: B shoots a creature under
 -- the cursor, otherwise it acts as usual.
 
 local Enemies = require("src.sim.enemies")
@@ -23,7 +23,7 @@ end
 
 --- Update the lock. Returns true when B belongs to the laser this frame
 -- (so the builder and the drone's boost should ignore it).
--- input: down/pressed; dx, dy: drone position; precision: L2 held; ctx, cty: cursor tile.
+-- input: down/pressed; dx, dy: drone position; precision: precision mode on (L2 toggle); ctx, cty: cursor tile.
 function M.update(l, en, input, dt, dx, dy, precision, ctx, cty, events)
   l.cool = math.max(0, l.cool - dt)
   l.beamT = math.max(0, l.beamT - dt)

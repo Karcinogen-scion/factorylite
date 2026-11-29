@@ -1,6 +1,6 @@
 --- Gameplay state: a generated level, flown by Sprig, where you build.
 -- Controls v3 (D65): A interacts, B undoes.
---   D-pad fly · R2 toggle fast flight · L2 precision cursor
+--   D-pad fly · R2 toggle fast flight · L2 toggle precision cursor
 --   A place / interact / harvest (hold + fly: paint, harvest a row)
 --   B empty the hand; empty hand: remove (hold + move: erase), fire when locked on
 --   Y rotate (hold: copy) · L1/R1 hotbar · SELECT flip BUILD/TOOLS · X menu · START pause
@@ -284,6 +284,7 @@ function S.startRun(app, run)
   S.particles = Particles.new()
   S.bugs = Bugs.new()                            -- ambient butterflies, bees, beetles, fireflies (D63)
   S.slide = { t = 0 }                            -- which menu is sliding in, and for how long
+  S.precise = false                              -- L2 precision cursor (a toggle)
   S.smogT = 0
   S.sfxT = { suck = 0, spit = 0 }
   S.app = app
@@ -848,7 +849,12 @@ function S.update(app, dt)
     S.fast = not S.fast
     app.ctx.sfx("ui_move", 0.6)
   end
-  Drone.update(d, dt, ix, iy, S.fast, input:down("precision"))
+  -- L2 toggles the precision cursor (playtest #2: a toggle, not a hold)
+  if input:pressed("precision") then
+    S.precise = not S.precise
+    app.ctx.sfx("ui_move", 0.6)
+  end
+  Drone.update(d, dt, ix, iy, S.fast, S.precise)
   S.flown = S.flown + math.sqrt((d.x - S.lastX) ^ 2 + (d.y - S.lastY) ^ 2)
   S.lastX, S.lastY = d.x, d.y
   local L = app.ctx.layout
@@ -1184,12 +1190,16 @@ end
 
 --- R2 fast flight is on: a small tag top-left (D65).
 local function drawFast(fonts)
-  if not S.fast then return end
   local f = fonts.text
-  local t = ">> FAST"
-  U.rect(2, 14, f:getWidth(t) + 8, 11, C("ink", 0))
-  U.rect(3, 15, f:getWidth(t) + 6, 9, C("sun", 2))
-  U.text(f, t, 6, 16, C("ink", 0))
+  local x = 2
+  local function tag(t, col)
+    U.rect(x, 14, f:getWidth(t) + 8, 11, C("ink", 0))
+    U.rect(x + 1, 15, f:getWidth(t) + 6, 9, col)
+    U.text(f, t, x + 4, 16, C("ink", 0))
+    x = x + f:getWidth(t) + 10
+  end
+  if S.fast then tag(">> FAST", C("sun", 2)) end
+  if S.precise then tag("+ PRECISION", C("teal", 3)) end   -- L2 toggle
 end
 
 function S.drawPause(fonts, L)
