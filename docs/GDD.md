@@ -64,7 +64,7 @@ Every level has three difficulties, each with its own medal:
 
 - No objectives except one **very late, optional goal**: heal the **World Tree on every continent**. Each continent imposes its own unique limitation (to design later, O12).
 - You pick the threat setting (Peaceful / Creeping / Creeping + Night Waves, or custom sliders).
-- Open: does Sandbox start with everything unlocked, or with the whole tree researchable and uncapped (O11)?
+- **Built (D77):** a setup screen picks the world (size, landscape, ore, water, trees, withered ground, Blight patches), threats (preset plus Blight spread, enemy count, enemy strength, day length) and the start (research it or all unlocked; normal, generous or infinite resources). The map is an open map with every ore. No goal yet.
 
 ## 5. Day & night (D25)
 

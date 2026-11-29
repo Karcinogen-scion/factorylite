@@ -51,7 +51,7 @@ The level count can change to fit the progression (D41).
 
 ## Sandbox (timing open)
 
-Sandbox mostly reuses campaign systems. It can arrive whenever you want a free-play mode, for example after Level 3 once power exists. Its research rules (O11) and continents with their World Trees (O12) get designed then.
+**Built early (D77)** so new content can be tested without replaying the campaign: a setup screen with world, threat and start options, an open map with every ore, research-it or all-unlocked, and normal, generous or infinite resources. Still to come: continents with their World Trees (O12) as the long-term goal, and each new level's content joining it.
 
 ## Later / someday
 

@@ -8,6 +8,12 @@ local S = {}
 
 function S.enter(app)
   local level = require(os.getenv("FL_LEVEL") == "2" and "data.levels.level02" or "data.levels.level01")
+  if os.getenv("FL_SANDBOX") then                  -- "size=3,ore=1,...": a Sandbox map
+    local SB = require("data.levels.sandbox")
+    local o = SB.defaults()
+    for k, v in os.getenv("FL_SANDBOX"):gmatch("(%w+)=(%d+)") do o[k] = tonumber(v) end
+    level = SB.level(o)
+  end
   local prefix = os.getenv("FL_DUMP") or "map"
   local core = love.graphics.newImage("assets/sprites/core.png")
   local atlas, quads = Terrain.quads()

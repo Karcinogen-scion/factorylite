@@ -49,7 +49,7 @@ end
 
 function M.spawn(en, kind, x, y)
   local k = M.KINDS[kind]
-  local e = { id = en.nextId, kind = kind, x = x, y = y, hp = k.hp, atkT = k.hitEvery,
+  local e = { id = en.nextId, kind = kind, x = x, y = y, hp = k.hp * (en.strength or 1), atkT = k.hitEvery,
               ox = en.rng:range(-4, 4), oy = en.rng:range(-4, 4), flash = 0, t = en.rng:range(0, 1) }
   en.nextId = en.nextId + 1
   en.list[#en.list + 1] = e
@@ -218,7 +218,7 @@ local function updateCreature(en, f, e, dt, events)
     e.atkT = e.atkT - dt
     if e.atkT <= 0 then
       e.atkT = k.hitEvery
-      b.hp = (b.hp or M.maxHp(b)) - k.damage
+      b.hp = (b.hp or M.maxHp(b)) - k.damage * (en.strength or 1)
       b.hitT = 0.2
       events[#events + 1] = { kind = "hit", e = b, x = e.x, y = e.y }
       if b.hp <= 0 then

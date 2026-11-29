@@ -48,7 +48,16 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: Level 2, Copper Creek, is playable (D74)
+## Newest: Sandbox (D77)
+
+**Title → SANDBOX.** Set up the world and press A. For testing Level 2 quickly: **Research: All unlocked** and **Resources: Infinite** (or Generous, to test the economy). Things to try:
+
+- Each world option at its extremes (Large + Lots of withered ground + Many Blight patches, Small + Dry + Few trees). Does every map feel fair to start on?
+- Threats: Night Waves with Enemy count Horde and Strength Strong. Always day: no nights at all.
+- Leave and press Continue: the Sandbox run comes back as it was ("SANDBOX - MEDIUM - DAY 1").
+- Is anything missing from the setup screen you'd want to change?
+
+## Level 2, Copper Creek, is playable (D74)
 
 On the level select once Level 1 has a Bronze medal. Sprig's tips walk you through it; the short version:
 
@@ -155,7 +164,7 @@ If the picture is sideways: Start → Settings → Screen rotation. If A/B are s
 
 ## Known rough edges
 
-- Sandbox is greyed out ("LATER"), and Levels 2–7 are locked or "coming soon".
+- Levels 3–7 are locked or "coming soon".
 - No map view yet (unbound for now, D65).
 - Blight Hearts can't be destroyed in Level 1, and there's no healing yet (later levels).
 - The performance overlay ignores the screen-rotation setting.

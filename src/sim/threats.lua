@@ -13,13 +13,15 @@ local M = {}
 
 function M.new(f, mode, cfg, seed, saved)
   saved = saved or {}
-  return {
+  local th = {
     mode = mode or 1, cfg = cfg or {},
     smog = Smog.new(f.world, saved.smog),
     blight = Blight.new(f.world, mode, cfg, seed, saved.blight),
     enemies = Enemies.new((seed or 1) + 7, saved.enemies),
     wave = saved.wave or 0,
   }
+  th.enemies.strength = th.cfg.strength            -- Sandbox's Enemy Strength (hp and bite)
+  return th
 end
 
 function M.serialize(th, world)

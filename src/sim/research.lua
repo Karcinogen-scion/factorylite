@@ -9,9 +9,11 @@ local M = {}
 M.SEED_TIME = 6.0
 
 --- `cap`: the level's research cap. `saved`: from M.serialize.
-function M.new(cap, saved)
+-- `opts.noVictory`: no Victory techs at all (Sandbox).
+function M.new(cap, saved, opts)
   -- levels: techs researched more than once (stackable upgrades): id -> levels done
-  local r = { cap = cap or 1, done = {}, queue = {}, progress = {}, inflight = 0, finished = {}, levels = {} }
+  local r = { cap = cap or 1, done = {}, queue = {}, progress = {}, inflight = 0, finished = {}, levels = {},
+              noVictory = opts and opts.noVictory or nil }
   for id, t in pairs(TECH) do if t.known then r.done[id] = true end end
   if saved then
     for id in pairs(saved.done or {}) do if TECH[id] then r.done[id] = true end end
@@ -61,7 +63,7 @@ end
 function M.visible(r)
   local out = {}
   for id, t in pairs(TECH) do
-    if t.level <= r.cap and not (t.victory and t.level ~= r.cap) then out[#out + 1] = id end
+    if t.level <= r.cap and not (t.victory and (t.level ~= r.cap or r.noVictory)) then out[#out + 1] = id end
   end
   table.sort(out)
   return out
@@ -93,6 +95,7 @@ function M.enqueue(r, id)
   if not t then return false, "UNKNOWN" end
   if r.done[id] then return false, "ALREADY RESEARCHED" end
   if M.capped(r, id) then return false, "LEVEL " .. t.level end
+  if t.victory and r.noVictory then return false, "NO VICTORY IN SANDBOX" end
   if t.levels then                                -- stackable: queue the next level, up to the last
     if M.level(r, id) + queuedCount(r, id) >= t.levels then return false, "ALL LEVELS QUEUED" end
   elseif M.queuePos(r, id) then return false, "ALREADY QUEUED" end
@@ -129,6 +132,18 @@ function M.dequeue(r, id)
 end
 
 function M.current(r) return r.queue[1] end
+
+--- Sandbox "All unlocked": every tech up to the cap done, upgrades at their last
+-- level (Victory excepted when there's none).
+function M.unlockAll(r)
+  for id, t in pairs(TECH) do
+    if t.level <= r.cap and not (t.victory and r.noVictory) then
+      r.done[id] = true
+      if t.levels then r.levels[id] = t.levels end
+    end
+  end
+  r.queue, r.progress = {}, {}
+end
 
 --- Seeds still needed by everything queued.
 function M.seedsNeeded(r)

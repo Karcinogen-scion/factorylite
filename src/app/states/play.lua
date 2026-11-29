@@ -230,8 +230,7 @@ function S.say(text, time) S.toast = { text = text, t = time or 2.5 } end
 
 --- Build the world for `run` (new or loaded from a save).
 function S.startRun(app, run)
-  local info = Run.LEVELS[run.level]
-  local level = require(info.module)
+  local level = Run.levelData(run)                 -- a campaign level, or Sandbox from its options
   S.level, S.run = level, run
   run.seed = run.seed or love.math.random(0, 999999)
   S.world = Gen.generate(level, run.seed)
@@ -247,10 +246,10 @@ function S.startRun(app, run)
   S.camera = Camera.new(dx, dy)
   S.camera.bounds = { 0, 0, w.w * T, w.h * T }
   if run.daynight then
-    S.daynight = DayNight.new(run.daynight.t)
+    S.daynight = DayNight.new(run.daynight.t, level.daynight)
     S.daynight.nights = run.daynight.nights or 0
   else
-    S.daynight = DayNight.new(level.dayStart + (tonumber(os.getenv("FL_TIME") or "0")))
+    S.daynight = DayNight.new(level.dayStart + (tonumber(os.getenv("FL_TIME") or "0")), level.daynight)
   end
   S.goals = Goals.new(level.goals, run.goalsDone)
   -- the factory: placed buildings, Core storage, kits, hand-craft queue
@@ -311,8 +310,9 @@ function S.startRun(app, run)
     local withered = World.withered(f.world, x, y)
     if tool == "till" then return Farm.till(f, x, y)
     elseif tool == "water" then                     -- also on withered ground (Level 2: regrowth)
-      if withered then return Regrow.water(f, x, y, Water.coreSource(f)) end
-      return Farm.water(f, x, y, Water.coreSource(f))
+      local src = f.creative and function() return true end or Water.coreSource(f)   -- Infinite: free water
+      if withered then return Regrow.water(f, x, y, src) end
+      return Farm.water(f, x, y, src)
     elseif tool == "plant_pip" then return Farm.plant(f, x, y, "pip")
     elseif tool == "fertilize" then                 -- Minerals from the Core (Level 2)
       if withered then return Regrow.fertilize(f, x, y) end
@@ -333,7 +333,10 @@ function S.startRun(app, run)
   S.builder.opts.clearGround = function(f, x, y) return Farm.clear(f, x, y) end
   S.menu, S.panel, S.mining, S.chest = nil, nil, nil, nil
   S.menuTab = S.menuTab or PlayerMenu.CRAFTING   -- the player menu reopens on the last tab
-  S.research = Research.new(level.researchCap or 1, run.research)
+  S.research = Research.new(level.researchCap or 1, run.research, { noVictory = level.noVictory })
+  local fresh = not run.factory
+  if fresh and level.allResearch then Research.unlockAll(S.research) end   -- Sandbox: All unlocked
+  S.factory.creative = level.resources == "infinite"                     -- Sandbox: Infinite
   S.factory.research = S.research                -- Seed Libraries study for it
   -- dev: FL_RESEARCH="id,+id,id=n" marks done, queues, sets seeds put in (screenshots/tests)
   if os.getenv("FL_RESEARCH") and not run.research then
@@ -358,6 +361,7 @@ function S.startRun(app, run)
   -- Sprig's guidance (playtest #1): asked once per run; tips per main goal
   run.tipsShown = run.tipsShown or {}
   S.dialogue, S.tipWait = nil, 1.0
+  if level.sandbox then run.tutorial = run.tutorial or false end   -- Sandbox: no tips unless turned on
   if run.tutorial == nil then S.askGuidance() end
   S.particles = Particles.new()
   S.bugs = Bugs.new()                            -- ambient butterflies, bees, beetles, fireflies (D63)
@@ -376,6 +380,40 @@ function S.startRun(app, run)
   S.pause = nil
   S.savedFlash = 0
   S.t, S.prop = 0, 0
+  if fresh and level.resources == "generous" then S.giveGenerous() end
+  S.topUpT = 0
+  S.topUp()
+  Builder.syncBar(S.builder, S.factory, true)
+end
+
+--- Buildings you can build right now (unlocked, offered by this level, craftable).
+function S.availableKits()
+  local out = {}
+  for _, id in ipairs(S.level.buildings or {}) do
+    local def = Factory.def(id)
+    if def and def.kit and (not def.locked or S.builder.opts.unlocked[id]) then out[#out + 1] = id end
+  end
+  return out
+end
+
+S.GENEROUS = { items = 200, kits = 10 }
+S.INFINITE = { items = 999, kits = 99 }
+
+--- Sandbox "Generous": a big stockpile of every item and some of every kit you can build.
+function S.giveGenerous()
+  local f = S.factory
+  for id in pairs(ITEMS) do f.items[id] = math.max(f.items[id] or 0, S.GENEROUS.items) end
+  for _, id in ipairs(S.availableKits()) do f.kits[id] = math.max(f.kits[id] or 0, S.GENEROUS.kits) end
+end
+
+--- Sandbox "Infinite": keep the Core full of everything (newly unlocked kits included).
+function S.topUp()
+  local f = S.factory
+  if not f.creative then return end
+  for id in pairs(ITEMS) do if (f.items[id] or 0) < S.INFINITE.items then f.items[id] = S.INFINITE.items end end
+  for _, id in ipairs(S.availableKits()) do
+    if (f.kits[id] or 0) < S.INFINITE.kits then f.kits[id] = S.INFINITE.kits end
+  end
 end
 
 --- Write the run to disk (autosave / suspend / quit).
@@ -444,6 +482,11 @@ function S.enter(app, args)
     -- started directly (developer tools): a throwaway Bronze run
     local run = Run.new(tonumber(os.getenv("FL_LEVEL") or "1"), tonumber(os.getenv("FL_DIFF") or "1"),
                         tonumber(os.getenv("FL_SEED") or ""))
+    if os.getenv("FL_SANDBOX") then              -- dev: "size=3,resources=3,..." starts a Sandbox run
+      local o = require("data.levels.sandbox").defaults()
+      for k, v in os.getenv("FL_SANDBOX"):gmatch("(%w+)=(%d+)") do o[k] = tonumber(v) end
+      run.sandbox, run.level, run.difficulty = o, 0, o.threat
+    end
     if os.getenv("FL_TIPS") ~= "1" then run.tutorial = false end   -- dev runs skip Sprig unless asked
     S.startRun(app, run)
   else
@@ -744,7 +787,7 @@ function S.fall()
     t = 0,
     menu = Menu.new({
       { label = "RETRY FROM THE START", action = function()
-          local fresh = Run.new(run.level, run.difficulty, run.seed)
+          local fresh = Run.new(run.level, run.difficulty, run.seed, run.sandbox)
           S.fallen = nil
           Run.save(app.ctx.fs, fresh)
           S.startRun(app, fresh)
@@ -951,7 +994,11 @@ function S.update(app, dt)
   S.t = S.t + dt
   S.run.playTime = (S.run.playTime or 0) + dt
   S.factory.dark = DayNight.darkness(S.daynight)   -- lamps light up when it's dark
-  local dn = DayNight.update(S.daynight, dt)
+  local dn = (not S.level.alwaysDay) and DayNight.update(S.daynight, dt)   -- Sandbox: Always day
+  if S.factory.creative then
+    S.topUpT = S.topUpT - dt
+    if S.topUpT <= 0 then S.topUpT = 0.5; S.topUp(); Builder.syncBar(S.builder, S.factory) end
+  end
   if dn == "nightfall" then
     app.ctx.sfx("nightfall", 0.9)
     local n, size, waves = Threats.nightfall(S.threats, S.daynight.nights)
@@ -1247,6 +1294,8 @@ local function drawClock(fonts, L)
     label = ("WAVE %d  %s"):format(S.threats.wave, fmtTime(dn.cfg.night * (1 - p)))
   elseif name == "night" then
     label = "NIGHT " .. fmtTime(dn.cfg.night * (1 - p))
+  elseif name == "day" and S.level.alwaysDay then
+    label = "ALWAYS DAY"
   elseif name == "day" then
     label = "NIGHT IN " .. fmtTime(DayNight.untilNight(dn))
   else

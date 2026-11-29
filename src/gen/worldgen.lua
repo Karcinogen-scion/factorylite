@@ -428,6 +428,8 @@ local function attempt(level, seed)
     patches[#patches + 1] = { px, py }
     placePatch(w, rng, COPPER, px, py, spec.copper.minTiles, avoidCore)
     for _ = 1, rng:int(0, 1) do placeAtDistance(COPPER, 26, 38, spec.copper.minTiles, 8) end
+  elseif spec.copper.nearest then                  -- Sandbox: copper like iron and coal
+    ore(COPPER, spec.copper)
   else
     placeAtDistance(COPPER, spec.copper.distance[1], spec.copper.distance[2], spec.copper.minTiles)
   end
@@ -500,6 +502,9 @@ local function attempt(level, seed)
   -- trees and bushes: clumpy, away from the Core, ore, water and Blight
   w.decor = {}
   local fseed = rng:int(1, 1e6)
+  -- Sandbox's Trees option: more or less forest, and denser or sparser
+  local treeAt, treeDensity = fl.trees[1] - (spec.treeBias or 0), fl.trees[2] * (spec.treeMul or 1)
+  local bushes = 0.025 * math.min(1.5, spec.treeMul or 1)
   for y = 1, w.h - 2 do
     for x = 1, w.w - 2 do
       local t = World.tile(w, x, y)
@@ -508,9 +513,9 @@ local function attempt(level, seed)
          and dist(x, y, ccx, ccy) > 6 then
         local f = Noise.fbm(fseed, x, y, { 12, 6 })
         local roll = rng:random()
-        if f > fl.trees[1] and roll < fl.trees[2] then
+        if f > treeAt and roll < treeDensity then
           w.decor[#w.decor + 1] = { kind = "tree", x = x, y = y, v = rng:int(0, 2) }
-        elseif roll < 0.025 then
+        elseif roll < bushes then
           w.decor[#w.decor + 1] = { kind = "bush", x = x, y = y, v = rng:int(0, 1) }
         end
       end
