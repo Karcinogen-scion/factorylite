@@ -1,6 +1,6 @@
 # Level 2: "Copper Creek"
 
-> Status: **draft for your review** (fourth pass: Minerals are the fertilizer). Numbers are first guesses for tuning.
+> Status: **draft for your review** (fifth pass: Grass Seeds grow in the Greenhouse). Numbers are first guesses for tuning.
 
 ## Purpose
 
@@ -12,7 +12,7 @@ Decided with you:
 - **Research starts over:** Level 1's techs are researched again.
 - **A creek** separates the Core from the copper. Crossing it needs **Underground Belts**. **Splitters** come in this level too.
 - **Minerals are the fertilizer.** You fertilize the land with Minerals: they put nutrients back into the ground. There's no separate Fertilizer item.
-- **The Stone Crusher** is the one new machine; it makes Minerals. **The Fabricator crafts everything else:** gears, Grass Seeds and all kits.
+- **The Stone Crusher** is the one new machine; it makes Minerals. **The Fabricator crafts everything else:** gears and all kits. **Grass Seeds grow in the Greenhouse**, from Pip Seeds.
 - **Sprout Seeds come from their own plant, which needs fertilized soil.** The first Sprout Seeds come from a Greenhouse fed with Minerals.
 - **Item selectors.**
   - The **Greenhouse** and the **Stone Furnace** each get one, and both **make nothing until you pick** a recipe (in Level 1 too).
@@ -71,7 +71,7 @@ Research **Victory** (300 Sprout Seeds).
 
 ### Act 4: Regrowth: taking the land back (26–34 min)
 
-- **Regrowth** research unlocks **Grass Seeds** and the **Bloom Sprinkler**.
+- **Regrowth** research unlocks **Grass Seeds** (a new Greenhouse choice: 1 Pip Seed in, 1 Grass Seed out) and the **Bloom Sprinkler**.
 - **Regrowing withered ground:** water it, fertilize it with Minerals, plant a Grass Seed and watch it spread. Step by step under [How the ground is revived](#how-the-ground-is-revived) below.
 - **What's under the withered ground:**
   - **rich ore** (big iron, copper and coal patches);
@@ -125,10 +125,10 @@ Each tier costs roughly 3× the one before:
 | Iron ore, coal, stone, copper ore | Drills, or hand-mining | The ground | Smelting, fuel, recipes |
 | Iron plate, copper plate | Stone Furnace (pick the recipe) | 1 ore | Kits, gears |
 | Gear | Fabricator | 2 iron plate | Level 2 kits and upgrades |
-| Pip Seed | Greenhouse (Pip) or a Pip plant | Sunlight / farming | Tier 1–2 research, Grass Seeds |
-| Minerals (the fertilizer) | Stone Crusher | 1 stone + 1 iron ore → 2 | Fertilizing farmland for Sprouts, the Sprout Greenhouse, preparing withered ground, Grass Seeds |
+| Pip Seed | Greenhouse (Pip) or a Pip plant | Sunlight / farming | Tier 1–2 research; Grass Seeds |
+| Minerals (the fertilizer) | Stone Crusher | 1 stone + 1 iron ore → 2 | Fertilizing farmland for Sprouts, the Sprout Greenhouse, preparing withered ground |
 | Sprout Seed | Greenhouse (Sprout, 1 Mineral each) or a Sprout plant | Minerals / farming | Tier 3+ research and Victory |
-| Grass Seed | Fabricator | 1 Pip Seed + 1 Mineral (**to confirm**: open question 1) | Regrowing withered ground |
+| Grass Seed | Greenhouse (Grass, after Regrowth) | 1 Pip Seed | Regrowing withered ground |
 
 ## How plants are grown (on grassland, as in Level 1)
 
@@ -168,7 +168,7 @@ A on the machine opens its panel, which shows a short list (UP/DOWN to scroll, A
 
 | Machine | Choices | Default |
 |---------|---------|---------|
-| Greenhouse | Nothing · Pip Seed (sunlight only) · Sprout Seed (1 Mineral each) | Nothing |
+| Greenhouse | Nothing · Pip Seed (sunlight only) · Sprout Seed (1 Mineral each) · Grass Seed (1 Pip Seed each) | Nothing |
 | Stone Furnace | Nothing · Iron Plate · Copper Plate | Nothing |
 
 Switching recipes hands any loaded inputs back to the Core, as the Fabricator does.
@@ -209,4 +209,4 @@ Switching recipes hands any loaded inputs back to the Core, as the Fabricator do
 
 ## Open questions
 
-1. **Grass Seeds:** made in the Fabricator from **1 Pip Seed + 1 Mineral**? (Another two-ingredient recipe, so Long Suction keeps paying off.) Or from Pip Seeds alone?
+1. **How withered ground connects to the Blight, in the story and in play.** To define together.
