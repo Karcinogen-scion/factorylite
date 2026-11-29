@@ -1,6 +1,6 @@
 --- Small shader effects (playtest #6): flowing water and trees swaying in a breeze.
--- Both are shaders, not frame animations, and both stay on the pixel grid (the
--- world is drawn at 1 world pixel = 1 canvas pixel, then scaled up).
+-- Both are shaders, not frame animations. The water stays on the pixel grid; the
+-- sway is deliberately smooth (playtest feedback: "smooth, not crisp").
 -- If a device can't compile a shader, the effect is simply skipped.
 --
 -- Water: a flow map (one texel per tile, filtered so it bends smoothly round
@@ -8,8 +8,9 @@
 -- at all in a pond. The shader draws short highlight streaks drifting along the
 -- flow, and a slow twinkle on still water, away from the shore.
 --
--- Sway: each tree or bush is drawn with a shader that shifts its rows sideways by
--- whole pixels, more at the top than at the trunk, with a slow gusting breeze.
+-- Sway: each tree or bush is drawn with a shader that slides its rows sideways
+-- smoothly (blending between pixels, not snapping to them), more at the top than
+-- at the trunk, with a slow gusting breeze.
 
 local World = require("src.sim.world")
 local P = require("src.gfx.palette")
@@ -56,14 +57,25 @@ extern float amp;
 extern vec4 quadUV;      // x, y, w, h of the sprite in the atlas (0..1)
 extern vec2 texSize;
 
+// One texel of the sprite, transparent outside it, premultiplied.
+vec4 px(Image tex, float x, float y) {
+  float u = (x + 0.5) / texSize.x;
+  if (u < quadUV.x || u > quadUV.x + quadUV.z) return vec4(0.0);
+  vec4 c = Texel(tex, vec2(u, y));
+  return vec4(c.rgb * c.a, c.a);
+}
+
 vec4 effect(vec4 color, Image tex, vec2 tc, vec2 sc) {
   float yf = clamp((tc.y - quadUV.y) / quadUV.w, 0.0, 1.0);   // 0 at the top, 1 at the foot
   float k = pow(clamp((0.85 - yf) / 0.85, 0.0, 1.0), 1.3);   // the foot stays planted
   float gust = 0.55 + 0.45 * sin(time * 0.37 + phase * 0.13);
-  float off = floor(sin(time * 1.6 + phase + yf * 1.4) * amp * gust * k + 0.5);
-  vec2 t2 = vec2(tc.x - off / texSize.x, tc.y);
-  if (t2.x < quadUV.x || t2.x > quadUV.x + quadUV.z) return vec4(0.0);
-  return Texel(tex, t2) * color;
+  float off = sin(time * 1.6 + phase + yf * 1.4) * amp * gust * k;
+  // Smooth, not pixel-snapped: blend the two texels either side of the shifted spot.
+  float x = tc.x * texSize.x - 0.5 - off;
+  float x0 = floor(x);
+  vec4 c = mix(px(tex, x0, tc.y), px(tex, x0 + 1.0, tc.y), x - x0);
+  if (c.a <= 0.0) return vec4(0.0);
+  return vec4(c.rgb / c.a, c.a) * color;
 }
 ]]
 
