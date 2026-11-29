@@ -13,7 +13,7 @@ M.DIFFICULTY = {
 
 M.LEVELS = {   -- campaign ladder (D41: 7 for now). Only Level 1 is built so far.
   { name = "FIRST LIGHT", goal = "RESEARCH VICTORY", module = "data.levels.level01" },
-  { name = "COPPER CREEK", goal = "MAP PREVIEW (LEVEL 1 RULES)", module = "data.levels.level02" },
+  { name = "COPPER CREEK", goal = "RESEARCH VICTORY", module = "data.levels.level02" },
   { name = "SUNPETAL VALE" }, { name = "MISTY FEN" },
   { name = "THE RUST FIELDS" }, { name = "HOLLOW MESA" }, { name = "THE FIRST TREE" },
 }

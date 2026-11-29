@@ -434,8 +434,13 @@ local function goalChecks()
     handMined = function(a) return ((S.factory.handMined or {})[a[1]] or 0) >= a[2] end,
     hasBuilding = function(type)
       if Factory.kitCount(S.factory, type) > 0 then return true end
-      for _, e in pairs(S.factory.entities) do if e.type == type then return true end end
+      for _, e in pairs(S.factory.entities) do if Factory.kind(e) == type then return true end end
       return false
+    end,
+    regrown = function(k)                  -- Level 2: tiles of withered ground grown back
+      local n = 0
+      for _ in pairs(S.factory.regrow and S.factory.regrow.bloom or {}) do n = n + 1 end
+      return n >= k
     end,
     coreWater = function() local n = Water.coreNet(S.factory); return n ~= nil and n.amount > 0 end,
     planted = function(k) return Farm.counts(S.factory).planted >= k end,
@@ -450,7 +455,8 @@ local function goalChecks()
     end,
     libraryFed = function()
       for _, e in pairs(S.factory.entities) do
-        if e.type == "seed_library" and e.inbuf and ((e.inbuf.pip_seed or 0) > 0 or (e.progress or 0) > 0) then return true end
+        if e.type == "seed_library" and e.inbuf and ((e.inbuf.pip_seed or 0) > 0 or (e.inbuf.sprout_seed or 0) > 0
+           or (e.progress or 0) > 0) then return true end
       end
       return false
     end,
@@ -1083,8 +1089,10 @@ local function drawHotbar(fonts, L)
       local tool = b.toolbar[i]
       if tool and b.opts.tools[tool] then
         toolIcon(tool, x + 3, y + 3)
-        if tool == "plant_pip" then                  -- seeds left to plant
-          local s = tostring(Factory.count(f, "pip_seed"))
+        local SEED_OF = { plant_pip = "pip_seed", plant_sprout = "sprout_seed", plant_grass = "grass_seed",
+                          fertilize = "minerals", salt = "salt" }
+        if SEED_OF[tool] then                        -- how many are left to use
+          local s = tostring(Factory.count(f, SEED_OF[tool]))
           love.graphics.setFont(mini)
           love.graphics.setColor(C("ink", 0)); love.graphics.print(s, x + sw - 2 - mini:getWidth(s), y + sw - 6)
           love.graphics.setColor(P.white); love.graphics.print(s, x + sw - 3 - mini:getWidth(s), y + sw - 7)

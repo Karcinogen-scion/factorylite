@@ -1,6 +1,6 @@
 # Level 2: "Copper Creek"
 
-> Status: **approved** (D70). Numbers are first guesses for tuning.
+> Status: **built** (D73 world, D74 content), ready for its first playtest. Numbers are first guesses for tuning.
 
 ## Purpose
 
@@ -124,7 +124,7 @@ Each tier costs roughly 3× the one before:
 | Tier | Paid in | Techs | Cost |
 |------|---------|-------|------|
 | 1 | Pip | Level 1's tree again: Cultivation, Lamps, Hedges, Tune-up, Irrigation, Harvester, Thrower | 10–30 (as in Level 1 since D72) |
-| 2 | Pip | Logistics II (Underground Belts, Splitters) · Copper and Gears · Stone Crusher · Salting | 20 · 25 · 30 · 25 |
+| 2 | Pip | Logistics II (Underground Belts, Splitters) · Copper and Gears · Stone Crusher · Salting | 40 · 50 · 60 · 50 (doubled in D74) |
 | 3 | Sprout | Long Suction · Regrowth (Grass Seeds, Bloom Sprinkler) | 30 · 50 |
 | 4 | Sprout | Geared Drill · Brick Furnace · Fast Belt | 60 · 60 · 80 |
 | ∞ | Sprout | The stackable upgrades | 20 → 120, doubling |

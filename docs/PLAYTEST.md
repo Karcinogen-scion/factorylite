@@ -48,9 +48,22 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: Level 2's world, as a preview (D73)
+## Newest: Level 2, Copper Creek, is playable (D74)
 
-Level 2, **Copper Creek**, is on the level select (once Level 1 has a Bronze medal). Its world is built; its own content isn't yet, so it plays with **Level 1's buildings, research and goals** for now.
+On the level select once Level 1 has a Bronze medal. Sprig's tips walk you through it; the short version:
+
+1. A cramped start in a pocket of good land. Furnaces and Greenhouses make nothing until you pick (A on them).
+2. **Logistics II**: Underground Belts (up to 5 tiles; place the entrance facing the way items go, then the exit) and Splitters, to reach the **copper** across the creek. They need **gears**: a Fabricator's PARTS row.
+3. **Copper and Gears**: furnaces can smelt copper.
+4. **Stone Crusher**: stone + iron ore → **Minerals** (the fertilizer); salt rock → **Salt**. Two ingredients on one belt jams; **Long Suction** lets a machine reach two belts (L1/R1 in its panel).
+5. **Sprout Seeds**: a Greenhouse set to Sprout Seed (fed Minerals) makes the first ones; then farm them: till, water, **Fertilize**, plant. Later research is paid in Sprout Seeds.
+6. **Regrowth**: water withered ground, fertilize it, plant a **Grass Seed** (from a Greenhouse) and watch the grass spread. The **Bloom Sprinkler** (from an Irrigator kit) does the watering and fertilizing. **Salt** kills Blight that creeps too close.
+7. **Upgrades**: Fast Belt, Geared Drill, Brick Furnace are crafted from the old building and built on top of it. Speed upgrades stack.
+8. **Victory**: 300 Sprout Seeds.
+
+**What I'd like to know:** does the cramped-then-open arc work? Is anything unclear (Underground Belts, Long Suction, regrowth)? How long did it take, and where did you wait?
+
+## Level 2's world, as a preview (D73)
 
 - You start in a **small pocket of good land** with a little iron, coal, stone and a pond. Withered ground closes in around it.
 - A **creek** crosses the map nearby. **Copper** is on the far bank, in a small pocket of its own (no way across yet).

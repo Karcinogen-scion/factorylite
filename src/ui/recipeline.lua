@@ -5,7 +5,8 @@ local BUILDINGS = require("data.buildings")
 local M = {}
 
 local SHORT = { iron_ore = "IRON ORE", iron_plate = "PLATE", coal = "COAL", stone = "STONE",
-                pip_seed = "SEED", copper_ore = "COPPER ORE" }
+                pip_seed = "SEED", copper_ore = "COPPER ORE", copper_plate = "COPPER",
+                sprout_seed = "SPROUT", grass_seed = "GRASS SEED", salt_rock = "SALT ROCK" }
 
 function M.name(id)
   local kit = id:match("^kit:(.+)$")

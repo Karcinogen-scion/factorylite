@@ -29,7 +29,23 @@ end
 --- Draw tech `id`'s 16x16 icon at (x, y) (silhouette when beyond the level cap).
 function M.icon(id, x, y, sil)
   loadIcons()
-  local q = quads[Research.def(id).icon .. (sil and "_sil" or "")]
+  local def = Research.def(id)
+  local Icons = require("src.ui.icons")
+  if def.iconBuilding or def.iconItem then         -- Level 2 techs use their building's / item's art
+    if def.iconBuilding then Icons.building(def.iconBuilding, x, y, sil and 0.25 or 1)
+    else Icons.item(def.iconItem, x, y, 2) end
+    if sil and def.iconItem then
+      love.graphics.setColor(0.1, 0.1, 0.15, 0.7); love.graphics.rectangle("fill", x, y, 16, 16)
+    end
+    if def.iconUp and not sil then                 -- a stackable upgrade: a little up-arrow
+      love.graphics.setColor(0.1, 0.1, 0.15, 1); love.graphics.rectangle("fill", x + 10, y, 6, 6)
+      love.graphics.setColor(0.97, 0.88, 0.44, 1)
+      love.graphics.rectangle("fill", x + 12, y + 1, 2, 4); love.graphics.rectangle("fill", x + 11, y + 2, 4, 1)
+    end
+    love.graphics.setColor(1, 1, 1, 1)
+    return
+  end
+  local q = quads[def.icon .. (sil and "_sil" or "")]
   love.graphics.setColor(1, 1, 1, 1)
   if q then love.graphics.draw(img, q, x, y) end
 end
@@ -102,7 +118,7 @@ local function libraries(f)
   for _, e in pairs(f.entities) do
     if e.type == "seed_library" then
       n = n + 1
-      seeds = seeds + ((e.inbuf and e.inbuf.pip_seed) or 0)
+      for id, k in pairs(e.inbuf or {}) do if id:match("_seed$") then seeds = seeds + k end end
     end
   end
   return n, seeds
@@ -193,7 +209,7 @@ function M.draw(m, fonts, L)
   U.text(txt, m.embedded and "SEEDS" or "RESEARCH", 4, 6, C("leaf", 4), C("ink", 0))
   local libs, seeds = libraries(f)
   local hx = 4 + txt:getWidth(m.embedded and "SEEDS" or "RESEARCH") + 10
-  Icons.item("pip_seed", hx, 5)
+  Icons.item(Research.wantsSeed(m.r) or "pip_seed", hx, 5)
   U.text(txt, tostring(seeds), hx + 10, 6, C("cream", 3), C("ink", 0))
   local qx = vw - 4
   for i = math.min(#r.queue, 3), 1, -1 do
@@ -228,6 +244,12 @@ function M.draw(m, fonts, L)
     ox = math.floor(m.panX)
   end
   local oy = py + math.floor((ph - maxY - BIG) / 2) + math.floor(BIG / 2)
+  -- clip the tree to its panel (Level 2's tree is wider than the screen)
+  local prevScissorX, prevScissorY, prevScissorW, prevScissorH = love.graphics.getScissor()
+  local sx0, sy0 = love.graphics.transformPoint(px, py)
+  local sx1, sy1 = love.graphics.transformPoint(px + pw, py + ph)
+  love.graphics.intersectScissor(math.floor(sx0), math.floor(sy0), math.max(0, math.ceil(sx1 - sx0)),
+                                 math.max(0, math.ceil(sy1 - sy0)))
   for _, id in ipairs(m.ids) do                         -- links first
     local x, y = pos(id)
     local def = Research.def(id)
@@ -242,6 +264,7 @@ function M.draw(m, fonts, L)
     local x, y = pos(id)
     drawNode(m, fonts, id, ox + x, oy + y)
   end
+  love.graphics.setScissor(prevScissorX, prevScissorY, prevScissorW, prevScissorH)
 
   -- info panel for the selection
   local id, def = m.sel, Research.def(m.sel)
