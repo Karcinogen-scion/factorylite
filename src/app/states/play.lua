@@ -314,7 +314,7 @@ function S.save(app)
   run.toolbar = S.builder.toolbar
   run.hotbarSel = S.builder.sel
   run.research = Research.serialize(S.research)
-  run.threats = Threats.serialize(S.threats)
+  run.threats = Threats.serialize(S.threats, S.world)
   Run.save(app.ctx.fs, run)
   S.savedFlash = 1.5
 end
@@ -564,7 +564,7 @@ end
 --- Something the Blight did (src/sim/threats.lua events).
 function S.threatEvent(ev)
   local ps, ctx, run = S.particles, S.app.ctx, S.run
-  if ev.kind == "spread" then
+  if ev.kind == "spread" or ev.kind == "decay" then
     S.terrain:invalidate(ev.x, ev.y)
     local cx, cy = S.world.core.x + 1, S.world.core.y + 1
     if not run.seen.creep and (ev.x - cx) ^ 2 + (ev.y - cy) ^ 2 < 24 * 24 then
@@ -703,7 +703,7 @@ function S.emitAmbient(dt)
   end
 end
 
-local ERRORS = { ["NO KIT"] = true, WATER = true, BLIGHTED = true, OCCUPIED = true,
+local ERRORS = { ["NO KIT"] = true, WATER = true, BLIGHTED = true, OCCUPIED = true, ["WITHERED GROUND"] = true,
                  ["NEEDS ORE"] = true, ["NEEDS RESEARCH"] = true, ["EDGE OF MAP"] = true }
 
 --- The factory as an ensemble (D52): each layer's presence comes from the

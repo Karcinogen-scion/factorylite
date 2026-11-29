@@ -22,12 +22,13 @@ function M.new(f, mode, cfg, seed, saved)
   }
 end
 
-function M.serialize(th)
-  return { smog = Smog.serialize(th.smog), blight = Blight.serialize(th.blight),
+function M.serialize(th, world)
+  return { smog = Smog.serialize(th.smog), blight = Blight.serialize(th.blight, world),
            enemies = Enemies.serialize(th.enemies), wave = th.wave }
 end
 
 function M.update(th, f, dt, events)
+  Blight.decay(th.blight, f.world, dt, events)     -- cut-off Blight dies back, in every mode (D68)
   if Smog.update(th.smog, f, dt) then
     local before = #events
     Blight.update(th.blight, f.world, f, th.smog, events)

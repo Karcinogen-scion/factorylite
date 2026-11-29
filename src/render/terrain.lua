@@ -66,6 +66,11 @@ function Terrain:bake(cx, cy)
   local notWater = function(x, y) return World.tile(w, x, y) ~= World.WATER end
   local notBlight = function(x, y) return not World.blight(w, x, y) and World.tile(w, x, y) ~= World.WATER end
   local isBlight = function(x, y) return World.blight(w, x, y) end
+  -- withered ground (D68) blends into healthy land, not into the Blight next to it
+  local notWithered = function(x, y)
+    return not World.withered(w, x, y) and not World.blight(w, x, y) and World.tile(w, x, y) ~= World.WATER
+  end
+  local isDead = function(x, y) return World.blight(w, x, y) or World.withered(w, x, y) end
 
   for ty = cy * CH, math.min(w.h, (cy + 1) * CH) - 1 do
     for tx = cx * CH, math.min(w.w, (cx + 1) * CH) - 1 do
@@ -79,7 +84,15 @@ function Terrain:bake(cx, cy)
         love.graphics.draw(atlasImage, q[("water_%d_%d"):format(m, variant(tx, ty, 2))], px, py)
       end
       if t ~= World.WATER then
-        if blighted then
+        local withered = World.withered(w, tx, ty)
+        if withered then
+          local m = World.mask(w, tx, ty, notWithered, false)
+          love.graphics.draw(atlasImage, q[("withered_%d_%d"):format(m, variant(tx, ty, 2, 6))], px, py)
+        elseif blighted then
+          -- next to withered ground, the Blight's soft edge sits on withered soil
+          if World.mask(w, tx, ty, function(x, y) return World.withered(w, x, y) end, false) > 0 then
+            love.graphics.draw(atlasImage, q["withered_0_0"], px, py)
+          end
           local m = World.mask(w, tx, ty, notBlight, false)
           love.graphics.draw(atlasImage, q[("blight_%d_%d"):format(m, variant(tx, ty, 2, 5))], px, py)
         else
@@ -88,7 +101,7 @@ function Terrain:bake(cx, cy)
           elseif t == World.TALL then
             love.graphics.draw(atlasImage, q["tall_" .. variant(tx, ty, 4, 3)], px, py)
           end
-          local wm = World.mask(w, tx, ty, isBlight, false)
+          local wm = World.mask(w, tx, ty, isDead, false)
           if wm > 0 then love.graphics.draw(atlasImage, q["wither_" .. wm], px, py) end
         end
         local o = World.ore(w, tx, ty)

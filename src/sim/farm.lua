@@ -57,6 +57,7 @@ function M.till(f, x, y)
   if M.tile(f, x, y) then return false, "ALREADY TILLED" end
   if World.tile(w, x, y) == World.WATER then return false, "WATER" end
   if World.blight(w, x, y) then return false, "BLIGHTED" end
+  if World.withered(w, x, y) then return false, "WITHERED GROUND" end
   if World.ore(w, x, y) > 0 then return false, "ORE" end
   if Factory.at(f, x, y) then return false, "OCCUPIED" end
   f.farm.tiles[idx(w, x, y)] = { wet = false, crop = nil }

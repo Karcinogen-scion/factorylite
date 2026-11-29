@@ -1,8 +1,13 @@
---- The Blight (GDD §6, D2). Peaceful (Bronze): static scenery.
--- Creeping (Silver, and Gold): smog the Blight absorbs (src/sim/smog.lua) makes
--- it grow one tile at a time toward the smoggiest land, and makes the nearest
--- Blight Heart angry; an angry Heart sends Smoglings at your polluters
--- (src/sim/enemies.lua). Buildings (Bramble Hedges above all) stop it. Pure Lua.
+--- The Blight (GDD §6, D2, D68). It's hungry for the minerals in the soil and
+-- grows out of its Blight Hearts.
+--   * It only spreads from Blight still connected to a Heart, onto the land it
+--     likes best: prepared ground (wet + fertilized, nothing growing), then
+--     farmland, then grass; never onto withered ground (already eaten) or water.
+--   * Blight cut off from its Heart dies back into withered ground, a tile a second.
+-- Peaceful (Bronze): Hearts sleep, nothing spreads. Creeping (Silver, and Gold):
+-- smog the Blight absorbs (src/sim/smog.lua) makes it grow and makes the nearest
+-- Heart angry; an angry Heart sends Smoglings at your polluters
+-- (src/sim/enemies.lua). Bramble Hedges (and the Core) stop it. Pure Lua.
 
 local World = require("src.sim.world")
 local Rng = require("src.gen.rng")
@@ -13,17 +18,25 @@ local M = {}
 M.PEACEFUL, M.CREEPING, M.WAVES = 1, 2, 3
 M.MAX_SPREAD = 6       -- tiles per smog step, at most
 M.WITHER = 0.25        -- health a second lost by a building standing on Blight (D63)
+M.DECAY_EVERY = 1.0    -- s per tile a cut-off patch dies back (D68: matches grass spreading)
 
 --- mode: 1..3 (the run's difficulty). cfg: the level's `threats` table.
 function M.new(world, mode, cfg, seed, saved)
   local b = { mode = mode or 1, cfg = cfg or {}, rng = Rng.new(seed or 1), added = {}, creep = 0, hearts = {} }
   for i, h in ipairs(world.hearts or {}) do b.hearts[i] = { x = h.x, y = h.y, anger = 0 } end
+  b.decayT = 0
   if saved then
+    local n = world.w * world.h
+    if saved.blightMask then                        -- D68: the whole map (it shrinks too now)
+      world.blightMap = World.unpackMask(saved.blightMask, n)
+      world.witheredMap = World.unpackMask(saved.witheredMask or "", n)
+    end
     for _, idx in ipairs(saved.added or {}) do
       local x, y = (idx - 1) % world.w, math.floor((idx - 1) / world.w)
-      World.setBlight(world, x, y, true)
+      if not saved.blightMask then World.setBlight(world, x, y, true) end
       b.added[#b.added + 1] = idx
     end
+    b.decayT = saved.decayT or 0
     b.creep = saved.creep or 0
     for i, a in ipairs(saved.anger or {}) do if b.hearts[i] then b.hearts[i].anger = a end end
     for i, c in ipairs(saved.cool or {}) do if b.hearts[i] then b.hearts[i].cool = c end end
@@ -31,11 +44,83 @@ function M.new(world, mode, cfg, seed, saved)
   return b
 end
 
-function M.serialize(b)
+function M.serialize(b, world)
   local added, anger, cool = {}, {}, {}
   for i, v in ipairs(b.added) do added[i] = v end
   for i, h in ipairs(b.hearts) do anger[i] = math.floor(h.anger * 100) / 100; cool[i] = h.cool or 0 end
-  return { added = added, creep = b.creep, anger = anger, cool = cool }
+  local out = { added = added, creep = b.creep, anger = anger, cool = cool, decayT = b.decayT }
+  if world then
+    local n = world.w * world.h
+    out.blightMask = World.packMask(world.blightMap, n)
+    out.witheredMask = World.packMask(world.witheredMap or {}, n)
+  end
+  return out
+end
+
+--- Which Blight tiles are still connected to a Heart: index -> true.
+function M.connected(b, world)
+  local W, H, blight = world.w, world.h, world.blightMap
+  local seen, stack = {}, {}
+  for _, h in ipairs(b.hearts) do
+    local i = h.y * W + h.x + 1
+    if blight[i] and not seen[i] then seen[i] = true; stack[#stack + 1] = i end
+  end
+  while #stack > 0 do
+    local i = stack[#stack]; stack[#stack] = nil
+    local x = (i - 1) % W
+    local y = (i - 1 - x) / W
+    if x > 0 and blight[i - 1] and not seen[i - 1] then seen[i - 1] = true; stack[#stack + 1] = i - 1 end
+    if x < W - 1 and blight[i + 1] and not seen[i + 1] then seen[i + 1] = true; stack[#stack + 1] = i + 1 end
+    if y > 0 and blight[i - W] and not seen[i - W] then seen[i - W] = true; stack[#stack + 1] = i - W end
+    if y < H - 1 and blight[i + W] and not seen[i + W] then seen[i + W] = true; stack[#stack + 1] = i + W end
+  end
+  return seen
+end
+
+--- Cut-off Blight dies back into withered ground: one tile a second for each
+-- cut-off patch, from its edges inward (D68). Runs in every difficulty.
+-- Adds {kind="decay", x, y} events. Returns how many tiles died.
+function M.decay(b, world, dt, events)
+  b.decayT = (b.decayT or 0) + dt
+  if b.decayT < M.DECAY_EVERY then return 0 end
+  b.decayT = b.decayT - M.DECAY_EVERY
+  local W, H, blight = world.w, world.h, world.blightMap
+  local live = M.connected(b, world)
+  local done, died = {}, 0
+  for i = 1, W * H do
+    if blight[i] and not live[i] and not done[i] then
+      -- this cut-off patch: flood it, and pick a tile on its edge to die
+      local stack, edge = { i }, nil
+      done[i] = true
+      while #stack > 0 do
+        local j = stack[#stack]; stack[#stack] = nil
+        local x = (j - 1) % W
+        local y = (j - 1 - x) / W
+        local open = false
+        for _, d in ipairs(World.DIRS) do
+          local nx, ny = x + d[1], y + d[2]
+          if nx >= 0 and ny >= 0 and nx < W and ny < H then
+            local k = ny * W + nx + 1
+            if blight[k] then
+              if not done[k] then done[k] = true; stack[#stack + 1] = k end
+            else
+              open = true
+            end
+          else
+            open = true
+          end
+        end
+        if open and (not edge or j < edge) then edge = j end
+      end
+      edge = edge or i
+      local x = (edge - 1) % W
+      local y = (edge - 1 - x) / W
+      World.setWithered(world, x, y, true)
+      events[#events + 1] = { kind = "decay", x = x, y = y }
+      died = died + 1
+    end
+  end
+  return died
 end
 
 --- 0..1: how close the angriest Heart is to sending Smoglings (HUD meter).
@@ -61,33 +146,46 @@ end
 
 local DIRS = World.DIRS
 
---- Up to `n` land tiles the Blight creeps onto next: next to the Blight, free
--- of buildings and water, smoggiest first. One pass over the Blight's own
--- tiles (not the whole map) per step, so it stays cheap on the handheld.
+-- How much the Blight wants a tile (D68): prepared ground (wet + fertilized,
+-- nothing growing) most, then farmland, then grass.
+local function appetite(f, i)
+  local t = f.farm and f.farm.tiles[i]
+  if t then
+    if t.wet and t.fert and not t.crop then return 3 end
+    return 2
+  end
+  return 1
+end
+M.appetite = appetite
+
+--- Up to `n` land tiles the Blight creeps onto next: next to Blight that's still
+-- connected to a Heart, free of water, withered ground and Hedges; the tastiest
+-- land first, then the smoggiest. One pass over the Blight's own tiles (not the
+-- whole map) per step, so it stays cheap on the handheld.
 local function pickFrontier(b, world, f, smog, n)
   local W, H, tiles, blight = world.w, world.h, world.tiles, world.blightMap
+  local withered = world.witheredMap or {}
+  local live = M.connected(b, world)
   local seen, cands = {}, {}
-  for i = 1, #blight do
-    if blight[i] then
-      local x = (i - 1) % W
-      local y = (i - 1 - x) / W
-      for k = 1, 4 do
-        local d = DIRS[k]
-        local nx, ny = x + d[1], y + d[2]
-        if nx >= 0 and ny >= 0 and nx < W and ny < H then
-          local j = ny * W + nx + 1
-          -- D63: it creeps under buildings too, but Bramble Hedges hold it back (and the Core)
-          local occ = f.occ[j] and f.entities[f.occ[j]]
-          local blocked = occ and (occ.type == "bramble_hedge" or occ.type == "core")
-          if not blight[j] and not seen[j] and tiles[j] ~= World.WATER and not blocked then
-            seen[j] = true
-            local score = Smog.at(smog, nx, ny)
-            for kk = 1, 4 do
-              local dd = DIRS[kk]
-              score = score + 0.25 * Smog.at(smog, nx + dd[1] * Smog.CELL, ny + dd[2] * Smog.CELL)
-            end
-            cands[#cands + 1] = { x = nx, y = ny, s = score + b.rng:random() * 0.05 }
+  for i in pairs(live) do
+    local x = (i - 1) % W
+    local y = (i - 1 - x) / W
+    for k = 1, 4 do
+      local d = DIRS[k]
+      local nx, ny = x + d[1], y + d[2]
+      if nx >= 0 and ny >= 0 and nx < W and ny < H then
+        local j = ny * W + nx + 1
+        -- D63: it creeps under buildings too, but Bramble Hedges hold it back (and the Core)
+        local occ = f.occ[j] and f.entities[f.occ[j]]
+        local blocked = occ and (occ.type == "bramble_hedge" or occ.type == "core")
+        if not blight[j] and not seen[j] and tiles[j] ~= World.WATER and not withered[j] and not blocked then
+          seen[j] = true
+          local score = Smog.at(smog, nx, ny)
+          for kk = 1, 4 do
+            local dd = DIRS[kk]
+            score = score + 0.25 * Smog.at(smog, nx + dd[1] * Smog.CELL, ny + dd[2] * Smog.CELL)
           end
+          cands[#cands + 1] = { x = nx, y = ny, s = appetite(f, j) * 1e6 + score + b.rng:random() * 0.05 }
         end
       end
     end

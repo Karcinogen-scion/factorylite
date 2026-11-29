@@ -12,9 +12,10 @@ M.DIRS = { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } }   -- N E S W (bits 1 2 4 8
 
 function M.new(w, h)
   local n = w * h
-  local tiles, ore, blight = {}, {}, {}
-  for i = 1, n do tiles[i] = M.GRASS; ore[i] = 0; blight[i] = false end
-  return { w = w, h = h, tiles = tiles, ore = ore, blightMap = blight, decor = {}, hearts = {} }
+  local tiles, ore, blight, withered = {}, {}, {}, {}
+  for i = 1, n do tiles[i] = M.GRASS; ore[i] = 0; blight[i] = false; withered[i] = false end
+  return { w = w, h = h, tiles = tiles, ore = ore, blightMap = blight, witheredMap = withered,
+           decor = {}, hearts = {} }
 end
 
 local function idx(w, x, y) return y * w.w + x + 1 end
@@ -57,7 +58,44 @@ function M.blight(w, x, y)
   return w.blightMap[idx(w, x, y)]
 end
 function M.setBlight(w, x, y, b)
-  if M.inBounds(w, x, y) then w.blightMap[idx(w, x, y)] = b end
+  if M.inBounds(w, x, y) then
+    w.blightMap[idx(w, x, y)] = b
+    if b and w.witheredMap then w.witheredMap[idx(w, x, y)] = false end
+  end
+end
+
+--- Withered ground (D68): what the Blight leaves when it dies back. Nothing can be
+-- built on it or tilled, and the Blight never spreads onto it (it's already eaten).
+function M.withered(w, x, y)
+  if not M.inBounds(w, x, y) or not w.witheredMap then return false end
+  return w.witheredMap[idx(w, x, y)]
+end
+function M.setWithered(w, x, y, v)
+  if M.inBounds(w, x, y) and w.witheredMap then
+    w.witheredMap[idx(w, x, y)] = v
+    if v then w.blightMap[idx(w, x, y)] = false end
+  end
+end
+
+--- A boolean map as a short run-length string ("<n>a<n>b..."), for saves.
+function M.packMask(mask, n)
+  local out, cur, run = {}, false, 0
+  for i = 1, n do
+    local v = mask[i] and true or false
+    if v == cur then run = run + 1
+    else out[#out + 1] = tostring(run); cur, run = v, 1 end
+  end
+  out[#out + 1] = tostring(run)
+  return table.concat(out, ",")
+end
+function M.unpackMask(str, n)
+  local mask, i, cur = {}, 1, false
+  for runStr in str:gmatch("[^,]+") do
+    for _ = 1, tonumber(runStr) do if i <= n then mask[i] = cur; i = i + 1 end end
+    cur = not cur
+  end
+  for k = i, n do mask[k] = false end
+  return mask
 end
 
 --- 4-bit mask of orthogonal neighbours for which `pred(x, y)` is true.

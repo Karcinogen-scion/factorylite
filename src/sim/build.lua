@@ -35,6 +35,7 @@ function M.check(f, type, x, y, opts)
       if World.tile(w, tx, ty) == World.WATER then return false, "WATER" end
       if f.farm and Farm.tile(f, tx, ty) then return false, "FARMLAND" end      -- buildings: grass or sand only (D63)
       if World.blight(w, tx, ty) and not def.onBlightEdge then return false, "BLIGHTED" end
+      if World.withered(w, tx, ty) and not def.onBlightEdge then return false, "WITHERED GROUND" end
       if Factory.at(f, tx, ty) then return false, "OCCUPIED" end
       local o = World.ore(w, tx, ty)
       if o > 0 and (not opts.minable or opts.minable[o]) then hasOre = true end

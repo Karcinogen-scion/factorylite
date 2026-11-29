@@ -9,6 +9,7 @@ Tile families (16-mask = which orthogonal neighbours are "other": N=1 E=2 S=4 W=
   water_<mask>_<v>    opaque water with banks/foam toward land, transparent rounded corners
   blight_<mask>_<v>   blighted ground, dithered transparent edges toward healthy land
   wither_<mask>       overlay for healthy tiles that border the Blight
+  withered_<mask>_<v> withered ground (D68): drained, grey-brown and cracked
   sand_<v>, tuft_<v>, tall_<v>, ore_<kind>_<v>, tree_<v>, bush_<v>
 
 Run from the repo root:  python3 tools/export_tiles.py
@@ -178,6 +179,40 @@ def wither(mask):
     return cv
 
 
+def withered(mask, seed):
+    """Withered ground (D68): what the Blight leaves when it dies back. Drained,
+    grey-brown, cracked, with dead stalks; dithered edges toward healthy land."""
+    rng = np.random.default_rng(seed)
+    base = mix(C("earth", 1), C("stone", 1), 0.55)
+    mid = mix(C("earth", 2), C("stone", 2), 0.6)
+    dark = mix(C("earth", 0), C("stone", 0), 0.5)
+    cv = Canvas(T, T, base)
+    for y in range(T):
+        for x in range(T):
+            if (BAYER4[y % 4, x % 4] + rng.random() * 0.7) > 1.3:
+                cv.px(x, y, mid)
+    for _ in range(int(rng.integers(1, 3))):        # dry cracks
+        x, y = int(rng.integers(2, 13)), int(rng.integers(2, 13))
+        for k in range(int(rng.integers(3, 6))):
+            if 0 <= x < T and 0 <= y < T:
+                cv.px(x, y, dark)
+            x += int(rng.integers(-1, 2)); y += int(rng.integers(0, 2)) if k % 2 else 0
+            x += 1 if k % 2 == 0 else 0
+    if rng.random() < 0.6:                            # a dead stalk
+        x, y = int(rng.integers(2, 12)), int(rng.integers(5, 13))
+        cv.px(x, y, C("stone", 2)); cv.px(x, y - 1, C("stone", 2)); cv.px(x + 1, y - 2, C("stone", 3))
+    if rng.random() < 0.4:                            # a pale pebble
+        x, y = int(rng.integers(2, 13)), int(rng.integers(2, 13))
+        cv.px(x, y, C("stone", 3))
+    d = edge_distance(mask)
+    for y in range(T):
+        for x in range(T):
+            t = d[y, x] / 3.0
+            if t < 1 and BAYER4[y % 4, x % 4] > t:
+                cv.a[y, x, 3] = 0
+    return cv
+
+
 def boulder(seed):
     """Stone: one chunky tan boulder (plus a pebble), clearly not an ore fleck."""
     rng = np.random.default_rng(seed)
@@ -248,6 +283,7 @@ def main():
         for v in range(2):
             at.add("water_%d_%d" % (mask, v), water(mask, 400 + mask * 7 + v))
             at.add("blight_%d_%d" % (mask, v), blight(mask, 600 + mask * 7 + v))
+            at.add("withered_%d_%d" % (mask, v), withered(mask, 1200 + mask * 7 + v))
         at.add("wither_%d" % mask, wither(mask))
     for kind, code in (("iron", "i"), ("coal", "o"), ("stone", "r"), ("copper", "c")):
         for v in range(4):

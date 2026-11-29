@@ -247,4 +247,47 @@ T["Bramble Hedges and the Core don't wither: the Blight can't creep under them"]
   t.eq(h.hp, nil, "untouched")
 end
 
+
+T["D68: Blight cut off from its Heart dies back into withered ground, a tile a second"] = function(t)
+  local f, w = setup(1)                                          -- even in Peaceful
+  for y = 0, 23 do World.setBlight(w, 3, y, false) end           -- cut the patch: x 4 is cut off
+  World.setWithered(w, 3, 5, true)
+  local died = 0
+  for _ = 1, 10 do
+    for _, e in ipairs(run(f, 1)) do if e.kind == "decay" then died = died + 1 end end
+  end
+  t.eq(died, 10, "one tile a second")
+  run(f, 20)
+  for y = 0, 23 do
+    t.eq(World.blight(w, 4, y), false); t.ok(World.withered(w, 4, y), "withered, row " .. y)
+  end
+  t.ok(World.blight(w, 2, 12), "the part still joined to its Heart lives")
+end
+
+T["D68: the Blight never spreads onto withered ground, and likes farmland better than grass"] = function(t)
+  local Farm = require("src.sim.farm")
+  local f, w = setup(2)
+  f.threats.blight.cfg = { creepPerSmog = 1, creepGrowth = 0 }
+  for y = 0, 23 do if y ~= 12 then World.setWithered(w, 5, y, true) end end   -- one gap, at row 12
+  for y = 10, 14 do Farm.till(f, 7, y) end
+  t.eq(Blight.appetite(f, 12 * w.w + 7 + 1), 2, "farmland tastes better than grass")
+  t.eq(Blight.appetite(f, 3 * w.w + 20 + 1), 1)
+  f.farm.tiles[12 * w.w + 7 + 1].wet, f.farm.tiles[12 * w.w + 7 + 1].fert = true, true
+  t.eq(Blight.appetite(f, 12 * w.w + 7 + 1), 3, "prepared ground tastes best")
+  for _ = 1, 20 do Smog.emit(f.threats.smog, 8, 12, 5); run(f, 1) end
+  for y = 0, 23 do if y ~= 12 then t.eq(World.blight(w, 5, y), false, "withered row " .. y) end end
+  t.ok(World.blight(w, 5, 12), "through the gap")
+  t.ok(World.blight(w, 7, 12), "and it went for the prepared ground")
+end
+
+T["D68: the Blight and withered ground are saved whole"] = function(t)
+  local f, w = setup(2)
+  World.setBlight(w, 10, 10, true)
+  World.setWithered(w, 4, 4, true)
+  local data = Storage.deserialize(Storage.serialize({ th = Threats.serialize(f.threats, w) }))
+  local f2, w2 = setup(2)
+  f2.threats = Threats.new(f2, 2, CFG, 3, data.th)
+  t.ok(World.blight(w2, 10, 10)); t.ok(World.withered(w2, 4, 4)); t.eq(World.blight(w2, 4, 4), false)
+end
+
 return T

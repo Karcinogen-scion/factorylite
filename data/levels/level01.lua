@@ -14,6 +14,9 @@ return {
     stone = { boulders = { 8, 12 }, within = { 4, 14 } },
     copper = { minTiles = 10, distance = { 16, 26 } },  -- visible teaser, locked
     blight = { patches = { 1, 2 }, minDistance = 20, radius = { 5, 8 } },
+    -- D68: withered ground gets more common with distance from the Core (none in
+    -- the first 18 tiles); Level 1 has no regrowth yet, so ore tiles stay clear
+    withered = { from = 18, full = 40, max = 0.10, keepOre = true },
     water = { required = true, within = 16, clear = 4.5 },   -- a pond the first pipes can reach (D63);
                                                     -- none closer than 4.5 tiles to the Core's centre
   },

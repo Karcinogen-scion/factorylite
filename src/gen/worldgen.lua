@@ -91,6 +91,82 @@ local function shapeLand(w, rng, seed, ccx, ccy, fl)
   end
 end
 
+--- Withered ground (D68): what the Blight leaves behind when it dies back.
+--   * every Heart sits on its Blight; Blight not joined to a Heart has died back;
+--   * a withered rim around every Blight patch (1-2 tiles);
+--   * withered patches out in the land, more of them the farther from the Core
+--     (spec.withered = {from, full, max}: none nearer than `from` tiles, rising to
+--     `max` of the land at `full`; `keepOre` leaves ore tiles alone).
+local function witherLand(w, rng, spec, ccx, ccy)
+  local W, H = w.w, w.h
+  for _, h in ipairs(w.hearts) do
+    if World.tile(w, h.x, h.y) == WATER then World.setTile(w, h.x, h.y, GRASS) end
+    World.setBlight(w, h.x, h.y, true)
+    World.setOre(w, h.x, h.y, 0)
+  end
+  -- Blight joined to a Heart
+  local blight, live, stack = w.blightMap, {}, {}
+  for _, h in ipairs(w.hearts) do
+    local i = h.y * W + h.x + 1
+    if not live[i] then live[i] = true; stack[#stack + 1] = i end
+  end
+  while #stack > 0 do
+    local i = stack[#stack]; stack[#stack] = nil
+    local x = (i - 1) % W
+    local y = (i - 1 - x) / W
+    for _, d in ipairs(World.DIRS) do
+      local nx, ny = x + d[1], y + d[2]
+      local j = ny * W + nx + 1
+      if nx >= 0 and ny >= 0 and nx < W and ny < H and blight[j] and not live[j] then
+        live[j] = true; stack[#stack + 1] = j
+      end
+    end
+  end
+  for i = 1, W * H do
+    if blight[i] and not live[i] then
+      local x = (i - 1) % W
+      World.setWithered(w, x, (i - 1 - x) / W, true)
+    end
+  end
+  -- the rim
+  local rimSeed = rng:int(1, 1e6)
+  for y = 0, H - 1 do
+    for x = 0, W - 1 do
+      if not World.blight(w, x, y) and World.tile(w, x, y) ~= WATER then
+        local near = 99
+        for oy = -2, 2 do
+          for ox = -2, 2 do
+            if World.blight(w, x + ox, y + oy) then near = math.min(near, math.max(math.abs(ox), math.abs(oy))) end
+          end
+        end
+        if near == 1 or (near == 2 and Noise.value(rimSeed, x, y, 2) > 0.45) then
+          World.setWithered(w, x, y, true)
+          World.setOre(w, x, y, 0)
+        end
+      end
+    end
+  end
+  -- out in the land, more of it far from the Core
+  local ws = spec.withered
+  if ws then
+    local seed = rng:int(1, 1e6)
+    for y = 0, H - 1 do
+      for x = 0, W - 1 do
+        local d = dist(x + 0.5, y + 0.5, ccx, ccy)
+        local ramp = math.min(1, math.max(0, (d - ws.from) / (ws.full - ws.from)))
+        if ramp > 0 and World.tile(w, x, y) ~= WATER and not World.blight(w, x, y)
+           and not (ws.keepOre and World.ore(w, x, y) > 0) then
+          -- clumpy: noise under a threshold that rises with distance
+          if Noise.fbm(seed, x, y, { 9, 4 }) < 0.28 + ramp * ws.max then
+            World.setWithered(w, x, y, true)
+            if not ws.keepOre then World.setOre(w, x, y, 0) end
+          end
+        end
+      end
+    end
+  end
+end
+
 --- Dry maps get a pond the first pipes can reach (water.within), never closer than
 -- the flavour's lake clearance. Keeps "water too far" from costing a whole retry.
 local function ensurePond(w, rng, spec, ccx, ccy, fl)
@@ -302,6 +378,7 @@ local function attempt(level, seed)
       end
     end
   end
+  witherLand(w, rng, spec, ccx, ccy)
 
   -- trees and bushes: clumpy, away from the Core, ore, water and Blight
   w.decor = {}
@@ -310,6 +387,7 @@ local function attempt(level, seed)
     for x = 1, w.w - 2 do
       local t = World.tile(w, x, y)
       if (t == GRASS or t == TALL) and World.ore(w, x, y) == 0 and not World.blight(w, x, y)
+         and not World.withered(w, x, y)
          and dist(x, y, ccx, ccy) > 6 then
         local f = Noise.fbm(fseed, x, y, { 12, 6 })
         local roll = rng:random()
