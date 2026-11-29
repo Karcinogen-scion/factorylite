@@ -1106,7 +1106,7 @@ local function drawProps(view, L)
         love.graphics.setColor(1, 1, 1, 1)
       end
       -- a gentle breeze (playtest #6): the canopy sways, the trunk stays put
-      Fx.drawSwaying(S.atlas, p.quad, p.x, p.py, S.t, p.x * 0.071 + p.py * 0.053, p.kind == "tree" and 1.5 or 0.8)
+      Fx.drawSwaying(S.atlas, p.quad, p.x, p.py, S.t, p.x * 0.071 + p.py * 0.053, p.kind == "tree" and 4 or 2)
     end
   end
 end

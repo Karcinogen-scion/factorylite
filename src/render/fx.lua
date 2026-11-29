@@ -58,8 +58,8 @@ extern vec2 texSize;
 
 vec4 effect(vec4 color, Image tex, vec2 tc, vec2 sc) {
   float yf = clamp((tc.y - quadUV.y) / quadUV.w, 0.0, 1.0);   // 0 at the top, 1 at the foot
-  float k = (1.0 - yf) * (1.0 - yf);
-  float gust = 0.65 + 0.35 * sin(time * 0.37 + phase * 0.13);
+  float k = pow(clamp((0.85 - yf) / 0.85, 0.0, 1.0), 1.3);   // the foot stays planted
+  float gust = 0.55 + 0.45 * sin(time * 0.37 + phase * 0.13);
   float off = floor(sin(time * 1.6 + phase + yf * 1.4) * amp * gust * k + 0.5);
   vec2 t2 = vec2(tc.x - off / texSize.x, tc.y);
   if (t2.x < quadUV.x || t2.x > quadUV.x + quadUV.z) return vec4(0.0);
@@ -153,18 +153,28 @@ function M.drawWater(t, left, top, width, height)
   love.graphics.setShader()
 end
 
+-- The sprite is drawn PAD pixels wider each side so the canopy can lean past its
+-- own frame; the shader only ever samples inside the original sprite.
+local PAD = 6
+local padded = setmetatable({}, { __mode = "k" })
+
 --- Draw a tree or bush sprite swaying. `amp`: pixels at the very top.
 function M.drawSwaying(img, quad, x, y, t, phase, amp)
   if not M.sway then love.graphics.draw(img, quad, x, y); return end
   local qx, qy, qw, qh = quad:getViewport()
   local iw, ih = img:getDimensions()
+  local wide = padded[quad]
+  if not wide then
+    wide = love.graphics.newQuad(qx - PAD, qy, qw + PAD * 2, qh, iw, ih)
+    padded[quad] = wide
+  end
   M.sway:send("time", t)
   M.sway:send("phase", phase)
   M.sway:send("amp", amp)
   M.sway:send("quadUV", { qx / iw, qy / ih, qw / iw, qh / ih })
   M.sway:send("texSize", { iw, ih })
   love.graphics.setShader(M.sway)
-  love.graphics.draw(img, quad, x, y)
+  love.graphics.draw(img, wide, x - PAD, y)
   love.graphics.setShader()
 end
 
