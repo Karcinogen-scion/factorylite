@@ -49,14 +49,15 @@ M.pending = {}
 M.MAX_PENDING = 24
 
 --- Queue `name` for the next grid step after beat `now` (grid in beats).
-function M.queue(name, vol, now, grid, pitched, master)
+-- `semis`: extra semitones on top of the chord transposition (melodies, playtest).
+function M.queue(name, vol, now, grid, pitched, master, semis)
   if #M.pending >= M.MAX_PENDING then return end
   local target = math.floor(now / grid + 1) * grid
   -- one of each sound per grid step: a busy factory makes a groove, not a roar
   for _, p in ipairs(M.pending) do
-    if p.name == name and p.at == target then p.vol = math.max(p.vol, vol); return end
+    if p.name == name and p.at == target and (p.semis or 0) == (semis or 0) then p.vol = math.max(p.vol, vol); return end
   end
-  M.pending[#M.pending + 1] = { name = name, vol = vol, at = target, pitched = pitched, master = master }
+  M.pending[#M.pending + 1] = { name = name, vol = vol, at = target, pitched = pitched, master = master, semis = semis }
 end
 
 --- Play queued sounds whose beat has arrived. `chordAt(beat)` -> semitones.
@@ -66,7 +67,7 @@ function M.flush(now, bpm, chordAt)
     if now >= p.at then
       local late = (now - p.at) * 60 / bpm
       if late < 0.08 then
-        local pitch = p.pitched and 2 ^ (chordAt(p.at) / 12) or 1
+        local pitch = p.pitched and 2 ^ ((chordAt(p.at) + (p.semis or 0)) / 12) or 1
         M.play(p.name, p.vol, pitch, p.master, late)
       end
     else

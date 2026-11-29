@@ -10,7 +10,10 @@ local ITEMS = require("data.items")
 
 local M = {}
 
-M.CRAFT_TIME = 1.0        -- seconds per hand-crafted kit (D44)
+-- seconds per hand-crafted kit (D44): one beat of the music (a dotted quarter of
+-- 6/8 at 270 eighths a minute, 0.67 s), so a run of kits plays in time (playtest)
+local MUSIC = require("assets.music.music")
+M.CRAFT_TIME = 3 * 60 / MUSIC.bpm
 M.DIRS = World.DIRS       -- index rot+1 -> {dx, dy}
 
 function M.new(world, level)
@@ -203,7 +206,7 @@ function M.serialize(f)
   return { entities = ents, items = f.items, kits = f.kits, queue = f.queue, craftT = f.craftT, smog = f.smog,
            delivered = f.delivered, farm = f.farm and require("src.sim.farm").serialize(f.farm) or nil,
            handMined = f.handMined, regrow = f.regrow and require("src.sim.regrow").serialize(f.regrow) or nil,
-           upgrades = f.upgrades }
+           upgrades = f.upgrades, cleared = f.cleared }
 end
 
 function M.restore(world, data)
@@ -228,6 +231,7 @@ function M.restore(world, data)
   f.handMined = data.handMined or {}
   f.regrow = require("src.sim.regrow").new(data.regrow)
   f.upgrades = data.upgrades
+  f.cleared = data.cleared or {}
   return f
 end
 

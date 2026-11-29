@@ -18,6 +18,24 @@ Decisions D50–D54 in [DECISIONS.md](DECISIONS.md). Status: **built (Stage 6).*
 - Every part in every set is written over **one shared chord progression, key and tempo**, so any combination of parts works together.
 - Proposed: **idle machines fall silent**, so you can *hear* when something stops working. This can be dropped if it's annoying.
 
+### As built (playtest #5)
+
+Seven layers play at once, each with 5 variants (one picked per run) and a night twin that crossfades in as it gets dark.
+
+| Layer | Day instrument | Night twin | Role in the music | Buildings it follows |
+|-------|----------------|------------|-------------------|----------------------|
+| Pulse | Cello | Harp | Carries the beat: bass, fifth, octave, six eighths a bar; always playing | None (always on) |
+| Core | Warm pad + French horn | Choir + new-age pad | Home harmony: the "you're home" chords | Seed Vault (Core) |
+| Belt | Shaker, hats, tambourine | Triangle twinkle | Rhythmic shimmer; many belts = a steady groove | Conveyor, Fast Belt |
+| Drill | Soft kick + woodblock | Soft kick | The pulse underneath | Burner Drill, Geared Drill |
+| Low | Piano, warm low-middle chords | Electric piano | Harmony underneath | Stone Furnace, Brick Furnace |
+| Marimba | Marimba arpeggios | Celesta | Bouncy, sunny motion | Fabricator |
+| Lead | Flute, clarinet, ocarina or recorder (by variant) | Pan flute | The melody: research is the goal, so the tune lives there | Seed Library |
+
+**No instrument yet:** Junction, Chest, Underground Belt, Splitter, Stone Crusher, Lamp, Bramble Hedge, Pebble Thrower, Greenhouse, Water Pump, Pipe, Underground Pipe, Irrigator, Bloom Sprinkler, Harvester. The Gold-night tension layer is still only planned.
+
+**Sound effects in the music:** hand-crafting takes exactly one beat (0.67 s), a run of crafts starts on a beat, and each finished kit plays the next note of a phrase built on the chord's root, fifth and octave (so it fits every chord); the last kit of a run plays the full kit arpeggio. Hand-mining and the "kit ready" sound also land on the beat (D67).
+
 ### Proposed instrument mapping (Level 1 buildings first)
 
 | Building | Instrument | Role |

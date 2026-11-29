@@ -95,6 +95,9 @@ SOUNDS = {
     "spit":   lambda: np.sin(2 * np.pi * np.cumsum(np.linspace(700, 220, int(0.06 * SR))) / SR) * env(int(0.06 * SR), 0.001, 0.02) * 0.7,
     "mine":   lambda: (lowpass(noise(0.08), 1800) * 0.8 + np.sin(2 * np.pi * 110 * t(0.08)) * 0.5) * env(int(0.08 * SR), 0.001, 0.02),
     "kit":    lambda: seq(bell(86, 0.4), bell(93, 0.4), bell(98, 0.7), gap=-0.3) * 0.5,  # D6 A6 D7: root-5th-octave fits any chord
+    # one bell note: crafting kits in a row plays a melody of these, stepping
+    # through root / 5th / octave of the chord playing (playtest: a tune, not noise)
+    "note":   lambda: bell(86, 0.55) * 0.5,                                             # D6
     # ui
     "ui_move":   lambda: np.sin(2 * np.pi * 1760 * t(0.02)) * env(int(0.02 * SR), 0.001, 0.005) * 0.35,
     "ui_select": lambda: seq(pluck(88, 0.12), pluck(93, 0.25), gap=-0.08) * 0.55,      # E6 -> A6

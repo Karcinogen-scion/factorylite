@@ -90,10 +90,12 @@ local function loadImages()
 end
 
 --- Static scenery (trees, bushes), drawn y-sorted together with buildings.
-local function buildProps(world)
+local function buildProps(world, cleared)
   local props = {}
   for _, d in ipairs(world.decor) do
-    if d.kind == "tree" then
+    if cleared and cleared[d.x .. "," .. d.y] then
+      -- built over: the tree or bush is gone (playtest: they hid what's behind them)
+    elseif d.kind == "tree" then
       props[#props + 1] = { y = (d.y + 1) * T, kind = "tree", quad = S.quads["tree_" .. d.v],
                             x = d.x * T - 9, py = d.y * T - 22 }
     else
@@ -102,6 +104,26 @@ local function buildProps(world)
     end
   end
   return props
+end
+
+--- Trees and bushes make way for what you build or till (a tree stands on its
+-- trunk's tile; its canopy fills the tile above). Checked when the layout changes;
+-- the cleared spots are saved with the factory.
+function S.clearDecor()
+  local f, w = S.factory, S.world
+  if f.decorVersion == f.version then return end
+  f.decorVersion = f.version
+  f.cleared = f.cleared or {}
+  local changed = false
+  for _, d in ipairs(w.decor) do
+    local key = d.x .. "," .. d.y
+    if not f.cleared[key] then
+      local hit = Factory.at(f, d.x, d.y) or Farm.tile(f, d.x, d.y)
+      if d.kind == "tree" then hit = hit or Factory.at(f, d.x, d.y - 1) or Farm.tile(f, d.x, d.y - 1) end
+      if hit then f.cleared[key] = true; changed = true end
+    end
+  end
+  if changed then S.props = buildProps(w, f.cleared) end
 end
 
 --- Apply settings that affect play: build range and saved flight tuning.
@@ -259,6 +281,7 @@ function S.startRun(app, run)
     end
   end
   S.world.bloom = S.factory.regrow and S.factory.regrow.bloom   -- regrown tiles keep their flowers
+  S.props = buildProps(S.world, S.factory.cleared)  -- trees already built over stay gone
   S.builder = Builder.new(run.hotbar or level.hotbar, run.toolbar)
   -- dev: FL_HAND=stone_furnace puts a kit of it in your hand (screenshots)
   local devHand = os.getenv("FL_HAND")
@@ -584,6 +607,24 @@ function S.updateMining(input, dt, tx, ty)
     S.factory.handMined[m.item] = (S.factory.handMined[m.item] or 0) + 1
     Particles.fly(S.particles, m.item, cx - 4, cy - 4, S.drone.x - 4, S.drone.y - 8, 0.3, 6)
     Builder.say(S.builder, "+1 " .. require("data.items")[m.item].name)
+  end
+end
+
+--- A kit is ready. Kits crafted one after another play a little melody: each
+-- one the next note of a phrase built on the chord's root, fifth and octave (so it
+-- fits every chord), and the last of a run ends on the full kit arpeggio.
+local KIT_TUNE = { 0, 7, 12, 7, 12, 19, 12, 7 }
+function S.kitNote(app)
+  local tune = S.kitTune or { i = 0, last = -1e9 }
+  S.kitTune = tune
+  local running = S.t - tune.last < Factory.CRAFT_TIME * 2.5
+  tune.i = running and tune.i + 1 or 1
+  tune.last = S.t
+  if #S.factory.queue == 0 then
+    app.ctx.sfxOnBeat("kit", 0.7)                  -- a lone kit, or the end of a run: the arpeggio
+    tune.i = 0
+  else
+    app.ctx.sfxOnBeat("note", 0.75, nil, KIT_TUNE[(tune.i - 1) % #KIT_TUNE + 1])
   end
 end
 
@@ -956,6 +997,7 @@ function S.update(app, dt)
     elseif input:pressed("confirm") then S.harvestAt(tx, ty); bin = S.masked(bin, "confirm") end
   end
   Builder.syncBar(S.builder, S.factory)          -- the bar fills and empties itself
+  S.clearDecor()                                   -- trees make way for buildings
   local ev = Builder.update(S.builder, S.factory, bin, dt, tx, ty, ix ~= 0 or iy ~= 0)
   if ev.placed > 0 then app.ctx.sfxKey(input:pressed("confirm") and "place" or "paint", 0.8) end
   if ev.removed > 0 then app.ctx.sfxKey("remove", 0.8) end
@@ -967,11 +1009,23 @@ function S.update(app, dt)
   for _, e in pairs(S.factory.entities) do
     if e.hitT then e.hitT = e.hitT - dt; if e.hitT <= 0 then e.hitT = nil end end
   end
+  -- hand-crafting keeps time with the music: a queue starting from idle is shifted
+  -- so each kit finishes on a beat (CRAFT_TIME is one beat)
+  local fq = S.factory.queue
+  if #fq > 0 and not S.craftSynced then
+    local b = app.ctx.musicBeat()
+    if b and S.factory.craftT == 0 then
+      S.factory.craftT = ((b % app.ctx.BEAT) / app.ctx.BEAT) * Factory.CRAFT_TIME
+    end
+    S.craftSynced = true
+  elseif #fq == 0 then
+    S.craftSynced = false
+  end
   -- the factory runs in fixed steps
   local events, kits = Sim.advance(S.factory, dt)
   for _, kit in ipairs(kits) do
     Builder.say(S.builder, "KIT READY: " .. Factory.def(kit).name)
-    app.ctx.sfxOnBeat("kit", 0.7)                  -- on the beat, not just the 16th grid
+    S.kitNote(app)
   end
   S.handleEvents(events)
   S.emitAmbient(dt)
@@ -1100,9 +1154,7 @@ local function drawHotbar(fonts, L)
       end
     else
       local type = b.hotbar[i]
-      if not type and b.reserved and b.reserved[i] then   -- kept for it: a faint outline
-        Icons.building(b.reserved[i], x + 1, y + 1, 0.22)
-      end
+      -- (an empty slot stays blank, even while it's kept for a building: playtest)
       if type then
         local img, q = BuildR.quad(BuildR.iconName(type))
         local _, _, qw = q:getViewport()

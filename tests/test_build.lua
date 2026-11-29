@@ -61,13 +61,15 @@ T["resources are never spent at placement"] = function(t)
   t.eq(e, nil); t.eq(why, "NO KIT"); t.eq(Factory.count(f, "iron_plate"), 50)
 end
 
-T["hand-craft queue: pays when ordered, 1 s per kit, refundable"] = function(t)
+T["hand-craft queue: pays when ordered, one beat (0.67 s) per kit, refundable"] = function(t)
   local f = setup({}, { iron_plate = 10 })
   t.ok(Factory.queueCraft(f, "conveyor")); t.ok(Factory.queueCraft(f, "conveyor"))
   t.eq(Factory.count(f, "iron_plate"), 8, "paid on order")
   local ok, why = Factory.queueCraft(f, "fabricator"); t.eq(why, "NEED IRON PLATE")
-  Factory.update(f, 0.9); t.eq(Factory.kitCount(f, "conveyor"), 0)
-  Factory.update(f, 0.2); t.eq(Factory.kitCount(f, "conveyor"), 1)
+  local beat = Factory.CRAFT_TIME
+  t.near(beat, 2 / 3, 1e-9, "one beat of the music")
+  Factory.update(f, beat - 0.05); t.eq(Factory.kitCount(f, "conveyor"), 0)
+  Factory.update(f, 0.1); t.eq(Factory.kitCount(f, "conveyor"), 1)
   t.ok(Factory.cancelCraft(f, "conveyor")); t.eq(Factory.count(f, "iron_plate"), 9, "refunded")
   Factory.update(f, 5); t.eq(Factory.kitCount(f, "conveyor"), 1); t.eq(#f.queue, 0)
 end

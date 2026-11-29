@@ -6,6 +6,7 @@ return {
   kit = 0.920,
   laser = 0.110,
   mine = 0.100,
+  note = 0.570,
   nightfall = 2.820,
   paint = 0.045,
   place = 0.590,

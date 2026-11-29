@@ -54,7 +54,7 @@ function ctx.saveProfile() Profile.save(ctx.fs, ctx.profile) end
 -- Every sound joins the music (D55): it waits for the next 16th note of the
 -- soundtrack (111 ms: 6/8 at 270 eighths a minute) and pitched ones are transposed to the chord
 -- playing then. With no music running, sounds play immediately.
-local PITCHED = { place = true, remove = true, rotate = true, kit = true, research = true, pop = true,
+local PITCHED = { place = true, remove = true, rotate = true, kit = true, note = true, research = true, pop = true,
                   ui_move = true, ui_select = true, ui_back = true }
 
 local function snapped(name, vol, master)
@@ -72,13 +72,16 @@ end
 -- (playtest #2). Returns the beat it will play on (in eighths), or nil when no
 -- music is running (then it plays at once), so callers can line up with it.
 ctx.BEAT = 3
-function ctx.sfxOnBeat(name, vol, every)
+function ctx.sfxOnBeat(name, vol, every, semis)
   local master = ctx.settings.sfxVolume / 10
   local b = ctx.music and Music.beats(ctx.music)
-  if not b then SFX.play(name, vol or 1, 1, master); return nil end
+  if not b then SFX.play(name, vol or 1, (semis and 2 ^ (semis / 12)) or 1, master); return nil end
   local step = every or ctx.BEAT
-  local target = math.floor(b / step + 1) * step
-  SFX.queue(name, vol or 1, target - 1e-6, step, PITCHED[name], master)
+  -- the beat just passed (by a frame or two) still counts: something timed to land
+  -- on the beat (a craft) plays on it, slightly late, instead of a whole beat later
+  local into = b % step
+  local target = (into < 0.15) and (b - into) or (b - into + step)
+  SFX.queue(name, vol or 1, target - 1e-6, step, PITCHED[name], master, semis)
   return target
 end
 --- The music's position in eighths, or nil.

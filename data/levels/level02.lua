@@ -48,17 +48,14 @@ return {
   threats = L1.threats,
   researchCap = 2,
 
-  -- Goals run in order and drive Sprig's tips (two pages each, about ten of them).
+  -- Goals run in order and drive Sprig's tips (two pages each). Playtest: the tips
+  -- only cover what's NEW in Level 2; the familiar start has goals but no tips.
   goals = {
     { id = "mine", text = "MINE 10 IRON ORE BY HAND", check = "handMined", arg = { "iron_ore", 10 },
       tip = { "[worried] IT'S CROWDED HERE. WITHERED GROUND ALL AROUND: THE BLIGHT ATE THE GOODNESS OUT OF IT.",
-              "WE'LL START SMALL AGAIN. HOLD A ON THE PALE BLUE IRON ROCKS, AND WE'LL WIN THE LAND BACK LATER." } },
-    { id = "furnace", text = "SET UP A FURNACE (A: IRON PLATE, THEN Y)", check = "working", arg = "stone_furnace",
-      tip = { "CRAFT A STONE FURNACE (X, THEN Y) AND PUT ITS SPOUT AGAINST THE CORE.",
-              "FURNACES AND GREENHOUSES MAKE NOTHING UNTIL YOU PICK: PRESS A ON IT AND CHOOSE IRON PLATE." } },
-    { id = "greenhouse", text = "GROW PIP SEEDS IN A GREENHOUSE", check = "working", arg = "greenhouse",
-      tip = { "[excited] SEEDS AGAIN! BUILD A GREENHOUSE, PRESS A ON IT AND PICK PIP SEED.",
-              "POINT ITS SPOUT AT A SEED LIBRARY. RESEARCH COSTS MORE HERE, SO WE'LL NEED A FARM SOON." } },
+              "NOTHING GROWS OR BUILDS ON IT YET. WE'LL START SMALL, AND LATER WE'LL WIN THE LAND BACK." } },
+    { id = "furnace", text = "SET UP A FURNACE (A: IRON PLATE, THEN Y)", check = "working", arg = "stone_furnace" },
+    { id = "greenhouse", text = "GROW PIP SEEDS IN A GREENHOUSE", check = "working", arg = "greenhouse" },
     { id = "logistics", text = "RESEARCH LOGISTICS II", check = "researched", arg = "logistics_2",
       tip = { "[curious] SEE THE CREEK? COPPER IS ON THE FAR BANK, AND BELTS CAN'T CROSS WATER.",
               "RESEARCH LOGISTICS II: UNDERGROUND BELTS GO UNDER UP TO 5 TILES. IT NEEDS GEARS FROM A FABRICATOR." } },
