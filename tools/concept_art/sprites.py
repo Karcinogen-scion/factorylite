@@ -479,6 +479,17 @@ def pipe_ug(rot=1):
     return cv.rot(k) if k else cv
 
 
+def bloom_sprinkler(frame=0):
+    """Bloom Sprinkler (Level 2): the Irrigator's next tier, waters AND fertilizes;
+    a hopper of green Minerals, a brass head and flowers round its base."""
+    cv = irrigator(frame)
+    cv.rrect(5, 9, 6, 4, C("earth", 2), OUT, r=1)             # the Minerals hopper
+    cv.px(6, 10, C("leaf", 3)); cv.px(8, 11, C("leaf", 4)); cv.px(9, 10, C("leaf", 3))
+    for (x, y, c) in ((1, 13, "bloom"), (13, 12, "bloom"), (2, 3, "sun"), (13, 2, "bloom")):
+        cv.px(x, y, C(c, 2)); cv.px(x + 1, y, C(c, 1)); cv.px(x, y + 1, C(c, 1)); cv.px(x, y - 1, C("leaf", 3))
+    return cv
+
+
 def belt_ug(rot=1):
     """Underground belt (Level 2): a belt stub at the back, a dark tunnel mouth facing `rot`."""
     cv = Canvas(T, T)
@@ -1014,6 +1025,7 @@ ITEMS = {
     "salt rock": ("crystal", "cream", (1, 2, 3)),
     "minerals": ("cobble", "leaf", (1, 2, 3)),     # the fertilizer (D70): green-flecked grit
     "salt": ("cobble", "cream", (1, 2, 3)),
+    "grass seed": ("seed", "teal", (1, 2, 3)),
     "iron plate": ("ingot", "iron", (1, 2, 3)),
     "copper plate": ("ingot", "copper", (1, 2, 3)),
     "gear": ("gear", "stone", (1, 2, 3)),

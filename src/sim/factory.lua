@@ -29,6 +29,7 @@ function M.new(world, level)
   for k, n in pairs(level and level.startingKits or {}) do f.kits[k] = n end
   for k, n in pairs(level and level.startingItems or {}) do f.items[k] = n end
   f.farm = { tiles = {}, harvested = 0 }            -- farmland (src/sim/farm.lua)
+  f.regrow = require("src.sim.regrow").new()        -- regrowing withered ground (Level 2)
   -- the Core itself is an entity so nothing can be built on it
   if world.core then
     f.core = M.add(f, "core", world.core.x, world.core.y, 0)
@@ -85,12 +86,27 @@ end
 
 -- Core storage & kits ---------------------------------------------------------
 
-function M.count(f, item) return f.items[item] or 0 end
-function M.addItem(f, item, n) f.items[item] = (f.items[item] or 0) + n end
+-- "kit:<building>" means a kit in the kit store: higher-tier kits are crafted
+-- from the tier below (Level 2, D70), so recipes can ask for kits.
+local function store(f, item)
+  local kit = item:match("^kit:(.+)$")
+  if kit then return f.kits, kit end
+  return f.items, item
+end
+function M.count(f, item) local s, k = store(f, item); return s[k] or 0 end
+function M.addItem(f, item, n) local s, k = store(f, item); s[k] = (s[k] or 0) + n end
 function M.takeItem(f, item, n)
-  if (f.items[item] or 0) < n then return false end
-  f.items[item] = f.items[item] - n
+  local s, k = store(f, item)
+  if (s[k] or 0) < n then return false end
+  s[k] = s[k] - n
   return true
+end
+
+--- A display name for an item or kit id.
+function M.itemName(id)
+  local kit = id:match("^kit:(.+)$")
+  if kit then return BUILDINGS[kit].name .. " KIT" end
+  return ITEMS[id] and ITEMS[id].name or id:upper()
 end
 
 function M.kitCount(f, type) return f.kits[type] or 0 end
@@ -128,7 +144,7 @@ function M.queueCraft(f, type)
   local def = BUILDINGS[type]
   if not def or not def.kit then return false, "CAN'T CRAFT" end
   local ok, missing = M.canAfford(f, type)
-  if not ok then return false, "NEED " .. ITEMS[missing].name end
+  if not ok then return false, "NEED " .. M.itemName(missing) end
   for item, n in pairs(def.kit) do M.takeItem(f, item, n) end
   f.queue[#f.queue + 1] = type
   return true
@@ -182,7 +198,8 @@ function M.serialize(f)
   end
   return { entities = ents, items = f.items, kits = f.kits, queue = f.queue, craftT = f.craftT, smog = f.smog,
            delivered = f.delivered, farm = f.farm and require("src.sim.farm").serialize(f.farm) or nil,
-           handMined = f.handMined }
+           handMined = f.handMined, regrow = f.regrow and require("src.sim.regrow").serialize(f.regrow) or nil,
+           upgrades = f.upgrades }
 end
 
 function M.restore(world, data)
@@ -205,6 +222,8 @@ function M.restore(world, data)
   f.delivered = data.delivered or {}
   f.farm = require("src.sim.farm").new(data.farm)
   f.handMined = data.handMined or {}
+  f.regrow = require("src.sim.regrow").new(data.regrow)
+  f.upgrades = data.upgrades
   return f
 end
 

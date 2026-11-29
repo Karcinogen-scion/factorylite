@@ -24,11 +24,14 @@ M.SMOG_PER_SEC = 1       -- smog per second while a dirty machine works (src/sim
 
 local DIRS = Factory.DIRS
 M.MACHINES = { burner_drill = true, stone_furnace = true, fabricator = true, seed_library = true, stone_crusher = true,
+               bloom_sprinkler = true,
                pebble_thrower = true, lamp = true, greenhouse = true, harvester = true }
 M.HARVEST_RANGE = 2      -- tiles around a Harvester it reaches
 M.HARVEST_EVERY = 1.0    -- s between plants it picks
 M.LAMP_DARK = 0.25       -- lamps light up once it's this dark (f.dark, set by the play state)
-M.AMMO_CAP = 6           -- ammo items a Pebble Thrower holds (src/sim/enemies.lua fires them)
+M.AMMO_CAP = 6
+M.BLOOM_CAP = 10         -- Minerals a Bloom Sprinkler holds
+local f_research         -- the research being studied (set while libraries update)           -- ammo items a Pebble Thrower holds (src/sim/enemies.lua fires them)
 local AMMO = { stone = true, iron_plate = true }
 
 function M.isMachine(e) return M.MACHINES[e.type] == true end
@@ -98,8 +101,12 @@ local function total(t) local n = 0 for _, c in pairs(t) do n = n + c end return
 --- Would machine `e` accept one `id` right now (as an input)?
 function M.wants(e, id)
   init(e)
-  if e.type == "seed_library" then
-    return id == "pip_seed" and (e.inbuf[id] or 0) < M.LIBRARY_CAP
+  if e.type == "seed_library" then                -- the seed the research wants (Pip or Sprout, Level 2)
+    local want = (f_research and Research.wantsSeed(f_research)) or "pip_seed"
+    return id == want and (e.inbuf[id] or 0) < M.LIBRARY_CAP
+  end
+  if e.type == "bloom_sprinkler" then            -- Minerals by belt (Level 2)
+    return id == "minerals" and (e.inbuf[id] or 0) < M.BLOOM_CAP
   end
   if e.type == "pebble_thrower" then
     return AMMO[id] == true and total(e.inbuf) < M.AMMO_CAP
@@ -151,6 +158,11 @@ end
 --- The tiles a machine sucks from: just behind it, and with Reach 2 (Long
 -- Suction, D36) the row behind that too, so two belts side by side both feed it.
 function M.intakeTiles(e)
+  if not BUILDINGS[e.type].rotates then           -- no facing (Bloom Sprinkler): any side
+    local out = {}
+    for side = 0, 3 do for _, t in ipairs(M.edgeTiles(e, side)) do out[#out + 1] = t end end
+    return out
+  end
   local back = (e.rot + 2) % 4
   local out = M.edgeTiles(e, back)
   if (e.reach or 1) >= 2 then
@@ -231,7 +243,8 @@ local function study(f, e, dt, events)
         if done then events[#events + 1] = { kind = "research", e = e, tech = done } end
       else                                     -- research was un-queued mid-study: keep the seed
         if r then r.inflight = math.max(0, r.inflight - 1) end
-        e.inbuf.pip_seed = (e.inbuf.pip_seed or 0) + 1
+        local seed = e.studying or "pip_seed"
+        e.inbuf[seed] = (e.inbuf[seed] or 0) + 1
       end
     end
     return
@@ -243,6 +256,7 @@ local function study(f, e, dt, events)
     e.status = "starved"
   elseif Research.canStart(r, seed) then
     e.inbuf[seed] = e.inbuf[seed] - 1
+    e.studying = seed
     Research.startSeed(r)
     e.progress = dt
     e.status = "working"
@@ -293,6 +307,7 @@ local function updateOne(f, e, dt, events)
     study(f, e, dt, events)
   elseif e.type == "harvester" then
     harvest(f, e, dt, events)
+  elseif e.type == "bloom_sprinkler" then        -- waters and fertilizes in src/sim/water.lua
   elseif e.type == "lamp" then                   -- lit at night, burning a little coal
     if (f.dark or 0) < M.LAMP_DARK then e.status = "idle"
     elseif useFuel(f, e, dt) then e.status = "working"
@@ -366,7 +381,11 @@ M.HAND_LOAD_CRAFTS = 10   -- load up to this many crafts' worth of input
 --- What `e` can be hand-loaded with: item -> how many it can hold.
 function M.handLoadable(e)
   init(e)
-  if e.type == "seed_library" then return { pip_seed = M.LIBRARY_CAP } end
+  if e.type == "seed_library" then
+    local want = (f_research and Research.wantsSeed(f_research)) or "pip_seed"
+    return { [want] = M.LIBRARY_CAP }
+  end
+  if e.type == "bloom_sprinkler" then return { minerals = M.BLOOM_CAP } end
   if e.type == "pebble_thrower" then return { stone = M.AMMO_CAP, iron_plate = M.AMMO_CAP } end
   local r = M.recipe(e)
   if not r or not r.inputs or next(r.inputs) == nil then return nil end
@@ -416,6 +435,7 @@ end
 
 function M.update(f, dt, events)
   local list = machineList(f)
+  f_research = f.research
   if f.research then                           -- seeds being studied right now (survives save/load)
     local n = 0
     for _, e in ipairs(list) do if e.type == "seed_library" and (e.progress or 0) > 0 then n = n + 1 end end

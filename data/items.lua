@@ -11,4 +11,6 @@ return {
   copper_plate = { name = "COPPER PLATE", icon = "copper plate" },   -- Level 2
   gear       = { name = "GEAR", icon = "gear" },                       -- Level 2: a part for kits
   pip_seed   = { name = "PIP SEED", icon = "pip seed" },
+  sprout_seed = { name = "SPROUT SEED", icon = "sprout seed" },   -- Level 2: needs fertilized soil
+  grass_seed = { name = "GRASS SEED", icon = "grass seed" },      -- Level 2: regrows withered ground
 }

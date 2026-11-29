@@ -41,6 +41,7 @@ local Enemies = require("src.sim.enemies")
 local Blight = require("src.sim.blight")
 local Laser = require("src.game.laser")
 local Farm = require("src.sim.farm")
+local Regrow = require("src.sim.regrow")
 local Bugs = require("src.render.bugs")
 local Water = require("src.sim.water")
 
@@ -227,7 +228,33 @@ function S.startRun(app, run)
   else
     S.factory = Factory.new(S.world, level)
     if os.getenv("FL_DEMO") == "1" then require("src.dev.demo").build(S.factory) end
+    if os.getenv("FL_DEMO_REGROW") == "1" then           -- dev: a regrowing patch and a Sprout plot
+      local World = require("src.sim.world")
+      local f, w = S.factory, S.world
+      local cx, cy = w.core.x - 6, w.core.y + 1
+      Factory.addItem(f, "minerals", 60); Factory.addItem(f, "grass_seed", 2); Factory.addItem(f, "sprout_seed", 12)
+      for y = cy - 2, cy + 2 do
+        for x = cx - 3, cx + 3 do
+          if not Factory.at(f, x, y) then
+            World.setTile(w, x, y, World.GRASS); World.setOre(w, x, y, 0); World.setWithered(w, x, y, true)
+            if x <= cx + 1 then Regrow.water(f, x, y, function() return true end); Regrow.fertilize(f, x, y) end
+          end
+        end
+      end
+      Regrow.plant(f, cx - 1, cy, {})
+      for x = cx + 4, cx + 6 do
+        for y = cy - 1, cy + 1 do
+          World.setWithered(w, x, y, false); World.setOre(w, x, y, 0)
+          if Farm.till(f, x, y) then
+            Farm.water(f, x, y, function() return true end); Farm.fertilize(f, x, y); Farm.plant(f, x, y, "sprout")
+            local c = Farm.tile(f, x, y).crop
+            if c then c.t = (x - cx - 4) * 45 end
+          end
+        end
+      end
+    end
   end
+  S.world.bloom = S.factory.regrow and S.factory.regrow.bloom   -- regrown tiles keep their flowers
   S.builder = Builder.new(run.hotbar or level.hotbar, run.toolbar)
   -- dev: FL_HAND=stone_furnace puts a kit of it in your hand (screenshots)
   local devHand = os.getenv("FL_HAND")
@@ -250,9 +277,25 @@ function S.startRun(app, run)
       if tool == "plant_pip" then Farm.plant(f, x, y, "pip") end   -- and the seed tool replants
       return true
     end
+    local withered = World.withered(f.world, x, y)
     if tool == "till" then return Farm.till(f, x, y)
-    elseif tool == "water" then return Farm.water(f, x, y, Water.coreSource(f))
+    elseif tool == "water" then                     -- also on withered ground (Level 2: regrowth)
+      if withered then return Regrow.water(f, x, y, Water.coreSource(f)) end
+      return Farm.water(f, x, y, Water.coreSource(f))
     elseif tool == "plant_pip" then return Farm.plant(f, x, y, "pip")
+    elseif tool == "fertilize" then                 -- Minerals from the Core (Level 2)
+      if withered then return Regrow.fertilize(f, x, y) end
+      return Farm.fertilize(f, x, y)
+    elseif tool == "plant_sprout" then return Farm.plant(f, x, y, "sprout")
+    elseif tool == "plant_grass" then               -- regrow withered ground
+      local evs = {}
+      local ok, why = Regrow.plant(f, x, y, evs)
+      S.handleEvents(evs)
+      return ok, why
+    elseif tool == "salt" then                      -- kill Blight / make a firebreak
+      local ok, why = Regrow.salt(f, x, y)
+      if ok then S.terrain:invalidate(x, y); S.handleEvents({ { kind = "salted", x = x, y = y } }) end
+      return ok, why
     end
     return false
   end
@@ -540,7 +583,15 @@ function S.handleEvents(events)
   local ctx = S.app.ctx
   for _, ev in ipairs(events) do
     local e = ev.e
-    if ev.kind == "suck" then
+    if ev.kind == "regrow" then                    -- grass spreads over withered ground (Level 2)
+      S.terrain:invalidate(ev.x, ev.y)
+      S.blooms = S.blooms or {}
+      S.blooms[#S.blooms + 1] = { x = ev.x, y = ev.y, t = 0 }
+      ctx.sfx("pop", 0.55)
+    elseif ev.kind == "salted" then
+      Particles.puff(ps, ev.x * 16 + 8, ev.y * 16 + 8, 6)
+      ctx.sfx("remove", 0.6)
+    elseif ev.kind == "suck" then
       local back = (e.rot + 2) % 4
       local ix, iy = edgePoint(e, back)
       Particles.fly(ps, ev.item, ev.x * 16 + 4, ev.y * 16 + 4, ix - 4, iy - 4, 0.22, 0)
@@ -915,6 +966,11 @@ function S.update(app, dt)
   S.handleEvents(events)
   S.emitAmbient(dt)
   Particles.update(S.particles, dt)
+  if S.blooms then                                 -- regrowth animations (Level 2)
+    local keep = {}
+    for _, b in ipairs(S.blooms) do b.t = b.t + dt; if b.t < 1.4 then keep[#keep + 1] = b end end
+    S.blooms = keep
+  end
   Bugs.update(S.bugs, S.factory, dt, S.camera.x, S.camera.y, DayNight.darkness(S.daynight))
   Goals.update(S.goals, dt, goalChecks())
   S.updateTips(dt)
@@ -989,7 +1045,8 @@ local function drawProps(view, L)
 end
 
 --- Bottom HUD: held building tag, hotbar with kit counts, craft queue, messages.
-local TOOL_LABEL = { till = "TILL", water = "WATER", plant_pip = "PIP SEED" }
+local TOOL_LABEL = { till = "TILL", water = "WATER", plant_pip = "PIP SEED", fertilize = "FERTILIZE",
+                     plant_sprout = "SPROUT SEED", plant_grass = "GRASS SEED", salt = "SALT" }
 
 local function toolIcon(tool, x, y, alpha) Icons.tool(tool, x, y, alpha) end
 
@@ -1205,6 +1262,47 @@ function S.frameTap(input)
   end
 end
 
+--- Regrowth (Level 2): each tile the grass reaches greens from its centre, little
+-- flowers pop up with a bounce, and a few petals drift off.
+local BLOOM_COLS = { { "bloom", 2 }, { "sun", 3 }, { "cream", 3 }, { "bloom", 1 } }
+function S.drawBlooms()
+  for _, b in ipairs(S.blooms or {}) do
+    local cx, cy = b.x * T + 8, b.y * T + 8
+    local p = math.min(1, b.t / 0.5)
+    local g = C("leaf", 3)                         -- a soft green ring growing from the centre
+    love.graphics.setColor(g[1], g[2], g[3], (1 - p) * 0.8)
+    love.graphics.circle("line", cx, cy, 2 + p * 9)
+    local fade = b.t > 1.0 and (1.4 - b.t) / 0.4 or 1
+    for k = 0, 2 do                                -- three flowers popping up with a bounce
+      local tk = b.t - k * 0.12
+      if tk > 0 then
+        local sc = tk < 0.25 and (tk / 0.25) * 1.4 or (tk < 0.4 and 1.4 - (tk - 0.25) / 0.15 * 0.4 or 1)
+        local fx = cx + ((b.x * 7 + k * 5) % 11) - 5
+        local fy = cy + ((b.y * 5 + k * 7) % 9) - 4 - (tk < 0.25 and (0.25 - tk) * 12 or 0)
+        local pick = BLOOM_COLS[(b.x + b.y + k) % #BLOOM_COLS + 1]
+        local col = C(pick[1], pick[2])
+        love.graphics.setColor(col[1], col[2], col[3], fade)
+        local r = math.max(1, math.floor(1.5 * sc + 0.5))
+        love.graphics.rectangle("fill", math.floor(fx - r / 2), math.floor(fy - r / 2), r, r)
+        love.graphics.setColor(1, 1, 0.8, fade)
+        love.graphics.rectangle("fill", math.floor(fx), math.floor(fy), 1, 1)
+      end
+    end
+    for k = 0, 3 do                                -- petals drifting up and away
+      local tk = b.t - 0.2
+      if tk > 0 then
+        local ang = k * 1.6 + b.x
+        local px = cx + math.cos(ang) * (3 + tk * 10)
+        local py = cy - 2 - tk * 9 + math.sin(tk * 6 + k) * 1.5
+        local col = C("bloom", 2)
+        love.graphics.setColor(col[1], col[2], col[3], math.max(0, 1 - tk))
+        love.graphics.rectangle("fill", math.floor(px), math.floor(py), 1, 1)
+      end
+    end
+  end
+  love.graphics.setColor(1, 1, 1, 1)
+end
+
 --- R2 fast flight is on: a small tag top-left (D65).
 local function drawFast(fonts)
   local f = fonts.text
@@ -1314,6 +1412,7 @@ function S.draw(app)
   S.terrain:draw(view.left - 1, view.top - 1, L.viewW + 2, L.viewH + 2)
   local vl, vt, vr, vb = view.left - 16, view.top - 16, view.left + L.viewW + 16, view.top + L.viewH + 16
   BuildR.drawFarm(S.factory, vl, vt, vr, vb)
+  S.drawBlooms()
   BuildR.drawFlat(S.factory, S.t, vl, vt, vr, vb)
   BuildR.drawItems(S.factory, vl, vt, vr, vb)
   drawProps(view, L)

@@ -171,4 +171,69 @@ T["farms and pipe water survive a save"] = function(t)
   t.near(Water.netOf(g, Factory.at(g, 4, 3)).amount, amount, 0.5)
 end
 
+
+T["Level 2: Sprouts grow only in wet, fertilized soil; harvesting uses the Minerals"] = function(t)
+  local f = setup({ sprout_seed = 2, minerals = 2 })
+  Farm.till(f, 5, 5)
+  Farm.water(f, 5, 5, function() return true end)
+  local ok, why = Farm.plant(f, 5, 5, "sprout")
+  t.eq(ok, false); t.eq(why, "FERTILIZE IT FIRST")
+  t.ok(Farm.fertilize(f, 5, 5))
+  t.eq(Factory.count(f, "minerals"), 1)
+  t.ok(Farm.plant(f, 5, 5, "sprout"))
+  run(f, 60)
+  t.eq(Farm.ripe(Farm.tile(f, 5, 5).crop), false, "not after 60 s")
+  run(f, 31)
+  local seed, n = Farm.harvest(f, 5, 5)
+  t.eq(seed, "sprout_seed"); t.eq(n, 3)
+  t.eq(Farm.tile(f, 5, 5).fert, nil, "the Minerals are used up")
+end
+
+T["Level 2: water + Minerals prepare withered ground; a Grass Seed spreads a tile a second"] = function(t)
+  local Regrow = require("src.sim.regrow")
+  local World = require("src.sim.world")
+  local f = setup({ minerals = 30, grass_seed = 1, salt = 2 })
+  local w = f.world
+  for y = 3, 9 do for x = 3, 9 do World.setWithered(w, x, y, true) end end
+  local water = function() return true end
+  -- prepare a plus shape around (6, 6) plus one far tile (out of range)
+  local tiles = { { 6, 6 }, { 5, 6 }, { 7, 6 }, { 6, 5 }, { 6, 7 }, { 8, 6 } }
+  for _, p in ipairs(tiles) do
+    t.ok(Regrow.water(f, p[1], p[2], water)); t.ok(Regrow.fertilize(f, p[1], p[2]))
+  end
+  t.eq(Build.place(f, "chest", 5, 6, 0), nil, "nothing builds on prepared ground")
+  local ok, why = Regrow.plant(f, 3, 3)
+  t.eq(ok, false); t.eq(why, "WATER IT FIRST")
+  local ev = {}
+  t.ok(Regrow.plant(f, 6, 6, ev))
+  t.eq(World.withered(w, 6, 6), false, "the seed's tile is grass at once")
+  local grown = 0
+  for _ = 1, 3 * 60 do Regrow.update(f, 1 / 60, ev) end
+  for _, p in ipairs(tiles) do if not World.withered(w, p[1], p[2]) then grown = grown + 1 end end
+  t.eq(grown, 4, "a tile a second: the seed + 3 more after 3 s")
+  for _ = 1, 3 * 60 do Regrow.update(f, 1 / 60, ev) end
+  for _, p in ipairs(tiles) do t.eq(World.withered(w, p[1], p[2]), false) end
+  t.ok(World.withered(w, 4, 4), "unprepared ground stays withered")
+  t.ok(Build.place(f, "chest", 5, 6, 0), "and it's ordinary grass now")
+  -- salt makes a firebreak
+  t.ok(Regrow.salt(f, 12, 12)); t.ok(World.withered(w, 12, 12))
+end
+
+T["Level 2: a Bloom Sprinkler waters and fertilizes withered ground near it"] = function(t)
+  local Regrow = require("src.sim.regrow")
+  local World = require("src.sim.world")
+  local Machines = require("src.sim.machines")
+  local f = setup()
+  Build.place(f, "water_pump", 3, 3, 0, OPEN)
+  pipeLine(f, 4, 3, 4, 12)
+  f.kits.bloom_sprinkler = 1
+  local b = Build.place(f, "bloom_sprinkler", 5, 12, 0, { unlocked = { bloom_sprinkler = true } })
+  t.ok(b, "placed")
+  b.inbuf = { minerals = 5 }
+  World.setWithered(f.world, 7, 12, true)
+  run(f, 10)
+  local p = Regrow.prep(f, 7, 12)
+  t.ok(p and p.wet and p.fert, "prepared")
+  t.eq(b.inbuf.minerals, 4)
+end
 return T

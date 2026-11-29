@@ -55,6 +55,10 @@ return {
                      kit = { iron_plate = 3 }, desc = "PAIRS UP TO 5 TILES AWAY." },
   irrigator      = { name = "IRRIGATOR", size = 1, hp = 8, category = "farming", locked = true,
                      kit = { iron_plate = 4, stone = 2 }, desc = "WATERS FARMLAND 2 TILES AROUND." },
+  -- Level 2: the Irrigator's next tier (crafted from an Irrigator kit, D70)
+  bloom_sprinkler = { name = "BLOOM SPRINKLER", size = 1, hp = 10, category = "farming", locked = true,
+                      kit = { ["kit:irrigator"] = 1, gear = 4, copper_plate = 4 },
+                      desc = "WATERS AND FERTILIZES 3 TILES AROUND." },
   harvester      = { name = "HARVESTER", size = 2, hp = 16, rotates = true, category = "farming", locked = true,
                      kit = { iron_plate = 8 }, desc = "PICKS RIPE PLANTS NEARBY." },
 }

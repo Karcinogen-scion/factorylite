@@ -13,14 +13,26 @@ local M = {}
 M.GROW = 60            -- seconds from planting to ripe (full speed day and night)
 M.YIELD = 3            -- seeds from a ripe Pip plant
 M.WATER_PER_TILE = 5   -- water used to wet one tile (by hand or by an Irrigator)
-M.CROPS = { pip = { seed = "pip_seed", yield = 3 } }
+M.CROPS = {
+  pip = { seed = "pip_seed", yield = 3, grow = 60 },
+  -- Level 2 (D70): its own plant; it grows only in wet, FERTILIZED soil
+  sprout = { seed = "sprout_seed", yield = 3, grow = 90, fert = true },
+}
+M.MINERALS_PER_TILE = 1   -- Minerals used to fertilize one tile
+
+--- Seconds a crop takes to ripen (Growth upgrades shorten it, f.growMul).
+function M.growTime(crop, f)
+  local def = M.CROPS[crop.id] or M.CROPS.pip
+  return (def.grow or M.GROW) / ((f and f.growMul) or 1)
+end
 
 function M.new(saved)
   local farm = { tiles = {}, harvested = 0 }
   if saved then
     for k, t in pairs(saved.tiles or {}) do
       local idx = tonumber(k)
-      farm.tiles[idx] = { wet = t.wet or false, crop = t.crop and { id = t.crop.id, t = t.crop.t } or nil }
+      farm.tiles[idx] = { wet = t.wet or false, fert = t.fert or nil,
+                          crop = t.crop and { id = t.crop.id, t = t.crop.t } or nil }
     end
     farm.harvested = saved.harvested or 0
   end
@@ -30,7 +42,8 @@ end
 function M.serialize(farm)
   local tiles = {}
   for idx, t in pairs(farm.tiles) do
-    tiles[tostring(idx)] = { wet = t.wet, crop = t.crop and { id = t.crop.id, t = math.floor(t.crop.t * 10) / 10 } or nil }
+    tiles[tostring(idx)] = { wet = t.wet, fert = t.fert,
+                             crop = t.crop and { id = t.crop.id, t = math.floor(t.crop.t * 10) / 10 } or nil }
   end
   return { tiles = tiles, harvested = farm.harvested }
 end
@@ -75,23 +88,35 @@ function M.water(f, x, y, take)
   return true
 end
 
---- Plant `crop` ("pip") from the Core's seeds.
+--- Fertilize a farmland tile with Minerals from the Core (Level 2).
+function M.fertilize(f, x, y)
+  local t = M.tile(f, x, y)
+  if not t then return false, "TILL IT FIRST" end
+  if t.fert then return false, "ALREADY FERTILIZED" end
+  if not Factory.takeItem(f, "minerals", M.MINERALS_PER_TILE) then return false, "NO MINERALS" end
+  t.fert = true
+  return true
+end
+
+--- Plant `crop` ("pip", "sprout") from the Core's seeds.
 function M.plant(f, x, y, crop)
   local t = M.tile(f, x, y)
   if not t then return false, "TILL IT FIRST" end
   if t.crop then return false, "ALREADY PLANTED" end
   local def = M.CROPS[crop or "pip"]
+  if def.fert and not t.fert then return false, "FERTILIZE IT FIRST" end
   if not Factory.takeItem(f, def.seed, 1) then return false, "NO SEEDS" end
   t.crop = { id = crop or "pip", t = 0 }
   return true
 end
 
-function M.ripe(crop) return crop ~= nil and crop.t >= M.GROW end
+-- (crop.t counts up to the crop's own grow time; growth upgrades speed the count)
+function M.ripe(crop) return crop ~= nil and crop.t >= ((M.CROPS[crop.id] or M.CROPS.pip).grow or M.GROW) end
 
 --- 0 sprout, 1 young, 2 ripe.
 function M.stage(crop)
   if M.ripe(crop) then return 2 end
-  return crop.t >= M.GROW / 2 and 1 or 0
+  return crop.t >= ((M.CROPS[crop.id] or M.CROPS.pip).grow or M.GROW) / 2 and 1 or 0
 end
 
 --- Pick a ripe plant at (x, y). Returns its seed item and count, or nil.
@@ -102,6 +127,7 @@ function M.harvest(f, x, y, replant)
   local def = M.CROPS[t.crop.id]
   local n = def.yield
   t.wet = false                                 -- harvesting dries the tile
+  t.fert = nil                                  -- and uses up its Minerals
   if replant then t.crop = { id = t.crop.id, t = 0 }; n = n - 1
   else t.crop = nil end
   f.farm.harvested = f.farm.harvested + 1
@@ -119,9 +145,14 @@ end
 --- Grow every crop on wet farmland.
 function M.update(f, dt)
   if not f.farm then return end
+  local mul = f.growMul or 1                     -- Growth upgrades (Level 2)
   for _, t in pairs(f.farm.tiles) do
     local c = t.crop
-    if c and t.wet and c.t < M.GROW then c.t = math.min(M.GROW, c.t + dt) end
+    if c and t.wet then
+      local def = M.CROPS[c.id] or M.CROPS.pip
+      local grow = def.grow or M.GROW
+      if c.t < grow and (not def.fert or t.fert) then c.t = math.min(grow, c.t + dt * mul) end
+    end
   end
 end
 

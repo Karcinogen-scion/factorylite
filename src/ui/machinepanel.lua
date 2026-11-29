@@ -210,13 +210,19 @@ function M.draw(m, f, fonts, L)
     U.text(txt, "PICKS RIPE PLANTS WITHIN 2 TILES,", x + 8, ry, C("ink", 0))
     U.text(txt, "REPLANTS ONE SEED, SPITS THE REST.", x + 8, ry + 10, C("ink", 2))
     U.text(txt, "1 RIPE PLANT → 2 SEED · 1 S", x + 8, ry + 21, C("ink", 0))
+  elseif e.type == "bloom_sprinkler" then
+    U.text(txt, "WATERS AND FERTILIZES WITHIN 3", x + 8, ry, C("ink", 0))
+    U.text(txt, "TILES: WITHERED GROUND, SPROUTS.", x + 8, ry + 10, C("ink", 2))
+    Icons.item("minerals", x + 8, ry + 21)
+    U.text(txt, ("MINERALS %d/%d"):format(e.inbuf.minerals or 0, Machines.BLOOM_CAP), x + 19, ry + 21, C("ink", 0))
   elseif e.type == "lamp" or e.type == "pebble_thrower" then
     U.text(txt, BUILDINGS[e.type].desc or "", x + 8, ry, C("ink", 2))
   elseif e.type == "seed_library" then
     local Research = require("src.sim.research")
     local r = f.research
-    Icons.item("pip_seed", x + 8, ry)
-    U.text(txt, ("SEEDS %d/%d"):format(e.inbuf.pip_seed or 0, Machines.LIBRARY_CAP), x + 19, ry, C("ink", 0))
+    local want = (r and Research.wantsSeed(r)) or "pip_seed"   -- Pip or Sprout (Level 2)
+    Icons.item(want, x + 8, ry)
+    U.text(txt, ("SEEDS %d/%d"):format(e.inbuf[want] or 0, Machines.LIBRARY_CAP), x + 19, ry, C("ink", 0))
     local line = "1 SEED → RESEARCH · " .. math.floor(Research.SEED_TIME) .. " S"
     U.text(txt, line, x + w - 8 - txt:getWidth(line), ry, C("ink", 2))
     local cur = r and Research.current(r)

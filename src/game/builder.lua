@@ -13,7 +13,8 @@ local BUILDINGS = require("data.buildings")
 
 local M = {}
 
-M.TOOLS = { "till", "water", "plant_pip" }   -- every tool, and the tool bar's default order (D63, D65)
+-- every tool, and the tool bar's default order (D63, D65; Level 2 adds the rest)
+M.TOOLS = { "till", "water", "plant_pip", "fertilize", "plant_sprout", "plant_grass", "salt" }
 M.PIPETTE_HOLD = 0.4  -- hold Y this long to copy the building under the cursor
 M.MSG_TIME = 1.2
 
@@ -103,6 +104,14 @@ function M.syncBar(b, f, init)
     end
   end
   for i = 1, 8 do if b.hotbar[i] then b.reserved[i] = nil end end
+  -- newly unlocked tools join the tool bar (first free slot)
+  local onBar = {}
+  for i = 1, 8 do if b.toolbar[i] then onBar[b.toolbar[i]] = true end end
+  for _, t in ipairs(M.TOOLS) do
+    if b.opts.tools[t] and not onBar[t] then
+      for i = 1, 8 do if not b.toolbar[i] then b.toolbar[i] = t; onBar[t] = true; break end end
+    end
+  end
   b.lastKits = {}
   for t, n in pairs(f.kits) do b.lastKits[t] = n end
 end

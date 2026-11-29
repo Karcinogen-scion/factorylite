@@ -305,4 +305,16 @@ T["Gold nights bring several waves, each a bunch of Smoglings (playtest #3)"] = 
   t.eq(count(ev, "wave"), 1, "the next one ~33 s later (5 waves share the night)")
 end
 
+
+T["Level 2: prepared withered ground is the Blight's favourite food (D68)"] = function(t)
+  local Regrow = require("src.sim.regrow")
+  local f, w = setup(2)
+  f.threats.blight.cfg = { creepPerSmog = 1, creepGrowth = 0 }
+  for y = 0, 23 do World.setWithered(w, 5, y, true) end        -- a withered firebreak at x = 5...
+  Factory.addItem(f, "minerals", 1)
+  Regrow.water(f, 5, 20, function() return true end); Regrow.fertilize(f, 5, 20)   -- ...prepared at row 20
+  for _ = 1, 15 do Smog.emit(f.threats.smog, 8, 12, 5); run(f, 1) end
+  t.ok(World.blight(w, 5, 20), "it crossed where the ground was prepared")
+  t.eq(World.blight(w, 5, 12), false, "but not through plain withered ground")
+end
 return T

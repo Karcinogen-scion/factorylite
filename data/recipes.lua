@@ -24,6 +24,11 @@ local R = {
   },
   greenhouse = {
     { id = "pip_seed", inputs = {}, output = "pip_seed", time = 15.0 },   -- by day; twice as long at night
+    -- Level 2 (D70): slowly, from Minerals; Grass Seeds from Pip Seeds
+    { id = "sprout_seed", inputs = { minerals = 1 }, output = "sprout_seed", time = 40.0,
+      requires = function(f) return f.unlocked ~= nil and f.unlocked.sprout_seed == true end },
+    { id = "grass_seed", inputs = { pip_seed = 1 }, output = "grass_seed", time = 15.0,
+      requires = function(f) return f.unlocked ~= nil and f.unlocked.grass_seed == true end },
   },
   seed_library = {},   -- consumes Science Seeds (Stage 7)
 }
@@ -36,7 +41,7 @@ R.PARTS = { gear = true }
 -- (src/ui/machinepanel.lua checks f.unlocked).
 local kitOrder = { "conveyor", "junction", "chest", "burner_drill", "stone_furnace", "fabricator", "seed_library",
                    "bramble_hedge", "pebble_thrower", "lamp", "greenhouse", "water_pump", "pipe", "pipe_ug",
-                   "irrigator", "harvester", "belt_ug", "splitter", "stone_crusher" }
+                   "irrigator", "harvester", "belt_ug", "splitter", "stone_crusher", "bloom_sprinkler" }
 for _, b in ipairs(kitOrder) do
   local def = BUILDINGS[b]
   if def and def.kit then

@@ -149,6 +149,7 @@ local DIRS = World.DIRS
 -- How much the Blight wants a tile (D68): prepared ground (wet + fertilized,
 -- nothing growing) most, then farmland, then grass.
 local function appetite(f, i)
+  if require("src.sim.regrow").preparedAt(f, i) then return 3 end   -- withered, but watered and fed
   local t = f.farm and f.farm.tiles[i]
   if t then
     if t.wet and t.fert and not t.crop then return 3 end
@@ -178,7 +179,9 @@ local function pickFrontier(b, world, f, smog, n)
         -- D63: it creeps under buildings too, but Bramble Hedges hold it back (and the Core)
         local occ = f.occ[j] and f.entities[f.occ[j]]
         local blocked = occ and (occ.type == "bramble_hedge" or occ.type == "core")
-        if not blight[j] and not seen[j] and tiles[j] ~= World.WATER and not withered[j] and not blocked then
+        local prepared = withered[j] and require("src.sim.regrow").preparedAt(f, j)
+        if not blight[j] and not seen[j] and tiles[j] ~= World.WATER and (not withered[j] or prepared)
+           and not blocked then
           seen[j] = true
           local score = Smog.at(smog, nx, ny)
           for kk = 1, 4 do
@@ -222,6 +225,7 @@ function M.update(b, world, f, smog, events)
     for _, t in ipairs(picks) do
       b.creep = b.creep - M.tileCost(b)
       World.setBlight(world, t.x, t.y, true)
+      if f.regrow then f.regrow.prep[t.y * world.w + t.x + 1] = nil end   -- it ate the prepared ground
       b.added[#b.added + 1] = t.y * world.w + t.x + 1
       events[#events + 1] = { kind = "spread", x = t.x, y = t.y }
       local Farm = require("src.sim.farm")

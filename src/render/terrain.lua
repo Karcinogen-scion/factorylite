@@ -103,6 +103,18 @@ function Terrain:bake(cx, cy)
           end
           local wm = World.mask(w, tx, ty, isDead, false)
           if wm > 0 then love.graphics.draw(atlasImage, q["wither_" .. wm], px, py) end
+          -- regrown ground (Level 2) keeps a couple of flowers
+          if w.bloom and w.bloom[ty * w.w + tx + 1] then
+            for k = 0, 1 do
+              local fx, fy = 3 + variant(tx, ty, 10, 60 + k), 3 + variant(tx, ty, 10, 70 + k)
+              love.graphics.setColor(k == 0 and { 0.97, 0.63, 0.72, 1 } or { 0.97, 0.88, 0.44, 1 })
+              love.graphics.rectangle("fill", px + fx - 1, py + fy, 3, 1)
+              love.graphics.rectangle("fill", px + fx, py + fy - 1, 1, 3)
+              love.graphics.setColor(1, 1, 0.85, 1)
+              love.graphics.rectangle("fill", px + fx, py + fy, 1, 1)
+            end
+            love.graphics.setColor(1, 1, 1, 1)
+          end
         end
         local o = World.ore(w, tx, ty)
         if o > 0 then

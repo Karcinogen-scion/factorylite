@@ -124,9 +124,46 @@ function M.drawFarm(f, left, top, right, bottom)
     if px + 16 > left and px < right and py + 16 > top and py < bottom then
       local v = (x * 7 + y * 3) % 4
       love.graphics.draw(image, quads[(tile.wet and "soil_wet_" or "soil_dry_") .. v], px, py)
-      if tile.crop then love.graphics.draw(image, quads["pip_plant_" .. Farm.stage(tile.crop)], px, py - 2) end
+      if tile.fert then M.drawFlecks(px, py, x, y) end   -- fertilized with Minerals (Level 2)
+      if tile.crop then
+        local kind = tile.crop.id == "sprout" and "sprout_plant_" or "pip_plant_"
+        love.graphics.setColor(1, 1, 1, 1)
+        love.graphics.draw(image, quads[kind .. Farm.stage(tile.crop)], px, py - 2)
+      end
     end
   end
+  -- withered ground being regrown (Level 2): damp soil once watered, green flecks once fertilized
+  if f.regrow then
+    for idx, p in pairs(f.regrow.prep) do
+      local x, y = (idx - 1) % w, math.floor((idx - 1) / w)
+      local px, py = x * 16, y * 16
+      if px + 16 > left and px < right and py + 16 > top and py < bottom then
+        if p.wet then                              -- damp: the withered soil darkened, with a wet sheen
+          local d = C("earth", 0)
+          love.graphics.setColor(d[1], d[2], d[3], 0.45)
+          love.graphics.rectangle("fill", px, py, 16, 16)
+          local wcol = C("water", 3)
+          love.graphics.setColor(wcol[1], wcol[2], wcol[3], 0.6)
+          love.graphics.rectangle("fill", px + (x * 3) % 9 + 2, py + (y * 5) % 9 + 3, 3, 1)
+          love.graphics.rectangle("fill", px + (x * 7) % 9 + 3, py + (y * 3) % 9 + 5, 2, 1)
+        end
+        if p.fert then M.drawFlecks(px, py, x, y) end
+      end
+    end
+  end
+  love.graphics.setColor(1, 1, 1, 1)
+end
+
+--- Minerals in the soil: a few green flecks.
+function M.drawFlecks(px, py, x, y)
+  local g, l = C("leaf", 3), C("leaf", 4)
+  for k = 0, 4 do
+    local fx = (x * 5 + y * 11 + k * 7) % 13 + 1
+    local fy = (x * 3 + y * 7 + k * 5) % 13 + 1
+    love.graphics.setColor(k % 2 == 0 and g or l)
+    love.graphics.rectangle("fill", px + fx, py + fy, 1, 1)
+  end
+  love.graphics.setColor(1, 1, 1, 1)
 end
 
 local FLAT = { conveyor = true, junction = true, pipe = true, pipe_ug = true, belt_ug = true, splitter = true }

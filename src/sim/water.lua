@@ -21,7 +21,9 @@ M.MAX_GAP = 5              -- tiles between a pair of underground pipes
 M.IRRIGATOR_RANGE = 2      -- tiles
 M.IRRIGATE_EVERY = 0.25    -- s between tiles an irrigator waters
 M.PIPES = { pipe = true, pipe_ug = true }
-M.MEMBERS = { water_pump = true, irrigator = true, core = true }
+M.MEMBERS = { water_pump = true, irrigator = true, core = true, bloom_sprinkler = true }
+M.BLOOM_RANGE = 3          -- tiles a Bloom Sprinkler reaches (Level 2)
+M.BLOOM_EVERY = 0.5        -- s between tiles it waters or fertilizes
 
 local DIRS = World.DIRS
 
@@ -168,6 +170,55 @@ local function irrigate(f, e, net, dt)
   end
 end
 
+-- Bloom Sprinklers (Level 2): the Irrigator's next tier. Within range they
+-- water and fertilize (with Minerals from their own store, fed by belt) withered
+-- ground, so Grass Seeds can regrow it, and farmland growing Sprouts (or empty,
+-- waiting for them); dry farmland gets watered as an Irrigator would.
+local function bloom(f, e, net, dt)
+  e.irrT = (e.irrT or 0) - dt
+  if e.irrT > 0 then return end
+  e.irrT = M.BLOOM_EVERY
+  local Farm, Regrow = require("src.sim.farm"), require("src.sim.regrow")
+  local World = require("src.sim.world")
+  local r = M.BLOOM_RANGE
+  local best, bd, kind
+  local minerals = (e.inbuf and e.inbuf.minerals or 0) >= 1
+  for y = e.y - r, e.y + r do
+    for x = e.x - r, e.x + r do
+      local dd = (x - e.x) ^ 2 + (y - e.y) ^ 2
+      if not bd or dd < bd then
+        local t = Farm.tile(f, x, y)
+        if t then
+          if not t.wet then best, bd, kind = { x, y }, dd, "water"
+          elseif not t.fert and minerals and (not t.crop or t.crop.id == "sprout") then best, bd, kind = { x, y }, dd, "fert" end
+        elseif World.withered(f.world, x, y) and not Factory.at(f, x, y) then
+          local p = Regrow.prep(f, x, y)
+          if not (p and p.wet) then best, bd, kind = { x, y }, dd, "wwater"
+          elseif not p.fert and minerals then best, bd, kind = { x, y }, dd, "wfert" end
+        end
+      end
+    end
+  end
+  if not best then e.status = minerals and "idle" or "starved"; return end
+  local take = function(n) return M.take(net, n) end
+  local ok
+  if kind == "water" then ok = Farm.water(f, best[1], best[2], take)
+  elseif kind == "wwater" then ok = Regrow.water(f, best[1], best[2], take)
+  elseif kind == "fert" then
+    local t = Farm.tile(f, best[1], best[2])
+    t.fert, ok = true, true
+    e.inbuf.minerals = e.inbuf.minerals - 1
+  else
+    ok = Regrow.fertilize(f, best[1], best[2], function(n)
+      if (e.inbuf.minerals or 0) < n then return false end
+      e.inbuf.minerals = e.inbuf.minerals - n
+      return true
+    end)
+  end
+  e.status = ok and "working" or "nofuel"
+  if ok then e.lastWater = best end
+end
+
 --- Pumps fill their networks; irrigators water farmland.
 function M.update(f, dt)
   local st = M.build(f)
@@ -182,11 +233,15 @@ function M.update(f, dt)
         end
       elseif m.type == "irrigator" then
         irrigate(f, m, net, dt)
+      elseif m.type == "bloom_sprinkler" then
+        bloom(f, m, net, dt)
       end
     end
   end
   for _, e in pairs(f.entities) do                 -- pumps/irrigators with no pipe
-    if (e.type == "water_pump" or e.type == "irrigator") and not st.netOf[e.id] then e.status = "starved" end
+    if (e.type == "water_pump" or e.type == "irrigator" or e.type == "bloom_sprinkler") and not st.netOf[e.id] then
+      e.status = "starved"
+    end
   end
 end
 

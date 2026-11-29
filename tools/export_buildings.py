@@ -25,6 +25,9 @@ from export_tiles import Atlas  # noqa: E402
 LETTER = ["N", "E", "S", "W"]
 
 
+WHITE_ = (248, 248, 248, 255)
+
+
 def main():
     at = Atlas(256)
     frames = {}
@@ -56,6 +59,7 @@ def main():
     add("greenhouse", [S.seed_greenhouse(k) for k in range(2)])
     add("water_pump", [S.water_pump(k) for k in range(2)])
     add("irrigator", [S.irrigator(k) for k in range(2)])
+    add("bloom_sprinkler", [S.bloom_sprinkler(k) for k in range(2)])
     add("harvester", [S.harvester(k) for k in range(2)])
     add("pipe", [S.pipe(("E", "W"))])
     add("pipe_ug", [S.pipe_ug(1)])
@@ -71,6 +75,16 @@ def main():
         at.add("belt_ug_r%d" % r, S.belt_ug(r))
         at.add("splitter_r%d" % r, S.splitter(r))
     import tools_mockup as TM
+    # Level 2: the Sprout plant (green pods instead of brown)
+    for k in range(3):
+        sp = TM.pip_plant(k)
+        a = sp.a
+        import numpy as _np
+        from pix import C as _C
+        for src, dst in ((_C("earth", 3), _C("leaf", 4)), (_C("earth", 4), _C("teal", 3))):
+            m = (a[..., 0] == src[0]) & (a[..., 1] == src[1]) & (a[..., 2] == src[2]) & (a[..., 3] > 0)
+            a[m, 0], a[m, 1], a[m, 2] = dst[0], dst[1], dst[2]
+        at.add("sprout_plant_%d" % k, sp)
     for v in range(4):
         at.add("soil_dry_%d" % v, TM.soil(False, 30 + v))
         at.add("soil_wet_%d" % v, TM.soil(True, 30 + v))
@@ -151,7 +165,39 @@ def main():
 
     # tool-bar icons (D63): 12x12 cells
     import tools_mockup as TM
-    tools = [("till", TM.icon_till), ("water", TM.icon_water), ("plant_pip", TM.icon_seeds), ("harvest", TM.icon_harvest)]
+    from pix import C as PC
+
+    def icon_fertilize():                  # a sack of Minerals with a green sparkle (Level 2)
+        cv = Canvas(12, 12)
+        cv.rrect(2, 3, 8, 8, PC("earth", 2), None, r=2)
+        cv.rect(4, 2, 4, 1, PC("earth", 1))
+        for (x, y) in ((4, 6), (6, 7), (7, 5), (5, 8)):
+            cv.px(x, y, PC("leaf", 3))
+        cv.px(9, 2, PC("leaf", 4)); cv.px(10, 1, PC("leaf", 4)); cv.px(10, 3, PC("leaf", 3))
+        return S.outline(cv)
+
+    def seed_bag(ramp, sprig):             # a seed bag in a colour, with a sprig on top
+        cv = Canvas(12, 12)
+        cv.rrect(2, 3, 8, 8, PC("cream", 2), None, r=2)
+        cv.rect(4, 2, 4, 1, PC("earth", 2))
+        cv.disc(6, 7, 2, PC(ramp, 2)); cv.px(6, 6, PC(ramp, 3))
+        for (x, y) in sprig:
+            cv.px(x, y, PC("leaf", 3))
+        return S.outline(cv)
+
+    def icon_salt():                       # a little heap of white salt crystals
+        cv = Canvas(12, 12)
+        cv.rect(2, 9, 8, 2, PC("cream", 1)); cv.rect(3, 7, 6, 2, PC("cream", 2)); cv.rect(4, 5, 4, 2, PC("cream", 3))
+        cv.px(5, 4, PC("cream", 3)); cv.px(6, 3, WHITE_)
+        for (x, y) in ((4, 8), (7, 9), (6, 6)):
+            cv.px(x, y, WHITE_)
+        return S.outline(cv)
+
+    tools = [("till", TM.icon_till), ("water", TM.icon_water), ("plant_pip", TM.icon_seeds), ("harvest", TM.icon_harvest),
+             ("fertilize", icon_fertilize),
+             ("plant_sprout", lambda: seed_bag("leaf", ((6, 1), (7, 0), (5, 0)))),
+             ("plant_grass", lambda: seed_bag("teal", ((5, 1), (6, 0), (7, 1), (8, 0)))),
+             ("salt", icon_salt)]
     strip = Canvas(12 * len(tools), 12)
     for i, (_, fn) in enumerate(tools):
         strip.blit(fn(), i * 12, 0)
