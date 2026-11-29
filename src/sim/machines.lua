@@ -23,7 +23,7 @@ M.LIBRARY_CAP = 10       -- Seed Library holds this many seeds
 M.SMOG_PER_SEC = 1       -- smog per second while a dirty machine works (src/sim/smog.lua)
 
 local DIRS = Factory.DIRS
-M.MACHINES = { burner_drill = true, stone_furnace = true, fabricator = true, seed_library = true,
+M.MACHINES = { burner_drill = true, stone_furnace = true, fabricator = true, seed_library = true, stone_crusher = true,
                pebble_thrower = true, lamp = true, greenhouse = true, harvester = true }
 M.HARVEST_RANGE = 2      -- tiles around a Harvester it reaches
 M.HARVEST_EVERY = 1.0    -- s between plants it picks
@@ -148,9 +148,21 @@ local function useFuel(f, e, dt)
   return true
 end
 
-local function suck(f, e, events)
+--- The tiles a machine sucks from: just behind it, and with Reach 2 (Long
+-- Suction, D36) the row behind that too, so two belts side by side both feed it.
+function M.intakeTiles(e)
   local back = (e.rot + 2) % 4
-  for _, t in ipairs(M.edgeTiles(e, back)) do
+  local out = M.edgeTiles(e, back)
+  if (e.reach or 1) >= 2 then
+    local d = Factory.DIRS[back + 1]
+    local n = #out
+    for i = 1, n do out[#out + 1] = { out[i][1] + d[1], out[i][2] + d[2] } end
+  end
+  return out
+end
+
+local function suck(f, e, events)
+  for _, t in ipairs(M.intakeTiles(e)) do
     local src = Factory.at(f, t[1], t[2])
     if src and src.type == "conveyor" then
       local id = Belts.take(src, function(i) return M.wants(e, i) end)
@@ -327,7 +339,7 @@ local function updateOne(f, e, dt, events)
         e.status = "working"
         if e.progress >= time then
           e.progress = 0
-          e.outbuf[output] = (e.outbuf[output] or 0) + 1
+          e.outbuf[output] = (e.outbuf[output] or 0) + (r and r.outputN or 1)
           events[#events + 1] = { kind = "craft", e = e, item = output }
         end
       end

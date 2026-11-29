@@ -13,6 +13,11 @@ local R = {
     { id = "copper_plate", inputs = { copper_ore = 1 }, output = "copper_plate", time = 2.0,
       requires = function(f) return f.unlocked ~= nil and f.unlocked.copper_plate == true end },
   },
+  -- Level 2 (D70): two ingredients for Minerals (the fertilizer), salt rock for Salt
+  stone_crusher = {
+    { id = "minerals", inputs = { stone = 1, iron_ore = 1 }, output = "minerals", outputN = 2, time = 2.0 },
+    { id = "salt", inputs = { salt_rock = 1 }, output = "salt", outputN = 2, time = 1.5 },
+  },
   -- parts first (Level 2: gears), then kits (D63: seeds grow now; see the greenhouse and farms)
   fabricator = {
     { id = "gear", inputs = { iron_plate = 2 }, output = "gear", time = 1.0, part = true },
@@ -31,7 +36,7 @@ R.PARTS = { gear = true }
 -- (src/ui/machinepanel.lua checks f.unlocked).
 local kitOrder = { "conveyor", "junction", "chest", "burner_drill", "stone_furnace", "fabricator", "seed_library",
                    "bramble_hedge", "pebble_thrower", "lamp", "greenhouse", "water_pump", "pipe", "pipe_ug",
-                   "irrigator", "harvester", "belt_ug", "splitter" }
+                   "irrigator", "harvester", "belt_ug", "splitter", "stone_crusher" }
 for _, b in ipairs(kitOrder) do
   local def = BUILDINGS[b]
   if def and def.kit then

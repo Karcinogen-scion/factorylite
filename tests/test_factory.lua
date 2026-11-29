@@ -352,4 +352,37 @@ T["Level 2: Copper and Gears unlocks copper in the furnace and gears in the Fabr
   t.eq(fab.outbuf.gear, 2, "2 plates -> 1 gear, twice")
 end
 
+
+T["Level 2: the Stone Crusher makes Minerals from two ingredients, and Salt"] = function(t)
+  local Machines = require("src.sim.machines")
+  local f = setup()
+  local c = Build.place(f, "stone_crusher", 2, 8, 1, { unlocked = { stone_crusher = true } })
+  f.kits.stone_crusher = 1
+  c = c or Build.place(f, "stone_crusher", 2, 8, 1, { unlocked = { stone_crusher = true } })
+  t.ok(c, "placed")
+  t.eq(c.recipe, "none", "it waits for you to pick")
+  t.eq(table.concat(Machines.choices(f, c), ","), "none,minerals,salt")
+  Machines.setRecipe(f, c, "minerals")
+  Factory.addItem(f, "stone", 2); Factory.addItem(f, "iron_ore", 2)
+  Machines.loadFromCore(f, c)
+  run(f, 4.5)
+  t.eq(c.outbuf.minerals, 4, "1 stone + 1 iron ore -> 2 Minerals, twice")
+end
+
+T["Long Suction: Reach 2 pulls from the belt two tiles behind as well (D36)"] = function(t)
+  local Machines = require("src.sim.machines")
+  local f = setup()
+  local fur = Build.place(f, "stone_furnace", 10, 8, 1)       -- back edge faces west: x = 9
+  fur.recipe = "iron_plate"
+  belt(f, 8, 6, 8, 12)                                      -- a belt two tiles behind (x = 8), going south
+  local far = Factory.at(f, 8, 8)
+  Belts.accept(f, far, "iron_ore", 0, 0.4)
+  run(f, 0.2)
+  t.eq(fur.inbuf.iron_ore or 0, 0, "Reach 1: out of reach")
+  fur.reach = 2
+  Belts.accept(f, Factory.at(f, 8, 7), "iron_ore", 0, 0.4)
+  run(f, 0.6)
+  t.ok((fur.inbuf.iron_ore or 0) + (fur.progress > 0 and 1 or 0) >= 1, "Reach 2: it reached over")
+end
+
 return T

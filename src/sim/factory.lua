@@ -176,7 +176,7 @@ function M.serialize(f)
     if e.type ~= "core" then
       local st = { items = e.items, store = e.store, inbuf = e.inbuf, outbuf = e.outbuf,
                    progress = e.progress, recipe = e.recipe, fuel = e.fuel, hp = e.hp, shots = e.shots,
-                   water = e.water }
+                   water = e.water, reach = e.reach }
       ents[#ents + 1] = { e.type, e.x, e.y, e.rot, st }
     end
   end

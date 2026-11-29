@@ -30,6 +30,9 @@ return {
                     kit = { iron_ore = 10 }, desc = "SMELTS ORE. BURNS COAL." },   -- iron ore: guides you (playtest)
   fabricator    = { name = "FABRICATOR", size = 2, hp = 16, rotates = true, smog = true, category = "production",
                     kit = { iron_plate = 12 }, desc = "CRAFTS PARTS, SEEDS, KITS." },
+  stone_crusher = { name = "STONE CRUSHER", size = 2, hp = 16, rotates = true, smog = true, category = "production",
+                    selector = true, locked = true, kit = { iron_plate = 6, gear = 4, copper_plate = 2 },
+                    desc = "GRINDS MINERALS AND SALT." },   -- Level 2 (D70)
   seed_library  = { name = "SEED LIBRARY", size = 2, hp = 16, rotates = true, category = "production",
                     kit = { iron_plate = 10, stone = 5 }, desc = "TURNS SEEDS INTO RESEARCH." },
 

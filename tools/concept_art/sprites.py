@@ -628,6 +628,33 @@ def furnace(frame=0):
     return cv
 
 
+def crusher(frame=0):
+    """Stone Crusher (Level 2): a stone hopper over two grinding wheels that turn."""
+    import math
+    cv = Canvas(32, 32)
+    body(cv, 0, 2, 32, 30, C("stone", 1), lip=4)
+    cv.rect(2, 6, 28, 1, C("stone", 0))
+    # the hopper on top
+    cv.rrect(7, 0, 18, 9, C("stone", 2), OUT, r=1)
+    cv.rect(9, 2, 14, 5, C("ink", 1))
+    for (x, y) in ((11, 4), (14, 3), (17, 5), (20, 3)):
+        cv.px(x, y, C("earth", 3)); cv.px(x + 1, y, C("earth", 2))
+    # two wheels, turning against each other
+    for i, cx in enumerate((10, 22)):
+        cy = 19
+        cv.disc(cx, cy, 6, OUT); cv.disc(cx, cy, 5, C("stone", 3)); cv.disc(cx, cy, 2, C("stone", 1))
+        turn = (frame * 0.4) * (1 if i == 0 else -1)
+        for k in range(6):
+            a = turn + k * math.pi / 3
+            x, y = int(round(cx + math.cos(a) * 5)), int(round(cy + math.sin(a) * 5))
+            cv.px(x, y, OUT)
+        cv.px(cx, cy, C("sun", 3))
+    # crushed bits falling out below
+    for (x, y) in ((15, 27), (17, 28), (16, 29)):
+        cv.px(x, y, C("leaf", 3))
+    return cv
+
+
 def fabricator(frame=0):
     cv = Canvas(32, 32)
     body(cv, 0, 1, 32, 31, C("cream", 2), lip=4)
@@ -985,6 +1012,8 @@ ITEMS = {
     "stone": ("cobble", "earth", (1, 2, 3)),     # warm tan cobbles: never mistaken for iron ore
     "sunstone": ("crystal", "sun", (1, 3, 4)),
     "salt rock": ("crystal", "cream", (1, 2, 3)),
+    "minerals": ("cobble", "leaf", (1, 2, 3)),     # the fertilizer (D70): green-flecked grit
+    "salt": ("cobble", "cream", (1, 2, 3)),
     "iron plate": ("ingot", "iron", (1, 2, 3)),
     "copper plate": ("ingot", "copper", (1, 2, 3)),
     "gear": ("gear", "stone", (1, 2, 3)),

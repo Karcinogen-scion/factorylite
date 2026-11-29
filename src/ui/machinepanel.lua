@@ -85,6 +85,14 @@ function M.update(m, input, dt)
       return nil
     end
   end
+  -- Reach (Long Suction, D36): L1/R1 set how deep it sucks from
+  if (input:pressed("prev") or input:pressed("next")) and m.f.unlocked and m.f.unlocked.long_suction
+     and Machines.handLoadable(e) then
+    e.reach = (e.reach or 1) == 1 and 2 or 1
+    m.msg, m.msgT = ("REACH %d: %s"):format(e.reach, e.reach == 2 and "TWO BELTS DEEP" or "THE BELT TOUCHING IT"), 1.6
+    require("src.ui.menu").play("rotate")
+    return nil
+  end
   -- hand-loading (D64)
   if input:pressed("rotate") and m.choices and not Machines.recipe(e) then
     m.msg, m.msgT = "PICK WHAT TO MAKE FIRST", 1.6
@@ -139,6 +147,9 @@ local function drawFabricator(m, f, fonts, L)
     U.rect(x + 7, y + 17, math.floor((w - 14) * math.min(1, e.progress / r.time)), 2, C("leaf", 3))
   end
   local hint = (m.msgT or 0) > 0 and m.msg or "Y LOAD FROM CORE  X TAKE OUT"
+  if (m.msgT or 0) <= 0 and f.unlocked and f.unlocked.long_suction then
+    hint = ("Y LOAD  X TAKE OUT  L1/R1 REACH %d"):format(e.reach or 1)
+  end
   U.text(txt, hint, x + 6, y + 22, (m.msgT or 0) > 0 and C("sun", 0) or C("leaf", 1))
   Crafting.draw(m.picker, f, fonts, x, y + 32, w, h - 32)
 end
@@ -159,6 +170,10 @@ function M.draw(m, f, fonts, L)
   U.text(txt, name, x + 13, y - 4, P.white, C("ink", 0))
   local st = STATUS[e.status] or STATUS.idle
   U.text(txt, st[1], x + 8, y + 8, C(st[2], st[2] == "stone" and 1 or 1))
+  if f.unlocked and f.unlocked.long_suction and Machines.handLoadable(e) then   -- Long Suction (D36)
+    local s = ("REACH %d L1/R1"):format(e.reach or 1)
+    U.text(txt, s, x + w - 8 - txt:getWidth(s), y + 8, C("teal", 1))
+  end
 
   local ry = y + 22
   if m.choices then                               -- what it makes: a short list

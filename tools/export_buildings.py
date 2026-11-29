@@ -45,6 +45,7 @@ def main():
     add("burner_drill", [S.drill(k * 8 / 9, burner=True) for k in range(6)])
     add("stone_furnace", [S.furnace(k) for k in range(2)])
     add("fabricator", [S.fabricator(k) for k in range(4)])
+    add("stone_crusher", [S.crusher(k) for k in range(4)])
     add("seed_library", [S.lab()])
     add("chest", [S.chest()])
     add("junction", [S.junction()])

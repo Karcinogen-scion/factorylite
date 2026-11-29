@@ -49,7 +49,11 @@ return {
                    desc = { "FURNACES SMELT COPPER. THE", "FABRICATOR MAKES GEARS." } },
   sprout_seed = { name = "SPROUT SEED", level = 2, cost = 0, needs = { "victory_1" }, icon = "sprout", pos = { 3, 0.4 },
                   desc = { "A SEED MADE FROM TWO", "INGREDIENTS." } },
-  long_suction = { name = "LONG SUCTION", level = 2, cost = 20, seed = "sprout_seed", needs = { "victory_1" },
+  stone_crusher = { name = "STONE CRUSHER", level = 2, cost = 30, seed = "pip_seed", needs = { "copper_gears" },
+                    unlocks = { "stone_crusher" }, icon = "drone", pos = { 4, 2.5 },
+                    desc = { "GRINDS STONE AND IRON ORE", "INTO MINERALS. AND SALT." } },
+  long_suction = { name = "LONG SUCTION", level = 2, cost = 30, seed = "sprout_seed", needs = { "stone_crusher" },
+                   unlocks = { "long_suction" },
                    icon = "suction", pos = { 3, 2.2 },
                    desc = { "MACHINES REACH TWO BELTS", "DEEP BEHIND THEM." } },
 }

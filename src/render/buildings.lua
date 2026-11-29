@@ -67,7 +67,7 @@ local function rect(x, y, w, h, col)
 end
 
 --- Front spout (gold) and back intake grille (dark) on a machine (D46).
-function M.drawFacing(x, y, size, rot, alpha)
+function M.drawFacing(x, y, size, rot, alpha, reach)
   local s = size * 16
   local cx, cy = x + s / 2, y + s / 2
   local ink, gold, light = C("ink", 0), C("sun", 2), C("sun", 4)
@@ -101,6 +101,12 @@ function M.drawFacing(x, y, size, rot, alpha)
     for k = gx + 1, gx + gw - 2, 2 do rect(k, gy + 1, 1, 1, slot) end
   else
     for k = gy + 1, gy + gh - 2, 2 do rect(gx + 1, k, 1, 1, slot) end
+  end
+  -- Reach 2 (Long Suction, D36): two teal bars on the grille
+  if (reach or 1) >= 2 then
+    local t = col(C("teal", 3))
+    if gw > gh then rect(gx + 2, gy + 1, 1, 1, t); rect(gx + gw - 3, gy + 1, 1, 1, t)
+    else rect(gx + 1, gy + 2, 1, 1, t); rect(gx + 1, gy + gh - 3, 1, 1, t) end
   end
 end
 
@@ -156,7 +162,7 @@ function M.props(f, t, left, top, right, bottom, out)
             if (e.hitT or 0) > 0 then love.graphics.setColor(1, 0.6, 0.6, 1)    -- being bitten
             else love.graphics.setColor(1, 1, 1, 1) end
             love.graphics.draw(image, quads[name], px, py)
-            if Factory.def(e.type).rotates then M.drawFacing(px, py, e.size, e.rot) end
+            if Factory.def(e.type).rotates then M.drawFacing(px, py, e.size, e.rot, nil, e.reach) end
           end,
         }
       end
