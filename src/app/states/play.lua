@@ -1314,6 +1314,16 @@ function S.draw(app)
   if not S.menu and not S.pause then
     local g = Builder.ghost(S.builder, S.factory, tx, ty)
     BuildR.drawGhost(S.factory, g, S.t)
+    if g and g.type == "burner_drill" then         -- how fast it would mine here (D69)
+      local _, rate = Machines.drillRate(S.factory, g.x, g.y, 2)
+      local s = math.floor(rate * 100 + 0.5) .. "%"
+      local mini = S.app.ctx.fonts.mini
+      local px, py = g.x * T + 16 - math.floor(mini:getWidth(s) / 2), g.y * T + 33
+      U.rect(px - 2, py - 1, mini:getWidth(s) + 4, 7, C("ink", 0))
+      love.graphics.setFont(mini)
+      love.graphics.setColor(rate >= 1 and C("leaf", 4) or (rate > 0 and C("sun", 3) or C("red", 2)))
+      love.graphics.print(s, px, py)
+    end
     if g and g.type == "pebble_thrower" then       -- its reach, as a dotted ring
       local cx, cy, r = g.x * T + T, g.y * T + T, Enemies.TURRET.range
       for a = 0, 359, 4 do

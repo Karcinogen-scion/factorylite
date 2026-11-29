@@ -109,19 +109,30 @@ function M.wants(e, id)
   return (e.inbuf[id] or 0) < r.inputs[id] * M.IN_CRAFTS
 end
 
--- Which ore a drill mines: the most common minable ore under it.
-local function drillOre(f, e)
-  local counts, best, bestN = {}, nil, 0
-  for ty = e.y, e.y + e.size - 1 do
-    for tx = e.x, e.x + e.size - 1 do
+--- What a drill at (x, y) would mine, and how fast (D69). It mines the most
+-- common minable ore under it; each of its tiles with that ore counts by its
+-- richness (x1, x1.5, x2), so 4 plain tiles = 1.0, 3 = 0.75 ... 4 very rich = 2.0.
+-- Returns item (or nil), speed, tiles of that ore, average richness.
+function M.drillRate(f, x, y, size)
+  local counts, rich, best, bestN = {}, {}, nil, 0
+  for ty = y, y + size - 1 do
+    for tx = x, x + size - 1 do
       local o = World.ore(f.world, tx, ty)
       if o > 0 and (not f.minable or f.minable[o]) then
         counts[o] = (counts[o] or 0) + 1
+        rich[o] = (rich[o] or 0) + World.richness(f.world, tx, ty)
         if counts[o] > bestN then best, bestN = o, counts[o] end
       end
     end
   end
-  return best and R.ORE_ITEM[best]
+  if not best then return nil, 0, 0, 1 end
+  return R.ORE_ITEM[best], rich[best] / (size * size), bestN, rich[best] / bestN
+end
+
+local function drillOre(f, e)
+  local item, rate = M.drillRate(f, e.x, e.y, e.size)
+  e.rate = rate
+  return item, rate
 end
 
 local function useFuel(f, e, dt)
@@ -287,7 +298,9 @@ local function updateOne(f, e, dt, events)
     if not r and e.type ~= "burner_drill" then
       e.status = "norecipe"                        -- a furnace or Greenhouse set to Nothing
     elseif e.type == "burner_drill" then
-      output, time = drillOre(f, e), R.burner_drill.mine.time
+      local rate
+      output, rate = drillOre(f, e)
+      time = R.burner_drill.mine.time / math.max(rate, 0.01)   -- ore quality sets the pace (D69)
       if not output then e.status = "noore" end
     else
       output, time, inputs = r.output, r.time, r.inputs

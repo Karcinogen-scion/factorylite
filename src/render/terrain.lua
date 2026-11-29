@@ -94,6 +94,22 @@ function Terrain:bake(cx, cy)
         local o = World.ore(w, tx, ty)
         if o > 0 then
           love.graphics.draw(atlasImage, q[("ore_%s_%d"):format(World.ORE_NAMES[o], variant(tx, ty, 4, 7))], px, py)
+          -- richer ore glints (D69): 2 sparkles when rich, 4 when very rich
+          local rich = World.richness(w, tx, ty)
+          if rich > 1 then
+            local n = rich >= 2 and 4 or 2
+            for k = 1, n do
+              local gx, gy = 2 + variant(tx, ty, 12, 20 + k), 2 + variant(tx, ty, 12, 40 + k)
+              love.graphics.setColor(1, 1, 0.85, 1)
+              love.graphics.rectangle("fill", px + gx, py + gy, 1, 1)
+              love.graphics.setColor(1, 0.85, 0.35, 0.8)
+              love.graphics.rectangle("fill", px + gx - 1, py + gy, 1, 1)
+              love.graphics.rectangle("fill", px + gx + 1, py + gy, 1, 1)
+              love.graphics.rectangle("fill", px + gx, py + gy - 1, 1, 1)
+              love.graphics.rectangle("fill", px + gx, py + gy + 1, 1, 1)
+            end
+            love.graphics.setColor(1, 1, 1, 1)
+          end
         end
       end
     end

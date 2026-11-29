@@ -180,8 +180,17 @@ function M.draw(m, f, fonts, L)
   if not Machines.recipe(e) and m.choices then
     U.text(txt, "UP/DOWN, THEN A TO PICK", x + 8, ry, C("sun", 0))
   elseif e.type == "burner_drill" then
-    U.text(txt, "MINES THE ORE UNDER IT", x + 8, ry, C("ink", 2))
-    U.text(txt, (Line.line({}, "iron_ore", 1, R.burner_drill.mine.time):gsub("IRON ORE", "ORE")), x + 8, ry + 11, C("ink", 0))
+    -- ore quality (D69): how much of it is on ore, and how rich
+    local item, rate, n, rich = Machines.drillRate(f, e.x, e.y, e.size)
+    if item then
+      local q = rich >= 2 and "VERY RICH" or (rich > 1 and "RICH" or "PLAIN")
+      U.text(txt, ("ON %d OF 4 TILES, %s ORE"):format(n, q), x + 8, ry, C("ink", 2))
+      local line = Line.line({}, item, 1, R.burner_drill.mine.time / rate)
+      U.text(txt, ("%s  (%d%%)"):format(line, math.floor(rate * 100 + 0.5)), x + 8, ry + 11,
+             rate >= 1 and C("leaf", 1) or C("ink", 0))
+    else
+      U.text(txt, "NO ORE UNDER IT", x + 8, ry, C("red", 1))
+    end
   elseif e.type == "harvester" then
     U.text(txt, "PICKS RIPE PLANTS WITHIN 2 TILES,", x + 8, ry, C("ink", 0))
     U.text(txt, "REPLANTS ONE SEED, SPITS THE REST.", x + 8, ry + 10, C("ink", 2))

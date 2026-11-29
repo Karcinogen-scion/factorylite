@@ -39,6 +39,19 @@ function M.setOre(w, x, y, o)
   if M.inBounds(w, x, y) then w.ore[idx(w, x, y)] = o end
 end
 
+--- Ore quality (D69): how rich the ore at (x, y) is, from its distance to the
+-- Core's centre. Plain (x1) near the Core, rich (x1.5) farther out, very rich (x2)
+-- far away. `w.richBands` (from the level) overrides the distances.
+M.RICH_BANDS = { 16, 28 }
+function M.richness(w, x, y)
+  if not w.core then return 1 end
+  local b = w.richBands or M.RICH_BANDS
+  local dx, dy = x + 0.5 - (w.core.x + 1.5), y + 0.5 - (w.core.y + 1.5)
+  local d = math.sqrt(dx * dx + dy * dy)
+  if d >= b[2] then return 2 elseif d >= b[1] then return 1.5 end
+  return 1
+end
+
 function M.blight(w, x, y)
   if not M.inBounds(w, x, y) then return false end
   return w.blightMap[idx(w, x, y)]

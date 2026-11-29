@@ -10,6 +10,7 @@ local Storage = require("src.platform.storage")
 local function setup(items)
   local w = World.new(30, 20)
   w.core = { x = 20, y = 8 }
+  w.richBands = { 1000, 2000 }                             -- plain ore everywhere (richness: its own test)
   for y = 2, 5 do for x = 2, 5 do World.setOre(w, x, y, World.IRON) end end
   for y = 12, 13 do for x = 2, 3 do World.setOre(w, x, y, World.COAL) end end
   local kits = { conveyor = 99, burner_drill = 5, stone_furnace = 5, fabricator = 3, seed_library = 1, chest = 2, junction = 2 }
@@ -269,6 +270,31 @@ T["selectors: a new furnace or Greenhouse waits on Nothing; old saves keep their
   for _, e in pairs(g.entities) do
     if e.type == "stone_furnace" then t.eq(Machines.recipe(e).id, "iron_plate", "keeps running iron") end
   end
+end
+
+
+T["a drill's speed comes from the ore under it and its richness (D69)"] = function(t)
+  local Machines = require("src.sim.machines")
+  local f, w = setup()
+  local item, rate, n = Machines.drillRate(f, 2, 2, 2)
+  t.eq(item, "iron_ore"); t.eq(rate, 1); t.eq(n, 4, "4 plain tiles: full speed")
+  item, rate, n = Machines.drillRate(f, 5, 2, 2)
+  t.eq(n, 2); t.eq(rate, 0.5, "half on the patch: half speed")
+  item, rate = Machines.drillRate(f, 5, 5, 2)
+  t.eq(rate, 0.25, "one tile: a quarter")
+  t.eq(Machines.drillRate(f, 10, 10, 2), nil, "no ore")
+  -- richness grows with distance from the Core
+  w.richBands = { 10, 18 }
+  t.eq(World.richness(w, 21, 9), 1, "by the Core: plain")
+  t.eq(World.richness(w, 8, 9), 1.5, "farther: rich")
+  t.eq(World.richness(w, 2, 2), 2, "far: very rich")
+  item, rate = Machines.drillRate(f, 2, 2, 2)
+  t.eq(rate, 2, "4 very rich tiles: double speed")
+  -- and it really mines that fast
+  local drill = Build.place(f, "burner_drill", 2, 2, 1)
+  local chest = Build.place(f, "chest", 4, 2, 0)
+  run(f, 10.1)
+  t.eq(chest.store.iron_ore, 10, "1 ore a second at 200% (2 s at 100%)")
 end
 
 return T
