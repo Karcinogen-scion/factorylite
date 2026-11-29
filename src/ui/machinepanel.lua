@@ -4,6 +4,8 @@
 --   UP/DOWN section · LEFT/RIGHT kit · A make this kit · B close
 -- Any machine: Y loads it from the Core, X takes its output to the Core (D64:
 -- you start with nothing, so the first machines are fed by hand).
+-- The Stone Furnace and Greenhouse pick what they make from a short list
+-- (UP/DOWN, A), starting on NOTHING (D70).
 
 local Machines = require("src.sim.machines")
 local Factory = require("src.sim.factory")
@@ -24,6 +26,7 @@ local STATUS = {
   blocked = { "OUTPUT BLOCKED", "red" }, nofuel = { "NO COAL IN THE CORE", "red" },
   noore = { "NO ORE UNDER IT", "red" }, idle = { "IDLE", "stone" },
   noresearch = { "NO RESEARCH QUEUED", "sun" },
+  norecipe = { "PICK WHAT TO MAKE", "sun" },
 }
 
 local function itemName(id)
@@ -36,7 +39,12 @@ M.FAB_TIME = 2.0      -- seconds per kit in a Fabricator (data/recipes.lua)
 
 --- `level` lets the Fabricator list the level's buildings.
 function M.new(e, f, level)
-  local m = { e = e, f = f }
+  local m = { e = e, f = f, hold = {} }
+  if BUILDINGS[e.type].selector then
+    m.choices = Machines.choices(f, e)
+    m.sel = 1
+    for i, id in ipairs(m.choices) do if id == (e.recipe or (Machines.recipe(e) or {}).id) then m.sel = i end end
+  end
   if e.type == "fabricator" and level then
     local r = Machines.recipe(e)
     local current = r and r.output:match("^kit:(.+)$")
@@ -62,7 +70,27 @@ function M.update(m, input, dt)
   m.msgT = math.max(0, (m.msgT or 0) - (dt or 1 / 60))
   if e.type == "seed_library" and input:pressed("confirm") then return "research" end
   if input:pressed("cancel") or input:pressed("pause") then return "close" end
+  -- the recipe list (furnace, Greenhouse)
+  if m.choices then
+    local Menu = require("src.ui.menu")
+    local n = #m.choices
+    if Menu.repeating(m, input, "up", dt or 1 / 60) then m.sel = (m.sel - 2) % n + 1; Menu.play("ui_move") end
+    if Menu.repeating(m, input, "down", dt or 1 / 60) then m.sel = m.sel % n + 1; Menu.play("ui_move") end
+    if input:pressed("confirm") then
+      local id = m.choices[m.sel]
+      if Machines.setRecipe(m.f, e, id) then
+        m.msg, m.msgT = id == "none" and "STOPPED" or ("MAKING " .. itemName(id)), 1.6
+        Menu.play("kit")
+      end
+      return nil
+    end
+  end
   -- hand-loading (D64)
+  if input:pressed("rotate") and m.choices and not Machines.recipe(e) then
+    m.msg, m.msgT = "PICK WHAT TO MAKE FIRST", 1.6
+    require("src.ui.menu").play("error")
+    return nil
+  end
   if input:pressed("rotate") and Machines.handLoadable(e) then
     local n = Machines.loadFromCore(m.f, e)
     m.msg, m.msgT = n > 0 and ("LOADED %d FROM THE CORE"):format(n) or "NOTHING TO LOAD IN THE CORE", 1.6
@@ -121,7 +149,8 @@ function M.draw(m, f, fonts, L)
   if m.picker then return drawFabricator(m, f, fonts, L) end   -- (the caller dims the game)
   local txt, mini = fonts.text, fonts.mini
   local vw, vh = L.viewW, L.viewH
-  local w, h = math.min(200, vw - 16), 104
+  local listH = m.choices and (#m.choices * 11 + 6) or 0
+  local w, h = math.min(200, vw - 16), 104 + listH
   local x, y = math.floor((vw - w) / 2), math.floor((vh - h) / 2)
   U.window(x, y, w, h)
   local name = BUILDINGS[e.type].name
@@ -132,7 +161,25 @@ function M.draw(m, f, fonts, L)
   U.text(txt, st[1], x + 8, y + 8, C(st[2], st[2] == "stone" and 1 or 1))
 
   local ry = y + 22
-  if e.type == "burner_drill" then
+  if m.choices then                               -- what it makes: a short list
+    U.text(txt, "MAKES:", x + 8, ry, C("ink", 2))
+    for i, id in ipairs(m.choices) do
+      local rowY = ry + 10 + (i - 1) * 11
+      local on = i == m.sel
+      local current = (id == "none" and e.recipe == "none") or (Machines.recipe(e) and Machines.recipe(e).id == id)
+      if on then
+        U.rect(x + 6, rowY - 2, w - 12, 11, C("sun", 3))
+      end
+      local label = id == "none" and "NOTHING" or itemName(id)
+      if id ~= "none" then Icons.item(id, x + 10, rowY) end
+      U.text(txt, label, x + 21, rowY, C("ink", 0))
+      if current then U.text(txt, "<", x + w - 14, rowY, C("leaf", 1)) end
+    end
+    ry = ry + listH + 4
+  end
+  if not Machines.recipe(e) and m.choices then
+    U.text(txt, "UP/DOWN, THEN A TO PICK", x + 8, ry, C("sun", 0))
+  elseif e.type == "burner_drill" then
     U.text(txt, "MINES THE ORE UNDER IT", x + 8, ry, C("ink", 2))
     U.text(txt, (Line.line({}, "iron_ore", 1, R.burner_drill.mine.time):gsub("IRON ORE", "ORE")), x + 8, ry + 11, C("ink", 0))
   elseif e.type == "harvester" then
@@ -185,7 +232,7 @@ function M.draw(m, f, fonts, L)
     U.text(txt, ("FUEL %ds  CORE COAL %d"):format(math.max(0, math.floor(e.fuel)), Factory.count(f, "coal")),
            x + 20, y + h - 30, C("ink", 2))
   end
-  local hint = e.type == "seed_library" and "A RESEARCH  B CLOSE" or "B CLOSE"
+  local hint = e.type == "seed_library" and "A RESEARCH  B CLOSE" or (m.choices and "A PICK  B CLOSE" or "B CLOSE")
   local hand = {}
   if Machines.handLoadable(e) then hand[#hand + 1] = "Y LOAD" end
   if next(e.outbuf) then

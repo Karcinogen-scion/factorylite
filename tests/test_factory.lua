@@ -76,6 +76,7 @@ T["drill spits straight into a furnace in front (D46)"] = function(t)
   local f = setup()
   Build.place(f, "burner_drill", 2, 2, 1)                  -- spout east at x = 4
   local furnace = Build.place(f, "stone_furnace", 4, 2, 1) -- right in front, spout east
+  furnace.recipe = "iron_plate"
   belt(f, 6, 2, 21, 7)
   run(f, 30)
   -- 21 belt tiles (~14 s) + first ore and plate (~4 s), then a plate every 2 s
@@ -91,6 +92,7 @@ T["furnaces vacuum ore from a belt behind them and share it along the row"] = fu
   belt(f, 6, 10, 19, 10)
   local a = Build.place(f, "stone_furnace", 8, 11, 2)
   local b = Build.place(f, "stone_furnace", 10, 11, 2)
+  a.recipe, b.recipe = "iron_plate", "iron_plate"
   belt(f, 8, 13, 19, 13)                                    -- output belt under them, into the Core? no: ends at x=19
   local src = Factory.at(f, 6, 10)
   local fed = 0
@@ -136,6 +138,7 @@ T["belt items and machine buffers survive save/load"] = function(t)
   belt(f, 10, 9, 12, 9)
   Belts.accept(f, Factory.at(f, 10, 9), "stone", 3, 0)
   local fur = Build.place(f, "stone_furnace", 2, 8, 1)
+  fur.recipe = "iron_plate"
   Machines.init(fur); fur.inbuf.iron_ore = 2; fur.fuel = 4.5
   local data = Storage.deserialize(Storage.serialize(Factory.serialize(f)))
   local g = Factory.restore(w, data)
@@ -236,10 +239,36 @@ T["from nothing but coal: hand-mined ore, a hand-crafted furnace loaded by hand 
   t.eq(Factory.kitCount(f, "stone_furnace"), 1)
   local fur = Build.place(f, "stone_furnace", 18, 9, 1)     -- spout east, against the Core
   t.ok(fur)
+  t.eq(fur.status, nil); t.eq(Machines.loadFromCore(f, fur), 0, "a new furnace makes nothing until you pick (D70)")
+  t.eq(Machines.choices(f, fur)[2], "iron_plate")
+  t.ok(Machines.setRecipe(f, fur, "iron_plate"))
   t.eq(Machines.loadFromCore(f, fur), 8, "loaded by hand from the Core")
   run(f, 8 * 2 + 1)
   t.eq(Factory.count(f, "iron_plate"), 8, "plates went straight into the Core")
   t.ok(Factory.queueCraft(f, "burner_drill"), "and the first drill can be crafted")
+end
+
+
+T["selectors: a new furnace or Greenhouse waits on Nothing; old saves keep their recipe (D70)"] = function(t)
+  local Machines = require("src.sim.machines")
+  local f = setup()
+  Factory.addItem(f, "iron_ore", 5)
+  local fur = Build.place(f, "stone_furnace", 2, 8, 1)
+  t.eq(fur.recipe, "none")
+  run(f, 1)
+  t.eq(fur.status, "norecipe")
+  Machines.setRecipe(f, fur, "iron_plate")
+  Machines.loadFromCore(f, fur)
+  t.eq(fur.inbuf.iron_ore, 5)
+  Machines.setRecipe(f, fur, "none")                         -- switching hands inputs back
+  t.eq(fur.inbuf.iron_ore, 0); t.eq(Factory.count(f, "iron_ore"), 5)
+  -- an old save: no recipe field at all
+  local data = Factory.serialize(f)
+  for _, r in ipairs(data.entities) do if r[1] == "stone_furnace" then r[5].recipe = nil end end
+  local g = Factory.restore(f.world, data)
+  for _, e in pairs(g.entities) do
+    if e.type == "stone_furnace" then t.eq(Machines.recipe(e).id, "iron_plate", "keeps running iron") end
+  end
 end
 
 return T

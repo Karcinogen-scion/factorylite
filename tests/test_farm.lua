@@ -63,6 +63,7 @@ end
 T["the Greenhouse grows a seed every 15 s by day, every 30 s at night"] = function(t)
   local f = setup({})
   local g = Build.place(f, "greenhouse", 10, 10, 1)
+  g.recipe = "pip_seed"
   f.dark = 0
   run(f, 15.2); t.eq(g.outbuf.pip_seed, 1)
   f.dark = 1

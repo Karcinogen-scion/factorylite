@@ -21,7 +21,7 @@ return {
 
   burner_drill  = { name = "BURNER DRILL", size = 2, hp = 16, rotates = true, needsOre = true, smog = true,
                     category = "production", kit = { iron_plate = 8 }, desc = "MINES ORE. BURNS COAL." },
-  stone_furnace = { name = "STONE FURNACE", size = 2, hp = 16, rotates = true, smog = true, category = "production",
+  stone_furnace = { name = "STONE FURNACE", size = 2, hp = 16, rotates = true, smog = true, category = "production", selector = true,
                     kit = { iron_ore = 10 }, desc = "SMELTS ORE. BURNS COAL." },   -- iron ore: guides you (playtest)
   fabricator    = { name = "FABRICATOR", size = 2, hp = 16, rotates = true, smog = true, category = "production",
                     kit = { iron_plate = 12 }, desc = "CRAFTS PARTS, SEEDS, KITS." },
@@ -37,7 +37,7 @@ return {
                      onBlightEdge = true, kit = { iron_plate = 8, pip_seed = 4 }, desc = "TURRET. BELT IT STONE OR PLATES." },
 
   -- agriculture (D63, docs/AGRICULTURE.md)
-  greenhouse     = { name = "GREENHOUSE", size = 2, hp = 16, rotates = true, category = "farming",
+  greenhouse     = { name = "GREENHOUSE", size = 2, hp = 16, rotates = true, category = "farming", selector = true,
                      kit = { iron_plate = 6, stone = 4 }, desc = "GROWS PIP SEEDS IN THE SUN." },
   water_pump     = { name = "WATER PUMP", size = 1, hp = 8, category = "farming", locked = true, needsShore = true,
                      kit = { iron_plate = 4 }, desc = "NEXT TO WATER: FILLS ITS PIPES." },

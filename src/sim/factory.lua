@@ -54,6 +54,7 @@ function M.add(f, type, x, y, rot)
   f.version = f.version + 1
   if type == "conveyor" then e.items = {} end
   if type == "chest" then e.store = {} end
+  if def.selector then e.recipe = "none" end      -- furnaces and Greenhouses start on Nothing (D70)
   f.entities[e.id] = e
   for ty = y, y + def.size - 1 do
     for tx = x, x + def.size - 1 do f.occ[World.index(f.world, tx, ty)] = e.id end
@@ -189,7 +190,11 @@ function M.restore(world, data)
   for _, r in ipairs(data.entities or {}) do
     if BUILDINGS[r[1]] then
       local e = M.add(f, r[1], r[2], r[3], r[4])
-      for k, v in pairs(r[5] or {}) do e[k] = v end
+      local st = r[5] or {}
+      for k, v in pairs(st) do e[k] = v end
+      -- saves from before the selectors (D70) have no recipe: those machines keep running
+      -- their old (first) recipe
+      if BUILDINGS[r[1]].selector and st.recipe == nil then e.recipe = nil end
     end
   end
   for k, v in pairs(data.items or {}) do f.items[k] = v end

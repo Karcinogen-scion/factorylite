@@ -43,7 +43,8 @@ local function init(e)
 end
 M.init = init
 
---- The recipe a machine is running (nil for drills / libraries).
+--- The recipe a machine is running (nil for drills / libraries, and for a
+-- furnace or Greenhouse set to Nothing).
 function M.recipe(e)
   local list = R[e.type]
   if not list or e.type == "burner_drill" then return nil end
@@ -51,7 +52,33 @@ function M.recipe(e)
     for _, r in ipairs(list) do if r.id == e.recipe then return r end end
     return list[1]
   end
+  if BUILDINGS[e.type].selector then
+    if e.recipe == nil then return list[1] end    -- a machine from an old save (D70)
+    for _, r in ipairs(list) do if r.id == e.recipe then return r end end
+    return nil                                     -- "none": waiting for you to pick
+  end
   return list[1]
+end
+
+--- The choices in a furnace's or Greenhouse's list (D70): "none", then every
+-- recipe that's available (`r.requires(f)`, if set).
+function M.choices(f, e)
+  local out = { "none" }
+  for _, r in ipairs(R[e.type] or {}) do
+    if not r.requires or r.requires(f) then out[#out + 1] = r.id end
+  end
+  return out
+end
+
+--- Pick a recipe ("none" for Nothing). Loaded inputs go back to the Core.
+function M.setRecipe(f, e, id)
+  init(e)
+  if e.recipe == id then return false end
+  for item, n in pairs(e.inbuf) do
+    if n > 0 then Factory.addItem(f, item, n); e.inbuf[item] = 0 end
+  end
+  e.recipe, e.progress = id, 0
+  return true
 end
 
 --- Tiles just behind (back edge) or in front (front edge) of a machine.
@@ -257,7 +284,9 @@ local function updateOne(f, e, dt, events)
   else
     local r = M.recipe(e)
     local time, output, inputs
-    if e.type == "burner_drill" then
+    if not r and e.type ~= "burner_drill" then
+      e.status = "norecipe"                        -- a furnace or Greenhouse set to Nothing
+    elseif e.type == "burner_drill" then
       output, time = drillOre(f, e), R.burner_drill.mine.time
       if not output then e.status = "noore" end
     else

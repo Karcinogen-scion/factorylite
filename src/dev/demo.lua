@@ -48,6 +48,7 @@ function M.build(f)
   if not drill then return end
   local fy = down and drill.y + 2 or drill.y - 2
   local furnace = Build.place(f, "stone_furnace", drill.x, fy, rot)
+  if furnace then furnace.recipe = "iron_plate" end
   if not furnace then return end
   -- belt from the furnace's spout: vertical to the Core's middle row, then into its side
   local bx = furnace.x
@@ -74,7 +75,8 @@ function M.build(f)
   if last and last.type == "conveyor" then Factory.setRot(f, last, (dir > 0) and 1 or 3) end
   -- the Greenhouse (D63) spits Pip Seeds straight into a Seed Library in front of it
   f.kits.greenhouse = (f.kits.greenhouse or 0) + 1
-  Build.place(f, "greenhouse", core.x + 4, cy - 2, 0)
+  local gh = Build.place(f, "greenhouse", core.x + 4, cy - 2, 0)
+  if gh then gh.recipe = "pip_seed" end
   Build.place(f, "seed_library", core.x + 4, cy - 4, 0)
   -- FL_DEMO_FARM=1: a pump on the nearest shore piped to the Core, and an irrigated
   -- Pip farm with a Harvester (research for all of it is assumed done)
