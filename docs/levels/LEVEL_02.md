@@ -1,6 +1,6 @@
 # Level 2: "Copper Creek"
 
-> Status: **draft for your review** (sixth pass: the Blight, withered ground and ore quality). Numbers are first guesses for tuning.
+> Status: **approved** (D70). Numbers are first guesses for tuning.
 
 ## Purpose
 
@@ -12,7 +12,8 @@ Decided with you:
 - **Research starts over:** Level 1's techs are researched again.
 - **A creek** separates the Core from the copper. Crossing it needs **Underground Belts**. **Splitters** come in this level too.
 - **Minerals are the fertilizer.** You fertilize the land with Minerals: they put nutrients back into the ground. There's no separate Fertilizer item.
-- **The Stone Crusher** is the one new machine; it makes Minerals. **The Fabricator crafts everything else:** gears and all kits. **Grass Seeds grow in the Greenhouse**, from Pip Seeds.
+- **The Stone Crusher** is the one new machine; it makes Minerals, and Salt from salt rock.
+- **Salt** kills Blight: a new ore to find on the map, crushed into Salt, spent to turn Blight into withered ground. **The Fabricator crafts everything else:** gears and all kits. **Grass Seeds grow in the Greenhouse**, from Pip Seeds.
 - **Sprout Seeds come from their own plant, which needs fertilized soil.** The first Sprout Seeds come from a Greenhouse fed with Minerals.
 - **Item selectors.**
   - The **Greenhouse** and the **Stone Furnace** each get one, and both **make nothing until you pick** a recipe (in Level 1 too).
@@ -80,6 +81,15 @@ Research **Victory** (300 Sprout Seeds).
 - Grass opens it up. This is the moment the map turns from cramped to open.
 - **The trade-off (Silver and Gold):** withered ground is a firebreak the Blight can't cross. Regrowing it gives you room, but it also opens a path for the Blight, and prepared ground left unplanted is its favourite food. Plant what you prepare, and watch your edges.
 
+### Salt: killing Blight that comes too close (from Act 3 on)
+
+- **Salt rock** is a new ore: white crystals on the ground, somewhere out on the map for you to find (mid-distance, never in the Core's pocket).
+- Mine it by hand or with a drill, then crush it: the **Stone Crusher** turns **1 salt rock into 2 Salt** (its second recipe, picked in its list).
+- **Salting** research (Pip, 25, after the Stone Crusher) adds the **Salt** tool. It spends 1 Salt on a tile and turns it straight into **withered ground**:
+  - **on living Blight**, that kills the tile. Salt a line across a patch, and the part cut off from its Heart dies back by itself, one tile a second;
+  - **on grass**, you salt the earth on purpose to make a **firebreak** the Blight can't cross.
+- Salt never feeds the Blight. It's how you protect your base on Silver and Gold.
+
 ### Act 5: Scale up (34–50 min)
 
 Bigger, faster lines on the new land:
@@ -114,7 +124,7 @@ Each tier costs roughly 3× the one before:
 | Tier | Paid in | Techs | Cost |
 |------|---------|-------|------|
 | 1 | Pip | Level 1's tree again: Cultivation, Lamps, Hedges, Tune-up, Irrigation, Harvester, Thrower | 4–10 (as in Level 1) |
-| 2 | Pip | Logistics II (Underground Belts, Splitters) · Copper and Gears · Stone Crusher | 20 · 25 · 30 |
+| 2 | Pip | Logistics II (Underground Belts, Splitters) · Copper and Gears · Stone Crusher · Salting | 20 · 25 · 30 · 25 |
 | 3 | Sprout | Long Suction · Regrowth (Grass Seeds, Bloom Sprinkler) | 30 · 50 |
 | 4 | Sprout | Geared Drill · Brick Furnace · Fast Belt | 60 · 60 · 80 |
 | ∞ | Sprout | The stackable upgrades | 20 → 120, doubling |
@@ -131,6 +141,8 @@ Each tier costs roughly 3× the one before:
 | Minerals (the fertilizer) | Stone Crusher | 1 stone + 1 iron ore → 2 | Fertilizing farmland for Sprouts, the Sprout Greenhouse, preparing withered ground |
 | Sprout Seed | Greenhouse (Sprout, 1 Mineral each) or a Sprout plant | Minerals / farming | Tier 3+ research and Victory |
 | Grass Seed | Greenhouse (Grass, after Regrowth) | 1 Pip Seed | Regrowing withered ground |
+| Salt rock | Drills, or hand-mining | Salt deposits on the map | The Stone Crusher |
+| Salt | Stone Crusher | 1 salt rock → 2 | The Salt tool: kills Blight, makes firebreaks |
 
 ## How plants are grown (on grassland, as in Level 1)
 
@@ -185,6 +197,7 @@ Switching recipes hands any loaded inputs back to the Core, as the Fabricator do
   - Small iron and coal patches in the Core's pocket.
   - **Ore richness by distance** (D69): plain near the Core, rich (×1.5 per tile) farther out, very rich (×2) far away, near the Blight. Rich patches are also bigger.
   - A pond in the pocket.
+  - **Salt deposits** at mid-distance, outside the pocket.
   - **Living Blight** at the map edge, **each patch with its Heart** (D68), with a thin withered rim.
 - The landscape flavours (D66) still apply around this layout.
 
@@ -209,6 +222,12 @@ Switching recipes hands any loaded inputs back to the Core, as the Fabricator do
 9. Upgrades are crafted from the old building; build them on top.
 10. Victory needs lots of seeds: more libraries.
 
-## Open questions
+## Build order (D70)
 
-1. **Killing Blight near the base:** something new, so you can deal with Blight that has crept too close. It can't feed the Blight (so not the Bloom Sprinkler). To design.
+1. **Rules update, in Level 1 first** (then a playtest):
+   - item selectors on the furnace and Greenhouse, starting on Nothing;
+   - drill speed from ore coverage and richness (D69);
+   - every Blight patch has a Heart; the new spreading and dying-back rules; withered ground (D68);
+   - withered rims, and richness and withered ground growing with distance from the Core.
+2. **Level 2's world:** the 80×80 map, the Core's pocket, the creek, copper across it, salt deposits.
+3. **Level 2's content**, in stages like Level 1's.

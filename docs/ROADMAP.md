@@ -32,10 +32,10 @@ Level 1 contains most of the game's foundations, so it's the biggest step. I'll 
 
 **Agriculture (D63, [AGRICULTURE.md](AGRICULTURE.md)):** Greenhouse, farming with tools on a second hotbar, water pumps and pipes (and underground pipes), Irrigator, Harvester, seed-paid defenses, Blight creeping under buildings, chests you can open, ambient bugs, Sprig's portraits. Next playtest: pacing of the new seed economy.
 
-## Level 2, "Copper Creek" ([draft spec](levels/LEVEL_02.md), in review)
+## Level 2, "Copper Creek" ([spec](levels/LEVEL_02.md), approved: D70)
 
 Growth: a cramped start ringed by withered ground → Underground Belts and Splitters across the creek to copper → gears → Fertilizer (two ingredients) and Long Suction → Sprout Seeds → the Stone Crusher, Grass Seeds and **regrowing withered ground** → room to scale → higher-tier buildings and stackable upgrades → research at volume → Victory. Costs scale fast.
-Process: I draft `levels/LEVEL_02.md` → you approve → build → playtest → refine.
+Salt kills Blight that comes too close. Build order: **(1)** the general rules in Level 1 first (machine selectors, drill ore quality D69, Hearts and withered ground D68), then a playtest; **(2)** Level 2's world; **(3)** Level 2's content in stages.
 
 ## Levels 3–7 (tentative, each designed when we reach it)
 
