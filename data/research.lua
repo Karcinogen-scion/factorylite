@@ -40,7 +40,13 @@ return {
                 desc = { "WINS THE LEVEL. THE ARCHIVIST", "WILL BE SO PROUD OF YOU." } },
   -- (playtest #4: Level 1 costs tripled, Cultivation doubled, so a few Greenhouses
 -- aren't enough and farming pays off)
-  -- Level 2 (teasers in Level 1)
+  -- Level 2 (teasers in Level 1). Layout and icons get their final pass in stage E.
+  logistics_2 = { name = "LOGISTICS II", level = 2, cost = 20, seed = "pip_seed", needs = { "pip_seed" },
+                  unlocks = { "belt_ug", "splitter" }, icon = "suction", pos = { 4, 0.5 },
+                  desc = { "UNDERGROUND BELTS (5 TILES)", "AND SPLITTERS." } },
+  copper_gears = { name = "COPPER AND GEARS", level = 2, cost = 25, seed = "pip_seed", needs = { "pip_seed" },
+                   unlocks = { "copper_plate", "gear" }, icon = "drone", pos = { 4, 1.5 },
+                   desc = { "FURNACES SMELT COPPER. THE", "FABRICATOR MAKES GEARS." } },
   sprout_seed = { name = "SPROUT SEED", level = 2, cost = 0, needs = { "victory_1" }, icon = "sprout", pos = { 3, 0.4 },
                   desc = { "A SEED MADE FROM TWO", "INGREDIENTS." } },
   long_suction = { name = "LONG SUCTION", level = 2, cost = 20, seed = "sprout_seed", needs = { "victory_1" },

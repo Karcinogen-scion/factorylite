@@ -79,6 +79,44 @@ function M.accept(f, e, id, from, p)
   return true
 end
 
+M.UG_GAP = 5     -- tiles between a pair of underground belts (Level 2), like pipes
+
+--- The underground belt paired with `e`: the next one along its facing, within
+-- UG_GAP tiles, that faces back at it (an entrance faces where items go, its exit
+-- faces back toward it). Nil if unpaired.
+function M.partner(f, e)
+  local d = DIRS[e.rot + 1]
+  for k = 1, M.UG_GAP + 1 do
+    local o = Factory.at(f, e.x + d[1] * k, e.y + d[2] * k)
+    if o and o.type == "belt_ug" then
+      if o.rot == (e.rot + 2) % 4 then return o end
+    end
+  end
+  return nil
+end
+
+--- Put item `id` onto whatever is at (x, y), arriving from side `fromSide`.
+local function putAt(f, x, y, id, fromSide, p)
+  local n = Factory.at(f, x, y)
+  if not n then return false end
+  if n.type == "conveyor" then
+    if n.rot == fromSide then return false end          -- head-on: can't enter
+    return M.accept(f, n, id, fromSide, p or 0)
+  elseif n.type == "core" then
+    Factory.receive(f, id)
+    return true
+  elseif n.type == "chest" then
+    n.store = n.store or {}
+    local total = 0
+    for _, c in pairs(n.store) do total = total + c end
+    if total >= M.CHEST_CAP then return false end
+    n.store[id] = (n.store[id] or 0) + 1
+    return true
+  end
+  return false
+end
+M.putAt = putAt
+
 --- Deliver an item to whatever is at the end of a belt. Returns true if taken.
 local function deliver(f, e, it, overshoot)
   local n, nx, ny = ahead(f, e)
@@ -87,6 +125,26 @@ local function deliver(f, e, it, overshoot)
   if n.type == "conveyor" then
     if n.rot == fromSide then return false end          -- head-on: can't enter
     return M.accept(f, n, it.id, fromSide, math.min(overshoot, M.SPACING * 0.5))
+  elseif n.type == "belt_ug" then
+    -- into an entrance's back: it comes up out of the exit, onto what's beyond
+    if fromSide ~= (n.rot + 2) % 4 then return false end
+    local out = M.partner(f, n)
+    if not out then return false end
+    local d = DIRS[e.rot + 1]
+    return putAt(f, out.x + d[1], out.y + d[2], it.id, fromSide, 0)
+  elseif n.type == "splitter" then
+    -- in at the back, out of its left and right sides in turn (the other if one is full)
+    if fromSide ~= (n.rot + 2) % 4 then return false end
+    n.turn = n.turn or 0
+    for k = 0, 1 do
+      local side = (k + n.turn) % 2 == 0 and (n.rot + 3) % 4 or (n.rot + 1) % 4   -- left, right
+      local d = DIRS[side + 1]
+      if putAt(f, n.x + d[1], n.y + d[2], it.id, (side + 2) % 4, 0) then
+        n.turn = (n.turn + k + 1) % 2
+        return true
+      end
+    end
+    return false
   elseif n.type == "junction" then
     -- pass straight through to the tile beyond
     local d = DIRS[e.rot + 1]

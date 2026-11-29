@@ -68,6 +68,7 @@ end
 function M.autoFacing(f, type, x, y)
   local def = BUILDINGS[type]
   if type == "pipe_ug" then return M.undergroundFacing(f, x, y) end
+  if type == "belt_ug" then return M.beltUndergroundFacing(f, x, y) end
   if not def.rotates or type == "conveyor" then return nil end
   local s = def.size
   -- for each side, the tiles just outside the footprint
@@ -102,6 +103,27 @@ function M.undergroundFacing(f, x, y)
     local d = Factory.DIRS[side + 1]
     local o = Factory.at(f, x + d[1], y + d[2])
     if o and o.type == "pipe" then return (side + 2) % 4 end
+  end
+  return nil
+end
+
+--- Underground belts (Level 2): an exit faces back toward an unpaired entrance
+-- waiting in a line within range; an entrance faces the way the belt feeding it goes.
+function M.beltUndergroundFacing(f, x, y)
+  local Belts = require("src.sim.belts")
+  for side = 0, 3 do
+    local d = Factory.DIRS[side + 1]
+    for k = 1, Belts.UG_GAP + 1 do
+      local o = Factory.at(f, x + d[1] * k, y + d[2] * k)
+      if o and o.type == "belt_ug" and o.rot == (side + 2) % 4 and not Belts.partner(f, o) then
+        return side
+      end
+    end
+  end
+  for side = 0, 3 do
+    local d = Factory.DIRS[side + 1]
+    local o = Factory.at(f, x + d[1], y + d[2])
+    if o and o.type == "conveyor" and o.rot == (side + 2) % 4 then return o.rot end   -- it points at us
   end
   return nil
 end

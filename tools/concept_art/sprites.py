@@ -479,6 +479,39 @@ def pipe_ug(rot=1):
     return cv.rot(k) if k else cv
 
 
+def belt_ug(rot=1):
+    """Underground belt (Level 2): a belt stub at the back, a dark tunnel mouth facing `rot`."""
+    cv = Canvas(T, T)
+    # facing east (rot 1): the belt comes in from the west
+    cv.rect(0, 3, 8, 10, C("ink", 1))
+    cv.rect(0, 3, 8, 1, OUT); cv.rect(0, 12, 8, 1, OUT)
+    for k in range(0, 8, 4):                      # chevrons on the stub
+        cv.px(k + 1, 6, C("stone", 2)); cv.px(k + 2, 7, C("stone", 2)); cv.px(k + 2, 8, C("stone", 2))
+        cv.px(k + 1, 9, C("stone", 2))
+    cv.rrect(5, 1, 10, 14, C("stone", 2), OUT, r=2)
+    cv.rect(8, 3, 5, 10, C("ink", 0)); cv.rect(9, 4, 3, 8, C("ink", 1))
+    cv.rect(7, 2, 1, 12, C("sun", 2)); cv.px(7, 2, C("sun", 4))
+    k = {0: 1, 1: 0, 2: 3, 3: 2}[rot]
+    return cv.rot(k) if k else cv
+
+
+def splitter(rot=1):
+    """Splitter (Level 2): a belt in from the back, out to the left and right in turn."""
+    cv = Canvas(T, T)
+    # facing east (rot 1): input from the west, outputs north and south
+    body(cv, 0, 0, 16, 16, C("stone", 2), lip=2)
+    cv.rect(1, 6, 8, 4, C("ink", 1))                    # the input lane
+    cv.rect(6, 1, 4, 14, C("ink", 1))                   # the two output lanes
+    for (x, y) in ((7, 3), (8, 2), (9, 3)):             # arrow up
+        cv.px(x, y, C("sun", 3))
+    for (x, y) in ((7, 12), (8, 13), (9, 12)):          # arrow down
+        cv.px(x, y, C("sun", 3))
+    cv.px(3, 7, C("stone", 3)); cv.px(4, 8, C("stone", 3)); cv.px(3, 8, C("stone", 3))
+    cv.px(8, 7, C("sun", 2)); cv.px(8, 8, C("sun", 2))
+    k = {0: 1, 1: 0, 2: 3, 3: 2}[rot]
+    return cv.rot(k) if k else cv
+
+
 def irrigator(frame=0):
     cv = Canvas(T, T)
     cv.rect(7, 6, 2, 8, C("stone", 3)); cv.rect(7, 6, 1, 8, OUT)

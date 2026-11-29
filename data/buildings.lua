@@ -18,6 +18,11 @@ return {
                kit = { iron_plate = 3 }, desc = "LETS TWO BELTS CROSS." },
   chest    = { name = "CHEST", size = 1, hp = 8, category = "logistics",
                kit = { iron_plate = 4 }, desc = "STORES ITEMS." },
+  -- Level 2 logistics (Logistics II research)
+  belt_ug  = { name = "UNDERGROUND BELT", size = 1, hp = 6, walkable = true, rotates = true, category = "logistics",
+               locked = true, kit = { iron_plate = 2, gear = 2 }, desc = "PAIRS UP TO 5 TILES AWAY." },
+  splitter = { name = "SPLITTER", size = 1, hp = 6, walkable = true, rotates = true, category = "logistics",
+               locked = true, kit = { iron_plate = 3, gear = 2 }, desc = "SENDS A BELT LEFT AND RIGHT." },
 
   burner_drill  = { name = "BURNER DRILL", size = 2, hp = 16, rotates = true, needsOre = true, smog = true,
                     category = "production", kit = { iron_plate = 8 }, desc = "MINES ORE. BURNS COAL." },

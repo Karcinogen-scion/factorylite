@@ -47,7 +47,7 @@ function M.new(e, f, level)
   end
   if e.type == "fabricator" and level then
     local r = Machines.recipe(e)
-    local current = r and r.output:match("^kit:(.+)$")
+    local current = r and (r.part and r.id or r.output:match("^kit:(.+)$"))
     m.picker = Crafting.new(level, f.unlocked or {}, { fabricator = { current = current, time = M.FAB_TIME } })
   end
   return m
@@ -106,7 +106,7 @@ function M.update(m, input, dt)
   if m.picker then
     local r = Crafting.update(m.picker, m.f, input, dt or 1 / 60)
     if r and r.pick and m.picker.fab.current ~= r.pick then
-      e.recipe = "kit_" .. r.pick
+      e.recipe = m.picker.isPart[r.pick] and r.pick or ("kit_" .. r.pick)
       m.picker.fab.current = r.pick
       -- switching recipe hands any queued inputs back to the Core
       for id, n in pairs(e.inbuf or {}) do Factory.addItem(m.f, id, n); e.inbuf[id] = 0 end

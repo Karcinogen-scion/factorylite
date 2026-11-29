@@ -63,6 +63,12 @@ def main():
         at.add("pipe_m%d" % m, S.pipe(conn))
     for r in range(4):
         at.add("pipe_ug_r%d" % r, S.pipe_ug(r))
+    # Level 2 logistics
+    add("belt_ug", [S.belt_ug(1)])
+    add("splitter", [S.splitter(1)])
+    for r in range(4):
+        at.add("belt_ug_r%d" % r, S.belt_ug(r))
+        at.add("splitter_r%d" % r, S.splitter(r))
     import tools_mockup as TM
     for v in range(4):
         at.add("soil_dry_%d" % v, TM.soil(False, 30 + v))

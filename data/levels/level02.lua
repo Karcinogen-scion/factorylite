@@ -38,11 +38,13 @@ return {
   startingKits = {},
   startingItems = { coal = 20 },
   hotbar = L1.hotbar,
-  buildings = L1.buildings,
+  buildings = { "conveyor", "junction", "chest", "belt_ug", "splitter", "burner_drill", "stone_furnace",
+                "fabricator", "seed_library", "lamp", "bramble_hedge", "pebble_thrower",
+                "greenhouse", "water_pump", "pipe", "pipe_ug", "irrigator", "harvester" },
   minable = { 1, 2, 3, 4, 5 },   -- iron, coal, stone, copper, salt
 
   dayStart = L1.dayStart,
   threats = L1.threats,
-  researchCap = 1,               -- step 3: Level 2's own tree
+  researchCap = 2,               -- Level 2's techs (the tree's final layout comes in stage E)
   goals = L1.goals,
 }

@@ -50,7 +50,7 @@ function M.recipe(e)
   if not list or e.type == "burner_drill" then return nil end
   if e.type == "fabricator" then
     for _, r in ipairs(list) do if r.id == e.recipe then return r end end
-    return list[1]
+    for _, r in ipairs(list) do if not r.part then return r end end   -- a new one makes conveyor kits
   end
   if BUILDINGS[e.type].selector then
     if e.recipe == nil then return list[1] end    -- a machine from an old save (D70)

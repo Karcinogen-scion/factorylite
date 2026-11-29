@@ -6,5 +6,7 @@ return {
   coal       = { name = "COAL", icon = "coal" },
   stone      = { name = "STONE", icon = "stone" },
   iron_plate = { name = "IRON PLATE", icon = "iron plate" },
+  copper_plate = { name = "COPPER PLATE", icon = "copper plate" },   -- Level 2
+  gear       = { name = "GEAR", icon = "gear" },                       -- Level 2: a part for kits
   pip_seed   = { name = "PIP SEED", icon = "pip seed" },
 }

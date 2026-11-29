@@ -25,6 +25,15 @@ function M.new(level, unlocked, opts)
   local m = { sec = 1, sel = {}, hold = {}, yT = nil, unlocked = unlocked or {}, msg = nil, msgT = 0,
               fab = opts and opts.fabricator }
   m.sections = {}
+  m.isPart = {}
+  if m.fab then                                    -- Level 2: parts (gears) the Fabricator can make
+    local R = require("data.recipes")
+    local parts = {}
+    for _, r in ipairs(R.fabricator) do
+      if r.part and m.unlocked[r.id] then parts[#parts + 1] = r.id; m.isPart[r.id] = r end
+    end
+    if #parts > 0 then m.sections[1] = { id = "parts", name = "PARTS", items = parts } end
+  end
   for _, sec in ipairs(M.SECTIONS) do
     local list = {}
     for _, id in ipairs(level.buildings or {}) do
@@ -133,12 +142,16 @@ function M.draw(m, f, fonts, x, y, w, h)
       local sel = on and i == m.sel[si]
       U.rect(cx, cy, card, card, C("ink", 0))
       U.rect(cx + 1, cy + 1, card - 2, card - 2, sel and C("leaf", 4) or (on and C("cream", 2) or C("cream", 1)))
-      local img, q = BuildR.quad(id == "conveyor" and "conveyor_1_straight_0" or (id .. "_0"))
-      local _, _, qw, qh = q:getViewport()
-      local sc = qw > 16 and 0.5 or 1                -- 2x2 buildings at half size
-      love.graphics.setColor(1, 1, 1, on and 1 or 0.6)
-      love.graphics.draw(img, q, cx + math.floor((card - qw * sc) / 2), cy + math.floor((card - qh * sc) / 2) - 2, 0, sc, sc)
-      local k = Factory.kitCount(f, id)
+      if m.isPart[id] then                           -- a part: its item icon, twice the size
+        Icons.item(id, cx + 5, cy + 3, 2)
+      else
+        local img, q = BuildR.quad(id == "conveyor" and "conveyor_1_straight_0" or (id .. "_0"))
+        local _, _, qw, qh = q:getViewport()
+        local sc = qw > 16 and 0.5 or 1                -- 2x2 buildings at half size
+        love.graphics.setColor(1, 1, 1, on and 1 or 0.6)
+        love.graphics.draw(img, q, cx + math.floor((card - qw * sc) / 2), cy + math.floor((card - qh * sc) / 2) - 2, 0, sc, sc)
+      end
+      local k = m.isPart[id] and Factory.count(f, id) or Factory.kitCount(f, id)
       local s = "x" .. k
       local sw = mini:getWidth(s)
       U.rect(cx + card - 5 - sw, cy + card - 9, sw + 4, 8, C("ink", 0))
@@ -166,6 +179,18 @@ function M.draw(m, f, fonts, x, y, w, h)
   local py = y + h - infoH
   U.rect(x + 2, py, w - 4, infoH - 2, C("cream", 2))
   if not id then return end
+  if m.isPart[id] then                             -- a part: name, what it's for, its recipe
+    local r = m.isPart[id]
+    local name = require("data.items")[id].name
+    U.text(txt, name, x + 7, py + 4, C("ink", 0))
+    local have = ("IN CORE %d"):format(Factory.count(f, id))
+    U.text(txt, have, x + w - 7 - txt:getWidth(have), py + 4, C("ink", 0))
+    U.text(txt, Line.line(r.inputs, id, 1, r.time), x + 7, py + 13, C("ink", 0))
+    local hint = (id == m.fab.current) and "MAKING THIS NOW  B CLOSE" or "A MAKE THIS  B CLOSE"
+    if m.msgT > 0 and m.msg then hint = m.msg end
+    U.text(txt, hint, x + 7, py + 22, (m.msgT > 0) and C("sun", 0) or C("leaf", 1))
+    return
+  end
   local def = BUILDINGS[id]
   U.text(txt, def.name, x + 7, py + 4, C("ink", 0))
   U.text(txt, ("%dX%d"):format(def.size, def.size), x + 11 + txt:getWidth(def.name), py + 4, C("cream", 0))

@@ -9,20 +9,29 @@ local R = {
   },
   stone_furnace = {
     { id = "iron_plate", inputs = { iron_ore = 1 }, output = "iron_plate", time = 2.0 },
+    -- Level 2: once Copper and Gears is researched
+    { id = "copper_plate", inputs = { copper_ore = 1 }, output = "copper_plate", time = 2.0,
+      requires = function(f) return f.unlocked ~= nil and f.unlocked.copper_plate == true end },
   },
-  fabricator = {},     -- kits only (D63: seeds grow now; see the greenhouse and farms)
+  -- parts first (Level 2: gears), then kits (D63: seeds grow now; see the greenhouse and farms)
+  fabricator = {
+    { id = "gear", inputs = { iron_plate = 2 }, output = "gear", time = 1.0, part = true },
+  },
   greenhouse = {
     { id = "pip_seed", inputs = {}, output = "pip_seed", time = 15.0 },   -- by day; twice as long at night
   },
   seed_library = {},   -- consumes Science Seeds (Stage 7)
 }
 
+-- Parts the Fabricator can make (shown in its picker's PARTS row once unlocked).
+R.PARTS = { gear = true }
+
 -- Fabricator kit recipes: same ingredients as hand-crafting, 2 s each.
 -- Kits for buildings that need research only show once they're researched
 -- (src/ui/machinepanel.lua checks f.unlocked).
 local kitOrder = { "conveyor", "junction", "chest", "burner_drill", "stone_furnace", "fabricator", "seed_library",
                    "bramble_hedge", "pebble_thrower", "lamp", "greenhouse", "water_pump", "pipe", "pipe_ug",
-                   "irrigator", "harvester" }
+                   "irrigator", "harvester", "belt_ug", "splitter" }
 for _, b in ipairs(kitOrder) do
   local def = BUILDINGS[b]
   if def and def.kit then

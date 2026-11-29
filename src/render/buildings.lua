@@ -52,6 +52,8 @@ function M.spriteName(f, e, t, working)
     return "pipe_m" .. m
   end
   if e.type == "pipe_ug" then return "pipe_ug_r" .. e.rot end
+  if e.type == "belt_ug" then return "belt_ug_r" .. e.rot end
+  if e.type == "splitter" then return "splitter_r" .. e.rot end
   local n = FRAMES[e.type] or 1
   local frame = 0
   if e.type == "core" then frame = math.floor(t * 2) % n
@@ -121,7 +123,7 @@ function M.drawFarm(f, left, top, right, bottom)
   end
 end
 
-local FLAT = { conveyor = true, junction = true, pipe = true, pipe_ug = true }
+local FLAT = { conveyor = true, junction = true, pipe = true, pipe_ug = true, belt_ug = true, splitter = true }
 M.FLAT = FLAT
 
 function M.drawFlat(f, t, left, top, right, bottom)
@@ -264,6 +266,8 @@ function M.drawGhost(f, g, t)
   local name
   if g.type == "conveyor" then
     name = ("conveyor_%d_straight_%d"):format(g.rot, math.floor(t * 12) % 8)
+  elseif g.type == "pipe_ug" or g.type == "belt_ug" or g.type == "splitter" then
+    name = ("%s_r%d"):format(g.type, g.rot or 1)
   else
     name = g.type .. "_0"
   end

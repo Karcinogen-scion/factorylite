@@ -297,4 +297,59 @@ T["a drill's speed comes from the ore under it and its richness (D69)"] = functi
   t.eq(chest.store.iron_ore, 10, "1 ore a second at 200% (2 s at 100%)")
 end
 
+
+T["Level 2: an underground belt carries items under up to 5 tiles (D70)"] = function(t)
+  local f = setup()
+  f.kits.belt_ug = 2
+  belt(f, 6, 9, 8, 9)                                       -- east, into the entrance at 9
+  local inn = Build.place(f, "belt_ug", 9, 9, Build.autoFacing(f, "belt_ug", 9, 9), { unlocked = { belt_ug = true } })
+  t.ok(inn, "entrance placed")
+  t.eq(inn.rot, 1, "faces the way its belt goes")
+  local out = Build.place(f, "belt_ug", 14, 9, Build.autoFacing(f, "belt_ug", 14, 9),
+                          { unlocked = { belt_ug = true } })
+  t.eq(out.rot, 3, "the exit faces back at it")
+  t.eq(Belts.partner(f, inn), out)
+  belt(f, 15, 9, 19, 9)                                     -- then on into the Core
+  for _ = 1, 3 do Belts.accept(f, Factory.at(f, 6, 9), "iron_plate", 3, 0); run(f, 0.7) end
+  run(f, 6)
+  t.eq(Factory.count(f, "iron_plate"), 3, "all three came out the far side into the Core")
+end
+
+T["Level 2: a splitter sends a belt left and right in turn"] = function(t)
+  local f = setup()
+  f.kits.splitter = 1
+  belt(f, 5, 9, 7, 9)                                       -- east into the splitter at 8
+  Build.place(f, "splitter", 8, 9, 1, { unlocked = { splitter = true } })
+  local up = Build.place(f, "chest", 8, 8, 0)
+  local down = Build.place(f, "chest", 8, 10, 0)
+  for _ = 1, 6 do Belts.accept(f, Factory.at(f, 5, 9), "stone", 3, 0); run(f, 0.7) end
+  run(f, 4)
+  t.eq(up.store.stone, 3); t.eq(down.store.stone, 3)
+  -- one side full: everything goes the other way
+  up.store.stone = Belts.CHEST_CAP
+  for _ = 1, 2 do Belts.accept(f, Factory.at(f, 5, 9), "stone", 3, 0); run(f, 0.7) end
+  run(f, 4)
+  t.eq(down.store.stone, 5)
+end
+
+T["Level 2: Copper and Gears unlocks copper in the furnace and gears in the Fabricator"] = function(t)
+  local Machines = require("src.sim.machines")
+  local f = setup()
+  local fur = Build.place(f, "stone_furnace", 2, 8, 1)
+  t.eq(#Machines.choices(f, fur), 2, "nothing, iron")
+  f.unlocked = { copper_plate = true, gear = true }
+  t.eq(Machines.choices(f, fur)[3], "copper_plate")
+  Machines.setRecipe(f, fur, "copper_plate")
+  Factory.addItem(f, "copper_ore", 3)
+  Machines.loadFromCore(f, fur)
+  local fab = Build.place(f, "fabricator", 10, 14, 0)
+  t.eq(Machines.recipe(fab).id, "kit_conveyor", "a new Fabricator makes conveyor kits")
+  fab.recipe = "gear"
+  Factory.addItem(f, "iron_plate", 4)
+  Machines.loadFromCore(f, fab)
+  run(f, 8)
+  t.eq(fur.outbuf.copper_plate, 3, "3 copper ore -> 3 copper plates")
+  t.eq(fab.outbuf.gear, 2, "2 plates -> 1 gear, twice")
+end
+
 return T
