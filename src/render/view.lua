@@ -50,8 +50,9 @@ function View:endWorld()
 end
 
 --- Queue a smoothly moving sprite at a world position (top-left of the image/quad).
-function View:mover(image, quad, wx, wy, color)
-  self.movers[#self.movers + 1] = { image, quad, wx, wy, color }
+-- Optional `rot` (radians) turns it about its pivot `ox, oy` (sprite pixels).
+function View:mover(image, quad, wx, wy, color, rot, ox, oy)
+  self.movers[#self.movers + 1] = { image, quad, wx, wy, color, rot, ox, oy }
 end
 
 function View:beginHud()
@@ -91,7 +92,14 @@ function View:present()
       local px, py = self:worldToScreen(m[3], m[4])
       px, py = math.floor(px + 0.5), math.floor(py + 0.5)
       love.graphics.setColor(m[5] or { 1, 1, 1, 1 })
-      if m[2] then
+      if m[6] and m[6] ~= 0 then
+        local ox, oy = m[7] or 0, m[8] or 0
+        if m[2] then
+          love.graphics.draw(m[1], m[2], px + ox * s, py + oy * s, m[6], s, s, ox, oy)
+        else
+          love.graphics.draw(m[1], px + ox * s, py + oy * s, m[6], s, s, ox, oy)
+        end
+      elseif m[2] then
         love.graphics.draw(m[1], m[2], px, py, 0, s, s)
       else
         love.graphics.draw(m[1], px, py, 0, s, s)

@@ -190,6 +190,8 @@ function S.eventTip(id, texts)
 end
 
 --- Sprig's portrait (round chibi, D63): one per expression; she bobs while talking.
+S.LEAN = math.rad(14)          -- Sprig's lean at full flying speed
+
 function S.drawPortrait(x, y, talking, t, face)
   if not S.img.sprig then
     S.img.sprig = love.graphics.newImage("assets/sprites/sprig.png")
@@ -978,6 +980,9 @@ function S.update(app, dt)
   Camera.update(S.camera, dt, d.x, d.y, d.vx, d.vy, d.params.maxSpeed, L.viewW, L.viewH)
   local rate = 8 + Drone.speed(d) / d.params.maxSpeed * 8 + (d.boosting and 8 or 0)
   S.prop = S.prop + dt * rate
+  -- Sprig leans into horizontal flight (tilts left flying left, right flying right)
+  local want = math.max(-1, math.min(1, d.vx / d.params.maxSpeed)) * S.LEAN
+  S.lean = (S.lean or 0) + (want - (S.lean or 0)) * math.min(1, dt * 10)
   -- building: the target is the tile under the drone, or the precision cursor
   local tx, ty = Drone.targetTile(d)
   local prevMsg = S.builder.msg
@@ -1559,7 +1564,8 @@ function S.draw(app)
   Bugs.drawGlow(S.bugs, view)
   view:mover(S.img.shadow, nil, d.x - 5.5, d.y + 5)
   local bob = math.sin(S.t * 2 * math.pi * 1.1)
-  view:mover(S.img.drone, S.droneFrames[(math.floor(S.prop) % 2) + 1], d.x - 9, d.y - 14 + bob, tint)
+  view:mover(S.img.drone, S.droneFrames[(math.floor(S.prop) % 2) + 1], d.x - 9, d.y - 14 + bob, tint,
+             S.lean or 0, 9, 9)
 
   view:beginHud()
   U.strip(0, 0, L.viewW, 12)
