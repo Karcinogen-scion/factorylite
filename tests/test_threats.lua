@@ -293,14 +293,16 @@ end
 
 T["Gold nights bring several waves, each a bunch of Smoglings (playtest #3)"] = function(t)
   local f = setup(3)
-  local cfg = { wave = { waves = 3, gap = 55, base = 6, perNight = 3, jitter = 0 } }
+  local cfg = { wave = { waves = 3, wavesPerNight = 2, gap = 55, span = 165, base = 6, perNight = 3, perWave = 1,
+                         jitter = 0 } }
   f.threats.cfg = cfg
   local n, size, waves = Threats.nightfall(f.threats, 2)
-  t.eq(waves, 3); t.eq(size, 9); t.eq(n, 27)
+  t.eq(waves, 5, "night 2: 5 waves (3, 5, 7 ...)"); t.eq(size, 9)
+  t.eq(n, 9 + 10 + 11 + 12 + 13, "each wave one bigger than the last")
   local ev = run(f, 3)
   t.eq(count(ev, "wave"), 1, "the first wave comes at once")
-  ev = run(f, 60)
-  t.eq(count(ev, "wave"), 1, "the second about a minute later")
+  ev = run(f, 33)
+  t.eq(count(ev, "wave"), 1, "the next one ~33 s later (5 waves share the night)")
 end
 
 return T

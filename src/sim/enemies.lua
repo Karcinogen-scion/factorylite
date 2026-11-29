@@ -316,17 +316,21 @@ end
 
 -- Waves (Gold) ----------------------------------------------------------------------
 
---- Night `n` falls: the Hearts send `waves` waves, `gap` seconds apart, each of
--- base + perNight * (n - 1) creatures (D2: stronger each night; playtest #3: several
--- big waves a night). Returns the total, and the size and number of waves.
+--- Night `n` falls: the Hearts send waves (D2: stronger each night; playtest #3/#4:
+-- more waves and more creatures as the nights go on).
+--   waves:  waves + wavesPerNight * (n - 1)       (3, 5, 7 ...)
+--   wave k: base + perNight * (n - 1) + perWave * (k - 1) creatures (+ jitter)
+--   spread over `span` seconds of the night (at most `gap` apart)
+-- Returns the total, the first wave's size and the number of waves.
 function M.nightWave(en, hearts, n, cfg)
   local wcfg = cfg.wave or { base = 2, perNight = 2, jitter = 1 }
   if #hearts == 0 then return 0 end
-  local waves, gap = wcfg.waves or 1, wcfg.gap or 60
+  local waves = (wcfg.waves or 1) + (wcfg.wavesPerNight or 0) * (n - 1)
+  local gap = math.min(wcfg.gap or 60, (wcfg.span or 1e9) / waves)
   local size = wcfg.base + wcfg.perNight * (n - 1)
   local total = 0
   for k = 1, waves do
-    local count = size + en.rng:int(0, wcfg.jitter or 0)
+    local count = size + (wcfg.perWave or 0) * (k - 1) + en.rng:int(0, wcfg.jitter or 0)
     for i = 1, count do
       local h = hearts[(i - 1) % #hearts + 1]
       en.pending[#en.pending + 1] = { t = 2 + (k - 1) * gap + (i - 1) * 0.7 + en.rng:range(0, 0.5),

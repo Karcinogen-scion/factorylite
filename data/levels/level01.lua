@@ -43,12 +43,13 @@ return {
   threats = {
     creepPerSmog = 0.3,      -- creep per unit of smog the Blight absorbs
     creepGrowth = 0.05,      -- each tile costs this much more creep than the last
-    -- playtest #3: Gold was no threat. Attacks come sooner and bigger, and each
-    -- Gold night brings 3 waves (night 1: 6-7 Smoglings each, +3 a wave per night)
+    -- playtest #3/#4: Gold was no threat. Attacks come sooner and bigger. Gold
+    -- nights bring 3, 5, 7 ... waves, spread over the 3-minute night; night 1's
+    -- waves have 6, 7, 8 Smoglings (+1 a wave, +3 for every night after)
     anger = 35,              -- smog a Heart soaks up before it sends Smoglings
     attackCooldown = 50,     -- seconds between one Heart's attacks
     attackSize = { 3, 5 },
-    wave = { waves = 3, gap = 55, base = 6, perNight = 3, jitter = 1 },
+    wave = { waves = 3, wavesPerNight = 2, gap = 55, span = 165, base = 6, perNight = 3, perWave = 1, jitter = 1 },
   },
 
   -- research (data/research.lua): techs up to this level; the next level's show as teasers

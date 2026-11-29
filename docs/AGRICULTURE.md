@@ -16,7 +16,7 @@ The factory loop worked, but Victory's 60 seeds only added waiting. Seeds now **
 5. Seeds feed **Seed Libraries** (research) or come back to the Core for **defense kits**:
    - a Bramble Hedge kit costs 2 Pip Seeds;
    - a Pebble Thrower kit costs 8 iron plates and 4 Pip Seeds.
-6. **Irrigation** (Irrigator, Underground Pipe) and the **Harvester** automate the farm. Then research **Victory** (60 seeds; it needs Cultivation).
+6. **Irrigation** (Irrigator, Underground Pipe) and the **Harvester** automate the farm. Then research **Victory** (180 seeds since playtest #4; it needs Cultivation).
 
 The Fabricator no longer makes Pip Seeds. It makes **kits only**.
 

@@ -5,6 +5,20 @@ local Build = require("src.sim.build")
 local Sim = require("src.sim.sim")
 local Storage = require("src.platform.storage")
 
+-- These tests check how research works, not the balance: run them on the
+-- original Level 1 costs (playtest #4 tripled the real ones).
+local OLD_COSTS = { cultivation = 5, irrigation = 8, harvesting = 10, lamps = 4, bramble_hedge = 5,
+                    pebble_thrower = 10, drone_tuneup = 8, victory_1 = 60 }
+local function oldCosts(fn)
+  return function(t)
+    local saved = {}
+    for id, c in pairs(OLD_COSTS) do saved[id] = Research.def(id).cost; Research.def(id).cost = c end
+    local ok, err = pcall(fn, t)
+    for id, c in pairs(saved) do Research.def(id).cost = c end
+    if not ok then error(err, 0) end
+  end
+end
+
 local T = {}
 
 -- 30x20 world, Core at (20,8), with `n` Seed Libraries placed in a row
@@ -44,7 +58,7 @@ T["Level 1 tree: eight techs to research; Level 2 techs stay hidden"] = function
        "Level 2 techs don't show")
 end
 
-T["queueing a tech queues its missing prerequisites first"] = function(t)
+T["queueing a tech queues its missing prerequisites first"] = oldCosts(function(t)
   local r = Research.new(1)
   t.ok(Research.enqueue(r, "pebble_thrower"))
   t.eq(table.concat(r.queue, ","), "bramble_hedge,pebble_thrower")
@@ -53,7 +67,7 @@ T["queueing a tech queues its missing prerequisites first"] = function(t)
   t.eq(Research.seedsNeeded(r), 5 + 10 + 5 + 60)
   local ok, why = Research.enqueue(r, "victory_1")
   t.eq(ok, false); t.eq(why, "ALREADY QUEUED")
-end
+end)
 
 T["un-queueing a tech also drops what depends on it"] = function(t)
   local r = Research.new(1)
@@ -62,7 +76,7 @@ T["un-queueing a tech also drops what depends on it"] = function(t)
   t.eq(table.concat(r.queue, ","), "drone_tuneup")
 end
 
-T["a library studies one Pip Seed every 6 s and finishes the tech"] = function(t)
+T["a library studies one Pip Seed every 6 s and finishes the tech"] = oldCosts(function(t)
   local f, libs = setup(1)
   local lib = libs[1]
   run(f, 1)
@@ -84,18 +98,18 @@ T["a library studies one Pip Seed every 6 s and finishes the tech"] = function(t
   run(f, 7)
   t.eq(lib.inbuf.pip_seed, 5, "stops when the queue is empty")
   t.eq(lib.status, "noresearch")
-end
+end)
 
-T["two libraries work in parallel without wasting seeds"] = function(t)
+T["two libraries work in parallel without wasting seeds"] = oldCosts(function(t)
   local f, libs = setup(2)
   Research.enqueue(f.research, "bramble_hedge")           -- 5 seeds
   feed(libs[1], 10); feed(libs[2], 10)
   run(f, 6 * 3 + 0.5)
   t.eq(Research.state(f.research, "bramble_hedge"), "done", "5 seeds across 2 libraries: 3 rounds")
   t.eq(libs[1].inbuf.pip_seed + libs[2].inbuf.pip_seed, 15, "only 5 seeds consumed in total")
-end
+end)
 
-T["un-queueing mid-study hands the seed back"] = function(t)
+T["un-queueing mid-study hands the seed back"] = oldCosts(function(t)
   local f, libs = setup(1)
   Research.enqueue(f.research, "drone_tuneup")
   feed(libs[1], 1)
@@ -104,18 +118,18 @@ T["un-queueing mid-study hands the seed back"] = function(t)
   Research.dequeue(f.research, "drone_tuneup")
   run(f, 5)
   t.eq(libs[1].inbuf.pip_seed, 1, "back in the library")
-end
+end)
 
-T["Victory wins the level"] = function(t)
+T["Victory wins the level"] = oldCosts(function(t)
   local f, libs = setup(1)
   t.eq(Research.won(f.research), false)
   Research.enqueue(f.research, "victory_1")
   feed(libs[1], 10)
   for _ = 1, 7 do run(f, 6 * 10 + 1); feed(libs[1], 10) end       -- Cultivation (5) + Victory (60)
   t.eq(Research.won(f.research), true)
-end
+end)
 
-T["research state survives a save and a library mid-study"] = function(t)
+T["research state survives a save and a library mid-study"] = oldCosts(function(t)
   local f, libs = setup(1)
   Research.enqueue(f.research, "pebble_thrower")
   feed(libs[1], 10)
@@ -130,6 +144,6 @@ T["research state survives a save and a library mid-study"] = function(t)
   run(f, 3.2); run(f2, 3.2)
   t.eq(f2.research.progress.pebble_thrower, f.research.progress.pebble_thrower, "same as never saving")
   t.eq(f2.research.progress.pebble_thrower, 2)
-end
+end)
 
 return T

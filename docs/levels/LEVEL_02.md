@@ -123,7 +123,7 @@ Each tier costs roughly 3× the one before:
 
 | Tier | Paid in | Techs | Cost |
 |------|---------|-------|------|
-| 1 | Pip | Level 1's tree again: Cultivation, Lamps, Hedges, Tune-up, Irrigation, Harvester, Thrower | 4–10 (as in Level 1) |
+| 1 | Pip | Level 1's tree again: Cultivation, Lamps, Hedges, Tune-up, Irrigation, Harvester, Thrower | 10–30 (as in Level 1 since D72) |
 | 2 | Pip | Logistics II (Underground Belts, Splitters) · Copper and Gears · Stone Crusher · Salting | 20 · 25 · 30 · 25 |
 | 3 | Sprout | Long Suction · Regrowth (Grass Seeds, Bloom Sprinkler) | 30 · 50 |
 | 4 | Sprout | Geared Drill · Brick Furnace · Fast Belt | 60 · 60 · 80 |

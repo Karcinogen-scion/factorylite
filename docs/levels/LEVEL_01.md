@@ -26,7 +26,7 @@ Research **Victory** (D37).
 | ~5:00 | The **Greenhouse** grows the first Pip Seeds into a Seed Library (D63) |
 | ~7:30 | **Dawn.** **Cultivation** researched: a pump and pipes bring water; till, water, plant |
 | ~10:00 | First harvests. The farm grows; optional techs (Irrigation, Harvester, Lamps, defense, Tune-up) |
-| ~16–20:00 | **Victory** researched (60 Pip Seeds, now grown on the farm). To tune after the next playtest |
+| ~16–20:00 | **Victory** researched (180 Pip Seeds since playtest #4, grown on the farm). To tune after the next playtest |
 
 **Day/night cycle (all levels, D25):** 7 min day, 30 s dusk, 3 min night, 30 s dawn, so **11 min total**. Level 1 starts in **late afternoon**, so night falls about 4 minutes in. Every player sees a full night and the next sunrise before they can realistically finish, even a fast replay.
 

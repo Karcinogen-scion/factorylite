@@ -48,7 +48,12 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: playtest #3 fixes (D71)
+## Newest: playtest #4 tuning (D72)
+
+- **Gold nights: 3 waves on night 1, 5 on night 2, 7 on night 3**, and so on, and each wave is a little bigger than the one before.
+- **Research costs about 3× as much** (Cultivation 10, Victory 180), so a few Greenhouses won't carry you: the farm should matter now.
+
+## Playtest #3 fixes (D71)
 
 - **The Craft tab scrolls** (UP/DOWN), so Defense is reachable again.
 - **The hotbar fills and empties itself.** Run out of a kit and its slot empties, leaving a faint outline; craft more and it comes back to the same slot. New kits take the first free slot. The **Hotbar tab** still lets you arrange it, and its grid shows only kits you have.
