@@ -9,6 +9,9 @@
 --   locked    needs research before it can be crafted/placed (Stage 7)
 --   hp        health against the Blight's creatures (Stage 8)
 --   walkable  creatures walk over it instead of attacking it (belts)
+--   placesAs  (Level 2 upgrades) the building it really is, a tier up: a Fast Belt is
+--             a tier-2 conveyor, a Geared Drill a tier-2 Burner Drill. `upgrades`: the
+--             building it can be built on top of (the old kit goes back to the Core)
 return {
   core = { name = "SEED VAULT", size = 3, hp = 300, buildable = false },
 
@@ -18,6 +21,10 @@ return {
                kit = { iron_plate = 3 }, desc = "LETS TWO BELTS CROSS." },
   chest    = { name = "CHEST", size = 1, hp = 8, category = "logistics",
                kit = { iron_plate = 4 }, desc = "STORES ITEMS." },
+  -- Level 2 upgrades (D70): crafted from the tier below, built on top of it
+  fast_belt = { name = "FAST BELT", size = 1, hp = 5, walkable = true, rotates = true, paint = true, category = "logistics",
+                locked = true, placesAs = "conveyor", tier = 2, upgrades = "conveyor",
+                kit = { ["kit:conveyor"] = 1, gear = 1 }, desc = "TWICE AS FAST. PAINT IT OVER BELTS." },
   -- Level 2 logistics (Logistics II research)
   belt_ug  = { name = "UNDERGROUND BELT", size = 1, hp = 6, walkable = true, rotates = true, category = "logistics",
                locked = true, kit = { iron_plate = 2, gear = 2 }, desc = "PAIRS UP TO 5 TILES AWAY." },
@@ -26,6 +33,12 @@ return {
 
   burner_drill  = { name = "BURNER DRILL", size = 2, hp = 16, rotates = true, needsOre = true, smog = true,
                     category = "production", kit = { iron_plate = 8 }, desc = "MINES ORE. BURNS COAL." },
+  geared_drill  = { name = "GEARED DRILL", size = 2, hp = 20, rotates = true, needsOre = true, smog = true,
+                    category = "production", locked = true, placesAs = "burner_drill", tier = 2, upgrades = "burner_drill",
+                    kit = { ["kit:burner_drill"] = 1, gear = 4, copper_plate = 4 }, desc = "MINES TWICE AS FAST." },
+  brick_furnace = { name = "BRICK FURNACE", size = 2, hp = 20, rotates = true, smog = true, category = "production",
+                    selector = true, locked = true, placesAs = "stone_furnace", tier = 2, upgrades = "stone_furnace",
+                    kit = { ["kit:stone_furnace"] = 1, stone = 8, copper_plate = 4 }, desc = "SMELTS TWICE AS FAST." },
   stone_furnace = { name = "STONE FURNACE", size = 2, hp = 16, rotates = true, smog = true, category = "production", selector = true,
                     kit = { iron_ore = 10 }, desc = "SMELTS ORE. BURNS COAL." },   -- iron ore: guides you (playtest)
   fabricator    = { name = "FABRICATOR", size = 2, hp = 16, rotates = true, smog = true, category = "production",
@@ -57,6 +70,7 @@ return {
                      kit = { iron_plate = 4, stone = 2 }, desc = "WATERS FARMLAND 2 TILES AROUND." },
   -- Level 2: the Irrigator's next tier (crafted from an Irrigator kit, D70)
   bloom_sprinkler = { name = "BLOOM SPRINKLER", size = 1, hp = 10, category = "farming", locked = true,
+                      upgrades = "irrigator",
                       kit = { ["kit:irrigator"] = 1, gear = 4, copper_plate = 4 },
                       desc = "WATERS AND FERTILIZES 3 TILES AROUND." },
   harvester      = { name = "HARVESTER", size = 2, hp = 16, rotates = true, category = "farming", locked = true,

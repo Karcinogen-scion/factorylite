@@ -9,7 +9,11 @@ local Water = require("src.sim.water")
 
 local M = {}
 
-M.DEFAULT_ROT = { conveyor = 1 }     -- belts start pointing east
+--- Conveyors and Fast Belts paint as belts.
+local function isBelt(type) return type == "conveyor" or (BUILDINGS[type] and BUILDINGS[type].placesAs == "conveyor") end
+M.isBelt = isBelt
+
+M.DEFAULT_ROT = { conveyor = 1, fast_belt = 1 }     -- belts start pointing east
 M.FALLBACK_ROT = 2                   -- machines: spout faces south unless auto-faced
 
 --- Footprint origin (top-left) for a building centred on the cursor tile.
@@ -36,7 +40,8 @@ function M.check(f, type, x, y, opts)
       if f.farm and Farm.tile(f, tx, ty) then return false, "FARMLAND" end      -- buildings: grass or sand only (D63)
       if World.blight(w, tx, ty) and not def.onBlightEdge then return false, "BLIGHTED" end
       if World.withered(w, tx, ty) and not def.onBlightEdge then return false, "WITHERED GROUND" end
-      if Factory.at(f, tx, ty) then return false, "OCCUPIED" end
+      local here = Factory.at(f, tx, ty)
+      if here and not (def.upgrades and opts.over == here) then return false, "OCCUPIED" end
       local o = World.ore(w, tx, ty)
       if o > 0 and (not opts.minable or opts.minable[o]) then hasOre = true end
     end
@@ -47,12 +52,44 @@ function M.check(f, type, x, y, opts)
   return true
 end
 
+--- The building an upgrade kit of `type` would replace at (x, y): one of the
+-- tier below with the same footprint (Level 2, D70). Nil if there's none.
+function M.upgradeTarget(f, type, x, y)
+  local def = BUILDINGS[type]
+  if not def or not def.upgrades then return nil end
+  local e = Factory.at(f, x, y)
+  if e and Factory.kind(e) == def.upgrades and e.x == x and e.y == y then return e end
+  return nil
+end
+
 --- Place a building, consuming one kit. Returns entity or nil, reason.
+-- An upgrade kit on top of the building it upgrades replaces it: the old kit goes
+-- back to the Core, and the new one keeps its facing, recipe and Reach.
 function M.place(f, type, x, y, rot, opts)
-  local ok, why = M.check(f, type, x, y, opts)
+  local old = M.upgradeTarget(f, type, x, y)
+  local o = opts
+  if old then
+    o = {}
+    for k, v in pairs(opts or {}) do o[k] = v end
+    o.over = old
+  end
+  local ok, why = M.check(f, type, x, y, o)
   if not ok then return nil, why end
   f.kits[type] = f.kits[type] - 1
-  return Factory.add(f, type, x, y, rot)
+  local keep
+  if old then
+    keep = { rot = old.rot, recipe = old.recipe, reach = old.reach, items = old.items }
+    for _, id in ipairs(Factory.contents(old)) do Factory.receive(f, id) end
+    Factory.removeEntity(f, old)
+    local k = Factory.kind(old)
+    f.kits[k] = (f.kits[k] or 0) + 1
+  end
+  local e = Factory.add(f, type, x, y, keep and keep.rot or rot)
+  if keep then
+    if keep.recipe and BUILDINGS[type].selector then e.recipe = keep.recipe end
+    e.reach = keep.reach
+  end
+  return e
 end
 
 --- Remove a building and return its kit to the Core (D43). The Core can't be removed.
@@ -60,7 +97,8 @@ function M.deconstruct(f, e)
   if not e or e.type == "core" then return false end
   for _, id in ipairs(Factory.contents(e)) do Factory.receive(f, id) end   -- nothing is lost
   Factory.removeEntity(f, e)
-  f.kits[e.type] = (f.kits[e.type] or 0) + 1
+  local k = Factory.kind(e)
+  f.kits[k] = (f.kits[k] or 0) + 1
   return true
 end
 
@@ -69,7 +107,7 @@ function M.autoFacing(f, type, x, y)
   local def = BUILDINGS[type]
   if type == "pipe_ug" then return M.undergroundFacing(f, x, y) end
   if type == "belt_ug" then return M.beltUndergroundFacing(f, x, y) end
-  if not def.rotates or type == "conveyor" then return nil end
+  if not def.rotates or isBelt(type) then return nil end
   local s = def.size
   -- for each side, the tiles just outside the footprint
   local sides = {
@@ -139,17 +177,19 @@ function M.newStroke(type, rot)
   return { type = type, rot = rot, last = nil }
 end
 
+
 local function paintTile(f, stroke, tx, ty, rot, opts, result)
   local type = stroke.type
   local e = Factory.at(f, tx, ty)
-  if type == "conveyor" then
-    if e and e.type == "conveyor" then
+  if isBelt(type) then
+    if e and Factory.kind(e) == type then
       Factory.setRot(f, e, rot)                      -- painting over a belt re-orients it
       return true
-    elseif e then
+    elseif e and not M.upgradeTarget(f, type, tx, ty) then
       return true                                    -- obstacle: skip it, keep painting after
     end
-    local placed, why = M.place(f, "conveyor", tx, ty, rot, opts)
+    local placed, why = M.place(f, type, tx, ty, rot, opts)     -- (a Fast Belt over a belt upgrades it)
+    if placed then Factory.setRot(f, placed, rot) end
     if not placed then result.reason = why; return why ~= "NO KIT" end
     result.placed = result.placed + 1
     return true
@@ -184,7 +224,7 @@ function M.strokeTo(f, stroke, tx, ty, opts)
     local nx, ny = cx, cy
     if cx ~= tx then nx = cx + (tx > cx and 1 or -1) else ny = cy + (ty > cy and 1 or -1) end
     local dir = dirBetween(cx, cy, nx, ny)
-    if stroke.type == "conveyor" then
+    if isBelt(stroke.type) then
       local prev = Factory.at(f, cx, cy)
       if prev and prev.type == "conveyor" then Factory.setRot(f, prev, dir) end   -- point the way we went
     end

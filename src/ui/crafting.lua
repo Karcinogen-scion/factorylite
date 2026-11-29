@@ -145,7 +145,7 @@ function M.draw(m, f, fonts, x, y, w, h)
       if m.isPart[id] then                           -- a part: its item icon, twice the size
         Icons.item(id, cx + 5, cy + 3, 2)
       else
-        local img, q = BuildR.quad(id == "conveyor" and "conveyor_1_straight_0" or (id .. "_0"))
+        local img, q = BuildR.quad(BuildR.iconName(id))
         local _, _, qw, qh = q:getViewport()
         local sc = qw > 16 and 0.5 or 1                -- 2x2 buildings at half size
         love.graphics.setColor(1, 1, 1, on and 1 or 0.6)

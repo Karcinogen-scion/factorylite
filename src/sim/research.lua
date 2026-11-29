@@ -172,4 +172,15 @@ function M.won(r)
   return false
 end
 
+--- Stackable upgrades (Level 2): how much faster drills, furnaces, crops and
+-- libraries run, from the levels researched (techs with `upgrade = kind`, `per`).
+function M.multipliers(r)
+  local out = { drill = 1, furnace = 1, grow = 1, library = 1 }
+  for id in pairs(r.done) do
+    local t = TECH[id]
+    if t.upgrade then out[t.upgrade] = out[t.upgrade] + (t.per or 0.25) end
+  end
+  return out
+end
+
 return M

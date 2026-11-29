@@ -385,4 +385,61 @@ T["Long Suction: Reach 2 pulls from the belt two tiles behind as well (D36)"] = 
   t.ok((fur.inbuf.iron_ore or 0) + (fur.progress > 0 and 1 or 0) >= 1, "Reach 2: it reached over")
 end
 
+
+T["Level 2: an upgrade kit is crafted from the tier below and built on top of it"] = function(t)
+  local f = setup({ coal = 50, gear = 10, copper_plate = 10 })
+  local open = { unlocked = { geared_drill = true, fast_belt = true } }
+  local d = Build.place(f, "burner_drill", 2, 2, 1)
+  t.eq(f.kits.burner_drill, 4)
+  -- crafting the upgrade takes a Burner Drill kit as an ingredient
+  t.ok(Factory.queueCraft(f, "geared_drill"))
+  t.eq(f.kits.burner_drill, 3, "a drill kit went into it")
+  run(f, 1.1)
+  t.eq(Factory.kitCount(f, "geared_drill"), 1)
+  local g = Build.place(f, "geared_drill", 2, 2, 3, open)
+  t.ok(g, "built on top")
+  t.eq(g.type, "burner_drill"); t.eq(g.tier, 2); t.eq(Factory.kind(g), "geared_drill")
+  t.eq(g.rot, 1, "keeps the old one's facing")
+  t.eq(f.kits.burner_drill, 4, "the old drill's kit came back")
+  t.eq(Factory.at(f, 3, 3), g)
+  -- it's saved as what it is
+  local data = Factory.serialize(f)
+  local f2 = Factory.restore(f.world, data)
+  local back = Factory.at(f2, 2, 2)
+  t.eq(back.tier, 2); t.eq(Factory.kind(back), "geared_drill")
+  -- removing it gives back a Geared Drill kit
+  t.ok(Build.deconstruct(f, g)); t.eq(Factory.kitCount(f, "geared_drill"), 1)
+end
+
+T["Level 2: Fast Belts move twice as fast; a Geared Drill mines twice as fast"] = function(t)
+  local f = setup()
+  belt(f, 10, 9, 19, 9)
+  Belts.accept(f, Factory.at(f, 10, 9), "stone", 3, 0)
+  run(f, 10 / Belts.SPEED + 0.3)
+  t.eq(Factory.count(f, "stone"), 1, "conveyors: ~6.7 s")
+  local g = setup()
+  g.kits.fast_belt = 20
+  local s = Build.newStroke("fast_belt", 1)
+  for x = 10, 19 do Build.strokeTo(g, s, x, 9, { unlocked = { fast_belt = true } }) end
+  Belts.accept(g, Factory.at(g, 10, 9), "stone", 3, 0)
+  run(g, 10 / Belts.SPEED / 2 + 0.3)
+  t.eq(Factory.count(g, "stone"), 1, "fast belts: half the time")
+  -- drills
+  local h = setup({ coal = 50 })
+  h.kits.geared_drill = 1
+  local d = Build.place(h, "geared_drill", 2, 2, 1, { unlocked = { geared_drill = true } })
+  local chest = Build.place(h, "chest", 4, 2, 0)
+  run(h, 10.1)
+  t.eq(chest.store.iron_ore, 10, "1 ore a second (a Burner Drill: one every 2 s)")
+end
+
+T["Level 2: stackable upgrades add up"] = function(t)
+  local Research = require("src.sim.research")
+  local r = Research.new(2)
+  r.done.drill_speed_1, r.done.drill_speed_2, r.done.growth_1 = true, true, true
+  local m = Research.multipliers(r)
+  t.eq(m.drill, 1.5); t.near(m.grow, 1.2, 1e-9); t.eq(m.furnace, 1); t.eq(m.library, 1)
+  t.eq(Research.def("drill_speed_2").cost, 2 * Research.def("drill_speed_1").cost, "each level costs twice the last")
+end
+
 return T

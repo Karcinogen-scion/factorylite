@@ -154,12 +154,19 @@ function M.ghost(b, f, tx, ty)
   local type = M.handType(b)
   if not type then return nil end
   local x, y = Build.origin(type, tx, ty)
-  local ok, why = Build.check(f, type, x, y, b.opts)
-  local rot = M.placeRot(b, f, type, x, y)
+  local opts = b.opts
+  local over = Build.upgradeTarget(f, type, x, y)     -- an upgrade on top of the tier below (Level 2)
+  if over then
+    opts = {}
+    for k, v in pairs(b.opts) do opts[k] = v end
+    opts.over = over
+  end
+  local ok, why = Build.check(f, type, x, y, opts)
+  local rot = over and over.rot or M.placeRot(b, f, type, x, y)
   -- painting over an existing belt with a belt is allowed (it re-orients)
   local e = Factory.at(f, tx, ty)
-  if not ok and type == "conveyor" and e and e.type == "conveyor" then ok, why = true, nil end
-  return { type = type, x = x, y = y, rot = rot, ok = ok, reason = why }
+  if not ok and Build.isBelt(type) and e and Factory.kind(e) == type then ok, why = true, nil end
+  return { type = type, x = x, y = y, rot = rot, ok = ok, reason = why, upgrade = over ~= nil }
 end
 
 --- One frame of build input. tx, ty = target tile; flying = D-pad held this frame.
@@ -262,7 +269,7 @@ function M.update(b, f, input, dt, tx, ty, flying)
       local g = M.ghost(b, f, tx, ty)
       -- belts start in the ghost's direction; machines keep a manual rotation,
       -- otherwise each one auto-faces where it lands
-      local rot = (type == "conveyor") and g.rot or (b.manualRot and b.rot or nil)
+      local rot = Build.isBelt(type) and g.rot or (b.manualRot and b.rot or nil)
       b.stroke = Build.newStroke(type, rot)
       local r = Build.strokeTo(f, b.stroke, tx, ty, b.opts)
       ev.placed = ev.placed + r.placed

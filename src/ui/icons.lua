@@ -24,7 +24,7 @@ function M.item(id, x, y, scale)
   local kit = id:match("^kit:(.+)$")
   if kit then
     local BuildR = require("src.render.buildings")
-    local img, q = BuildR.quad(kit == "conveyor" and "conveyor_1_straight_0" or (kit .. "_0"))
+    local img, q = BuildR.quad(BuildR.iconName(kit))
     local _, _, qw = q:getViewport()
     local s = 8 / qw * scale
     love.graphics.setColor(0.6, 0.4, 0.25, 1)
@@ -58,7 +58,7 @@ end
 --- Draw a building's sprite fitted into a 16x16 box at (x, y) (2x2s at half size).
 function M.building(id, x, y, alpha)
   local BuildR = require("src.render.buildings")
-  local img, q = BuildR.quad(id == "conveyor" and "conveyor_1_straight_0" or (id .. "_0"))
+  local img, q = BuildR.quad(BuildR.iconName(id))
   if not q then return end
   local _, _, qw = q:getViewport()
   local sc = qw > 16 and 0.5 or 1

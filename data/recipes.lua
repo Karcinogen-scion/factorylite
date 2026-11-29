@@ -41,7 +41,8 @@ R.PARTS = { gear = true }
 -- (src/ui/machinepanel.lua checks f.unlocked).
 local kitOrder = { "conveyor", "junction", "chest", "burner_drill", "stone_furnace", "fabricator", "seed_library",
                    "bramble_hedge", "pebble_thrower", "lamp", "greenhouse", "water_pump", "pipe", "pipe_ug",
-                   "irrigator", "harvester", "belt_ug", "splitter", "stone_crusher", "bloom_sprinkler" }
+                   "irrigator", "harvester", "belt_ug", "splitter", "stone_crusher", "bloom_sprinkler",
+                   "fast_belt", "geared_drill", "brick_furnace" }
 for _, b in ipairs(kitOrder) do
   local def = BUILDINGS[b]
   if def and def.kit then

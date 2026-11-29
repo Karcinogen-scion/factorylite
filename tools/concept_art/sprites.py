@@ -639,6 +639,31 @@ def furnace(frame=0):
     return cv
 
 
+def geared_drill(frame=0):
+    """Geared Drill (Level 2): the Burner Drill a tier up, copper-trimmed with a gear."""
+    import math
+    cv = drill(frame, burner=True)
+    cv.rect(1, 2, 30, 2, C("copper", 2)); cv.rect(1, 2, 30, 1, C("copper", 3))
+    cx, cy = 26, 9
+    cv.disc(cx, cy, 4, OUT); cv.disc(cx, cy, 3, C("copper", 2)); cv.px(cx, cy, C("copper", 0))
+    for k in range(6):
+        a = frame * 0.5 + k * math.pi / 3
+        cv.px(int(round(cx + math.cos(a) * 4)), int(round(cy + math.sin(a) * 4)), C("copper", 3))
+    return cv
+
+
+def brick_furnace(frame=0):
+    """Brick Furnace (Level 2): the Stone Furnace a tier up: red brick, copper bands, a bigger fire."""
+    cv = furnace(frame)
+    a = cv.a
+    for src, dst in ((C("earth", 2), C("rust", 2)), (C("earth", 1), C("rust", 1))):
+        m = (a[..., 0] == src[0]) & (a[..., 1] == src[1]) & (a[..., 2] == src[2]) & (a[..., 3] > 0)
+        a[m, 0], a[m, 1], a[m, 2] = dst[0], dst[1], dst[2]
+    cv.rect(1, 12, 30, 1, C("copper", 2)); cv.rect(1, 26, 30, 1, C("copper", 2))
+    cv.rect(12, 19, 8, 6, [C("sun", 3), C("sun", 4)][frame % 2])
+    return cv
+
+
 def crusher(frame=0):
     """Stone Crusher (Level 2): a stone hopper over two grinding wheels that turn."""
     import math

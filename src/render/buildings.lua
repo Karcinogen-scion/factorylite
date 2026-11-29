@@ -22,10 +22,18 @@ end
 
 function M.quad(name) M.load(); return image, quads[name] end
 
+--- The sprite that stands for building `id` in menus and the hotbar.
+function M.iconName(id)
+  if id == "conveyor" then return "conveyor_1_straight_0" end
+  if id == "fast_belt" then return "fastbelt_1_straight_0" end
+  return id .. "_0"
+end
+
 --- Sprite name for an entity at animation time t.
 function M.spriteName(f, e, t, working)
   if e.type == "conveyor" then
     local shape = Build.beltShape(f, e)
+    if e.tier == 2 then return ("fastbelt_%d_%s_%d"):format(e.rot, shape, math.floor(t * 24) % 8) end
     return ("conveyor_%d_%s_%d"):format(e.rot, shape, math.floor(t * 12) % 8)
   end
   if e.type == "bramble_hedge" then                -- joins neighbouring hedges
@@ -54,11 +62,12 @@ function M.spriteName(f, e, t, working)
   if e.type == "pipe_ug" then return "pipe_ug_r" .. e.rot end
   if e.type == "belt_ug" then return "belt_ug_r" .. e.rot end
   if e.type == "splitter" then return "splitter_r" .. e.rot end
-  local n = FRAMES[e.type] or 1
+  local kind = e.kitType or e.type                  -- a Geared Drill looks like one (Level 2)
+  local n = FRAMES[kind] or 1
   local frame = 0
   if e.type == "core" then frame = math.floor(t * 2) % n
-  elseif working then frame = math.floor(t * 10) % n end
-  return ("%s_%d"):format(e.type, frame)
+  elseif working then frame = math.floor(t * 10 * (e.tier or 1)) % n end
+  return ("%s_%d"):format(kind, frame)
 end
 
 local function rect(x, y, w, h, col)
@@ -309,6 +318,8 @@ function M.drawGhost(f, g, t)
   local name
   if g.type == "conveyor" then
     name = ("conveyor_%d_straight_%d"):format(g.rot, math.floor(t * 12) % 8)
+  elseif g.type == "fast_belt" then
+    name = ("fastbelt_%d_straight_%d"):format(g.rot, math.floor(t * 24) % 8)
   elseif g.type == "pipe_ug" or g.type == "belt_ug" or g.type == "splitter" then
     name = ("%s_r%d"):format(g.type, g.rot or 1)
   else

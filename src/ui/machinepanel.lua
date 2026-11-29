@@ -164,7 +164,7 @@ function M.draw(m, f, fonts, L)
   local w, h = math.min(200, vw - 16), 104 + listH
   local x, y = math.floor((vw - w) / 2), math.floor((vh - h) / 2)
   U.window(x, y, w, h)
-  local name = BUILDINGS[e.type].name
+  local name = BUILDINGS[e.kitType or e.type].name      -- a Brick Furnace, not "Stone Furnace"
   U.rect(x + 8, y - 6, txt:getWidth(name) + 10, 11, C("ink", 0))
   U.rect(x + 9, y - 5, txt:getWidth(name) + 8, 9, C("leaf", 2))
   U.text(txt, name, x + 13, y - 4, P.white, C("ink", 0))

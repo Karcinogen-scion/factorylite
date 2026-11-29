@@ -168,8 +168,9 @@ local function deliver(f, e, it, overshoot)
 end
 
 function M.update(f, dt)
-  local step = M.SPEED * dt
+  local step0 = M.SPEED * dt
   for _, e in ipairs(order(f)) do
+    local step = step0 * (e.tier or 1)             -- Fast Belts (tier 2, Level 2) move twice as fast
     local items = e.items
     if #items > 0 then
       for i = #items, 1, -1 do

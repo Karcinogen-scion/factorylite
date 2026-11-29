@@ -78,7 +78,7 @@ function M.draw(f, research, fonts, x, y, w, h)
   if #kits == 0 then U.text(txt, "NO KITS", x + 6, yy, C("ink", 2)); yy = yy + 13
   else
     yy = yy + grid(fonts, kits, x + 6, yy, w - 10, function(id, cx, cy)
-      local img, q = BuildR.quad(id == "conveyor" and "conveyor_1_straight_0" or (id .. "_0"))
+      local img, q = BuildR.quad(BuildR.iconName(id))
       if q then
         local _, _, qw = q:getViewport()
         local sc = 11 / qw

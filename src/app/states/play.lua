@@ -194,6 +194,10 @@ function S.applyResearch()
   for k in pairs(tools) do tools[k] = nil end
   for k in pairs(Research.tools(S.research)) do tools[k] = true end
   S.drone.speedMul = Research.has(S.research, "drone_tuneup") and 1.2 or 1
+  -- stackable upgrades (Level 2): each level speeds things up a little more
+  local m = Research.multipliers(S.research)
+  local f = S.factory
+  f.drillMul, f.furnaceMul, f.growMul, f.libraryMul = m.drill, m.furnace, m.grow, m.library
 end
 
 --- A message at the top-centre of the screen (CONTROLS_UX §9: 2 s toasts).
@@ -1092,7 +1096,7 @@ local function drawHotbar(fonts, L)
         Icons.building(b.reserved[i], x + 1, y + 1, 0.22)
       end
       if type then
-        local img, q = BuildR.quad(type == "conveyor" and "conveyor_1_straight_0" or (type .. "_0"))
+        local img, q = BuildR.quad(BuildR.iconName(type))
         local _, _, qw = q:getViewport()
         local sc = qw > 16 and 0.5 or 1          -- 2x2 sprites shown at half size
         local k = Factory.kitCount(f, type)

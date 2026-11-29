@@ -233,7 +233,7 @@ end
 local function study(f, e, dt, events)
   local r = f.research
   if e.progress > 0 then
-    e.progress = e.progress + dt
+    e.progress = e.progress + dt * (f.libraryMul or 1)   -- Library Speed upgrades (Level 2)
     e.status = "working"
     if e.progress >= Research.SEED_TIME then
       e.progress = 0
@@ -328,6 +328,7 @@ local function updateOne(f, e, dt, events)
       local rate
       output, rate = drillOre(f, e)
       time = R.burner_drill.mine.time / math.max(rate, 0.01)   -- ore quality sets the pace (D69)
+      time = time / ((e.tier or 1) * (f.drillMul or 1))         -- Geared Drill x2, Drill Speed upgrades
       if not output then e.status = "noore" end
     else
       output, time, inputs = r.output, r.time, r.inputs
@@ -350,6 +351,7 @@ local function updateOne(f, e, dt, events)
         end
         -- greenhouses run on sunlight: half speed in the dark
         local speed = (e.type == "greenhouse") and 1 / (1 + (f.dark or 0)) or 1
+        if e.type == "stone_furnace" then speed = speed * (e.tier or 1) * (f.furnaceMul or 1) end  -- Brick x2, upgrades
         e.progress = e.progress + dt * speed
         e.status = "working"
         if e.progress >= time then

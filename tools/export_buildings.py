@@ -38,6 +38,8 @@ def main():
             for fr in range(8):
                 cv = S.conveyor(fr, 1, (LETTER[side],), LETTER[rot])
                 at.add("conveyor_%d_%s_%d" % (rot, shape, fr), cv)
+                # Level 2: the Fast Belt (tier 2, teal rails)
+                at.add("fastbelt_%d_%s_%d" % (rot, shape, fr), S.conveyor(fr, 2, (LETTER[side],), LETTER[rot]))
     frames["conveyor"] = 8
 
     def add(name, cvs):
@@ -47,6 +49,9 @@ def main():
 
     add("burner_drill", [S.drill(k * 8 / 9, burner=True) for k in range(6)])
     add("stone_furnace", [S.furnace(k) for k in range(2)])
+    # Level 2 upgrades: the same machines, a tier up
+    add("geared_drill", [S.geared_drill(k * 8 / 9) for k in range(6)])
+    add("brick_furnace", [S.brick_furnace(k) for k in range(2)])
     add("fabricator", [S.fabricator(k) for k in range(4)])
     add("stone_crusher", [S.crusher(k) for k in range(4)])
     add("seed_library", [S.lab()])

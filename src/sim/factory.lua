@@ -41,6 +41,9 @@ end
 
 function M.def(type) return BUILDINGS[type] end
 
+--- The building an entity was built as (its kit): a Fast Belt, not "conveyor".
+function M.kind(e) return e.kitType or e.type end
+
 function M.at(f, x, y)
   if not World.inBounds(f.world, x, y) then return nil end
   local id = f.occ[World.index(f.world, x, y)]
@@ -50,10 +53,11 @@ end
 --- Add an entity without any checks (used by placement and by loading saves).
 function M.add(f, type, x, y, rot)
   local def = BUILDINGS[type]
-  local e = { id = f.nextId, type = type, x = x, y = y, rot = rot or 0, size = def.size }
+  local e = { id = f.nextId, type = def.placesAs or type, x = x, y = y, rot = rot or 0, size = def.size }
+  if def.placesAs then e.kitType, e.tier = type, def.tier end   -- a tier-2 building (Level 2)
   f.nextId = f.nextId + 1
   f.version = f.version + 1
-  if type == "conveyor" then e.items = {} end
+  if e.type == "conveyor" then e.items = {} end
   if type == "chest" then e.store = {} end
   if def.selector then e.recipe = "none" end      -- furnaces and Greenhouses start on Nothing (D70)
   f.entities[e.id] = e
@@ -193,7 +197,7 @@ function M.serialize(f)
       local st = { items = e.items, store = e.store, inbuf = e.inbuf, outbuf = e.outbuf,
                    progress = e.progress, recipe = e.recipe, fuel = e.fuel, hp = e.hp, shots = e.shots,
                    water = e.water, reach = e.reach }
-      ents[#ents + 1] = { e.type, e.x, e.y, e.rot, st }
+      ents[#ents + 1] = { e.kitType or e.type, e.x, e.y, e.rot, st }
     end
   end
   return { entities = ents, items = f.items, kits = f.kits, queue = f.queue, craftT = f.craftT, smog = f.smog,
