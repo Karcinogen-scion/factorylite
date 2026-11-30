@@ -23,7 +23,8 @@ M.SMOG_PER_SEC = 1       -- smog per second while a dirty machine works (src/sim
 local DIRS = Factory.DIRS
 M.MACHINES = { burner_drill = true, electric_drill = true, stone_furnace = true, fabricator = true, stone_crusher = true,
                bloom_sprinkler = true,
-               pebble_thrower = true, lamp = true, greenhouse = true, harvester = true }
+               pebble_thrower = true, lamp = true, greenhouse = true, harvester = true,
+               flower_bed = true }
 M.HARVEST_RANGE = 2      -- tiles around a Harvester it reaches
 M.HARVEST_EVERY = 1.0    -- s between plants it picks
 M.LAMP_DARK = 0.25       -- lamps light up once it's this dark (f.dark, set by the play state)
@@ -280,7 +281,7 @@ local function updateOne(f, e, dt, events)
     elseif total(e.inbuf) == 0 and (e.shots or 0) == 0 then e.status = "starved"
     else e.status = "idle" end
   elseif total(e.outbuf) >= M.OUT_CAP then
-    e.status = "blocked"
+    e.status = e.type == "flower_bed" and "idle" or "blocked"   -- a full Flower Bed just waits (D91)
   else
     local r = M.recipe(e)
     local time, output, inputs

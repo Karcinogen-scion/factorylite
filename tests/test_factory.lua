@@ -199,12 +199,12 @@ T["a Fabricator can make defense kits once they're researched (playtest bug)"] =
   local panel = MachinePanel.new(fab, f, level)
   local names = {}
   for _, sec in ipairs(panel.picker.sections) do names[#names + 1] = sec.name end
-  t.eq(table.concat(names, ","), "PARTS,LOGISTICS,PRODUCTION,FARMING", "defense hidden before research")
+  t.eq(table.concat(names, ","), "PARTS,LOGISTICS,PRODUCTION,FARMING,DECOR", "defense hidden before research")
   f.unlocked.bramble_hedge = true
   panel = MachinePanel.new(fab, f, level)
   names = {}
   for _, sec in ipairs(panel.picker.sections) do names[#names + 1] = sec.name end
-  t.eq(table.concat(names, ","), "PARTS,LOGISTICS,PRODUCTION,FARMING,DEFENSE")
+  t.eq(table.concat(names, ","), "PARTS,LOGISTICS,PRODUCTION,FARMING,DEFENSE,DECOR")
   -- pick the hedge kit like a player would: DOWN to Defense, A
   local held, prev = {}, {}
   local inp = { tap = nil }

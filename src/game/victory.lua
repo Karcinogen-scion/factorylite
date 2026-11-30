@@ -7,7 +7,7 @@
 --   target = { 5, 8, 11 },
 --   sources = { "research", "ruins", "clean", "hold", "requests", "decor" },
 --   requests = { { item = "iron_plate", n = 40 }, ... },   -- Archivist's Requests, in order
---   decor = { lamp = true }, decorCount = 12,
+--   decorCount = 20,      -- decoration value needed (src/game/decor.lua, D91)
 -- }
 
 local M = {}
@@ -27,7 +27,7 @@ M.HELP = {
   clean = "2 POINTS: NO SMOG FOR 5 MINUTES WHILE 10 MACHINES WORK.",
   hold = "1 POINT: 3 NIGHTS IN A ROW WITHOUT LOSING A BUILDING.",
   requests = "1 POINT EACH: BELT WHAT THE ARCHIVIST ASKS FOR INTO THE CORE.",
-  decor = "1 POINT: PLACE DECORATIONS AROUND YOUR FACTORY.",
+  decor = "1 POINT: DECORATE. LAMPS, FLOWER BEDS, BENCHES, STATUES, FOUNTAINS AND PAINT ALL COUNT.",
   greening = "1 POINT EACH AT 50, 150 AND 300 TILES OF WITHERED GROUND REGROWN.",
   hearts = "1 POINT PER HEART: BREW A REMEDY IN A RESTORED APOTHECARY, CARRY IT TO A HEART.",
 }

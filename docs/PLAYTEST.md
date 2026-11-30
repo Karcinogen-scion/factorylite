@@ -48,7 +48,16 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: weather (D90)
+## Newest: flowers, dye, paint and decorations (D91)
+
+- New **DECOR** tab: **Flower Bed** (pick red, yellow or blue; it grows a flower every 20 s), **Fence**, **Stone Path**, **Bench**, **Statue**, **Fountain**, and lamps.
+- The **Fabricator** turns a flower into 2 dye of its colour.
+- The **Paint tool** is on the tool bar from the start: **Y picks the colour** (or scrub), A paints a building, hold A and fly to paint a row. Each costs 1 dye.
+- **The three seed tools are now one Plant tool**: Y switches the seed.
+- Decorations points: lamps, Flower Beds, benches, statues, fountains, fences and paths count, and paint adds more. Level 1 needs 20, Level 2 needs 25.
+- Is 20 s per flower too slow? Does painting feel worth doing?
+
+## Weather (D90)
 
 Every level now has weather (not the tutorial): clear, breezy, rain and storms, a minute or few each. **Rain waters your farms** (and withered ground you've started preparing). **Wind** turns Wind Turbines faster. **Storms make the Blight grow twice as fast**, with a 20-second warning. A little icon by the clock shows the weather. Is the rain too often or not often enough? Are storms scary in a good way?
 

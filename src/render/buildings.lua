@@ -50,6 +50,22 @@ function M.spriteName(f, e, t, working)
     return "pebble_thrower_a" .. (math.floor(e.aim / (math.pi / 4) + 0.5) % 8)
   end
   if e.type == "lamp" then return working and "lamp_1" or "lamp_0" end
+  -- D91: decorations
+  if e.type == "flower_bed" then                   -- blooms in its colour, nodding in the breeze
+    local col = e.recipe and e.recipe:match("^(%a+)_flower$")
+    if not col then return "flower_bed_0" end
+    return ("flower_bed_%s_%d"):format(col, math.floor(t * 1.5 + e.x * 0.37 + e.y * 0.61) % 2)
+  end
+  if e.type == "fence" then                        -- joins neighbouring fences
+    local m = 0
+    for i, d in ipairs(Factory.DIRS) do
+      local o = Factory.at(f, e.x + d[1], e.y + d[2])
+      if o and o.type == "fence" then m = m + 2 ^ (i - 1) end
+    end
+    return "fence_m" .. m
+  end
+  if e.type == "stone_path" then return "stone_path_v" .. (e.x * 7 + e.y * 3) % 4 end
+  if e.type == "fountain" then return "fountain_" .. math.floor(t * 4) % 3 end
   if e.type == "wind_turbine" then                 -- D89: turns with the wind
     return "wind_turbine_" .. math.floor(t * 8 * (f.wind or 1)) % (FRAMES.wind_turbine or 1)
   end
@@ -185,7 +201,18 @@ function M.drawFlecks(px, py, x, y)
   love.graphics.setColor(1, 1, 1, 1)
 end
 
-local FLAT = { conveyor = true, junction = true, pipe = true, pipe_ug = true, belt_ug = true, splitter = true }
+local FLAT = { conveyor = true, junction = true, pipe = true, pipe_ug = true, belt_ug = true, splitter = true,
+               stone_path = true }
+
+-- D91: painted buildings keep their shading, tinted toward the dye's colour
+M.PAINT = { red = { 0.92, 0.25, 0.25 }, yellow = { 1.0, 0.85, 0.2 }, blue = { 0.25, 0.55, 1.0 } }
+function M.drawPaint(e, name, x, y)
+  local c = M.PAINT[e.paint or ""]
+  if not c then return end
+  love.graphics.setColor(c[1], c[2], c[3], 0.55)
+  love.graphics.draw(image, quads[name], x, y)
+  love.graphics.setColor(1, 1, 1, 1)
+end
 M.FLAT = FLAT
 
 function M.drawFlat(f, t, left, top, right, bottom)
@@ -195,7 +222,9 @@ function M.drawFlat(f, t, left, top, right, bottom)
     if FLAT[e.type] then
       local px, py = e.x * 16, e.y * 16
       if px + 16 > left and px < right and py + 16 > top and py < bottom then
-        love.graphics.draw(image, quads[M.spriteName(f, e, t)], px, py)
+        local name = M.spriteName(f, e, t)
+        love.graphics.draw(image, quads[name], px, py)
+        if e.paint then M.drawPaint(e, name, px, py) end
       end
     end
   end
@@ -249,6 +278,7 @@ function M.props(f, t, left, top, right, bottom, out)
             if (e.hitT or 0) > 0 then love.graphics.setColor(1, 0.6, 0.6, 1)    -- being bitten
             else love.graphics.setColor(1, 1, 1, 1) end
             love.graphics.draw(image, quads[name], px, py - oy)
+            if e.paint then M.drawPaint(e, name, px, py - oy) end
             if Factory.def(e.type).rotates then M.drawFacing(px, py, e.size, e.rot, nil, e.reach) end
           end,
         }

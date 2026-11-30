@@ -48,6 +48,7 @@ function M.tool(tool, x, y, alpha)
     toolMeta = require("assets.sprites.tools")
     toolQuads = {}
   end
+  if tool == "plant" then tool = "plant_pip" elseif tool == "paint" then tool = "paint_red" end   -- (D91 defaults)
   local i = toolMeta[tool]
   if not i then return end
   toolQuads[tool] = toolQuads[tool] or love.graphics.newQuad(i * 12, 0, 12, 12, toolImg:getDimensions())

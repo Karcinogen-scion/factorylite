@@ -19,4 +19,11 @@ return {
   grassland_sample = { name = "GRASSLAND SAMPLE", icon = "grassland sample" },   -- Fabricator only
   riverbank_sample = { name = "RIVERBANK SAMPLE", icon = "riverbank sample" },   -- Level 2 (D82), Fabricator only
   remedy     = { name = "REMEDY", icon = "remedy" },   -- D86: brewed in a restored Apothecary; cures a Blight Heart
+  -- D91: flowers from a Flower Bed; dyes from the Fabricator, for the Paint tool
+  red_flower    = { name = "RED FLOWER", icon = "red flower" },
+  yellow_flower = { name = "YELLOW FLOWER", icon = "yellow flower" },
+  blue_flower   = { name = "BLUE FLOWER", icon = "blue flower" },
+  red_dye       = { name = "RED DYE", icon = "red dye" },
+  yellow_dye    = { name = "YELLOW DYE", icon = "yellow dye" },
+  blue_dye      = { name = "BLUE DYE", icon = "blue dye" },
 }

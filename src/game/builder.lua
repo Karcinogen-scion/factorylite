@@ -14,7 +14,8 @@ local BUILDINGS = require("data.buildings")
 local M = {}
 
 -- every tool, and the tool bar's default order (D63, D65; Level 2 adds the rest)
-M.TOOLS = { "till", "water", "plant_pip", "fertilize", "plant_sprout", "plant_grass", "salt", "remedy" }
+-- D91: one Plant tool (Y picks the seed) and the Paint tool (Y picks the colour)
+M.TOOLS = { "till", "water", "plant", "fertilize", "salt", "paint", "remedy" }
 M.PIPETTE_HOLD = 0.4  -- hold Y this long to copy the building under the cursor
 M.MSG_TIME = 1.2
 
@@ -63,6 +64,32 @@ function M.toggleBar(b)
   b.bar = (b.bar == "build") and "tools" or "build"
   b.stroke, b.tstroke = nil, nil
   return true
+end
+
+--- D91: the choices a tool has (seeds for Plant, colours for Paint), from
+-- opts.toolChoices(tool) -> list or nil.
+function M.toolChoices(b, tool)
+  local list = b.opts.toolChoices and b.opts.toolChoices(tool)
+  if list and #list > 0 then return list end
+  return nil
+end
+
+--- The tool's current choice (the first one until you pick).
+function M.toolChoice(b, tool)
+  local list = M.toolChoices(b, tool)
+  if not list then return nil end
+  b.toolOpt = b.toolOpt or {}
+  for _, c in ipairs(list) do if c == b.toolOpt[tool] then return c end end
+  return list[1]
+end
+
+function M.nextChoice(b, tool)
+  local list = M.toolChoices(b, tool)
+  if not list then return end
+  local cur = M.toolChoice(b, tool)
+  for i, c in ipairs(list) do
+    if c == cur then b.toolOpt[tool] = list[i % #list + 1]; return end
+  end
 end
 
 --- Tools unlocked so far, in bar order.
@@ -236,6 +263,9 @@ function M.update(b, f, input, dt, tx, ty, flying)
           b.rot = b.rot % 4
           b.manualRot = true
           ev.rotated = true
+        elseif not type and M.handTool(b) and M.toolChoices(b, M.handTool(b)) then
+          M.nextChoice(b, M.handTool(b))            -- D91: Y picks the seed or the colour
+          ev.toolChoice = true
         elseif not type then
           local e = Factory.at(f, tx, ty)
           if e and BUILDINGS[e.type].rotates then Factory.setRot(f, e, (e.rot + 1) % 4); ev.rotated = true end

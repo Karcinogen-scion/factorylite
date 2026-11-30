@@ -101,6 +101,21 @@ def main():
     add("wind_turbine", [S.wind_turbine_tall(k) for k in range(6)])
     add("power_pole", [S.power_pole_tall()])
     add("battery", [S.battery_level(k) for k in range(4)])
+    # D91: flowers and stone decorations
+    add("flower_bed", [S.flower_bed(None, 0)])
+    for col in ("red", "yellow", "blue"):
+        for k in range(2):
+            at.add("flower_bed_%s_%d" % (col, k), S.flower_bed(col, k))
+    add("fence", [S.fence(())])
+    for m in range(16):
+        conn = tuple(L for bit, L in ((1, "N"), (2, "E"), (4, "S"), (8, "W")) if m & bit)
+        at.add("fence_m%d" % m, S.fence(conn))
+    add("stone_path", [S.stone_path(k) for k in range(1)])
+    for k in range(4):
+        at.add("stone_path_v%d" % k, S.stone_path(k))
+    add("bench", [S.bench()])
+    add("statue", [S.statue()])
+    add("fountain", [S.fountain(k) for k in range(3)])
     # Stage 8: hedges that join their neighbours (mask N=1 E=2 S=4 W=8), the
     # thrower's head in 8 directions (0 = east, clockwise), the Blight's creatures
     for m in range(16):
@@ -133,7 +148,7 @@ def main():
         out = _I.new("RGBA", (16, 16)); out.paste(im, ((16 - nw) // 2, (16 - nh) // 2))
         return out
     for big, cv in (("fabricator", S.fabricator_big(0)), ("wind_turbine", S.wind_turbine_tall(0)),
-                    ("power_pole", S.power_pole_tall())):
+                    ("power_pole", S.power_pole_tall()), ("statue", S.statue())):
         src = fit16(cv) if cv.w != cv.h else _I.fromarray(cv.a, "RGBA").resize((16, 16), _I.LANCZOS)
         arr = _np2.array(src)
         arr[..., :3] &= 0xF8                            # 15-bit colour, like everything else
@@ -236,11 +251,26 @@ def main():
         cv.px(8, 4, PC("leaf", 3)); cv.px(9, 3, PC("leaf", 4))
         return S.outline(cv)
 
+    def icon_paint(ramp, idx):             # D91: a brush dipped in a colour (None: a clean, wet brush)
+        def fn():
+            cv = Canvas(12, 12)
+            for k in range(6):
+                cv.px(9 - k, 1 + k, PC("earth", 2)); cv.px(10 - k, 1 + k, PC("earth", 3))
+            cv.rect(3, 7, 3, 2, PC("stone", 2))
+            if ramp:
+                cv.disc(3, 9, 2, PC(ramp, idx[1])); cv.px(2, 8, PC(ramp, idx[2])); cv.px(1, 11, PC(ramp, idx[0]))
+            else:
+                cv.disc(3, 9, 2, PC("cream", 2)); cv.px(2, 11, PC("water", 3)); cv.px(5, 11, PC("water", 3))
+            return S.outline(cv)
+        return fn
+
     tools = [("till", TM.icon_till), ("water", TM.icon_water), ("plant_pip", TM.icon_seeds), ("harvest", TM.icon_harvest),
              ("fertilize", icon_fertilize),
              ("plant_sprout", lambda: seed_bag("leaf", ((6, 1), (7, 0), (5, 0)))),
              ("plant_grass", lambda: seed_bag("teal", ((5, 1), (6, 0), (7, 1), (8, 0)))),
-             ("salt", icon_salt), ("remedy", icon_remedy)]
+             ("salt", icon_salt), ("remedy", icon_remedy),
+             ("paint_red", icon_paint("red", (0, 1, 2))), ("paint_yellow", icon_paint("sun", (1, 2, 4))),
+             ("paint_blue", icon_paint("water", (1, 2, 3))), ("paint_clean", icon_paint(None, None))]
     strip = Canvas(12 * len(tools), 12)
     for i, (_, fn) in enumerate(tools):
         strip.blit(fn(), i * 12, 0)

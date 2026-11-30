@@ -51,7 +51,7 @@ return {
       { item = "copper_plate", n = 60 }, { item = "minerals", n = 60 }, { item = "sprout_seed", n = 40 },
       { item = "riverbank_sample", n = 20 }, { item = "grass_seed", n = 20 },
     },
-    decor = { lamp = true }, decorCount = 16,
+    decorCount = 25,             -- D91: decoration value (src/game/decor.lua)
   },
 
   -- the story goes on (the Archivist, the Seed Vault's AI)

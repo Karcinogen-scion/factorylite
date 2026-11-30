@@ -206,7 +206,7 @@ function M.serialize(f)
       local st = { items = e.items, store = e.store, inbuf = e.inbuf, outbuf = e.outbuf,
                    progress = e.progress, recipe = e.recipe, fuel = e.fuel, hp = e.hp, shots = e.shots,
                    water = e.water, reach = e.reach, ruin = e.ruin, stage = e.stage, got = e.got, found = e.found, brewT = e.brewT,
-                   charge = e.charge }
+                   charge = e.charge, paint = e.paint }
       ents[#ents + 1] = { e.kitType or e.type, e.x, e.y, e.rot, st }
     end
   end

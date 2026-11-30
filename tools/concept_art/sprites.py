@@ -877,6 +877,99 @@ def battery_level(level=0):
     return cv
 
 
+# --- D91: flowers and stone decorations -------------------------------------------
+
+FLOWER_RAMP = {"red": ("red", (0, 1, 2)), "yellow": ("sun", (1, 2, 4)), "blue": ("water", (1, 2, 3))}
+
+
+def flower_bed(colour=None, frame=0):
+    """Flower Bed (1x1): a stone-edged bed of soil; `colour` red/yellow/blue blooms
+    in it (None: just green shoots). frame 0/1 nods the heads."""
+    cv = Canvas(T, T)
+    cv.rrect(0, 3, 16, 13, C("stone", 2), OUT, r=2)
+    cv.rect(2, 5, 12, 9, C("earth", 1))
+    for x, y in ((3, 7), (6, 11), (10, 6), (12, 11), (8, 9)):
+        cv.px(x, y + 1, C("leaf", 2)); cv.px(x, y + 2, C("leaf", 2))
+    if colour:
+        ramp, idx = FLOWER_RAMP[colour]
+        for k, (x, y) in enumerate(((3, 6), (6, 10), (10, 5), (12, 10), (8, 8))):
+            dx = (frame + k) % 2
+            x += dx if k % 2 else 0
+            cv.px(x - 1, y, C(ramp, idx[1])); cv.px(x + 1, y, C(ramp, idx[1]))
+            cv.px(x, y - 1, C(ramp, idx[2])); cv.px(x, y + 1, C(ramp, idx[0]))
+            cv.px(x, y, C("sun", 3))
+    else:
+        for x, y in ((4, 8), (9, 7), (11, 10)):
+            cv.px(x, y, C("leaf", 3))
+    cv.rect(1, 4, 14, 1, C("stone", 3))
+    return cv
+
+
+def fence(conn=()):
+    """Stone fence (1x1): low brick posts with a rail that joins its neighbours."""
+    cv = Canvas(T, T)
+    cv.rrect(5, 4, 6, 10, C("stone", 2), OUT, r=1); cv.rect(6, 5, 4, 1, C("stone", 3))
+    if "E" in conn: cv.rect(10, 7, 6, 3, OUT); cv.rect(10, 8, 6, 1, C("cream", 2))
+    if "W" in conn: cv.rect(0, 7, 6, 3, OUT); cv.rect(0, 8, 6, 1, C("cream", 2))
+    if "N" in conn: cv.rect(7, 0, 2, 5, OUT); cv.rect(7, 0, 1, 5, C("cream", 2))
+    if "S" in conn: cv.rect(7, 13, 2, 3, OUT); cv.rect(7, 13, 1, 3, C("cream", 2))
+    cv.rect(6, 2, 4, 2, OUT); cv.rect(7, 2, 2, 1, C("stone", 3))
+    return cv
+
+
+def stone_path(v=0):
+    """Stone path (1x1, flat): worn cobbles in the grass."""
+    cv = Canvas(T, T)
+    rng = np.random.default_rng(40 + v)
+    for (x, y, w, h) in ((1, 1, 6, 5), (8, 0, 7, 6), (0, 7, 5, 5), (6, 7, 5, 4), (11, 7, 5, 5), (2, 12, 6, 4), (9, 12, 6, 4)):
+        cv.rrect(x, y, w, h, C("stone", int(rng.integers(2, 4))), C("stone", 1), r=1)
+        cv.px(x + 1, y + 1, C("stone", 4))
+    return cv
+
+
+def bench(rot=0):
+    """Bench (1x1): a stone seat on two legs, a little moss."""
+    cv = Canvas(T, T)
+    cv.rect(2, 10, 3, 5, OUT); cv.rect(11, 10, 3, 5, OUT)
+    cv.rect(3, 10, 1, 4, C("stone", 2)); cv.rect(12, 10, 1, 4, C("stone", 2))
+    cv.rrect(0, 6, 16, 5, C("stone", 2), OUT, r=1); cv.rect(1, 7, 14, 1, C("stone", 3))
+    cv.rrect(1, 1, 14, 5, C("earth", 2), OUT, r=1); cv.rect(2, 2, 12, 1, C("earth", 3))
+    moss(cv, 12, 5)
+    return cv
+
+
+def statue():
+    """Statue (1x1, 16x30): a little stone Sprig on a plinth."""
+    cv = Canvas(16, 30)
+    cv.rrect(1, 22, 14, 8, C("stone", 2), OUT, r=1); cv.rect(2, 23, 12, 1, C("stone", 3))
+    cv.rect(3, 26, 10, 1, C("sun", 2))
+    cv.disc(8, 14, 6, OUT); cv.disc(8, 14, 5, C("stone", 3)); cv.disc(7, 13, 2, C("stone", 4))
+    cv.rect(5, 13, 6, 3, C("stone", 1)); cv.px(6, 14, C("teal", 3)); cv.px(9, 14, C("teal", 3))
+    cv.rect(8, 4, 1, 4, OUT)
+    cv.disc(5, 4, 2, OUT); cv.disc(5, 4, 1, C("leaf", 2))
+    cv.disc(11, 3, 2, OUT); cv.disc(11, 3, 1, C("leaf", 3))
+    cv.rect(6, 20, 4, 2, OUT)
+    return cv
+
+
+def fountain(frame=0):
+    """Fountain (2x2): a round stone basin with a spout and rippling water."""
+    cv = Canvas(32, 32)
+    cv.disc(16, 19, 14, OUT); cv.disc(16, 19, 13, C("stone", 2)); cv.disc(16, 18, 13, C("stone", 3))
+    cv.disc(16, 19, 10, OUT); cv.disc(16, 19, 9, C("water", 2))
+    cv.disc(15, 18, 6, C("water", 3))
+    for k in range(3):
+        rr = 3 + ((frame + k) % 3) * 2
+        cv.ring(16, 19, rr, C("water", 4), 0.6)
+    cv.rect(14, 6, 4, 12, OUT); cv.rect(15, 7, 2, 11, C("stone", 3))
+    cv.disc(16, 6, 3, OUT); cv.disc(16, 6, 2, C("stone", 3))
+    for k, (dx, dy) in enumerate(((-4, -1), (4, -1), (-6, 3), (6, 3))):
+        if (frame + k) % 2 == 0:
+            cv.px(16 + dx, 6 + dy, C("water", 4))
+    cv.px(16, 3, C("water", 4)); cv.px(16, 2, WHITE)
+    return cv
+
+
 def greenhouse(frame=0):
     cv = Canvas(48, 48)
     body(cv, 0, 1, 48, 47, C("cream", 2), lip=5)
@@ -1138,12 +1231,16 @@ ICON_T = {
     "brick": ["........", ".kkkkkk.", ".k3322k.", "kkkkkkkk", "k332k32k", "k211k21k", "kkkkkkkk", "........"],
     "pile": ["........", "...kk...", "..k32k..", ".k3h22k.", ".k3221k.", "k322211k", "k221111k", ".kkkkkk."],
     "pot": [".hH...Hh", "..hHGHh.", "....G...", ".kkkkkk.", ".k3333k.", "..k221k.", "..k211k.", "...kkk.."],
+    # D91: a flower (petals 1-3, a yellow eye, a stem) and a little jar of dye
+    "flower": ["..k.k...", ".k3k3k..", "k32y23k.", ".k3k2k..", "..kGk...", "...G.G..", "..GGG...", "...G...."],
+    "jar": ["..kkk...", ".kcccck.", ".kkkkk..", "k33332k.", "k32221k.", "k22211k.", "k21111k.", ".kkkkk.."],
     "chip": ["kkkkkkkk", "k221222k", "k2kkk23k", "k3k1k22k", "k2kkk22k", "k223212k", "kkkkkkkk", "........"],
 }
 
 
 def icon(kind, ramp, idx=(1, 2, 3)):
     cmap = dict(CH)
+    cmap["y"] = C("sun", 3); cmap["c"] = C("cream", 2)
     cmap["1"], cmap["2"], cmap["3"] = (C(ramp, i) for i in idx)
     return sprite(ICON_T[kind], cmap)
 
@@ -1174,4 +1271,11 @@ ITEMS = {
     "sprout seed": ("seed", "leaf", (1, 2, 3)),
     "gear seed": ("seed", "sun", (1, 2, 3)),
     "bloom seed": ("seed", "bloom", (0, 1, 2)),
+    # D91: flowers from a Flower Bed, dyes from the Fabricator
+    "red flower": ("flower", "red", (0, 1, 2)),
+    "yellow flower": ("flower", "sun", (1, 2, 4)),
+    "blue flower": ("flower", "water", (1, 2, 3)),
+    "red dye": ("jar", "red", (0, 1, 2)),
+    "yellow dye": ("jar", "sun", (1, 2, 3)),
+    "blue dye": ("jar", "water", (1, 2, 3)),
 }

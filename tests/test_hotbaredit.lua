@@ -81,7 +81,7 @@ T["hotbar tab: tools only rearrange on the tool bar"] = function(t)
   t.ok(m.held, "still held"); t.eq(m.msg, "TOOLS GO ON THE TOOL BAR")
   m.row, m.col = 2, 3
   HotbarEdit.update(m, input({ confirm = true }), 0.016)
-  t.eq(b.toolbar[3], "till"); t.eq(b.toolbar[1], "plant_pip")
+  t.eq(b.toolbar[3], "till"); t.eq(b.toolbar[1], "plant")
   b.bar, b.toolSel, b.toolArmed = "tools", 3, true
   t.eq(Builder.handTool(b), "till", "the hand follows the slot")
 end

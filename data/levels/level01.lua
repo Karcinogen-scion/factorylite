@@ -44,7 +44,7 @@ return {
       { item = "iron_plate", n = 40 }, { item = "stone_brick", n = 40 }, { item = "dirt", n = 60 },
       { item = "pip_seed", n = 30 }, { item = "grassland_sample", n = 15 },
     },
-    decor = { lamp = true }, decorCount = 12,
+    decorCount = 20,             -- D91: decoration value (src/game/decor.lua), the same rules everywhere
   },
 
   -- D80: the story starts here (Level 0 is just the controls)

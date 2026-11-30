@@ -33,6 +33,16 @@ local R = {
     -- the level's new need (its seed) + a Stone Brick (the pot) + the level's new intermediate
     { id = "riverbank_sample", inputs = { sprout_seed = 1, stone_brick = 1, minerals = 1 }, output = "riverbank_sample",
       time = 2.0, part = true },
+    -- D91: a flower makes two of its colour's dye (always available, like the Grassland Sample)
+    { id = "red_dye", inputs = { red_flower = 1 }, output = "red_dye", outputN = 2, time = 1.0, part = true, always = true },
+    { id = "yellow_dye", inputs = { yellow_flower = 1 }, output = "yellow_dye", outputN = 2, time = 1.0, part = true, always = true },
+    { id = "blue_dye", inputs = { blue_flower = 1 }, output = "blue_dye", outputN = 2, time = 1.0, part = true, always = true },
+  },
+  -- D91: a Flower Bed grows the colour you pick, slowly, from nothing
+  flower_bed = {
+    { id = "red_flower", inputs = {}, output = "red_flower", time = 20.0 },
+    { id = "yellow_flower", inputs = {}, output = "yellow_flower", time = 20.0 },
+    { id = "blue_flower", inputs = {}, output = "blue_flower", time = 20.0 },
   },
   greenhouse = {
     { id = "pip_seed", inputs = {}, output = "pip_seed", time = 15.0 },   -- by day; twice as long at night
@@ -45,7 +55,8 @@ local R = {
 }
 
 -- Parts the Fabricator can make (shown in its picker's PARTS row once unlocked).
-R.PARTS = { gear = true, grassland_sample = true, riverbank_sample = true }
+R.PARTS = { gear = true, grassland_sample = true, riverbank_sample = true,
+            red_dye = true, yellow_dye = true, blue_dye = true }
 
 -- Fabricator kit recipes: same ingredients as hand-crafting, 2 s each.
 -- Kits for buildings that need research only show once they're researched

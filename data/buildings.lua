@@ -12,6 +12,7 @@
 --   power     (D89) power an electric machine uses while it works (it burns no coal)
 --   gen       power a generator makes (a Wind Turbine's goes up and down with the wind)
 --   store     power a Battery holds (power x seconds)
+--   decor     (D91) how much it counts toward the Decorations points
 --   pole      a Power Pole: links to poles within `wire` tiles, powers what's within `reach`
 --   placesAs  (Level 2 upgrades) the building it really is, a tier up: a Fast Belt is
 --             a tier-2 conveyor, a Geared Drill a tier-2 Burner Drill. `upgrades`: the
@@ -54,7 +55,7 @@ return {
                     selector = true, kit = { stone = 10, iron_plate = 6 },
                     desc = "GRINDS STONE INTO DIRT (AND MORE)." },   -- Level 1 since D80 (Level 2: D70)
   -- D79: lamps light for free (burning coal caused blackouts), so the kit costs a little more
-  lamp           = { name = "LAMP", size = 1, hp = 6, category = "logistics", locked = true, light = 44,
+  lamp           = { name = "LAMP", size = 1, hp = 6, category = "decor", locked = true, light = 44, decor = 1,
                      kit = { iron_plate = 4, stone = 2 }, desc = "LIGHTS THE NIGHT. FREE TO RUN." },
   bramble_hedge  = { name = "BRAMBLE HEDGE", size = 1, hp = 24, category = "defense", locked = true, onBlightEdge = true,
                      kit = { pip_seed = 2 }, desc = "A THORNY WALL. GROWN FROM SEEDS." },
@@ -91,6 +92,20 @@ return {
                      kit = { iron_plate = 8, gear = 4, copper_plate = 4 }, desc = "MINES ORE. USES 2 POWER, NO COAL." },
   wind_turbine   = { name = "WIND TURBINE", size = 2, hp = 14, category = "power", locked = true, gen = 3,
                      kit = { iron_plate = 10, gear = 6, copper_plate = 6 }, desc = "MAKES ABOUT 3 POWER. MORE IN WIND." },
+  -- D91: flowers and stone decorations, from the start of Level 1. Each counts toward
+  -- the Decorations points by `decor` (painted buildings count too: src/game/decor.lua)
+  flower_bed     = { name = "FLOWER BED", size = 1, hp = 6, rotates = true, category = "decor", selector = true, decor = 1,
+                     kit = { stone = 4, pip_seed = 1 }, desc = "GROWS RED, YELLOW OR BLUE FLOWERS." },
+  fence          = { name = "FENCE", size = 1, hp = 8, category = "decor", decor = 0.25, paint = true,
+                     kit = { stone_brick = 1 }, desc = "A LOW STONE FENCE. HOLD A TO PAINT." },
+  stone_path     = { name = "STONE PATH", size = 1, hp = 6, walkable = true, category = "decor", decor = 0.25, paint = true,
+                     kit = { stone_brick = 1 }, desc = "COBBLES. HOLD A TO PAINT." },
+  bench          = { name = "BENCH", size = 1, hp = 8, category = "decor", decor = 1,
+                     kit = { stone_brick = 2, iron_plate = 1 }, desc = "A PLACE TO SIT." },
+  statue         = { name = "STATUE", size = 1, hp = 12, category = "decor", decor = 2,
+                     kit = { stone_brick = 6 }, desc = "A LITTLE STONE SPRIG." },
+  fountain       = { name = "FOUNTAIN", size = 2, hp = 16, category = "decor", decor = 3,
+                     kit = { stone_brick = 10, iron_plate = 4 }, desc = "SPLASHES." },
   battery        = { name = "BATTERY", size = 2, hp = 14, category = "power", locked = true, store = 600,
                      kit = { copper_plate = 8, salt = 10, stone_brick = 4 }, desc = "STORES SPARE POWER." },
 }

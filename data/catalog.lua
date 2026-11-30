@@ -20,6 +20,12 @@ return {
   { id = "pipe_ug", level = 1 },
   { id = "irrigator", level = 1 },
   { id = "harvester", level = 1 },
+  { id = "flower_bed", level = 1 },        -- D91: decorations, from the start of Level 1
+  { id = "fence", level = 1 },
+  { id = "stone_path", level = 1 },
+  { id = "bench", level = 1 },
+  { id = "statue", level = 1 },
+  { id = "fountain", level = 1 },
   { id = "power_pole", level = 1 },        -- D89: in Level 1 only from the Old Water Wheel
   { id = "electric_drill", level = 1 },
   { id = "fast_belt", level = 2 },

@@ -109,6 +109,23 @@ function M.build(f)
       end
     end
   end
+  -- FL_DEMO_DECOR=1 (D91): a little garden south-west of the Core
+  if os.getenv("FL_DEMO_DECOR") then
+    local M2 = require("src.sim.machines")
+    for k, n in pairs({ flower_bed = 3, fence = 12, stone_path = 8, bench = 2, statue = 1, fountain = 1 }) do f.kits[k] = n end
+    local gx, gy = core.x + 5, core.y - 2
+    for i, col in ipairs({ "red", "yellow", "blue" }) do
+      local fb = Build.place(f, "flower_bed", gx + i, gy, 2)
+      if fb then M2.setRecipe(f, fb, col .. "_flower") end
+    end
+    for x = gx, gx + 5 do Build.place(f, "fence", x, gy - 1, 0) end
+    for x = gx, gx + 5 do local p = Build.place(f, "stone_path", x, gy + 2, 0); if p and x % 2 == 0 then p.paint = "yellow" end end
+    Build.place(f, "fountain", gx + 2, gy + 3, 0)
+    local b1 = Build.place(f, "bench", gx + 1, gy + 3, 0); if b1 then b1.paint = "blue" end
+    Build.place(f, "bench", gx + 4, gy + 3, 0)
+    Build.place(f, "statue", gx + 5, gy + 1, 0)
+    f.items.red_dye, f.items.blue_dye = 6, 3
+  end
   -- FL_DEMO=defense: a short hedge wall and a stocked Pebble Thrower west of the Core
   if os.getenv("FL_DEMO_DEFENSE") then
     local open = { unlocked = { bramble_hedge = true, pebble_thrower = true } }

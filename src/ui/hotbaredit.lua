@@ -22,7 +22,7 @@ local M = {}
 M.COLS = 8
 M.BUILD, M.TOOLS, M.GRID = 1, 2, 3        -- row kinds
 
-local TOOL_NAME = { till = "TILL", water = "WATER", plant_pip = "PIP SEED" }
+local TOOL_NAME = { till = "TILL", water = "WATER", plant = "PLANT", paint = "PAINT" }
 
 function M.new(level, unlocked, b, f)
   local list = {}

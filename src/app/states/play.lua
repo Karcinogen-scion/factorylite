@@ -249,6 +249,11 @@ function S.applyResearch()
   local tools = S.builder.opts.tools
   for k in pairs(tools) do tools[k] = nil end
   for k in pairs(Research.tools(S.research)) do tools[k] = true end
+  -- D91: one Plant tool for every seed you've unlocked; the Paint tool from the start (not the tutorial)
+  S.seedTools = { pip = tools.plant_pip, sprout = tools.plant_sprout, grass = tools.plant_grass }
+  if tools.plant_pip or tools.plant_sprout or tools.plant_grass then tools.plant = true end
+  tools.plant_pip, tools.plant_sprout, tools.plant_grass = nil, nil, nil
+  if not S.level.tutorial then tools.paint = true end
   for _, e in ipairs(Ruins.list(S.factory)) do        -- D86: a restored Apothecary gives the Remedy tool
     local d = Ruins.def(e)
     if d.makes and Ruins.restored(e) then tools[d.makes.item] = true end
@@ -339,7 +344,20 @@ function S.startRun(app, run)
   S.props = buildProps(S.world, S.factory.cleared)  -- trees already built over stay gone
   local bar = {}                                   -- (drop buildings that no longer exist, D81)
   for i = 1, 8 do local id = (run.hotbar or {})[i]; bar[i] = (id and Factory.def(id)) and id or false end
-  S.builder = Builder.new(bar, run.toolbar)        -- D81: the bar fills from your kits
+  local tbar = nil                                 -- D91: older saves had three seed tools; now one Plant tool
+  if run.toolbar then
+    tbar = {}
+    local seen = {}
+    for i = 1, 8 do
+      local t = run.toolbar[i]
+      if t == "plant_pip" or t == "plant_sprout" or t == "plant_grass" then t = "plant" end
+      if t and (seen[t] or not ({ till = 1, water = 1, plant = 1, fertilize = 1, salt = 1, paint = 1, remedy = 1 })[t]) then t = false end
+      if t then seen[t] = true end
+      tbar[i] = t or false
+    end
+  end
+  S.builder = Builder.new(bar, tbar)               -- D81: the bar fills from your kits
+  S.builder.toolOpt = run.toolOpt or {}
   -- dev: FL_HAND=stone_furnace puts a kit of it in your hand (screenshots)
   local devHand = os.getenv("FL_HAND")
   if devHand then
@@ -357,7 +375,10 @@ function S.startRun(app, run)
     local tile = Farm.tile(f, x, y)
     if tile and Farm.ripe(tile.crop) then           -- A picks a ripe plant first (D65)
       S.harvestAt(x, y)
-      if tool == "plant_pip" then Farm.plant(f, x, y, "pip") end   -- and the seed tool replants
+      if tool == "plant" then                       -- and the Plant tool replants (Pip or Sprout)
+        local seed = Builder.toolChoice(S.builder, "plant")
+        if seed == "pip" or seed == "sprout" then Farm.plant(f, x, y, seed) end
+      end
       return true
     end
     local withered = World.withered(f.world, x, y)
@@ -366,16 +387,19 @@ function S.startRun(app, run)
       local src = f.creative and function() return true end or Water.coreSource(f)   -- Infinite: free water
       if withered then return Regrow.water(f, x, y, src) end
       return Farm.water(f, x, y, src)
-    elseif tool == "plant_pip" then return Farm.plant(f, x, y, "pip")
+    elseif tool == "plant" then                     -- D91: the seed Y picked
+      local seed = Builder.toolChoice(S.builder, "plant")
+      if seed == "grass" then                       -- regrow withered ground
+        local evs = {}
+        local ok, why = Regrow.plant(f, x, y, evs)
+        S.handleEvents(evs)
+        return ok, why
+      end
+      return Farm.plant(f, x, y, seed or "pip")
+    elseif tool == "paint" then return S.paintAt(x, y, Builder.toolChoice(S.builder, "paint"))
     elseif tool == "fertilize" then                 -- Minerals from the Core (Level 2)
       if withered then return Regrow.fertilize(f, x, y) end
       return Farm.fertilize(f, x, y)
-    elseif tool == "plant_sprout" then return Farm.plant(f, x, y, "sprout")
-    elseif tool == "plant_grass" then               -- regrow withered ground
-      local evs = {}
-      local ok, why = Regrow.plant(f, x, y, evs)
-      S.handleEvents(evs)
-      return ok, why
     elseif tool == "remedy" then                    -- D86: cure a Blight Heart
       return S.useRemedy(x, y)
     elseif tool == "salt" then                      -- kill Blight / make a firebreak
@@ -386,6 +410,16 @@ function S.startRun(app, run)
     return false
   end
   S.builder.opts.clearGround = function(f, x, y) return Farm.clear(f, x, y) end
+  -- D91: what Y switches between: the seeds you've unlocked, and the dye colours
+  S.builder.opts.toolChoices = function(tool)
+    if tool == "plant" then
+      local out = {}
+      for _, k in ipairs({ "pip", "sprout", "grass" }) do if S.seedTools and S.seedTools[k] then out[#out + 1] = k end end
+      return out
+    elseif tool == "paint" then
+      return { "red", "yellow", "blue", "clean" }
+    end
+  end
   S.menu, S.panel, S.mining, S.chest = nil, nil, nil, nil
   S.menuTab = S.menuTab or PlayerMenu.CRAFTING   -- the player menu reopens on the last tab
   S.research = Research.new(level.researchCap or 1, run.research, { noVictory = level.noVictory })
@@ -510,6 +544,7 @@ function S.save(app)
   run.factory = Factory.serialize(S.factory)
   run.hotbar = S.builder.hotbar
   run.toolbar = S.builder.toolbar
+  run.toolOpt = S.builder.toolOpt
   run.hotbarReserved = {}
   for i = 1, 8 do run.hotbarReserved[i] = S.builder.reserved and S.builder.reserved[i] or false end
   run.hotbarSel = S.builder.sel
@@ -1023,7 +1058,7 @@ function S.vpRows()
       local nxt = Victory.nextGreening(v)
       prog = nxt and ("%d/%d"):format(n, nxt) or "DONE"
     elseif src == "decor" then
-      label = "LAMPS"
+      label = "DECORATIONS"
       prog = pts > 0 and "DONE" or ("%d/%d"):format(S.decorCount(), v.cfg.decorCount or 12)
     end
     rows[#rows + 1] = { src = src, label = label, prog = prog, pts = pts }
@@ -1032,11 +1067,7 @@ function S.vpRows()
   return rows
 end
 
-function S.decorCount()
-  local n = 0
-  for _, e in pairs(S.factory.entities) do if (S.vp.cfg.decor or {})[e.type] then n = n + 1 end end
-  return n
-end
+function S.decorCount() return require("src.game.decor").count(S.factory) end   -- D91: one rule everywhere
 
 --- Points just earned: say so, and check for a new medal.
 function S.vpGains(list)
@@ -1229,6 +1260,26 @@ function S.drawRuinArrows(fonts, L)
     end
   end
   love.graphics.setColor(1, 1, 1, 1)
+end
+
+--- D91: paint the building at (x, y) with a dye from the Core ("clean" scrubs it off).
+S.DYE = { red = "red_dye", yellow = "yellow_dye", blue = "blue_dye" }
+function S.paintAt(x, y, colour)
+  local f = S.factory
+  local e = Factory.at(f, x, y)
+  if not e or e.type == "core" or e.type == "ruin" then return false, "NOTHING TO PAINT" end
+  if colour == "clean" then
+    if not e.paint then return false, "NOT PAINTED" end
+    e.paint = nil
+  else
+    if e.paint == colour then return false end      -- (flying over the rest of a building)
+    if not f.creative and not Factory.takeItem(f, S.DYE[colour], 1) then
+      return false, "NO " .. Factory.itemName(S.DYE[colour]) .. ": FABRICATE IT FROM FLOWERS"
+    end
+    e.paint = colour
+  end
+  f.version = f.version + 1
+  return true
 end
 
 --- The Remedy (D86): A on a Blight Heart with the Remedy tool. Its patch heals into
@@ -1674,10 +1725,25 @@ local function drawProps(view, L)
 end
 
 --- Bottom HUD: held building tag, hotbar with kit counts, craft queue, messages.
-local TOOL_LABEL = { till = "TILL", water = "WATER", plant_pip = "PIP SEED", fertilize = "FERTILIZE",
-                     plant_sprout = "SPROUT SEED", plant_grass = "GRASS SEED", salt = "SALT", remedy = "REMEDY ON A HEART" }
+local TOOL_LABEL = { till = "TILL", water = "WATER", fertilize = "FERTILIZE", salt = "SALT", remedy = "REMEDY ON A HEART" }
+-- D91: the Plant and Paint tools show (and use) what Y picked
+local SEED_ITEM = { pip = "pip_seed", sprout = "sprout_seed", grass = "grass_seed" }
+local SEED_NAME = { pip = "PIP SEED", sprout = "SPROUT SEED", grass = "GRASS SEED" }
 
-local function toolIcon(tool, x, y, alpha) Icons.tool(tool, x, y, alpha) end
+local function toolIcon(tool, x, y, alpha)
+  local c = Builder.toolChoice(S.builder, tool)
+  if tool == "plant" and c then tool = "plant_" .. c
+  elseif tool == "paint" and c then tool = "paint_" .. c end
+  Icons.tool(tool, x, y, alpha)
+end
+
+--- The item a tool uses up (nil if none): seeds, Minerals, Salt, Remedies, dye.
+local function toolItem(tool)
+  local c = Builder.toolChoice(S.builder, tool)
+  if tool == "plant" then return SEED_ITEM[c or "pip"] end
+  if tool == "paint" then return S.DYE[c or "red"] end
+  return ({ fertilize = "minerals", salt = "salt", remedy = "remedy" })[tool]
+end
 
 --- A small labelled tag (BUILD / TOOLS tabs, the held tag).
 local function tag(txt, label, x, y, fill, ink)
@@ -1708,10 +1774,8 @@ local function drawHotbar(fonts, L)
       local tool = b.toolbar[i]
       if tool and b.opts.tools[tool] then
         toolIcon(tool, x + 3, y + 3)
-        local SEED_OF = { plant_pip = "pip_seed", plant_sprout = "sprout_seed", plant_grass = "grass_seed",
-                          fertilize = "minerals", salt = "salt", remedy = "remedy" }
-        if SEED_OF[tool] then                        -- how many are left to use
-          local s = tostring(Factory.count(f, SEED_OF[tool]))
+        if toolItem(tool) then                       -- how many are left to use
+          local s = tostring(Factory.count(f, toolItem(tool)))
           love.graphics.setFont(mini)
           love.graphics.setColor(C("ink", 0)); love.graphics.print(s, x + sw - 2 - mini:getWidth(s), y + sw - 6)
           love.graphics.setColor(P.white); love.graphics.print(s, x + sw - 3 - mini:getWidth(s), y + sw - 7)
@@ -1751,6 +1815,12 @@ local function drawHotbar(fonts, L)
   local type, tool = Builder.handType(b), Builder.handTool(b)
   if type then label = ("%s X%d"):format(Factory.def(type).name, Factory.kitCount(f, type))
   elseif tool == "remedy" then label = ("REMEDY X%d: A ON A HEART"):format(Factory.count(f, "remedy"))
+  elseif tool == "plant" then
+    local c = Builder.toolChoice(b, "plant") or "pip"
+    label = SEED_NAME[c] .. (#(Builder.toolChoices(b, "plant") or {}) > 1 and " (Y: SEED)" or "") .. ": HOLD A + FLY"
+  elseif tool == "paint" then
+    local c = Builder.toolChoice(b, "paint") or "red"
+    label = (c == "clean" and "SCRUB PAINT" or (c:upper() .. " X" .. Factory.count(f, S.DYE[c]))) .. " (Y: COLOUR)"
   elseif tool then label = TOOL_LABEL[tool] .. ": HOLD A + FLY"
   end
   local tagRow = y0 - 15
