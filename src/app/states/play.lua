@@ -349,7 +349,7 @@ function S.startRun(app, run)
   end
   S.toast, S.victory = nil, nil
   -- the Blight (Stage 8): Bronze peaceful, Silver creeping, Gold creeping + night waves
-  S.threats = Threats.new(S.factory, run.difficulty or 1, level.threats, run.seed, run.threats)
+  S.threats = Threats.new(S.factory, Run.threatMode(run), Run.threatConfig(run, level.threats), run.seed, run.threats)
   S.factory.threats = S.threats
   if run.threats then                            -- restored Blight growth: re-bake the ground
     S.terrain = Terrain.new(S.world)
@@ -445,6 +445,9 @@ local function openPause(app)
   app.ctx.sfx("ui_select")
   S.pause = Menu.new({
     { label = "RESUME", action = function() S.pause = nil end },
+    { label = "GOALS PANEL", value = function() return app.ctx.settings.goals and "ON" or "OFF" end,
+      action = function() app.ctx.settings.goals = not app.ctx.settings.goals; app.ctx.applySettings() end,
+      change = function() app.ctx.settings.goals = not app.ctx.settings.goals; app.ctx.applySettings() end },
     { label = "SPRIG'S TIPS", value = function() return S.run.tutorial and "ON" or "OFF" end,
       action = function() S.run.tutorial = not S.run.tutorial; S.tipWait = 0.5 end,
       change = function() S.run.tutorial = not S.run.tutorial; S.tipWait = 0.5 end },
@@ -1169,7 +1172,7 @@ end
 
 --- Gold: is a night wave about to come? (Hearts pulse faster.)
 function S.waveSoon()
-  if (S.run.difficulty or 1) < Blight.WAVES then return false end
+  if S.threats.mode < Blight.WAVES then return false end
   local name = DayNight.phase(S.daynight)
   return name == "dusk" or (name == "day" and DayNight.untilNight(S.daynight) < 30)
 end
@@ -1331,7 +1334,7 @@ local function drawClock(fonts, L)
   local dn = S.daynight
   local name, p = DayNight.phase(dn)
   local label
-  local diff = S.run.difficulty or 1
+  local diff = S.threats.mode
   if name == "night" and diff >= Blight.WAVES and S.threats.wave > 0 then
     label = ("WAVE %d  %s"):format(S.threats.wave, fmtTime(dn.cfg.night * (1 - p)))
   elseif name == "night" then
@@ -1372,6 +1375,7 @@ function S.drawResearchBar(fonts, L)
   local def = Research.def(cur)
   local w, h = 74, 18
   local x, y = L.viewW - w - 2, 14
+  if S.goalsRect and S.goalsRect[1] > x - 2 then y = S.goalsRect[2] + 2 end   -- under a wide Goals panel
   U.rect(x - 1, y - 1, w + 2, h + 2, C("ink", 0))
   U.strip(x, y, w, h, 0.9)
   ResearchUI.icon(cur, x + 1, y + 1)
@@ -1467,13 +1471,36 @@ function S.drawBlooms()
 end
 
 --- R2 fast flight is on: a small tag top-left (D65).
+--- Goals panel (back by request, D79): the next few goals under the top bar;
+-- finished ones tick and fade. Toggle: pause menu or Settings.
+function S.drawGoals(fonts, L)
+  S.goalsRect = nil
+  local list = Goals.visible(S.goals)
+  if #list == 0 then return end
+  local f = fonts.text
+  local w = 0
+  for _, g in ipairs(list) do w = math.max(w, f:getWidth(g.def.text)) end
+  w = math.min(w + 16, L.viewW - 4)
+  local x, y = 2, 14
+  S.goalsRect = { x + w, y + #list * 10 + 3 }
+  U.strip(x, y, w, #list * 10 + 3, 0.55)
+  for i, g in ipairs(list) do
+    local ry = y + 2 + (i - 1) * 10
+    U.rect(x + 3, ry + 1, 6, 6, C("ink", 0))
+    U.rect(x + 4, ry + 2, 4, 4, g.done and C("leaf", 3) or C("cream", 1))
+    if g.done then U.rect(x + 5, ry + 3, 2, 2, C("leaf", 0)) end
+    U.text(f, g.def.text, x + 12, ry, g.done and C("leaf", 4) or C("cream", 3))
+  end
+end
+
 local function drawFast(fonts)
   local f = fonts.text
   local x = 2
+  local ty = S.goalsRect and (S.goalsRect[2] + 2) or 14   -- under the Goals panel
   local function tag(t, col)
-    U.rect(x, 14, f:getWidth(t) + 8, 11, C("ink", 0))
-    U.rect(x + 1, 15, f:getWidth(t) + 6, 9, col)
-    U.text(f, t, x + 4, 16, C("ink", 0))
+    U.rect(x, ty, f:getWidth(t) + 8, 11, C("ink", 0))
+    U.rect(x + 1, ty + 1, f:getWidth(t) + 6, 9, col)
+    U.text(f, t, x + 4, ty + 2, C("ink", 0))
     x = x + f:getWidth(t) + 10
   end
   if S.fast then tag(">> FAST", C("sun", 2)) end
@@ -1669,7 +1696,8 @@ function S.draw(app)
   end
   local rbH = 0
   local noHud = os.getenv("FL_NOHUD") == "1"       -- dev: clean frames for mockups
-  -- no Goals panel: Sprig's tips carry the objectives (playtest #2)
+  S.goalsRect = nil
+  if app.ctx.settings.goals and not menuOpen and not noHud then S.drawGoals(fonts, L) end
   if not menuOpen and not noHud then rbH = S.drawResearchBar(fonts, L); drawHotbar(fonts, L); drawFast(fonts) end
   if S.tuning.open then
     Tuning.draw(S.tuning, fonts, L.viewW)

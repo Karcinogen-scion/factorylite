@@ -48,7 +48,15 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: Sandbox (D77)
+## Newest: overhaul quick wins (D79)
+
+- **Goals panel is back** (top left). Turn it off or on in the pause menu or Settings.
+- **Lamps light for free** (no coal, no smoke). Their kit is 4 iron plates + 2 stone.
+- **Stone Furnace is made of 10 stone** again. Level 1's first goal is now mining stone.
+- **Story Mode** (was Campaign) and **Freeplay** (was Sandbox).
+- **Difficulties:** Relaxed (peaceful), **Standard** (the default: creeping + night waves, what Gold used to be) and **Wild** (more, tougher Smoglings, faster Blight). Medals still follow the difficulty for now (Relaxed bronze, Standard silver, Wild gold) until they become a Victory Point score.
+
+## Freeplay (D77, was Sandbox)
 
 **Title → SANDBOX.** Set up the world and press A. For testing Level 2 quickly: **Research: All unlocked** and **Resources: Infinite** (or Generous, to test the economy). Things to try:
 

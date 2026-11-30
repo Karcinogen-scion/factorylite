@@ -308,10 +308,8 @@ local function updateOne(f, e, dt, events)
   elseif e.type == "harvester" then
     harvest(f, e, dt, events)
   elseif e.type == "bloom_sprinkler" then        -- waters and fertilizes in src/sim/water.lua
-  elseif e.type == "lamp" then                   -- lit at night, burning a little coal
-    if (f.dark or 0) < M.LAMP_DARK then e.status = "idle"
-    elseif useFuel(f, e, dt) then e.status = "working"
-    else e.status = "nofuel" end
+  elseif e.type == "lamp" then                   -- lit at night, for free (D79)
+    e.status = (f.dark or 0) < M.LAMP_DARK and "idle" or "working"
   elseif e.type == "pebble_thrower" then
     -- firing is done by src/sim/enemies.lua; here we just report
     if (e.firingT or 0) > 0 then e.status = "working"

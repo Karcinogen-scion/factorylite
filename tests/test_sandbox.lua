@@ -117,7 +117,7 @@ T["a Sandbox run remembers its options and describes itself"] = function(t)
   t.eq(run.difficulty, 2)
   local lv = Run.levelData(run)
   t.ok(lv.sandbox); t.eq(lv.map.width, 128)
-  t.eq(Run.describe(run), "SANDBOX - 128X128 - DAY 1")
+  t.eq(Run.describe(run), "FREEPLAY - 128X128 - DAY 1")
   t.eq(#lv.goals, 0)
   t.eq(Run.levelData(Run.new(2, 1)).name, "COPPER CREEK")
 end

@@ -44,8 +44,8 @@ function S.enter(app)
       enabled = function() return S.run ~= nil end,
       action = function() startPlay(app, { run = S.run }) end,
     },
-    { label = "CAMPAIGN", action = function() app:switch(require("src.app.states.levelselect")) end },
-    { label = "SANDBOX", action = function() app:switch(require("src.app.states.sandbox")) end },
+    { label = "STORY MODE", action = function() app:switch(require("src.app.states.levelselect")) end },
+    { label = "FREEPLAY", action = function() app:switch(require("src.app.states.sandbox")) end },
     { label = "SETTINGS", action = function() app:switch(require("src.app.states.settings"), S) end },
   })
   if not S.run then S.menu.sel = 2 end
@@ -98,7 +98,7 @@ function S.draw(app)
   local mx, my = math.floor((vw - mw) / 2), vh - mh - 22
   U.window(mx, my, mw, mh)
   S.menu:draw(fonts, mx + 2, my + 6, mw - 4)
-  if S.run and not S.run.sandbox then
+  if false then                                   -- medals become a Victory Point score (D79)
     local medal = (S.run.difficulty or 1) - 1
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.draw(S.medals, S.medalQuads[medal], mx + 13 + fonts.text:getWidth("CONTINUE") + 4, my + 3)

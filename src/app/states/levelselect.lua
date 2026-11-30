@@ -39,7 +39,7 @@ end
 function S.enter(app)
   loadArt()
   S.level = S.level or 1
-  S.diff = S.diff or 1
+  S.diff = S.diff or Run.DEFAULT_DIFFICULTY       -- Standard (D79)
   S.seed = nil            -- nil = random
   S.edit = nil            -- seed editor state
   S.confirm = nil         -- "replace your run?" dialog
@@ -168,7 +168,7 @@ function S.draw(app)
 
   -- header: medal totals
   U.strip(0, 0, vw, 15, 0.75)
-  U.text(f, "CAMPAIGN", 4, 4, C("leaf", 4), C("ink", 0))
+  U.text(f, "STORY MODE", 4, 4, C("leaf", 4), C("ink", 0))
   local x = vw - 116
   for m = 1, 3 do
     love.graphics.setColor(1, 1, 1, 1)
@@ -208,13 +208,9 @@ function S.draw(app)
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.draw(S.medals, S.medalQuads[(best >= i or on) and (i - 1) or 3], cx + 3, cy + 3)
     local m = MEDAL_RAMP[i]
-    U.text(f, d.medal, cx + 16, cy + 5, i == 2 and C("ink", 2) or C(m[1], m[2]))
-    local threat = d.threat
-    if #threat > 10 then
-      U.text(f, "CREEPING +", cx + 4, cy + 17, on and C("ink", 0) or C("ink", 2))
-      U.text(f, "NIGHT WAVES", cx + 4, cy + 26, on and C("ink", 0) or C("ink", 2))
-    else
-      U.text(f, threat, cx + 4, cy + 17, on and C("ink", 0) or C("ink", 2))
+    U.text(f, d.name, cx + 16, cy + 5, on and C("ink", 0) or C("ink", 1))
+    for k, line in ipairs(d.lines) do
+      U.text(f, line, cx + 4, cy + 8 + k * 9, on and C("ink", 0) or C("ink", 2))
     end
   end
 

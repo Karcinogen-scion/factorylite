@@ -11,6 +11,7 @@ M.DEFAULTS = {
   buildRange = 6,           -- tiles (D29); see buildRangeScreen
   buildRangeScreen = false, -- "entire screen" build range
   menuMargin = 8,           -- % of the screen kept clear around menus (playtest #2)
+  goals = true,             -- show the Goals panel (back by request: players lost track, D79)
   musicVolume = 7,          -- 0..10
   sfxVolume = 8,            -- 0..10
   tuning = { drone = {}, camera = {} },   -- overrides from the tuning menu

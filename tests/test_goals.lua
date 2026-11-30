@@ -42,9 +42,19 @@ end
 
 T["run description"] = function(t)
   local r = Run.new(1, 2, 123)
-  t.eq(Run.describe(r), "LEVEL 1 - SILVER - DAY 1")
+  t.eq(Run.describe(r), "LEVEL 1 - STANDARD - DAY 1")
   r.daynight = { t = 0, nights = 2 }
-  t.eq(Run.describe(r), "LEVEL 1 - SILVER - NIGHT 2")
+  t.eq(Run.describe(r), "LEVEL 1 - STANDARD - NIGHT 2")
+end
+
+T["difficulties (D79): Relaxed is peaceful, Standard and Wild have night waves; Wild is tougher"] = function(t)
+  local L1 = require("data.levels.level01")
+  t.eq(Run.DEFAULT_DIFFICULTY, 2)
+  t.eq(Run.threatMode(Run.new(1, 1)), 1)
+  t.eq(Run.threatMode(Run.new(1, 2)), 3)
+  local wild = Run.threatConfig(Run.new(1, 3), L1.threats)
+  t.ok(wild.wave.base > L1.threats.wave.base and wild.strength > 1)
+  t.eq(Run.threatConfig(Run.new(1, 2), L1.threats), L1.threats, "Standard is the level's own tuning")
 end
 
 return T

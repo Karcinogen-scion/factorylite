@@ -187,7 +187,7 @@ function S.draw(app)
   end
 
   U.strip(0, 0, vw, 15, 0.75)
-  U.text(f, "SANDBOX", 4, 4, C("leaf", 4), C("ink", 0))
+  U.text(f, "FREEPLAY", 4, 4, C("leaf", 4), C("ink", 0))
   local hint = "FREE PLAY"
   U.text(f, hint, vw - 4 - f:getWidth(hint), 4, C("cream", 2), C("ink", 0))
 

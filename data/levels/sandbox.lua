@@ -156,7 +156,7 @@ function M.level(opts)
 
   return {
     id = "sandbox",
-    name = "SANDBOX",
+    name = "FREEPLAY",
     sandbox = true,
     map = map,
     richBands = { math.floor(16 * math.max(1, math.min(2, s))), math.floor(28 * math.max(1, math.min(2, s))) },
@@ -180,7 +180,7 @@ end
 --- One-line summary, e.g. "SANDBOX - MEDIUM - CREEPING".
 function M.describe(opts)
   opts = M.clean(opts)
-  local parts = { "SANDBOX", M.choice(opts, "size"), M.choice(opts, "threat") }
+  local parts = { "FREEPLAY", M.choice(opts, "size"), M.choice(opts, "threat") }
   if opts.resources == 3 then parts[#parts + 1] = "INFINITE" end
   return table.concat(parts, " - ")
 end

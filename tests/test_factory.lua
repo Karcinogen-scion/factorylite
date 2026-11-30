@@ -159,21 +159,18 @@ T["junction lets a belt cross another"] = function(t)
   t.eq(Factory.count(f, "stone"), 1, "the item crossed the junction")
 end
 
-T["lamps light up in the dark and burn a little coal from the Core"] = function(t)
+T["lamps light up in the dark for free (D79): no coal, no smog"] = function(t)
   local f = setup({ coal = 2 })
   f.kits.lamp = 1
   local lamp = Build.place(f, "lamp", 12, 12, 0, { unlocked = { lamp = true } })
   t.ok(lamp, "placed once researched")
   f.dark = 0
   run(f, 1)
-  t.eq(lamp.status, "idle", "off by day"); t.eq(Factory.count(f, "coal"), 2)
+  t.eq(lamp.status, "idle", "off by day")
   f.dark = 1
-  run(f, 1)
-  t.eq(lamp.status, "working"); t.eq(Factory.count(f, "coal"), 1, "one coal lasts 30 s")
-  run(f, 59)
-  t.eq(lamp.status, "working"); t.eq(Factory.count(f, "coal"), 0)
-  run(f, 2)
-  t.eq(lamp.status, "nofuel")
+  local smog = f.smog
+  run(f, 120)
+  t.eq(lamp.status, "working"); t.eq(Factory.count(f, "coal"), 2, "burns nothing"); t.eq(f.smog, smog)
 end
 
 T["a chest's stacks can be sent to the Core, and deconstructing it empties it there too"] = function(t)
@@ -234,8 +231,9 @@ T["from nothing but coal: hand-mined ore, a hand-crafted furnace loaded by hand 
   local f = Factory.new(w, level)
   t.eq(next(f.kits), nil, "no starting kits")
   t.eq(Factory.count(f, "coal"), 20, "just a little coal")
-  Factory.addItem(f, "iron_ore", 18)                        -- (hand-mined: hold A on ore)
-  t.ok(Factory.queueCraft(f, "stone_furnace"), "10 iron ore crafts a furnace")
+  Factory.addItem(f, "stone", 10)                           -- (hand-mined: hold A on boulders)
+  Factory.addItem(f, "iron_ore", 8)
+  t.ok(Factory.queueCraft(f, "stone_furnace"), "10 stone crafts a furnace (D79)")
   run(f, 1.1)
   t.eq(Factory.kitCount(f, "stone_furnace"), 1)
   local fur = Build.place(f, "stone_furnace", 18, 9, 1)     -- spout east, against the Core

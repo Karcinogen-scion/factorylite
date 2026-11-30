@@ -5,11 +5,46 @@ local Storage = require("src.platform.storage")
 
 local M = {}
 
+-- D79: renamed and re-defaulted. Playtesting showed today's Gold (Creeping + Night
+-- Waves) is the intended way to play, so it's "Standard" and the default; "Wild" is
+-- new and harder. `mode` is the threat mode (src/sim/threats.lua); `scale` makes the
+-- Blight and Smoglings tougher. (Medals still follow the difficulty until they become
+-- a Victory Point score.)
 M.DIFFICULTY = {
-  { medal = "BRONZE", threat = "PEACEFUL" },
-  { medal = "SILVER", threat = "CREEPING" },
-  { medal = "GOLD", threat = "CREEPING + NIGHT WAVES" },
+  { name = "RELAXED", medal = "BRONZE", lines = { "PEACEFUL:", "NO ATTACKS" }, mode = 1 },
+  { name = "STANDARD", medal = "SILVER", lines = { "CREEPING +", "NIGHT WAVES" }, mode = 3 },
+  { name = "WILD", medal = "GOLD", lines = { "TOUGHER", "SMOGLINGS" }, mode = 3,
+    scale = { enemies = 1.5, strength = 1.4, spread = 1.5 } },
 }
+M.DEFAULT_DIFFICULTY = 2
+
+--- The threat mode a run plays with (Freeplay keeps its own Peaceful/Creeping/Waves choice).
+function M.threatMode(run)
+  if run.sandbox then return run.difficulty or 1 end
+  local d = M.DIFFICULTY[run.difficulty or M.DEFAULT_DIFFICULTY] or M.DIFFICULTY[M.DEFAULT_DIFFICULTY]
+  return d.mode
+end
+
+--- The level's threat tuning, made tougher on Wild.
+function M.threatConfig(run, base)
+  local d = (not run.sandbox) and M.DIFFICULTY[run.difficulty or M.DEFAULT_DIFFICULTY]
+  local sc = d and d.scale
+  if not sc or not base then return base end
+  local th = {}
+  for k, v in pairs(base) do th[k] = v end
+  local function n(v, k) return math.max(1, math.floor(v * k + 0.5)) end
+  th.creepPerSmog = (base.creepPerSmog or 0.3) * sc.spread
+  th.anger = (base.anger or 35) / sc.spread
+  if base.attackSize then th.attackSize = { n(base.attackSize[1], sc.enemies), n(base.attackSize[2], sc.enemies) } end
+  if base.wave then
+    local wv = {}
+    for k, v in pairs(base.wave) do wv[k] = v end
+    wv.base, wv.perNight, wv.perWave = n(wv.base, sc.enemies), n(wv.perNight, sc.enemies), n(wv.perWave, sc.enemies)
+    th.wave = wv
+  end
+  th.strength = (base.strength or 1) * sc.strength
+  return th
+end
 
 M.LEVELS = {   -- campaign ladder (D41: 7 for now). Only Level 1 is built so far.
   { name = "FIRST LIGHT", goal = "RESEARCH VICTORY", module = "data.levels.level01" },
@@ -59,9 +94,9 @@ function M.describe(run)
   if run.sandbox then
     local SB = require("data.levels.sandbox")
     local n = SB.choice(SB.clean(run.sandbox), "size")
-    return ("SANDBOX - %sX%s - %s"):format(n, n, when)
+    return ("FREEPLAY - %sX%s - %s"):format(n, n, when)
   end
-  return ("LEVEL %d - %s - %s"):format(run.level, d.medal, when)
+  return ("LEVEL %d - %s - %s"):format(run.level, d.name, when)
 end
 
 return M

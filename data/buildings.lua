@@ -40,7 +40,7 @@ return {
                     selector = true, locked = true, placesAs = "stone_furnace", tier = 2, upgrades = "stone_furnace",
                     kit = { ["kit:stone_furnace"] = 1, stone = 8, copper_plate = 4 }, desc = "SMELTS TWICE AS FAST." },
   stone_furnace = { name = "STONE FURNACE", size = 2, hp = 16, rotates = true, smog = true, category = "production", selector = true,
-                    kit = { iron_ore = 10 }, desc = "SMELTS ORE. BURNS COAL." },   -- iron ore: guides you (playtest)
+                    kit = { stone = 10 }, desc = "SMELTS ORE. BURNS COAL." },   -- stone again (D79)
   fabricator    = { name = "FABRICATOR", size = 2, hp = 16, rotates = true, smog = true, category = "production",
                     kit = { iron_plate = 12 }, desc = "CRAFTS PARTS, SEEDS, KITS." },
   stone_crusher = { name = "STONE CRUSHER", size = 2, hp = 16, rotates = true, smog = true, category = "production",
@@ -49,9 +49,9 @@ return {
   seed_library  = { name = "SEED LIBRARY", size = 2, hp = 16, rotates = true, category = "production",
                     kit = { iron_plate = 10, stone = 5 }, desc = "TURNS SEEDS INTO RESEARCH." },
 
-  lamp           = { name = "LAMP", size = 1, hp = 6, category = "logistics", locked = true, smog = true,
-                     fuelPerCoal = 30, smogRate = 0.25, light = 44,
-                     kit = { iron_plate = 3 }, desc = "LIGHTS THE NIGHT. BURNS COAL." },
+  -- D79: lamps light for free (burning coal caused blackouts), so the kit costs a little more
+  lamp           = { name = "LAMP", size = 1, hp = 6, category = "logistics", locked = true, light = 44,
+                     kit = { iron_plate = 4, stone = 2 }, desc = "LIGHTS THE NIGHT. FREE TO RUN." },
   bramble_hedge  = { name = "BRAMBLE HEDGE", size = 1, hp = 24, category = "defense", locked = true, onBlightEdge = true,
                      kit = { pip_seed = 2 }, desc = "A THORNY WALL. GROWN FROM SEEDS." },
   pebble_thrower = { name = "PEBBLE THROWER", size = 2, hp = 20, rotates = true, category = "defense", locked = true,
