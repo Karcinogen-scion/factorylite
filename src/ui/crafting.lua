@@ -18,7 +18,8 @@ local C = P.C
 local M = {}
 
 M.SECTIONS = { { id = "logistics", name = "LOGISTICS" }, { id = "production", name = "PRODUCTION" },
-               { id = "farming", name = "FARMING" }, { id = "defense", name = "DEFENSE" } }
+               { id = "farming", name = "FARMING" }, { id = "defense", name = "DEFENSE" },
+               { id = "power", name = "POWER" } }
 
 --- opts.fabricator = {current = building id, time = seconds per kit}: recipe-picker mode.
 function M.new(level, unlocked, opts)

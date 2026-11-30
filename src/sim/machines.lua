@@ -21,7 +21,7 @@ M.IN_CRAFTS = 2          -- pull inputs for up to this many crafts ahead
 M.SMOG_PER_SEC = 1       -- smog per second while a dirty machine works (src/sim/smog.lua)
 
 local DIRS = Factory.DIRS
-M.MACHINES = { burner_drill = true, stone_furnace = true, fabricator = true, stone_crusher = true,
+M.MACHINES = { burner_drill = true, electric_drill = true, stone_furnace = true, fabricator = true, stone_crusher = true,
                bloom_sprinkler = true,
                pebble_thrower = true, lamp = true, greenhouse = true, harvester = true }
 M.HARVEST_RANGE = 2      -- tiles around a Harvester it reaches
@@ -33,6 +33,10 @@ M.BLOOM_CAP = 10         -- Minerals a Bloom Sprinkler holds
 local AMMO = { stone = true, iron_plate = true }
 
 function M.isMachine(e) return M.MACHINES[e.type] == true end
+
+--- Drills mine the ore under them (Burner Drill, Geared Drill, Electric Drill, D89).
+local function isDrill(e) return e.type == "burner_drill" or e.type == "electric_drill" end
+M.isDrill = isDrill
 
 local function init(e)
   if e.suckT then return end
@@ -48,7 +52,7 @@ M.init = init
 -- furnace or Greenhouse set to Nothing).
 function M.recipe(e)
   local list = R[e.type]
-  if not list or e.type == "burner_drill" then return nil end
+  if not list or isDrill(e) then return nil end
   if e.type == "fabricator" then
     for _, r in ipairs(list) do if r.id == e.recipe then return r end end
     for _, r in ipairs(list) do if not r.part then return r end end   -- a new one makes conveyor kits
@@ -139,7 +143,6 @@ end
 local function useFuel(f, e, dt)
   local def = BUILDINGS[e.type]
   if not def.smog then return true end                    -- clean machines need no fuel
-  if e.powered then return true end                       -- D80: run by a restored water wheel: clean
   if e.fuel <= 0 then
     if Factory.takeItem(f, "coal", 1) then e.fuel = e.fuel + (def.fuelPerCoal or R.FUEL_PER_COAL) else return false end
   end
@@ -257,7 +260,7 @@ end
 local function updateOne(f, e, dt, events)
   init(e)
   -- 1. vacuum intake from the back
-  if e.type ~= "burner_drill" then
+  if not isDrill(e) then
     e.suckT = e.suckT - dt
     if e.suckT <= 0 then
       e.suckT = 0
@@ -281,9 +284,10 @@ local function updateOne(f, e, dt, events)
   else
     local r = M.recipe(e)
     local time, output, inputs
-    if not r and e.type ~= "burner_drill" then
+    e.wantsPower = nil
+    if not r and not isDrill(e) then
       e.status = "norecipe"                        -- a furnace or Greenhouse set to Nothing
-    elseif e.type == "burner_drill" then
+    elseif isDrill(e) then
       local rate
       output, rate = drillOre(f, e)
       time = R.burner_drill.mine.time / math.max(rate, 0.01)   -- ore quality sets the pace (D69)
@@ -300,9 +304,13 @@ local function updateOne(f, e, dt, events)
       elseif not inputs then
         ready = true
       end
+      local def = BUILDINGS[e.type]
+      if ready and def.power then e.wantsPower = true end   -- D89: asks its network for power
       if not ready then
         e.status = "starved"
-      elseif not useFuel(f, e, dt) then
+      elseif def.power and (e.powerRatio or 0) <= 0 then
+        e.status = "nopower"
+      elseif not def.power and not useFuel(f, e, dt) then
         e.status = "nofuel"
       else
         if e.progress == 0 and inputs then
@@ -310,6 +318,7 @@ local function updateOne(f, e, dt, events)
         end
         -- greenhouses run on sunlight: half speed in the dark
         local speed = (e.type == "greenhouse") and 1 / (1 + (f.dark or 0)) or 1
+        if def.power then speed = speed * e.powerRatio end    -- a short network runs slower
         if e.type == "stone_furnace" then speed = speed * (e.tier or 1) * (f.furnaceMul or 1) end  -- Brick x2, upgrades
         e.progress = e.progress + dt * speed
         e.status = "working"

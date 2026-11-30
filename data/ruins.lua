@@ -8,6 +8,7 @@
 --   perk[k]   = what it does after stage k (2 restored, 3 improved)
 --   memory    = what the Directive reads out when it's restored
 --   size      = footprint in tiles (square)
+--   gives[k]  = kits added to the Core when stage k is finished (once)
 
 return {
   water_wheel = {
@@ -17,9 +18,11 @@ return {
       { name = "REBUILD", needs = { stone_brick = 30, iron_plate = 30 } },
       { name = "IMPROVE", needs = { stone_brick = 60, iron_plate = 60 } },
     },
-    power = { [2] = { radius = 7, machines = 6 }, [3] = { radius = 10, machines = 12 } },
-    perk = { [2] = "POWERS 6 MACHINES WITHIN 7 TILES: NO COAL, NO SMOG.",
-             [3] = "POWERS 12 MACHINES WITHIN 10 TILES." },
+    -- D89: a generator like any other: power reaches machines only through Power Poles
+    power = { [2] = 6, [3] = 12 },
+    gives = { [2] = { power_pole = 4, electric_drill = 1 } },   -- kits, once, when restored
+    perk = { [2] = "MAKES 6 POWER. GIVES 4 POWER POLES AND AN ELECTRIC DRILL.",
+             [3] = "MAKES 12 POWER." },
     memory = { "[directive] RECORD FOUND. THE VALLEY RAN ON WATER AND WIND ONCE. THEN THE FACTORIES WANTED MORE, FASTER.",
                "[directive] THE MILLERS WERE TOLD TO BURN COAL INSTEAD. THE SKY TURNED GREY WITHIN A YEAR.",
                "[curious] SO THE SMOG CAME FROM... PEOPLE IN A HURRY?" },

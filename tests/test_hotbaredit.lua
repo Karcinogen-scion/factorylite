@@ -27,11 +27,17 @@ local T = {}
 
 T["hotbar tab: a building from the grid drops onto a build slot"] = function(t)
   local b, m = setup()
-  t.eq(#m.list, 5, "the locked lamp is hidden")
+  t.eq(#m.list, 6, "a locked building shows if you hold its kit (D89: a gift, like the wheel's poles)")
+  do
+    local _, m3, f3 = setup()
+    f3.kits.lamp = 0
+    HotbarEdit.refresh(m3)
+    t.eq(#m3.list, 5, "the locked lamp is hidden without a kit")
+  end
   local _, m2, f2 = setup()
   f2.kits.junction = 0
   HotbarEdit.refresh(m2)
-  t.eq(#m2.list, 4, "only kits you have (playtest #3)")
+  t.eq(#m2.list, 5, "only kits you have (playtest #3)")
   m.row, m.col = 2, 5                     -- grid row (no tools yet), catalog order: chest is 5th
   HotbarEdit.update(m, input({ confirm = true }), 0.016)
   t.eq(m.held.id, "chest"); t.eq(m.row, 1, "jumps up to the build bar")

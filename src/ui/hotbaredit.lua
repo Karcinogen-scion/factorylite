@@ -28,7 +28,10 @@ function M.new(level, unlocked, b, f)
   local list = {}
   for _, id in ipairs(require("src.game.catalog").forLevel(level)) do   -- D81: one catalog
     local def = BUILDINGS[id]
-    if def and not (def.locked and not (unlocked or {})[id]) then list[#list + 1] = id end
+    -- (a locked building you hold kits for, like the Old Water Wheel's poles, D89, shows too)
+    if def and (not (def.locked and not (unlocked or {})[id]) or (f and (f.kits[id] or 0) > 0)) then
+      list[#list + 1] = id
+    end
   end
   local m = { b = b, f = f, all = list, list = {}, row = 1, col = 1, held = nil, hold = {}, msg = nil, msgT = 0,
               gridTop = 0 }

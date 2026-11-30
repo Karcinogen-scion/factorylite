@@ -20,7 +20,8 @@ The original spec below is kept for history; where they disagree, this section w
   - 16 lamps.
 - **Ruins:**
   - **Old Pump House:** new, visible by the pocket. Restored, it keeps farmland within 6 tiles watered (9 improved).
-  - **Old Water Wheel:** by the creek if it can be.
+  - **Old Water Wheel:** by the creek if it can be. Makes 6 power (12 improved), and gives 4 Power Poles and an Electric Drill.
+- **Electricity (D89):** research **Electricity** (50 Grassland Samples: Power Poles, Electric Drill) and then **Wind Power** (60 Riverbank Samples: Wind Turbines, Batteries).
   - **Old Observatory:** far out.
   - **Old Apothecary (D86):** farthest out. Clear 30 stone; rebuild with 40 Stone Bricks, 40 copper plates, 20 Salt. Restored, it **brews a Remedy** every 40 s (20 s improved) from 10 Salt, 10 Minerals and 5 Riverbank Samples, delivered by belt, spout or Y from the Core. It holds two batches. The Remedy goes into the Core.
 - **Story:** the Archivist opens the level: the land is drained, and greening it makes room for the factory.

@@ -48,7 +48,13 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: ruin panel, Blighted ruins, plainer descriptions (D87)
+## Newest: electricity (D89)
+
+- **Level 1:** restore the Old Water Wheel and it gives you **4 Power Poles and an Electric Drill**. Chain the poles from the wheel to some iron (each pole reaches 6 tiles to the next, and powers what's within 2 tiles), then place the drill by the last pole. It mines with no coal and no smog.
+- **Level 2:** research **Electricity** (poles and Electric Drills to craft), then **Wind Power** (Wind Turbines and Batteries). A on a pole, turbine or battery shows how much power is made, used and stored.
+- Does chaining poles feel fiddly on the D-pad? Is 4 poles enough to reach iron from the wheel?
+
+## Ruin panel, Blighted ruins, plainer descriptions (D87)
 
 - **Ruins look Blighted** until you clear them (violet veins, crust, goo); cleared ruins keep dead veins until restored.
 - **Ruin panel:** separate headings for what it does now, what it's brewing, and what the next stage needs (the Apothecary's IMPROVE is clearly optional). Up/down scrolls when it's long.

@@ -87,6 +87,28 @@ function M.build(f)
       Build.place(f, "lamp", core.x + o[1], core.y + o[2], 0, { unlocked = { lamp = true } })
     end
   end
+  -- FL_DEMO_POWER=1 (D89): an Electric Drill on the iron, wired by poles to a Wind
+  -- Turbine and a Battery east of the Core
+  if os.getenv("FL_DEMO_POWER") then
+    for k, n in pairs({ power_pole = 6, electric_drill = 1, wind_turbine = 2, battery = 1 }) do f.kits[k] = n end
+    local px, py = core.x + 5, core.y + 4
+    Build.place(f, "wind_turbine", px, py, 0)
+    Build.place(f, "wind_turbine", px + 3, py, 0)
+    Build.place(f, "battery", px + 3, py + 3, 0)
+    Build.place(f, "power_pole", px + 2, py + 2, 0)
+    local jx, jy = nearestOre(w, World.IRON, px - 8, py + 6)
+    if jx then
+      local d = Build.place(f, "electric_drill", jx, jy, 1)
+      -- poles every 5 tiles from the turbines to the drill
+      local x, y = px + 2, py + 2
+      while math.abs(x - jx) + math.abs(y - jy) > 3 do
+        local dx, dy = jx - x, jy - y
+        local l = math.sqrt(dx * dx + dy * dy)
+        x, y = math.floor(x + dx / l * 5 + 0.5), math.floor(y + dy / l * 5 + 0.5)
+        if not Build.place(f, "power_pole", x, y, 0) then Build.place(f, "power_pole", x + 1, y, 0) end
+      end
+    end
+  end
   -- FL_DEMO=defense: a short hedge wall and a stocked Pebble Thrower west of the Core
   if os.getenv("FL_DEMO_DEFENSE") then
     local open = { unlocked = { bramble_hedge = true, pebble_thrower = true } }

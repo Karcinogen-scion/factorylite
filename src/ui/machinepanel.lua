@@ -24,6 +24,7 @@ local M = {}
 local STATUS = {
   working = { "WORKING", "leaf" }, starved = { "WAITING FOR INPUT", "sun" },
   blocked = { "OUTPUT BLOCKED", "red" }, nofuel = { "NO COAL IN THE CORE", "red" },
+  nopower = { "NO POWER: LINK IT WITH POWER POLES", "red" },
   noore = { "NO ORE UNDER IT", "red" }, idle = { "IDLE", "stone" },
   noresearch = { "NO RESEARCH QUEUED", "sun" },
   norecipe = { "PICK WHAT TO MAKE", "sun" },
@@ -193,12 +194,17 @@ function M.draw(m, f, fonts, L)
   end
   if not Machines.recipe(e) and m.choices then
     U.text(txt, "UP/DOWN, THEN A TO PICK", x + 8, ry, C("sun", 0))
-  elseif e.type == "burner_drill" then
+  elseif Machines.isDrill(e) then
     -- ore quality (D69): how much of it is on ore, and how rich
     local item, rate, n, rich = Machines.drillRate(f, e.x, e.y, e.size)
     if item then
       local q = rich >= 2 and "VERY RICH" or (rich > 1 and "RICH" or "PLAIN")
-      U.text(txt, ("ON %d OF 4 TILES, %s ORE"):format(n, q), x + 8, ry, C("ink", 2))
+      if Factory.def(e.type).power then             -- D89: how much of its power it's getting
+        U.text(txt, ("ON %d OF 4, %s · POWER %d%%"):format(n, q, math.floor((e.powerRatio or 0) * 100 + 0.5)),
+               x + 8, ry, (e.powerRatio or 0) >= 1 and C("ink", 2) or C("red", 1))
+      else
+        U.text(txt, ("ON %d OF 4 TILES, %s ORE"):format(n, q), x + 8, ry, C("ink", 2))
+      end
       local line = Line.line({}, item, 1, R.burner_drill.mine.time / rate)
       U.text(txt, ("%s  (%d%%)"):format(line, math.floor(rate * 100 + 0.5)), x + 8, ry + 11,
              rate >= 1 and C("leaf", 1) or C("ink", 0))

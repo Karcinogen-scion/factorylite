@@ -26,7 +26,7 @@ The original design below is kept for history; where they disagree, this section
 
 | Ruin | Where | Clear / Rebuild / Improve | Restored | Improved |
 |---|---|---|---|---|
-| Old Water Wheel | 7–11 tiles from the Core, by water if possible; visible from the start | 20 stone / 30 brick + 30 plates / 60 + 60 | powers the 6 nearest burners within 7 tiles: no coal, no smog | 12 within 10 |
+| Old Water Wheel | 7–11 tiles from the Core, by water if possible; visible from the start | 20 stone / 30 brick + 30 plates / 60 + 60 | makes 6 power and gives **4 Power Poles and an Electric Drill** (Level 1's only electricity, D89) | 12 power |
 | Old Greenhouse | 14–22 tiles | 15 stone / 40 dirt + 20 brick + 10 Pip Seeds / 80 dirt + 20 samples | a Pip Seed into the Core every 12 s | every 6 s |
 | Old Observatory | 18–27 tiles | 30 stone / 50 brick + 50 plates / 40 samples + 80 brick | the Core researches 2× as fast | 3× |
 

@@ -105,7 +105,7 @@ local function ruinAt(f, kind)
   return e
 end
 
-T["ruins: stages from the Core and by belt; a restored water wheel powers machines"] = function(t)
+T["ruins: stages from the Core and by belt; a restored water wheel gives poles and a drill"] = function(t)
   local f = setup()
   local e = ruinAt(f, "water_wheel")
   t.eq(Ruins.nextStage(e).name, "CLEAR")
@@ -121,16 +121,8 @@ T["ruins: stages from the Core and by belt; a restored water wheel powers machin
   Factory.addItem(f, "stone_brick", 40); Factory.addItem(f, "iron_plate", 40)
   Ruins.giveFromCore(f, e)
   t.eq(e.stage, 2); t.ok(Ruins.restored(e))
-  -- power: a furnace in range burns no coal
-  f.kits.stone_furnace = 1
-  local fu = Build.place(f, "stone_furnace", 26, 4, 1)
-  Machines.setRecipe(f, fu, "iron_plate")
-  Factory.addItem(f, "iron_ore", 10); Machines.loadFromCore(f, fu)
-  local coal, smog = Factory.count(f, "coal"), f.smog
-  run(f, 4)
-  t.ok(fu.powered, "powered")
-  t.eq(Factory.count(f, "coal"), coal, "no coal"); t.eq(f.smog, smog, "no smog")
-  t.ok((fu.outbuf.iron_plate or 0) + Factory.count(f, "iron_plate") > 0)
+  -- D89: restoring it gives 4 Power Poles and an Electric Drill (Level 1's only electricity)
+  t.eq(f.kits.power_pole, 4); t.eq(f.kits.electric_drill, 1)
 end
 
 T["ruins: the old greenhouse grows seeds; the observatory speeds research"] = function(t)

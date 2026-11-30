@@ -36,6 +36,8 @@ local function finishIfDone(f, e)
   for id, n in pairs(st.needs) do if ((e.got or {})[id] or 0) < n then return end end
   e.stage = (e.stage or 0) + 1
   e.got = {}
+  local d = DEFS[e.ruin]
+  for id, n in pairs((d.gives or {})[e.stage] or {}) do f.kits[id] = (f.kits[id] or 0) + n end   -- D89
   f.ruinEvents = f.ruinEvents or {}
   f.ruinEvents[#f.ruinEvents + 1] = { kind = "ruin", e = e, stage = e.stage }
   f.version = f.version + 1
@@ -110,18 +112,11 @@ function M.count(f)
   return r, n
 end
 
-M.POWER_EVERY = 1.0
-
---- Rewards that run all the time: the water wheel's power, the greenhouse's
--- seeds, the observatory's research speed.
+--- Rewards that run all the time: the greenhouse's seeds, the observatory's
+-- research speed, the pump house's watering, the apothecary's brewing. (A water
+-- wheel's power goes through Power Poles: src/sim/power.lua, D89.)
 function M.update(f, dt)
-  f.ruinT = (f.ruinT or 0) + dt
-  -- re-wire every second, and straight away when something is built or removed
-  local repower = f.ruinT >= M.POWER_EVERY or f.powerVersion ~= f.version
-  if repower then f.ruinT, f.powerVersion = 0, f.version end
-  local Machines = require("src.sim.machines")
   local rate = 1
-  local wheels = {}
   for _, e in ipairs(list(f)) do
     local d, st = DEFS[e.ruin], e.stage or 0
     if d.seeds and d.seeds[st] then
@@ -161,29 +156,8 @@ function M.update(f, dt)
         end
       end
     end
-    if d.power and d.power[st] then wheels[#wheels + 1] = { e = e, p = d.power[st] } end
   end
   if f.research then f.research.coreRate = rate end
-  if not repower then return end
-  -- power: each restored wheel runs the nearest burning machines in range, up to its limit
-  local burners = {}
-  for _, e in pairs(f.entities) do
-    e.powered = nil
-    local def = Factory.def(e.type)
-    if def.smog and Machines.isMachine(e) then burners[#burners + 1] = e end
-  end
-  for _, w in ipairs(wheels) do
-    local cx, cy = w.e.x + w.e.size / 2, w.e.y + w.e.size / 2
-    local near = {}
-    for _, e in ipairs(burners) do
-      if not e.powered then
-        local d = math.sqrt((e.x + e.size / 2 - cx) ^ 2 + (e.y + e.size / 2 - cy) ^ 2)
-        if d <= w.p.radius then near[#near + 1] = { e = e, d = d } end
-      end
-    end
-    table.sort(near, function(a, b) return a.d < b.d or (a.d == b.d and a.e.id < b.e.id) end)
-    for i = 1, math.min(#near, w.p.machines) do near[i].e.powered = true end
-  end
 end
 
 return M

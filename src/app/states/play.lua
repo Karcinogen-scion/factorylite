@@ -433,10 +433,13 @@ function S.startRun(app, run)
   -- and "+kind" opens that ruin's panel (screenshots of late-level states)
   if os.getenv("FL_RUINS") then
     for tok in os.getenv("FL_RUINS"):gmatch("[^,]+") do
-      local kind, n = tok:match("^(%w+)=(%d+)$")
+      local kind, n = tok:match("^([%w_]+)=(%d+)$")
       local item, k = tok:match("^([%w_]+):(%d+)$")
       for _, e in ipairs(Ruins.list(S.factory)) do
-        if kind and e.ruin == kind then e.stage, e.got, e.found = tonumber(n), {}, true end
+        if kind and e.ruin == kind then
+          e.stage, e.got, e.found = tonumber(n), {}, true
+          for id, k in pairs((Ruins.def(e).gives or {})[e.stage] or {}) do S.factory.kits[id] = (S.factory.kits[id] or 0) + k end
+        end
         if tok == "+" .. e.ruin then S.ruinPanel = RuinPanel.new(e, S.factory) end
       end
       if item then Factory.addItem(S.factory, item, tonumber(k)) end
@@ -656,6 +659,17 @@ function S.interact(tx, ty)
   end
   if e and Machines.isMachine(e) then
     S.panel = MachinePanel.new(e, S.factory, S.level)
+    return
+  end
+  if e and (Factory.def(e.type).pole or Factory.def(e.type).gen or Factory.def(e.type).store) then
+    local net = require("src.sim.power").netOf(S.factory, e)   -- D89: this network's power
+    if not net then
+      Builder.say(S.builder, Factory.def(e.type).pole and "NOTHING LINKED YET" or "NOT LINKED: PUT A POWER POLE NEAR")
+    else
+      local s = ("POWER %.1f MADE / %.1f USED"):format(net.supply or 0, net.demand or 0)
+      if (net.cap or 0) > 0 then s = s .. (" · STORED %d%%"):format(math.floor(net.stored / net.cap * 100 + 0.5)) end
+      Builder.say(S.builder, s)
+    end
     return
   end
   if e and e.type == "ruin" then                 -- D80: restore it in stages
@@ -1091,7 +1105,15 @@ function S.updateVictory(dt)
       S.applyResearch()                            -- (a restored Apothecary adds the Remedy tool)
       local r, n = Ruins.count(f)
       S.vpGains(Victory.onRuin(v, r, n))
-      S.dialogue = Dialogue.new(d.memory)
+      local lines = {}
+      for _, l in ipairs(d.memory) do lines[#lines + 1] = l end
+      if d.gives and d.gives[2] and d.gives[2].power_pole and S.run.tutorial and not S.run.seen.power then
+        S.run.seen.power = true                      -- D89: how power works (tips only)
+        lines[#lines + 1] = "[excited] IT LEFT US SOMETHING! POWER POLES AND AN ELECTRIC DRILL."
+        lines[#lines + 1] = "[directive] POWER ONLY TRAVELS ALONG POWER POLES. A POLE LINKS TO POLES UP TO 6 TILES AWAY AND POWERS WHAT'S WITHIN 2 TILES OF IT."
+        lines[#lines + 1] = "[directive] PUT A POLE NEXT TO THE WHEEL, CHAIN POLES TO IRON, AND PLACE THE ELECTRIC DRILL BY THE LAST ONE. IT BURNS NO COAL."
+      end
+      S.dialogue = Dialogue.new(lines)
       Builder.say(S.builder, "RESTORED: " .. d.perk[2])
     elseif ev.stage == 3 then
       S.say("IMPROVED: " .. d.name, 3)
@@ -2051,6 +2073,7 @@ function S.draw(app)
   BuildR.drawFlat(S.factory, S.t, vl, vt, vr, vb)
   BuildR.drawItems(S.factory, vl, vt, vr, vb)
   drawProps(view, L)
+  BuildR.drawWires(S.factory, view.left - 32, view.top - 32, view.left + L.viewW + 32, view.top + L.viewH + 32)   -- D89
   ThreatsR.drawShots(S.threats)
   ThreatsR.drawSmog(S.threats.smog, vl, vt, vr, vb)
   ThreatsR.drawHealth(S.factory, vl, vt, vr, vb)
@@ -2066,7 +2089,7 @@ function S.draw(app)
   if not S.menu and not S.pause then
     local g = Builder.ghost(S.builder, S.factory, tx, ty)
     BuildR.drawGhost(S.factory, g, S.t)
-    if g and g.type == "burner_drill" then         -- how fast it would mine here (D69)
+    if g and (g.type == "burner_drill" or g.type == "electric_drill") then   -- how fast it would mine here (D69)
       local _, rate = Machines.drillRate(S.factory, g.x, g.y, 2)
       local s = math.floor(rate * 100 + 0.5) .. "%"
       local mini = S.app.ctx.fonts.mini

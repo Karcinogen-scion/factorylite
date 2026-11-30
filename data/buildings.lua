@@ -9,6 +9,10 @@
 --   locked    needs research before it can be crafted/placed (Stage 7)
 --   hp        health against the Blight's creatures (Stage 8)
 --   walkable  creatures walk over it instead of attacking it (belts)
+--   power     (D89) power an electric machine uses while it works (it burns no coal)
+--   gen       power a generator makes (a Wind Turbine's goes up and down with the wind)
+--   store     power a Battery holds (power x seconds)
+--   pole      a Power Pole: links to poles within `wire` tiles, powers what's within `reach`
 --   placesAs  (Level 2 upgrades) the building it really is, a tier up: a Fast Belt is
 --             a tier-2 conveyor, a Geared Drill a tier-2 Burner Drill. `upgrades`: the
 --             building it can be built on top of (the old kit goes back to the Core)
@@ -75,4 +79,18 @@ return {
                       desc = "WATERS AND FERTILIZES 3 TILES AROUND." },
   harvester      = { name = "HARVESTER", size = 2, hp = 16, rotates = true, category = "farming", locked = true,
                      kit = { iron_plate = 8 }, desc = "PICKS RIPE PLANTS NEARBY." },
+
+  -- D89: electricity. Power only travels along Power Poles (no radius from generators):
+  -- a pole links to poles within 6 tiles and powers anything within 2 tiles of it.
+  -- Level 1 only gets 4 poles and an Electric Drill, from restoring the Old Water Wheel.
+  power_pole     = { name = "POWER POLE", size = 1, hp = 6, category = "power", locked = true,
+                     pole = { wire = 6, reach = 2 },
+                     kit = { iron_plate = 2, copper_plate = 1 }, desc = "LINKS POLES 6 TILES AWAY. POWERS 2 TILES AROUND." },
+  electric_drill = { name = "ELECTRIC DRILL", size = 2, hp = 16, rotates = true, needsOre = true, category = "power",
+                     locked = true, power = 2,
+                     kit = { iron_plate = 8, gear = 4, copper_plate = 4 }, desc = "MINES ORE. USES 2 POWER, NO COAL." },
+  wind_turbine   = { name = "WIND TURBINE", size = 2, hp = 14, category = "power", locked = true, gen = 3,
+                     kit = { iron_plate = 10, gear = 6, copper_plate = 6 }, desc = "MAKES ABOUT 3 POWER. MORE IN WIND." },
+  battery        = { name = "BATTERY", size = 2, hp = 14, category = "power", locked = true, store = 600,
+                     kit = { copper_plate = 8, salt = 10, stone_brick = 4 }, desc = "STORES SPARE POWER." },
 }

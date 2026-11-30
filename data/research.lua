@@ -77,6 +77,13 @@ return {
                    unlocks = { "long_suction" },
                    icon = "suction", pos = { 6, 1.5 },
                    desc = { "MACHINES REACH TWO BELTS", "DEEP BEHIND THEM." } },
+  -- D89: electricity (Level 1 only gets a taste, from the Old Water Wheel)
+  electricity = { iconBuilding = "power_pole", name = "ELECTRICITY", level = 2, cost = 50, seed = "grassland_sample",
+                  needs = { "copper_gears" }, unlocks = { "power_pole", "electric_drill" }, icon = "drone", pos = { 5, 4 },
+                  desc = { "POWER POLES AND THE", "ELECTRIC DRILL." } },
+  wind_power = { iconBuilding = "wind_turbine", name = "WIND POWER", level = 2, cost = 60, seed = "riverbank_sample",
+                 needs = { "electricity" }, unlocks = { "wind_turbine", "battery" }, icon = "drone",
+                 pos = { 7, 4 }, desc = { "WIND TURBINES AND", "BATTERIES." } },
   -- tier 4 (Sprout): the higher-tier buildings, each crafted from the one below (D70)
   fast_belt = { iconBuilding = "fast_belt", name = "FAST BELT", level = 2, cost = 80, seed = "riverbank_sample", needs = { "logistics_2", "regrowth" },
                 unlocks = { "fast_belt" }, icon = "suction", pos = { 8, 0 },

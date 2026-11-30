@@ -9,6 +9,7 @@ local Farm = require("src.sim.farm")
 local Water = require("src.sim.water")
 local Regrow = require("src.sim.regrow")
 local Ruins = require("src.sim.ruins")
+local Power = require("src.sim.power")
 
 local M = {}
 
@@ -20,7 +21,8 @@ function M.advance(f, dt)
   local events, kits = {}, {}
   while f.simAcc >= M.DT do
     f.simAcc = f.simAcc - M.DT
-    Ruins.update(f, M.DT)                          -- restored ruins' rewards first: power (D80)
+    Ruins.update(f, M.DT)                          -- restored ruins' rewards
+    Power.update(f, M.DT)                          -- D89: share out power before machines run
     Machines.update(f, M.DT, events)
     if f.threats then Threats.update(f.threats, f, M.DT, events) end
     if f.farm then Farm.update(f, M.DT) end

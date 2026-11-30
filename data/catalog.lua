@@ -20,10 +20,14 @@ return {
   { id = "pipe_ug", level = 1 },
   { id = "irrigator", level = 1 },
   { id = "harvester", level = 1 },
+  { id = "power_pole", level = 1 },        -- D89: in Level 1 only from the Old Water Wheel
+  { id = "electric_drill", level = 1 },
   { id = "fast_belt", level = 2 },
   { id = "belt_ug", level = 2 },
   { id = "splitter", level = 2 },
   { id = "geared_drill", level = 2 },
   { id = "brick_furnace", level = 2 },
   { id = "bloom_sprinkler", level = 2 },
+  { id = "wind_turbine", level = 2 },
+  { id = "battery", level = 2 },
 }

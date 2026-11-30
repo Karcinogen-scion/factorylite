@@ -96,6 +96,11 @@ def main():
     for k in range(3):
         at.add("pip_plant_%d" % k, TM.pip_plant(k))
     add("pebble_thrower", [S.turret(-0.6)])
+    # D89: power
+    add("electric_drill", [S.electric_drill(k * 8 / 9) for k in range(6)])
+    add("wind_turbine", [S.wind_turbine_tall(k) for k in range(6)])
+    add("power_pole", [S.power_pole_tall()])
+    add("battery", [S.battery_level(k) for k in range(4)])
     # Stage 8: hedges that join their neighbours (mask N=1 E=2 S=4 W=8), the
     # thrower's head in 8 directions (0 = east, clockwise), the Blight's creatures
     for m in range(16):
@@ -120,8 +125,16 @@ def main():
     # small icons for 3x3 buildings (hotbar slots and menus are 16 px): area-averaged
     from PIL import Image as _I
     import numpy as _np2
-    for big in ("fabricator",):
-        src = _I.fromarray(S.fabricator_big(0).a, "RGBA").resize((16, 16), _I.LANCZOS)
+    def fit16(cv):                                  # scale to fit 16x16, centred
+        w, h = cv.w, cv.h
+        k = 16 / max(w, h)
+        nw, nh = max(1, round(w * k)), max(1, round(h * k))
+        im = _I.fromarray(cv.a, "RGBA").resize((nw, nh), _I.LANCZOS)
+        out = _I.new("RGBA", (16, 16)); out.paste(im, ((16 - nw) // 2, (16 - nh) // 2))
+        return out
+    for big, cv in (("fabricator", S.fabricator_big(0)), ("wind_turbine", S.wind_turbine_tall(0)),
+                    ("power_pole", S.power_pole_tall())):
+        src = fit16(cv) if cv.w != cv.h else _I.fromarray(cv.a, "RGBA").resize((16, 16), _I.LANCZOS)
         arr = _np2.array(src)
         arr[..., :3] &= 0xF8                            # 15-bit colour, like everything else
         arr[..., 3] = _np2.where(arr[..., 3] > 110, 255, 0)

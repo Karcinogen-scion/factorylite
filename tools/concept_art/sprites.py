@@ -807,6 +807,76 @@ def battery():
     return cv
 
 
+# --- D89: power, as built in the game -------------------------------------------------
+
+def electric_drill(frame=0):
+    """Electric Drill (2x2): a clean cream drill, copper coils, a yellow bolt; no chimney."""
+    cv = drill(frame, burner=False)
+    for y in (4, 7, 10):
+        cv.rect(2, y, 4, 2, C("copper", 2)); cv.rect(2, y, 4, 1, C("copper", 3))
+    bolt = [(27, 2), (26, 3), (25, 4), (26, 4), (27, 4), (26, 5), (25, 6)]
+    for x, y in bolt:
+        cv.px(x, y + 18, C("sun", 3))
+    return cv
+
+
+def wind_turbine_tall(frame=0):
+    """Wind Turbine (2x2 footprint, 32x48): a slim cream tower on a stone footing with
+    a three-bladed rotor facing us. `frame` 0..5 turns it a sixth of a third."""
+    cv = Canvas(32, 48)
+    cv.rrect(7, 38, 18, 9, C("stone", 2), OUT, r=2)                    # footing
+    cv.rect(8, 39, 16, 1, C("stone", 3))
+    for y in range(12, 40):                                             # the tower, tapering
+        hw = 2 + (y - 12) // 9
+        cv.rect(16 - hw - 1, y, 2 * hw + 2, 1, OUT)
+        cv.rect(16 - hw, y, 2 * hw, 1, C("cream", 2))
+        cv.px(16 - hw, y, C("cream", 3))
+    cv.rect(13, 30, 6, 1, C("copper", 2))
+    hub = (16, 11)
+    a0 = frame * (2 * math.pi / 3) / 6 - math.pi / 2
+    blades = Canvas(32, 48)
+    for k in range(3):
+        ang = a0 + k * 2 * math.pi / 3
+        for t in range(2, 13):
+            x, y = hub[0] + math.cos(ang) * t, hub[1] + math.sin(ang) * t
+            w = 1.2 if t < 9 else 0.6
+            nx, ny = -math.sin(ang), math.cos(ang)
+            for sd in (-w, 0, w):
+                blades.px(round(x + nx * sd), round(y + ny * sd), WHITE)
+    blades = outline(blades)
+    cv.blit(blades, 0, 0)
+    cv.disc(hub[0], hub[1], 2, OUT); cv.disc(hub[0], hub[1], 1, C("sun", 2)); cv.px(hub[0] - 1, hub[1] - 1, C("sun", 4))
+    return cv
+
+
+def power_pole_tall():
+    """Power Pole (1x1 footprint, 16x28): a wooden post with a crossbar and two teal
+    insulators at the top, where the wires hang (y 3)."""
+    cv = Canvas(16, 28)
+    cv.rect(6, 4, 4, 22, OUT); cv.rect(7, 5, 2, 21, C("earth", 2)); cv.rect(7, 5, 1, 21, C("earth", 3))
+    cv.rrect(1, 4, 14, 3, C("earth", 3), OUT, r=1)
+    for x in (2, 12):
+        cv.rect(x, 1, 2, 3, OUT); cv.rect(x, 2, 2, 2, C("teal", 2)); cv.px(x, 2, C("teal", 3))
+    cv.rrect(4, 24, 8, 4, C("stone", 1), OUT, r=1)                      # a stone at its foot
+    cv.px(3, 26, C("leaf", 2)); cv.px(12, 25, C("leaf", 3))
+    return cv
+
+
+def battery_level(level=0):
+    """Battery (2x2): three cells; `level` 0..3 of them lit green."""
+    cv = Canvas(32, 32)
+    body(cv, 1, 1, 30, 31, C("cream", 2), lip=4)
+    for k, x in enumerate((5, 13, 21)):
+        cv.rrect(x, 6, 6, 18, OUT, OUT, r=1)
+        cv.rect(x + 1, 7, 4, 16, C("ink", 1))
+        if k < level:
+            cv.rect(x + 1, 9, 4, 14, C("leaf", 3)); cv.rect(x + 1, 9, 4, 1, C("leaf", 4))
+        cv.rect(x + 2, 4, 2, 2, C("copper", 2))
+    cv.rect(4, 26, 24, 2, C("cream", 3))                                 # a band of salt
+    moss(cv, 27, 2, flip=True)
+    return cv
+
+
 def greenhouse(frame=0):
     cv = Canvas(48, 48)
     body(cv, 0, 1, 48, 47, C("cream", 2), lip=5)

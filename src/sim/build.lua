@@ -30,7 +30,11 @@ function M.check(f, type, x, y, opts)
   opts = opts or {}
   local def = BUILDINGS[type]
   if not def or def.buildable == false then return false, "CAN'T BUILD" end
-  if def.locked and not (opts.unlocked and opts.unlocked[type]) then return false, "NEEDS RESEARCH" end
+  -- (a kit you were given, like the Old Water Wheel's poles, D89, can be placed anyway:
+  -- research gates crafting kits, not using them)
+  if def.locked and not (opts.unlocked and opts.unlocked[type]) and (f.kits[type] or 0) < 1 then
+    return false, "NEEDS RESEARCH"
+  end
   local w = f.world
   local hasOre = false
   for ty = y, y + def.size - 1 do

@@ -50,6 +50,13 @@ function M.spriteName(f, e, t, working)
     return "pebble_thrower_a" .. (math.floor(e.aim / (math.pi / 4) + 0.5) % 8)
   end
   if e.type == "lamp" then return working and "lamp_1" or "lamp_0" end
+  if e.type == "wind_turbine" then                 -- D89: turns with the wind
+    return "wind_turbine_" .. math.floor(t * 8 * (f.wind or 1)) % (FRAMES.wind_turbine or 1)
+  end
+  if e.type == "battery" then                      -- lit cells show its charge
+    local cap = Factory.def("battery").store
+    return "battery_" .. math.min(3, math.floor((e.charge or 0) / cap * 3 + 0.5))
+  end
   if e.type == "ruin" then return ("ruin_%s_%d"):format(e.ruin, math.min(3, e.stage or 0)) end
   if e.type == "pipe" then                         -- joins pipes and the buildings it feeds
     local m = 0
@@ -194,17 +201,36 @@ function M.drawFlat(f, t, left, top, right, bottom)
   end
 end
 
---- Tall things, for the y-sorted prop list: returns {y=, draw=fn} entries.
---- A little teal bolt in the corner of a machine a restored water wheel powers (D80).
-function M.drawPowered(px, py, s)
-  local x, y = px + s - 7, py + 1
-  love.graphics.setColor(C("ink", 0))
-  love.graphics.rectangle("fill", x - 1, y - 1, 7, 9)
-  love.graphics.setColor(C("teal", 3))
-  love.graphics.polygon("fill", x + 3, y, x, y + 4, x + 2, y + 4, x + 1, y + 7, x + 5, y + 3, x + 3, y + 3, x + 4, y)
+--- Power lines (D89): two sagging wires between every pair of linked poles, drawn
+-- over everything else (the pole sprite's insulators are 12 px above its tile).
+function M.drawWires(f, left, top, right, bottom)
+  local P = f.power
+  if not P or P.version ~= f.version then          -- (paused: build it for the picture)
+    require("src.sim.power").rebuild(f); P = f.power
+  end
+  local ink = C("ink", 0)
+  for _, w in ipairs(P.wires) do
+    local a, b = w[1], w[2]
+    local ax, ay, bx, by = a.x * 16, a.y * 16 - 10, b.x * 16, b.y * 16 - 10
+    if math.max(ax, bx) + 16 > left and math.min(ax, bx) < right and math.max(ay, by) + 16 > top and math.min(ay, by) < bottom then
+      for _, off in ipairs({ 3, 13 }) do
+        local pts = {}
+        local len = math.sqrt((bx - ax) ^ 2 + (by - ay) ^ 2)
+        for k = 0, 8 do
+          local s = k / 8
+          pts[#pts + 1] = ax + off + (bx - ax) * s
+          pts[#pts + 1] = ay + (by - ay) * s + math.sin(s * math.pi) * len * 0.06   -- a little sag
+        end
+        love.graphics.setLineWidth(1)
+        love.graphics.setColor(ink[1], ink[2], ink[3], 0.85)
+        love.graphics.line(pts)
+      end
+    end
+  end
   love.graphics.setColor(1, 1, 1, 1)
 end
 
+--- Tall things, for the y-sorted prop list: returns {y=, draw=fn} entries.
 function M.props(f, t, left, top, right, bottom, out)
   M.load()
   local ink = C("ink", 0)
@@ -223,7 +249,6 @@ function M.props(f, t, left, top, right, bottom, out)
             if (e.hitT or 0) > 0 then love.graphics.setColor(1, 0.6, 0.6, 1)    -- being bitten
             else love.graphics.setColor(1, 1, 1, 1) end
             love.graphics.draw(image, quads[name], px, py - oy)
-            if e.powered then M.drawPowered(px, py, s) end   -- D80: run by a restored water wheel
             if Factory.def(e.type).rotates then M.drawFacing(px, py, e.size, e.rot, nil, e.reach) end
           end,
         }
@@ -272,11 +297,15 @@ function M.drawBadges(f, t, left, top, right, bottom)
       local px, py, s = e.x * 16, e.y * 16, e.size * 16
       if px + s > left and px < right and py + s > top and py < bottom then
         local bx, by = px + s - 10, py - 3
-        local bg = (st == "nofuel" or st == "blocked" or st == "noore") and C("red", 1) or C("cream", 2)
+        local bg = (st == "nofuel" or st == "nopower" or st == "blocked" or st == "noore") and C("red", 1) or C("cream", 2)
         rect(bx, by, 11, 11, C("ink", 0))
         rect(bx + 1, by + 1, 9, 9, blink and bg or C("ink", 1))
         if st == "nofuel" then
           Icons.item("coal", bx + 1, by + 1)
+        elseif st == "nopower" then                -- D89: a lightning bolt
+          love.graphics.setColor(C("sun", 3))
+          love.graphics.polygon("fill", bx + 6, by + 1, bx + 2, by + 5, bx + 4, by + 5, bx + 3, by + 9, bx + 8, by + 4, bx + 6, by + 4, bx + 7, by + 1)
+          love.graphics.setColor(1, 1, 1, 1)
         elseif st == "starved" then
           local R = require("src.sim.machines")
           local r = R.recipe(e)
@@ -342,8 +371,27 @@ function M.drawGhost(f, g, t)
     name = g.type .. "_0"
   end
   local px, py = g.x * 16, g.y * 16
+  if def.pole then                                 -- D89: what it powers, and the poles it links to
+    local r = def.pole.reach
+    love.graphics.setColor(C("teal", 3)[1], C("teal", 3)[2], C("teal", 3)[3], 0.18)
+    love.graphics.rectangle("fill", (g.x - r) * 16, (g.y - r) * 16, (2 * r + 1) * 16, (2 * r + 1) * 16)
+    love.graphics.setColor(C("teal", 3)[1], C("teal", 3)[2], C("teal", 3)[3], 0.7)
+    love.graphics.rectangle("line", (g.x - r) * 16 + 0.5, (g.y - r) * 16 + 0.5, (2 * r + 1) * 16 - 1, (2 * r + 1) * 16 - 1)
+    for _, o in pairs(f.entities) do
+      local od = Factory.def(o.type).pole
+      if od then
+        local w = math.min(def.pole.wire, od.wire)
+        if (o.x - g.x) ^ 2 + (o.y - g.y) ^ 2 <= w * w and not (o.x == g.x and o.y == g.y) then
+          love.graphics.setColor(C("sun", 3))
+          love.graphics.line(px + 8, py - 2, o.x * 16 + 8, o.y * 16 - 2)
+        end
+      end
+    end
+  end
+  local _, _, _, qh = quads[name]:getViewport()
+  local rise = math.max(0, qh - def.size * 16)     -- tall sprites stand on their footprint
   if g.ok then love.graphics.setColor(0.6, 1, 0.9, 0.62) else love.graphics.setColor(1, 0.45, 0.45, 0.62) end
-  love.graphics.draw(image, quads[name], px, py)
+  love.graphics.draw(image, quads[name], px, py - rise)
   if def.rotates and g.type ~= "conveyor" then
     M.drawFacing(px, py, def.size, g.rot, 0.8)
     if not FLAT[g.type] then M.drawFacingArrows(px, py, def.size, g.rot, t) end

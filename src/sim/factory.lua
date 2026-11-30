@@ -205,7 +205,8 @@ function M.serialize(f)
     if e.type ~= "core" then
       local st = { items = e.items, store = e.store, inbuf = e.inbuf, outbuf = e.outbuf,
                    progress = e.progress, recipe = e.recipe, fuel = e.fuel, hp = e.hp, shots = e.shots,
-                   water = e.water, reach = e.reach, ruin = e.ruin, stage = e.stage, got = e.got, found = e.found, brewT = e.brewT }
+                   water = e.water, reach = e.reach, ruin = e.ruin, stage = e.stage, got = e.got, found = e.found, brewT = e.brewT,
+                   charge = e.charge }
       ents[#ents + 1] = { e.kitType or e.type, e.x, e.y, e.rot, st }
     end
   end
