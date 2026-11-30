@@ -110,4 +110,34 @@ T["the story journal: every entry has a title and lines; speakers come from the 
   t.ok(Profile.unlockStory(p, "level_1")); t.ok(not Profile.unlockStory(p, "level_1")); t.ok(Profile.storySeen(p, "level_1"))
 end
 
+T["Freeplay has every Level 1-2 source as a score, ruins by option, the World Tree, and weather options"] = function(t)
+  local SB = require("data.levels.sandbox")
+  local Gen = require("src.gen.worldgen")
+  local o = SB.defaults()
+  t.eq(o.ruins, 2); t.eq(o.weather, 2)
+  local L = SB.level(o)
+  t.ok(L.victory.scoreOnly and L.victory.endlessRequests)
+  local have = {}
+  for _, s in ipairs(L.victory.sources) do have[s] = true end
+  for _, s in ipairs(require("data.levels.level02").victory.sources) do t.ok(have[s], "Freeplay has " .. s) end
+  for _, s in ipairs(require("data.levels.level01").victory.sources) do t.ok(have[s], "Freeplay has " .. s) end
+  t.eq(#L.map.ruins, 6, "one of each ruin and the World Tree")
+  o.ruins = 3; t.eq(#SB.level(o).map.ruins, 11)
+  o.ruins = 1; t.eq(#SB.level(o).map.ruins, 1, "just the World Tree")
+  o.weather = 1; t.eq(SB.level(o).weather, "off")
+  o.ruins, o.weather = 2, 3
+  for _, size in ipairs({ 64, 96 }) do
+    o.size = size
+    local w = Gen.generate(SB.level(o), 7)
+    local kinds = {}
+    for _, r in ipairs(w.ruins) do kinds[r.kind] = true end
+    t.ok(kinds.water_wheel and kinds.world_tree, "size " .. size)
+  end
+  local W = require("src.sim.weather")
+  local calm, stormy = W.new(4), W.new(4, nil, { stormy = true })
+  W.extend(calm, 20000); W.extend(stormy, 20000)
+  local function storms(w) local n = 0; for _, s in ipairs(w.spells) do if s.kind == "storm" then n = n + 1 end end; return n end
+  t.ok(storms(stormy) > storms(calm) * 1.5, "stormy has more storms")
+end
+
 return T

@@ -622,7 +622,7 @@ function M.validate(level, w)
   ok, why = band(COPPER, "copper", spec.copper); if not ok then return ok, why end
   if countOre(w, STONE) < spec.stone.boulders[1] then return false, "not enough boulders" end
   if #w.hearts < spec.blight.patches[1] then return false, "no blight patch" end
-  if #(w.ruins or {}) < #(spec.ruins or {}) then return false, "ruins didn't fit" end
+  if #(w.ruins or {}) < #(spec.ruins or {}) and not spec.ruinsOptional then return false, "ruins didn't fit" end
   for y = 0, w.h - 1 do
     for x = 0, w.w - 1 do
       if World.blight(w, x, y) and dist(x, y, ccx, ccy) < spec.blight.minDistance then

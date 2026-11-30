@@ -48,7 +48,17 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: flowers, dye, paint and decorations (D91)
+## Newest: Landmarks, the last point sources, the story journal, Freeplay (D92, D93)
+
+- **Landmarks** (2 points): Level 1's **World Tree sapling** and Level 2's **Old Fountain** are big 4×4 projects far out, three stages each. They tell the story when finished.
+- **Beehive** (DECOR/FARMING tab): next to a blooming Flower Bed it makes nearby crops grow 25% faster. **Pollinators** point: 3 such hives each with 8 farm tiles near.
+- **Clean Power** (Level 2): burn no coal for 5 minutes while 6 electric machines work.
+- **A Rare Visitor**: decorate (or regrow 50 tiles) and a golden butterfly appears somewhere out there. Follow the sparkles.
+- **Story journal**: pause menu → STORY JOURNAL, to re-read every scene you've seen.
+- **Freeplay**: a Victory Point score (no target), ruins (new RUINS option), the World Tree, endless Archivist's Requests, and a WEATHER option.
+- Is the World Tree too expensive for the end of Level 1? Does the butterfly feel findable?
+
+## Flowers, dye, paint and decorations (D91)
 
 - New **DECOR** tab: **Flower Bed** (pick red, yellow or blue; it grows a flower every 20 s), **Fence**, **Stone Path**, **Bench**, **Statue**, **Fountain**, and lamps.
 - The **Fabricator** turns a flower into 2 dye of its colour.

@@ -1,7 +1,9 @@
---- Sandbox (GDD §4.3, D77): free play on an open map, everything customizable.
--- The setup screen (src/app/states/sandbox.lua) edits an options table; this
--- module turns it into a level table that the play state runs like any level.
--- No goals, no Victory, no medals (the World Tree goal comes later, O12).
+--- Freeplay (was Sandbox; GDD §4.3, D77, D93): free play on an open map, everything
+-- customizable. The setup screen (src/app/states/sandbox.lua) edits an options
+-- table; this module turns it into a level table that the play state runs like any
+-- level. Victory Points are a score with no target (no medals): every source from
+-- Levels 1 and 2, ruins by the RUINS option, the World Tree Landmark, and endless
+-- Archivist's Requests.
 
 
 local M = {}
@@ -18,6 +20,8 @@ M.OPTIONS = {
   { group = "WORLD", id = "trees", label = "TREES", choices = { "FEW", "NORMAL", "MANY" }, default = 2 },
   { group = "WORLD", id = "withered", label = "WITHERED GROUND", choices = { "NONE", "SOME", "LOTS" }, default = 2 },
   { group = "WORLD", id = "blight", label = "BLIGHT PATCHES", choices = { "NONE", "FEW", "MANY" }, default = 2 },
+  { group = "WORLD", id = "ruins", label = "RUINS", choices = { "NONE", "FEW", "MANY" }, default = 2 },     -- D93
+  { group = "WORLD", id = "weather", label = "WEATHER", choices = { "OFF", "ON", "STORMY" }, default = 2 },  -- D93
   { group = "THREATS", id = "threat", label = "THREATS",
     choices = { "PEACEFUL", "CREEPING", "NIGHT WAVES" }, default = 1 },
   { group = "THREATS", id = "spread", label = "BLIGHT SPREAD", choices = { "SLOW", "NORMAL", "FAST" }, default = 2 },
@@ -37,6 +41,8 @@ M.HELP = {
   trees = "HOW MUCH FOREST AND HOW MANY BUSHES.",
   withered = "DEAD GROUND YOU REGROW BEFORE YOU BUILD ON IT.",
   blight = "BLIGHT PATCHES, EACH WITH A HEART, OUT AT THE EDGES.",
+  ruins = "OLD BUILDINGS TO RESTORE. FEW: ONE OF EACH. MANY: TWO OF EACH. THE WORLD TREE IS ALWAYS THERE.",
+  weather = "RAIN, WIND AND STORMS. STORMY: MORE STORMS.",
   threat = "PEACEFUL, CREEPING BLIGHT, OR CREEPING + NIGHT WAVES.",
   spread = "HOW FAST THE BLIGHT CREEPS AND HOW SOON IT GETS ANGRY.",
   enemies = "HOW MANY SMOGLINGS IN EACH ATTACK AND WAVE.",
@@ -131,6 +137,28 @@ function M.level(opts)
     map.blight = { patches = { scaled(n[1], edge), scaled(n[2], edge) }, minDistance = math.floor(size * 0.27),
                    radius = { 4, 7 } }
   end
+  -- D93: ruins (one of each kind, or two), the first Water Wheel visible near the
+  -- Core; the World Tree Landmark far out. A small map takes what fits.
+  if opts.ruins > 1 then
+    local far = { 14, math.max(16, math.floor(size * 0.42)) }
+    local set = {
+      { kind = "water_wheel", distance = { 7, 11 }, visible = true, byWater = true },
+      { kind = "old_greenhouse", distance = far }, { kind = "observatory", distance = far },
+      { kind = "pump_house", distance = far, byWater = true }, { kind = "apothecary", distance = far },
+    }
+    map.ruins = {}
+    for _ = 1, opts.ruins - 1 do
+      for _, r in ipairs(set) do
+        map.ruins[#map.ruins + 1] = { kind = r.kind, distance = #map.ruins == 0 and r.distance or far,
+                                      visible = #map.ruins == 0 and r.visible or nil, byWater = r.byWater }
+      end
+    end
+  else
+    map.ruins = {}
+  end
+  map.ruins[#map.ruins + 1] = { kind = "world_tree",
+                                distance = { math.max(14, math.floor(size * 0.22)), math.max(18, math.floor(size * 0.42)) } }
+  map.ruinsOptional = true
   if opts.withered == 2 then
     map.withered = { from = 14, full = math.floor(size * 0.5), max = 0.07, keepOre = true }
   elseif opts.withered == 3 then
@@ -152,7 +180,13 @@ function M.level(opts)
     alwaysDay = opts.day == 4,
     threatScale = threatScale,
     researchCap = 2,                              -- every level's techs, in one tree
-    noVictory = true,                             -- no win in Sandbox (for now)
+    noVictory = true,                             -- no Victory research: Victory Points are a score (D93)
+    victory = {
+      scoreOnly = true, endlessRequests = true, decorCount = 25,
+      sources = { "research", "ruins", "landmark", "greening", "clean", "cleanpower", "hold", "requests", "decor",
+                  "hearts", "pollinators", "visitor" },
+    },
+    weather = ({ "off", "normal", "stormy" })[opts.weather],
     allResearch = opts.research == 2,
     resources = ({ "normal", "generous", "infinite" })[opts.resources],
     goals = {},

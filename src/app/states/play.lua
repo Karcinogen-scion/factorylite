@@ -296,7 +296,8 @@ function S.startRun(app, run)
     S.daynight = DayNight.new(level.dayStart + (tonumber(os.getenv("FL_TIME") or "0")), level.daynight)
   end
   -- D90: weather (none in the tutorial)
-  S.weather = (not level.tutorial) and Weather.new(run.seed, run.weather) or nil
+  S.weather = (not level.tutorial and level.weather ~= "off")      -- Freeplay can turn it off (D93)
+    and Weather.new(run.seed, run.weather, { stormy = level.weather == "stormy" }) or nil
   if S.weather and os.getenv("FL_WEATHER") then   -- dev: FL_WEATHER=storm jumps to the first storm
     Weather.extend(S.weather, 5000)
     for _, sp in ipairs(S.weather.spells) do

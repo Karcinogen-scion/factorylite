@@ -25,13 +25,17 @@ M.STORM_WARNING = 20      -- s of warning before a storm
 M.WATER_EVERY = 2.0       -- s between rain's waterings
 M.FIRST = 120             -- s of clear weather at the start of a run
 
-local function pick(rng, prev)
+M.STORMY = { storm = 3, rain = 1.3 }   -- Freeplay's STORMY weather: weights times these (D93)
+
+local function weight(w, k) return M.KINDS[k].weight * ((w.stormy and M.STORMY[k]) or 1) end
+
+local function pick(w, rng, prev)
   local total = 0
-  for _, k in ipairs(M.ORDER) do if k ~= prev then total = total + M.KINDS[k].weight end end
+  for _, k in ipairs(M.ORDER) do if k ~= prev then total = total + weight(w, k) end end
   local r = rng:random() * total
   for _, k in ipairs(M.ORDER) do
     if k ~= prev then
-      r = r - M.KINDS[k].weight
+      r = r - weight(w, k)
       if r <= 0 then return k end
     end
   end
@@ -42,7 +46,7 @@ end
 local function extend(w, upto)
   local last = w.spells[#w.spells]
   while last.at + last.len <= upto + 600 do
-    local k = pick(w.rng, last.kind)
+    local k = pick(w, w.rng, last.kind)
     local d = M.KINDS[k]
     local spell = { kind = k, at = last.at + last.len, len = d.len[1] + w.rng:random() * (d.len[2] - d.len[1]) }
     w.spells[#w.spells + 1] = spell
@@ -53,8 +57,8 @@ end
 --- `saved` = { time = s } from serialize (the schedule is rebuilt from the seed).
 M.extend = extend
 
-function M.new(seed, saved)
-  local w = { rng = Rng.new((seed or 1) * 7919 + 17), time = 0, waterT = 0, spells = {} }
+function M.new(seed, saved, opts)
+  local w = { rng = Rng.new((seed or 1) * 7919 + 17), time = 0, waterT = 0, spells = {}, stormy = opts and opts.stormy }
   w.spells[1] = { kind = "clear", at = 0, len = M.FIRST }
   extend(w, 0)
   if saved then w.time = saved.time or 0; extend(w, w.time) end
