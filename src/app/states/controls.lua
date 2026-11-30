@@ -18,7 +18,7 @@ S.ROWS = {
   { "up", "Up" }, { "down", "Down" }, { "left", "Left" }, { "right", "Right" },
   { "confirm", "A  place / OK" }, { "cancel", "B  back / remove" },
   { "menu", "X  menu" }, { "rotate", "Y  rotate / copy" },
-  { "prev", "L1  hotbar left" }, { "next", "R1  hotbar right" },
+  { "prev", "L1  Hotbar left" }, { "next", "R1  Hotbar right" },
   { "precision", "L2  precision" }, { "fast", "R2  fast flight" },
   { "select", "Select  build/tools" }, { "pause", "Start  menu" },
 }

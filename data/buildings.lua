@@ -20,7 +20,7 @@
 return {
   core = { name = "Seed Vault", size = 3, hp = 300, buildable = false },
 
-  conveyor = { name = "Conveyor", size = 1, hp = 4, walkable = true, rotates = true, paint = true, category = "logistics",
+  conveyor = { name = "Conveyor Belt", size = 1, hp = 4, walkable = true, rotates = true, paint = true, category = "logistics",
                kit = { iron_plate = 1 }, desc = "Moves items. Hold A to paint." },
   junction = { name = "Junction", size = 1, hp = 6, walkable = true, category = "logistics",
                kit = { iron_plate = 3 }, desc = "Lets two belts cross." },
@@ -37,7 +37,7 @@ return {
                locked = true, kit = { iron_plate = 3, gear = 2 }, desc = "Sends a belt left and right." },
 
   burner_drill  = { name = "Burner Drill", size = 2, hp = 16, rotates = true, needsOre = true, smog = true,
-                    category = "production", kit = { iron_plate = 8 }, desc = "Mines ore. Burns coal." },
+                    category = "production", kit = { iron_plate = 8 }, desc = "Mines ore. Burns Coal." },
   geared_drill  = { name = "Geared Drill", size = 2, hp = 20, rotates = true, needsOre = true, smog = true,
                     category = "production", locked = true, placesAs = "burner_drill", tier = 2, upgrades = "burner_drill",
                     kit = { ["kit:burner_drill"] = 1, gear = 4, copper_plate = 4 }, desc = "Mines twice as fast." },
@@ -45,7 +45,7 @@ return {
                     selector = true, locked = true, placesAs = "stone_furnace", tier = 2, upgrades = "stone_furnace",
                     kit = { ["kit:stone_furnace"] = 1, stone = 8, copper_plate = 4 }, desc = "Smelts twice as fast." },
   stone_furnace = { name = "Stone Furnace", size = 2, hp = 16, rotates = true, smog = true, category = "production", selector = true,
-                    kit = { stone = 10 }, desc = "Smelts ore. Burns coal." },   -- stone again (D79)
+                    kit = { stone = 10 }, desc = "Smelts ore. Burns Coal." },   -- stone again (D79)
   -- D84: 3x3, so its back takes three belts: one per ingredient of a 3-ingredient recipe
   fabricator    = { name = "Fabricator", size = 3, hp = 24, rotates = true, smog = true, category = "production",
                     kit = { iron_plate = 12 }, desc = "Assembles samples, parts, kits." },
@@ -55,20 +55,20 @@ return {
   landmark       = { name = "Landmark", size = 4, walkable = true, ruin = true, desc = "Restore it in stages." },
   stone_crusher = { name = "Stone Crusher", size = 2, hp = 16, rotates = true, smog = true, category = "production",
                     selector = true, kit = { stone = 10, iron_plate = 6 },
-                    desc = "Grinds stone into dirt (and more)." },   -- Level 1 since D80 (Level 2: D70)
+                    desc = "Grinds Stone into Dirt (and more)." },   -- Level 1 since D80 (Level 2: D70)
   -- D79: lamps light for free (burning coal caused blackouts), so the kit costs a little more
   lamp           = { name = "Lamp", size = 1, hp = 6, category = "decor", locked = true, light = 44, decor = 1,
                      kit = { iron_plate = 4, stone = 2 }, desc = "Lights the night. Free to run." },
   bramble_hedge  = { name = "Bramble Hedge", size = 1, hp = 24, category = "defense", locked = true, onBlightEdge = true,
                      kit = { pip_seed = 2 }, desc = "A thorny wall. Grown from seeds." },
   pebble_thrower = { name = "Pebble Thrower", size = 2, hp = 20, rotates = true, category = "defense", locked = true,
-                     onBlightEdge = true, kit = { iron_plate = 8, pip_seed = 4 }, desc = "Turret. Belt it stone or plates." },
+                     onBlightEdge = true, kit = { iron_plate = 8, pip_seed = 4 }, desc = "Turret. Belt it Stone or plates." },
 
   -- agriculture (D63, docs/AGRICULTURE.md)
   greenhouse     = { name = "Greenhouse", size = 2, hp = 16, rotates = true, category = "farming", selector = true,
                      kit = { iron_plate = 6, stone = 4 }, desc = "Grows Pip Seeds in the sun." },
   water_pump     = { name = "Water Pump", size = 1, hp = 8, category = "farming", locked = true, needsShore = true,
-                     kit = { iron_plate = 4 }, desc = "Next to water: fills its pipes." },
+                     kit = { iron_plate = 4 }, desc = "Next to water: fills its Pipes." },
   pipe           = { name = "Pipe", size = 1, hp = 4, category = "farming", locked = true, paint = true,
                      kit = { iron_plate = 1 }, desc = "Carries water. Hold A to paint." },
   pipe_ug        = { name = "Underground Pipe", size = 1, hp = 6, rotates = true, category = "farming", locked = true,
@@ -91,24 +91,24 @@ return {
                      kit = { iron_plate = 2, copper_plate = 1 }, desc = "Links poles 6 tiles away. Powers 2 tiles around." },
   electric_drill = { name = "Electric Drill", size = 2, hp = 16, rotates = true, needsOre = true, category = "power",
                      locked = true, power = 2,
-                     kit = { iron_plate = 8, gear = 4, copper_plate = 4 }, desc = "Mines ore. Uses 2 power, no coal." },
+                     kit = { iron_plate = 8, gear = 4, copper_plate = 4 }, desc = "Mines ore. Uses 2 power, no Coal." },
   wind_turbine   = { name = "Wind Turbine", size = 2, hp = 14, category = "power", locked = true, gen = 3,
                      kit = { iron_plate = 10, gear = 6, copper_plate = 6 }, desc = "Makes about 3 power. More in wind." },
   -- D91: flowers and stone decorations, from the start of Level 1. Each counts toward
   -- the Decorations points by `decor` (painted buildings count too: src/game/decor.lua)
   flower_bed     = { name = "Flower Bed", size = 1, hp = 6, rotates = true, category = "decor", selector = true, decor = 1,
-                     kit = { stone = 4, pip_seed = 1 }, desc = "Grows red, yellow or blue flowers." },
+                     kit = { stone = 4, pip_seed = 1 }, desc = "Grows Red, Yellow or Blue Flowers." },
   -- D92: busy near a blooming Flower Bed, it makes crops within 3 tiles grow 25% faster
   beehive        = { name = "Beehive", size = 1, hp = 6, category = "farming", decor = 1,
                      kit = { iron_plate = 2, pip_seed = 3 }, desc = "Near a Flower Bed: crops within 3 grow 25% faster." },
   fence          = { name = "Fence", size = 1, hp = 8, category = "decor", decor = 0.25, paint = true,
-                     kit = { stone_brick = 1 }, desc = "A low stone fence. Hold A to paint." },
+                     kit = { stone_brick = 1 }, desc = "A low wall of Stone Bricks. Hold A to paint." },
   stone_path     = { name = "Stone Path", size = 1, hp = 6, walkable = true, category = "decor", decor = 0.25, paint = true,
                      kit = { stone_brick = 1 }, desc = "Cobbles. Hold A to paint." },
   bench          = { name = "Bench", size = 1, hp = 8, category = "decor", decor = 1,
                      kit = { stone_brick = 2, iron_plate = 1 }, desc = "A place to sit." },
   statue         = { name = "Statue", size = 1, hp = 12, category = "decor", decor = 2,
-                     kit = { stone_brick = 6 }, desc = "A little stone Sprig." },
+                     kit = { stone_brick = 6 }, desc = "A little Sprig, carved in stone." },
   fountain       = { name = "Fountain", size = 2, hp = 16, category = "decor", decor = 3,
                      kit = { stone_brick = 10, iron_plate = 4 }, desc = "Splashes." },
   battery        = { name = "Battery", size = 2, hp = 14, category = "power", locked = true, store = 600,

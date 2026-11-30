@@ -88,10 +88,10 @@ local function drop(m)
   local b, h = m.b, m.held
   local kind, _, slot = under(m)
   if h.kind == M.TOOLS then
-    if kind ~= M.TOOLS then say(m, "Tools go on the tool bar"); Menu.play("error"); return end
+    if kind ~= M.TOOLS then say(m, "Tools go on the Tool Bar"); Menu.play("error"); return end
     b.toolbar[slot], b.toolbar[h.from] = b.toolbar[h.from], b.toolbar[slot]
   else
-    if kind ~= M.BUILD then say(m, "Buildings go on the build bar"); Menu.play("error"); return end
+    if kind ~= M.BUILD then say(m, "Buildings go on the Build Bar"); Menu.play("error"); return end
     if h.from then                                   -- slot to slot: swap
       b.hotbar[slot], b.hotbar[h.from] = b.hotbar[h.from], b.hotbar[slot]
     else                                             -- from the grid
@@ -192,8 +192,8 @@ function M.draw(m, fonts, x, y, w, h)
     end
     yy = yy + SW + 6
   end
-  bar(M.BUILD, "Build bar", b.hotbar)
-  if hasTools(m) then bar(M.TOOLS, "Tool bar", b.toolbar) end
+  bar(M.BUILD, "Build Bar", b.hotbar)
+  if hasTools(m) then bar(M.TOOLS, "Tool Bar", b.toolbar) end
   -- the kits you have (scrolls a row at a time to keep the cursor in view)
   header(fonts, "Your kits", x + 5, yy, w - 6)
   yy = yy + 11

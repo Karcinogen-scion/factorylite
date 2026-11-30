@@ -24,7 +24,7 @@ return {
     perk = { [2] = "Makes 6 power. Gives 4 Power Poles and an Electric Drill.",
              [3] = "Makes 12 power." },
     memory = { "[directive] Record found. The valley ran on water and wind once. Then the factories wanted more, faster.",
-               "[directive] The millers were told to burn coal instead. The sky turned grey within a year.",
+               "[directive] The millers were told to burn Coal instead. The sky turned grey within a year.",
                "[curious] So the smog came from... people in a hurry?" },
   },
   old_greenhouse = {

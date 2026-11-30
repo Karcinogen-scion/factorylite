@@ -4,13 +4,13 @@ local BUILDINGS = require("data.buildings")
 
 local M = {}
 
-local SHORT = { iron_ore = "Iron ore", iron_plate = "Plate", coal = "Coal", stone = "Stone",
-                pip_seed = "Seed", copper_ore = "Copper ore", copper_plate = "Copper",
-                sprout_seed = "Sprout", grass_seed = "Grass Seed", salt_rock = "Salt rock" }
+local SHORT = { iron_ore = "Iron Ore", iron_plate = "Plate", coal = "Coal", stone = "Stone",
+                pip_seed = "Seed", copper_ore = "Copper Ore", copper_plate = "Copper",
+                sprout_seed = "Sprout", grass_seed = "Grass Seed", salt_rock = "Salt Rock" }
 
 function M.name(id)
   local kit = id:match("^kit:(.+)$")
-  if kit then return BUILDINGS[kit].name .. " kit" end
+  if kit then return BUILDINGS[kit].name .. " Kit" end
   return SHORT[id] or (id:gsub("_", " "):gsub("(%a)(%w*)", function(a, b) return a:upper() .. b end))
 end
 

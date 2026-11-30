@@ -43,15 +43,15 @@ local steps = {
     check = function(G) return G.usedFast() end,
     done = { "[excited] That's done. Let's see what I need to do." } },
 
-  { id = "stone", goal = "Mine 10 stone",
+  { id = "stone", goal = "Mine 10 Stone",
     say = { "[curious] Those tan boulders. I bet I could build something with them.",
             "[directive] Hold A on a boulder to mine it.",
-            "[directive] Mine 10 stone." },
+            "[directive] Mine 10 Stone." },
     markers = { { kind = "point", x = 4, y = 4 }, { kind = "point", x = 6, y = 5 }, { kind = "point", x = 3, y = 7 } },
     check = function(G) return G.mined("stone") >= 10 end },
 
   { id = "craft_furnace", goal = "Craft a Stone Furnace",
-    say = { "[excited] Ten stones! That's enough for a furnace.",
+    say = { "[excited] Ten Stone! That's enough for a furnace.",
             "[directive] Press X to open the menu. On the Craft tab, pick the Stone Furnace and press Y to craft it." },
     check = function(G) return G.owned("stone_furnace") >= 1 end,
     done = { "[happy] Ta-da! A furnace kit." } },
@@ -66,16 +66,16 @@ local steps = {
       return e ~= nil and G.spoutIntoCore(e)
     end },
 
-  { id = "iron", goal = "Mine 20 iron ore",
+  { id = "iron", goal = "Mine 20 Iron Ore",
     say = { "[happy] It's so cute!",
-            "[curious] Now it needs something to smelt. My scans say there's iron to the east.",
-            "[directive] Mine 20 iron ore." },
+            "[curious] Now it needs something to smelt. My scans say there's Iron to the east.",
+            "[directive] Mine 20 Iron Ore." },
     markers = { { kind = "point", x = 17, y = 6 }, { kind = "point", x = 15, y = 9 } },
     check = function(G) return G.mined("iron_ore") >= 20 end },
 
-  { id = "load", goal = "Smelt iron ore",
-    say = { "[directive] Press A on the furnace. Pick iron plate, then press Y to load it with ore.",
-            "[directive] Furnaces burn coal from the Core." },
+  { id = "load", goal = "Smelt Iron Ore",
+    say = { "[directive] Press A on the furnace. Pick Iron Plate, then press Y to load it with ore.",
+            "[directive] Furnaces burn Coal from the Core." },
     markers = { { kind = "point", x = FURNACE.x + 1, y = FURNACE.y } },
     check = function(G)
       local e = furnace(G)
@@ -83,35 +83,35 @@ local steps = {
         and e.recipe == "iron_plate" and ((e.inbuf and (e.inbuf.iron_ore or 0) > 0) or e.status == "working")
     end },
 
-  { id = "plates", goal = "Make 20 iron plates",
+  { id = "plates", goal = "Make 20 Iron Plates",
     say = { "[directive] The furnace spits each plate straight into the Core. Load it again when it runs out." },
     check = function(G) return G.core("iron_plate") >= 20 end },
 
-  { id = "craft_drill", goal = "Craft a Burner Drill and conveyor belts",
+  { id = "craft_drill", goal = "Craft a Burner Drill and Conveyor Belts",
     say = { "[excited] Twenty plates! I bet I could use these for something.",
-            "[directive] Craft a Burner Drill and 6 conveyor belts." },
+            "[directive] Craft a Burner Drill and 6 Conveyor Belts." },
     check = function(G) return G.owned("burner_drill") >= 1 and G.owned("conveyor") >= 6 end },
 
-  { id = "place_drill", goal = "Place the drill on the iron",
-    say = { "[directive] A drill mines the ore under it and spits it out of its spout. Put the Burner Drill on the iron ore." },
+  { id = "place_drill", goal = "Place the drill on the Iron",
+    say = { "[directive] A drill mines the ore under it and spits it out of its spout. Put the Burner Drill on the Iron Ore." },
     markers = { { kind = "ghost", building = "burner_drill", x = DRILL.x, y = DRILL.y, rot = DRILL.rot } },
     check = function(G)
       local e = drill(G)
       return e ~= nil and G.onOre(e)
     end },
 
-  { id = "belt", goal = "Transport the iron ore",
+  { id = "belt", goal = "Transport the Iron Ore",
     say = { "[curious] How do I get the ore from the drill to the furnace?",
             "[directive] Use Conveyor Belts to move items from one place to another.",
             "[directive] Belts face the way you fly and turn corners by themselves.",
             "[directive] Machines suck items in at their back and push them out of their front.", 
-            "[directive] Use a conveyor belt to transport the iron ore from the Burner Drill to the Stone Furnace." },
+            "[directive] Use a Conveyor Belt to transport the Iron Ore from the Burner Drill to the Stone Furnace." },
     markers = { { kind = "path", tiles = BELT, rot = 3 } },
     check = function(G) return G.sucked("stone_furnace") >= 1 end,
     done = { "[excited] Look! The ore is riding to the furnace all by itself!" } },
 
   { id = "automate", goal = "Automatically smelt 4 plates",
-    say = { "[happy] I've automated iron plates!" },
+    say = { "[happy] I've automated Iron Plates!" },
     check = function(G, st)
       st.base = st.base or G.core("iron_plate")
       return G.core("iron_plate") >= st.base + 4
@@ -136,13 +136,13 @@ local steps = {
       return n >= 3
     end },
 
-  { id = "queue", goal = "Queue victory",
+  { id = "queue", goal = "Queue Victory",
     say = { "[curious] What are all these seeds for?",
             "[directive] Research. The Core studies things to learn new ones.",
             "[directive] Press X to open the menu, then use R1 to scroll to the Research tab. Pick 'Victory' and press A to queue it." },
     check = function(G) return G.queued("victory_0") end },
 
-  { id = "research", goal = "Research victory",
+  { id = "research", goal = "Research Victory",
     say = { "[directive] The Core spends one Pip Seed per second to research. Victory costs 30 Pip Seeds.",
             "[directive] The bar at the top right shows how far along research is." },
     check = function(G) return G.researched("victory_0") end,
@@ -180,7 +180,7 @@ local reactions = {
       return st.t > 2.5
     end,
     say = { "[curious] The furnace is empty.",
-            "[directive] Press A on the furnace and Y to put in more iron ore." } },
+            "[directive] Press A on the furnace and Y to put in more Iron Ore." } },
   { id = "greenhouse_spout", step = "greenhouse",
     when = function(G, st, dt)
       local wrong = false

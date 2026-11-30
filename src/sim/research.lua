@@ -125,7 +125,7 @@ function M.enqueue(r, id)
   if not t then return false, "Unknown" end
   if r.done[id] then return false, "Already researched" end
   if M.capped(r, id) then return false, "Level " .. t.level end
-  if t.victory and r.noVictory then return false, "No victory in Freeplay" end
+  if t.victory and r.noVictory then return false, "No Victory in Freeplay" end
   if t.levels then                                -- stackable: queue the next level, up to the last
     if M.level(r, id) + queuedCount(r, id) >= t.levels then return false, "All levels queued" end
   elseif M.queuePos(r, id) then return false, "Already queued" end

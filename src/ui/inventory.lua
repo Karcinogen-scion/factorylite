@@ -65,12 +65,12 @@ function M.draw(f, research, fonts, x, y, w, h)
   -- water in the Core's pipes (what the Water tool uses, D63)
   local net = require("src.sim.water").coreNet(f)
   if net then
-    U.text(txt, ("Water in the Core's pipes  %d / %d"):format(math.floor(net.amount), net.cap), x + 6, yy, C("water", 2))
+    U.text(txt, ("Water in the Core's Pipes  %d / %d"):format(math.floor(net.amount), net.cap), x + 6, yy, C("water", 2))
     yy = yy + 11
   end
   -- building kits
   yy = yy + 4
-  header(fonts, "Building kits", x + 4, yy, w - 4)
+  header(fonts, "Building Kits", x + 4, yy, w - 4)
   yy = yy + 12
   local kits = ordered(KIT_ORDER, f.kits)
   if #kits == 0 then U.text(txt, "No kits", x + 6, yy, C("ink", 2)); yy = yy + 13

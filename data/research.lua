@@ -18,12 +18,12 @@ return {
   -- Grassland Sample (Pip Seed + Dirt + Stone Brick, made in a Fabricator).
   pip_seed = { name = "Grassland Sample", level = 1, cost = 0, known = true, icon = "pip", iconItem = "grassland_sample",
                pos = { 0, 1.5 },
-               desc = { "Pip Seed + dirt + Stone Brick,", "in a Fabricator. Belt it to the Core." } },
+               desc = { "Pip Seed + Dirt + Stone Brick,", "in a Fabricator. Belt it to the Core." } },
   -- agriculture (D63)
   cultivation = { name = "Cultivation", level = 1, cost = 10, seed = "grassland_sample", needs = { "pip_seed" },
                   unlocks = { "water_pump", "pipe" }, tools = { "till", "water", "plant_pip" },
                   icon = "till", pos = { 1, 1 },
-                  desc = { "Till, water and plant farms.", "Pumps and pipes bring water." } },
+                  desc = { "Till, water and plant farms.", "Pumps and Pipes bring water." } },
   irrigation = { name = "Irrigation", level = 1, cost = 24, seed = "grassland_sample", needs = { "cultivation" },
                  unlocks = { "irrigator", "pipe_ug" }, icon = "water", pos = { 2, 1 },
                  desc = { "Irrigators water farmland.", "Underground Pipes too." } },
@@ -59,7 +59,7 @@ return {
                   desc = { "Underground Belts (5 tiles)", "and splitters." } },
   copper_gears = { iconItem = "gear", name = "Copper and Gears", level = 2, cost = 50, seed = "grassland_sample", needs = { "pip_seed" },
                    unlocks = { "copper_plate", "gear" }, icon = "drone", pos = { 4, 2 },
-                   desc = { "Furnaces smelt copper. The", "Fabricator makes gears." } },
+                   desc = { "Furnaces smelt Copper. The", "Fabricator makes Gears." } },
   sprout_seed = { name = "Sprout Seed", level = 2, cost = 0, known = true, icon = "sprout", pos = { 6, 0.5 },
                   desc = { "Grows in fertilized soil. The", "Greenhouse makes the first." } },
   -- (D81: the Stone Crusher itself is a Level 1 building; this tech teaches it Minerals)

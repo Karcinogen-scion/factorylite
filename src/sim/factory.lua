@@ -124,7 +124,7 @@ end
 --- A display name for an item or kit id.
 function M.itemName(id)
   local kit = id:match("^kit:(.+)$")
-  if kit then return BUILDINGS[kit].name .. " kit" end
+  if kit then return BUILDINGS[kit].name .. " Kit" end
   return ITEMS[id] and ITEMS[id].name or (id:gsub("_", " "):gsub("(%a)(%w*)", function(a, b) return a:upper() .. b end))
 end
 

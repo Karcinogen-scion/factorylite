@@ -76,16 +76,16 @@ return {
   goals = {
     -- (playtest: mining, furnaces, drills, belts and Greenhouses are Level 0's lessons;
     -- Level 1's guide starts at what's new)
-    { id = "coal", text = "Belt coal into the Core", check = "coreGot", arg = "coal",
-      tip = { "Every burner needs coal. Put a drill on the dark coal rocks and belt it into the Core." } },
+    { id = "coal", text = "Belt Coal into the Core", check = "coreGot", arg = "coal",
+      tip = { "Every burner needs Coal. Put a drill on the dark Coal rocks and belt it into the Core." } },
     { id = "crusher", text = "Build a Stone Crusher", check = "hasBuilding", arg = "stone_crusher",
-      tip = { "Research needs Grassland Samples: a Pip Seed, some dirt and a Stone Brick, put together in a Fabricator.",
-              "A Stone Crusher grinds stone into dirt. A furnace set to Stone Brick bakes bricks." } },
+      tip = { "Research needs Grassland Samples: a Pip Seed, some Dirt and a Stone Brick, put together in a Fabricator.",
+              "A Stone Crusher grinds Stone into Dirt. A furnace set to Stone Brick bakes bricks." } },
     { id = "sample", text = "Belt a Grassland Sample into the Core", check = "coreGot", arg = "grassland_sample",
       tip = { "Press A on a Fabricator and pick Grassland Sample. Feed it all three, and point its spout at the Core.",
               "[curious] The Core spends one sample a second on whatever you queue in research (X, then the Research tab)." } },
     { id = "cultivation", text = "Research Cultivation", check = "researched", arg = "cultivation",
-      tip = { "Queue Cultivation in the Research tab. It teaches us to farm: one pip plant grows into three seeds!" } },
+      tip = { "Queue Cultivation in the Research tab. It teaches us to farm: one Pip plant grows into three seeds!" } },
     { id = "points", text = "Earn a Victory Point", check = "vp", arg = 1,
       tip = { "[happy] The panel at the top left counts our Victory Points. Enough of them wins the level.",
               "[curious] Pause (Start), then Victory Points, to see every way to earn them and how each one works." } },

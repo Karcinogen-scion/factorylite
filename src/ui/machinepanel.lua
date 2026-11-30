@@ -23,7 +23,7 @@ local M = {}
 
 local STATUS = {
   working = { "Working", "leaf" }, starved = { "Waiting for input", "sun" },
-  blocked = { "Output blocked", "red" }, nofuel = { "No coal in the Core", "red" },
+  blocked = { "Output blocked", "red" }, nofuel = { "No Coal in the Core", "red" },
   nopower = { "No power: link it with Power Poles", "red" },
   noore = { "No ore under it", "red" }, idle = { "Idle", "stone" },
   noresearch = { "No research queued", "sun" },
@@ -32,7 +32,7 @@ local STATUS = {
 
 local function itemName(id)
   local kit = id:match("^kit:(.+)$")
-  if kit then return BUILDINGS[kit].name .. " kit" end
+  if kit then return BUILDINGS[kit].name .. " Kit" end
   return ITEMS[id] and ITEMS[id].name or id
 end
 
@@ -227,7 +227,7 @@ function M.draw(m, f, fonts, L)
   -- fuel
   if BUILDINGS[e.type].smog then
     Icons.item("coal", x + 8, y + h - 30)
-    U.text(txt, ("FUEL %ds  CORE COAL %d"):format(math.max(0, math.floor(e.fuel)), Factory.count(f, "coal")),
+    U.text(txt, ("Fuel %ds  Core Coal %d"):format(math.max(0, math.floor(e.fuel)), Factory.count(f, "coal")),
            x + 20, y + h - 30, C("ink", 2))
   end
   local hint = m.choices and "A pick  B close" or "B close"

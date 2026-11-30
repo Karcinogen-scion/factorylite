@@ -21,15 +21,15 @@ return {
 
   -- tips (only with Sprig's tips on), once a run each
   out_of_coal = {
-    "[worried] Our machines stopped. We're out of coal!",
-    "[directive] Hold A on the dark coal rocks for a little. Better: put a Burner Drill on coal with its spout against the Core, or belt its coal in.",
+    "[worried] Our machines stopped. We're out of Coal!",
+    "[directive] Hold A on the dark Coal rocks for a little. Better: put a Burner Drill on Coal with its spout against the Core, or belt its Coal in.",
     "[happy] Then it keeps itself topped up. One less thing to do by hand!",
   },
   three_ingredients = {
     "[curious] Three ingredients at once? How do we get them all in there?",
     "[directive] A Fabricator's back is three tiles wide: run one belt per ingredient into it, side by side.",
     "[directive] Or run one mixed belt along its back. It takes what it needs; the rest rolls on.",
-    "[directive] Machines can also spit straight into it from any side. A chest behind it works too, and Y loads it from the Core.",
+    "[directive] Machines can also spit straight into it from any side. A Chest behind it works too, and Y loads it from the Core.",
     "[happy] So many ways! I like having options.",
   },
   smoglings = {
@@ -38,12 +38,12 @@ return {
   },
   first_remedy = {
     "[excited] Our first Remedy!",
-    "[directive] Pick the Remedy on the tool bar (Select), fly to a Blight Heart and press A. Its whole patch will heal.",
+    "[directive] Pick the Remedy on the Tool Bar (Select), fly to a Blight Heart and press A. Its whole patch will heal.",
   },
   water_wheel_gift = {                       -- added after the Old Water Wheel's memory
     "[excited] It left us something! Power Poles and an Electric Drill.",
     "[directive] Power only travels along Power Poles. A pole links to poles up to 6 tiles away and powers what's within 2 tiles of it.",
-    "[directive] Put a pole next to the wheel, chain poles to iron, and place the Electric Drill by the last one. It burns no coal.",
+    "[directive] Put a pole next to the wheel, chain poles to Iron, and place the Electric Drill by the last one. It burns no Coal.",
   },
 
   -- always
@@ -53,10 +53,10 @@ return {
     "[happy] Well, that answers that. Press A on it to see what it needs.",
     "[curious] I wonder if there are more of these out there...",
   },
-  another_ruin = { "[excited] ANOTHER RUIN! THIS ONE WAS AN {name}." },
+  another_ruin = { "[excited] Another ruin! This one was an {name}." },
   landmark_found = {
     "[curious] What's that? It's huge...",
-    "[archivist] THE {name}. THIS VALLEY'S LANDMARK. RESTORE ALL OF IT, SPRIG: IT MATTERS MORE THAN ANY RUIN.",
+    "[archivist] The {name}. This valley's Landmark. Restore all of it, Sprig: it matters more than any ruin.",
   },
   rare_visitor = {
     "[excited] A golden butterfly! I've never seen one before!",
