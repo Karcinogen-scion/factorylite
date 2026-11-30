@@ -48,7 +48,17 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: overhaul quick wins (D79)
+## Newest: Level 0, the tutorial (D79)
+
+**Story Mode → TUTORIAL** (the node before Level 1; new players start on it). A scripted 5–8 minute lesson: fly, mine stone, craft and place a furnace, mine iron, load it, make plates by hand, craft a drill and belts, place the drill, paint the belt into the furnace's back, and watch it run by itself. Sprig chats; her **Directive** (warning-sign portrait, red name tag) explains the rules. Outlines on the map show where things go. Things to watch:
+
+- Did your testers know what to do at every step? Which line confused them?
+- Was any step too long? (Making 16 plates by hand is meant to feel tedious, but not *too* tedious.)
+- Try doing things wrong: furnace spout away from the Core, the drill off the ore, the belt into the furnace's side. Do the hints help?
+
+Details: `docs/levels/LEVEL_00.md`.
+
+## Overhaul quick wins (D79)
 
 - **Goals panel is back** (top left). Turn it off or on in the pause menu or Settings.
 - **Lamps light for free** (no coal, no smoke). Their kit is 4 iron plates + 2 stone.

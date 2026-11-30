@@ -15,6 +15,7 @@ local S = {}
 
 -- node offsets from the planet centre (same layout as the concept art)
 local NODES = { { -44, -24 }, { -30, 4 }, { -46, 26 }, { -14, 34 }, { 8, 8 }, { 34, 24 }, { 40, -16 } }
+NODES[0] = { -24, -44 }    -- Level 0, the tutorial (D79), just off the path
 local MEDAL_RAMP = { { "rust", 0, 1, 2 }, { "stone", 1, 3, 4 }, { "sun", 1, 3, 4 } }
 
 local function loadArt()
@@ -36,9 +37,13 @@ function S.medalImage(d)
   return S.medals, S.medalQuads[d - 1]
 end
 
+local function profile(app) return app.ctx.profile end
+
 function S.enter(app)
   loadArt()
-  S.level = S.level or 1
+  -- new players start on the tutorial; anyone who's played starts on Level 1
+  local prof = profile(app)
+  S.level = S.level or ((Profile.medal(prof, 0) == 0 and Profile.medal(prof, 1) == 0) and 0 or 1)
   S.diff = S.diff or Run.DEFAULT_DIFFICULTY       -- Standard (D79)
   S.seed = nil            -- nil = random
   S.edit = nil            -- seed editor state
@@ -46,8 +51,6 @@ function S.enter(app)
   S.hold = {}
   S.t = 0
 end
-
-local function profile(app) return app.ctx.profile end
 
 local function startRun(app)
   local run = Run.new(S.level, S.diff, S.seed)
@@ -90,11 +93,11 @@ function S.update(app, dt)
     return
   end
   if input:pressed("cancel") then app.ctx.sfx("ui_back"); app:switch(require("src.app.states.title")); return end
-  if Menu.repeating(S, input, "prev", dt) or Menu.repeating(S, input, "up", dt) then S.level = math.max(1, S.level - 1) end
+  if Menu.repeating(S, input, "prev", dt) or Menu.repeating(S, input, "up", dt) then S.level = math.max(0, S.level - 1) end
   if Menu.repeating(S, input, "next", dt) or Menu.repeating(S, input, "down", dt) then S.level = math.min(#Run.LEVELS, S.level + 1) end
   if Menu.repeating(S, input, "left", dt) then S.diff = math.max(1, S.diff - 1) end
   if Menu.repeating(S, input, "right", dt) then S.diff = math.min(3, S.diff + 1) end
-  if input:pressed("rotate") then
+  if input:pressed("rotate") and S.level > 0 then
     local digits = {}
     local str = ("%06d"):format(S.seed or love.math.random(0, 999999))
     for i = 1, 6 do digits[i] = tonumber(str:sub(i, i)) end
@@ -146,7 +149,16 @@ function S.draw(app)
       U.rect(x, y, 2, 2, open and C("cream", 3) or C("stone", 1))
     end
   end
-  for i, o in ipairs(NODES) do
+  do                                              -- a dotted spur from the tutorial to Level 1
+    local a, b = NODES[0], NODES[1]
+    for k = 1, 5 do
+      local tt = k / 6
+      local x, y = math.floor(pcx + a[1] + (b[1] - a[1]) * tt), math.floor(pcy + a[2] + (b[2] - a[2]) * tt)
+      U.rect(x, y, 2, 2, C("cream", 3))
+    end
+  end
+  for i = 0, #NODES do
+    local o = NODES[i]
     local x, y = pcx + o[1], pcy + o[2]
     local medal = Profile.medal(prof, i)
     local unlocked = Profile.unlocked(prof, i)
@@ -184,7 +196,7 @@ function S.draw(app)
   local wy = vh - 90
   local ww = vw - 12
   U.window(6, wy, ww, 86)
-  local tab = "LEVEL " .. S.level
+  local tab = S.level == 0 and "TUTORIAL" or ("LEVEL " .. S.level)
   U.rect(14, wy - 6, f:getWidth(tab) + 10, 11, C("ink", 0))
   U.rect(15, wy - 5, f:getWidth(tab) + 8, 9, C("leaf", 2))
   U.text(f, tab, 19, wy - 4, P.white, C("ink", 0))
@@ -196,10 +208,16 @@ function S.draw(app)
   else status = "GOAL: " .. lv.goal end
   U.text(f, status, 12, wy + 16, unlocked and lv.module and C("leaf", 1) or C("blight", 2))
 
-  -- difficulty cards
+  -- difficulty cards (the tutorial has none: it plays the same every time)
   local cw = math.floor((ww - 10) / 3)
   local best = Profile.medal(prof, S.level)
-  for i, d in ipairs(Run.DIFFICULTY) do
+  if S.level == 0 then
+    U.text(f, "NO THREATS, NO NIGHT. SPRIG SHOWS", 12, wy + 30, C("ink", 1))
+    U.text(f, "YOU HOW TO FLY, MINE, CRAFT AND", 12, wy + 40, C("ink", 1))
+    U.text(f, "BUILD YOUR FIRST LITTLE FACTORY.", 12, wy + 50, C("ink", 1))
+    if best > 0 then U.text(f, "DONE!", ww - 34, wy + 6, C("leaf", 1)) end
+  end
+  for i, d in ipairs(S.level == 0 and {} or Run.DIFFICULTY) do
     local cx, cy = 11 + (i - 1) * (cw + 2), wy + 27
     local on = i == S.diff
     U.rect(cx, cy, cw - 2, 37, C("ink", 0))
@@ -216,10 +234,12 @@ function S.draw(app)
 
   -- seed + start
   local by = wy + 69
-  U.text(f, "SEED: " .. (S.seed and ("%06d"):format(S.seed) or "RANDOM"), 12, by + 3, C("ink", 2))
   local bx = ww - 64
-  U.rect(bx - 56, by, 52, 13, C("ink", 0)); U.rect(bx - 55, by + 1, 50, 11, C("cream", 1))
-  U.text(f, "Y SEED", bx - 51, by + 3, C("ink", 0))
+  if S.level > 0 then
+    U.text(f, "SEED: " .. (S.seed and ("%06d"):format(S.seed) or "RANDOM"), 12, by + 3, C("ink", 2))
+    U.rect(bx - 56, by, 52, 13, C("ink", 0)); U.rect(bx - 55, by + 1, 50, 11, C("cream", 1))
+    U.text(f, "Y SEED", bx - 51, by + 3, C("ink", 0))
+  end
   local startOk = canStart(app)
   U.rect(bx, by, 64, 13, C("ink", 0)); U.rect(bx + 1, by + 1, 62, 11, startOk and C("sun", 2) or C("cream", 0))
   U.text(f, "A START", bx + 6, by + 3, C("ink", 0))

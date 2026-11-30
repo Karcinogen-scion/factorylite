@@ -16,6 +16,7 @@ local Lighting = require("src.render.lighting")
 local Tuning = require("src.ui.tuning")
 local Menu = require("src.ui.menu")
 local Goals = require("src.game.goals")
+local Script = require("src.game.script")
 local Run = require("src.app.run")
 local World = require("src.sim.world")
 local Factory = require("src.sim.factory")
@@ -251,7 +252,12 @@ function S.startRun(app, run)
   else
     S.daynight = DayNight.new(level.dayStart + (tonumber(os.getenv("FL_TIME") or "0")), level.daynight)
   end
-  S.goals = Goals.new(level.goals, run.goalsDone)
+  S.goals = Goals.new(level.goals, run.goalsDone, level.goalsShown)
+  S.script = level.script and Script.new(level.script, run.script) or nil   -- Level 0 (D79)
+  if S.script and os.getenv("FL_STEP") and not run.script then   -- dev: start at step n (screenshots)
+    S.script = Script.new(level.script, { step = tonumber(os.getenv("FL_STEP")) })
+  end
+  S.sucked = {}                                  -- items machines pulled in, by machine type (the script asks)
   -- the factory: placed buildings, Core storage, kits, hand-craft queue
   if run.factory then S.factory = Factory.restore(S.world, run.factory)
   else
@@ -349,7 +355,8 @@ function S.startRun(app, run)
   end
   S.toast, S.victory = nil, nil
   -- the Blight (Stage 8): Bronze peaceful, Silver creeping, Gold creeping + night waves
-  S.threats = Threats.new(S.factory, Run.threatMode(run), Run.threatConfig(run, level.threats), run.seed, run.threats)
+  local mode = level.tutorial and 1 or Run.threatMode(run)   -- the tutorial is always peaceful
+  S.threats = Threats.new(S.factory, mode, Run.threatConfig(run, level.threats), run.seed, run.threats)
   S.factory.threats = S.threats
   if run.threats then                            -- restored Blight growth: re-bake the ground
     S.terrain = Terrain.new(S.world)
@@ -362,6 +369,7 @@ function S.startRun(app, run)
   run.tipsShown = run.tipsShown or {}
   S.dialogue, S.tipWait = nil, 1.0
   if level.sandbox then run.tutorial = run.tutorial or false end   -- Sandbox: no tips unless turned on
+  if level.script then run.tutorial = false end                     -- the tutorial is its own guide
   if run.tutorial == nil then S.askGuidance() end
   S.particles = Particles.new()
   S.bugs = Bugs.new()                            -- ambient butterflies, bees, beetles, fireflies (D63)
@@ -433,6 +441,7 @@ function S.save(app)
   run.hotbarSel = S.builder.sel
   run.research = Research.serialize(S.research)
   run.threats = Threats.serialize(S.threats, S.world)
+  run.script = S.script and Script.serialize(S.script) or nil
   Run.save(app.ctx.fs, run)
   S.savedFlash = 1.5
 end
@@ -693,6 +702,7 @@ function S.handleEvents(events)
       Particles.puff(ps, ev.x * 16 + 8, ev.y * 16 + 8, 6)
       ctx.sfx("remove", 0.6)
     elseif ev.kind == "suck" then
+      S.sucked[ev.e.type] = (S.sucked[ev.e.type] or 0) + 1
       local back = (e.rot + 2) % 4
       local ix, iy = edgePoint(e, back)
       Particles.fly(ps, ev.item, ev.x * 16 + 4, ev.y * 16 + 4, ix - 4, iy - 4, 0.22, 0)
@@ -800,6 +810,100 @@ function S.fall()
       { label = "QUIT TO TITLE", action = function() S.world = nil; app:switch(require("src.app.states.title")) end },
     }),
   }
+end
+
+--- What a level script (Level 0) may ask about the game (src/game/script.lua).
+function S.scriptAPI()
+  if not S.G then
+    -- looks the current run's factory up each time (a new run makes a new factory)
+    local state = setmetatable({ flown = function() return S.flown end }, {
+      __index = function(_, k) if k == "factory" then return S.factory elseif k == "sucked" then return S.sucked end end })
+    S.G = require("src.game.scriptapi").new(state)
+  end
+  return S.G
+end
+
+--- Run the level's script: its steps tick the Goals panel, its lines queue up
+-- as dialogue, and the last step ends the tutorial.
+function S.updateScript(dt)
+  local sc = S.script
+  local done, finished = Script.update(sc, S.scriptAPI(), dt)
+  if done then Goals.complete(S.goals, done); S.app.ctx.sfx("research", 0.6) end
+  if finished then S.scriptFinished = true end
+  if not S.dialogue then
+    local texts = Script.nextDialogue(sc)
+    if texts then
+      S.dialogue = Dialogue.new(texts)
+    elseif S.scriptFinished and not S.victory and not S.run.won then
+      S.finishTutorial()
+    end
+  end
+end
+
+--- The tutorial is done: mark it on the level select and offer Level 1.
+function S.finishTutorial()
+  local app, run = S.app, S.run
+  run.won = true
+  Profile.award(app.ctx.profile, run.level, 1)
+  app.ctx.saveProfile()
+  S.save(app)
+  app.ctx.sfx("victory", 1)
+  S.victory = {
+    t = 0, tutorial = true,
+    menu = Menu.new({
+      { label = "PLAY LEVEL 1", action = function()
+          local fresh = Run.new(1, Run.DEFAULT_DIFFICULTY)
+          Run.save(app.ctx.fs, fresh)
+          S.victory = nil
+          S.startRun(app, fresh)
+        end },
+      { label = "LEVEL SELECT", action = function()
+          Run.clear(app.ctx.fs); S.world = nil
+          app:switch(require("src.app.states.levelselect"))
+        end },
+      { label = "KEEP FLYING", action = function() S.victory = nil end },
+    }),
+  }
+end
+
+--- Where the script wants things (Level 0): ghost outlines, bobbing arrows, a belt path.
+function S.drawMarkers()
+  local step = S.script and not S.dialogue and Script.current(S.script)
+  if not step or not step.markers then return end
+  local t = S.t
+  for _, m in ipairs(step.markers) do
+    if m.kind == "ghost" then
+      local placedHere = Factory.at(S.factory, m.x, m.y)
+      if not placedHere then
+        local pulse = 0.5 + 0.5 * math.sin(t * 4)
+        BuildR.drawGhost(S.factory, { type = m.building, x = m.x, y = m.y, rot = m.rot, ok = true }, t)
+        local s = Factory.def(m.building).size * T
+        love.graphics.setColor(C("sun", 3)[1], C("sun", 3)[2], C("sun", 3)[3], 0.4 + 0.5 * pulse)
+        love.graphics.rectangle("line", m.x * T - 1.5, m.y * T - 1.5, s + 3, s + 3)
+      end
+    elseif m.kind == "point" then
+      local bob = math.floor(math.sin(t * 5) * 2 + 0.5)
+      local x, y = m.x * T + 8, m.y * T - 6 + bob
+      love.graphics.setColor(C("ink", 0))
+      love.graphics.polygon("fill", x - 5, y - 6, x + 5, y - 6, x, y + 1)
+      love.graphics.setColor(C("sun", 3))
+      love.graphics.polygon("fill", x - 3, y - 5, x + 3, y - 5, x, y - 1)
+    elseif m.kind == "path" then
+      for k, p in ipairs(m.tiles) do
+        if not Factory.at(S.factory, p[1], p[2]) then
+          local phase = (t * 3 - k * 0.35) % 1
+          local a = 0.35 + 0.45 * (phase < 0.5 and 1 or 0)
+          local cx, cy = p[1] * T + 8, p[2] * T + 8
+          local d = DIRS[m.rot + 1]
+          love.graphics.setColor(C("teal", 3)[1], C("teal", 3)[2], C("teal", 3)[3], a)
+          love.graphics.rectangle("line", p[1] * T + 1.5, p[2] * T + 1.5, T - 3, T - 3)
+          love.graphics.polygon("fill", cx + d[1] * 4, cy + d[2] * 4, cx - d[2] * 3 - d[1] * 2, cy + d[1] * 3 - d[2] * 2,
+                                cx + d[2] * 3 - d[1] * 2, cy - d[1] * 3 - d[2] * 2)
+        end
+      end
+    end
+  end
+  love.graphics.setColor(1, 1, 1, 1)
 end
 
 --- A tech finished: unlock it, tell the player, and maybe win the level.
@@ -1093,7 +1197,7 @@ function S.update(app, dt)
     S.blooms = keep
   end
   Bugs.update(S.bugs, S.factory, dt, S.camera.x, S.camera.y, DayNight.darkness(S.daynight))
-  Goals.update(S.goals, dt, goalChecks())
+  if S.script then S.updateScript(dt) else Goals.update(S.goals, dt, goalChecks()) end
   S.updateTips(dt)
   S.saveTimer = S.saveTimer - dt
   if S.saveTimer <= 0 then S.saveTimer = AUTOSAVE_EVERY; S.save(app) end
@@ -1562,11 +1666,19 @@ function S.drawVictory(fonts, L)
   local w, h = math.min(196, vw - 16), 150
   local x, y = math.floor((vw - w) / 2), math.floor((vh - h) / 2)
   U.window(x, y, w, h)
-  local title = "LEVEL COMPLETE"
+  local title = v.tutorial and "TUTORIAL COMPLETE" or "LEVEL COMPLETE"
   local tw = f:getWidth(title)
   U.rect(x + 8, y - 6, tw + 10, 11, C("ink", 0))
   U.rect(x + 9, y - 5, tw + 8, 9, C("sun", 2))
   U.text(f, title, x + 13, y - 4, C("ink", 0))
+  if v.tutorial then
+    U.text(f, "LEVEL 0: WAKE UP", x + 8, y + 9, C("ink", 0))
+    local lines = { "YOU CAN FLY, MINE, CRAFT,", "PLACE MACHINES AND PAINT", "BELTS. THAT'S A FACTORY!",
+                    "", "TIME  " .. fmtClock(S.run.playTime) }
+    for i, l in ipairs(lines) do U.text(f, l, x + 8, y + 24 + (i - 1) * 11, C("ink", i == 5 and 2 or 1)) end
+    if v.t > 2.2 then v.menu:draw(fonts, x + 2, y + h - 40, w - 4) end
+    return
+  end
   local info = Run.LEVELS[S.run.level]
   U.text(f, ("LEVEL %d: %s"):format(S.run.level, info.name), x + 8, y + 9, C("ink", 0))
   -- medal
@@ -1617,6 +1729,7 @@ function S.draw(app)
   end)
   Bugs.draw(S.bugs)
   BuildR.drawBadges(S.factory, S.t, vl, vt, vr, vb)
+  S.drawMarkers()
   local tx, ty = Drone.targetTile(d)
   if not S.menu and not S.pause then
     local g = Builder.ghost(S.builder, S.factory, tx, ty)

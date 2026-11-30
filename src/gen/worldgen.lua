@@ -654,9 +654,38 @@ function M.validate(level, w)
   return true
 end
 
+--- A hand-made map (Level 0, D79: it plays out the same way every time).
+-- `level.map.layout` is a list of strings, one character per tile:
+--   . grass   , tall grass   w water   s sand   i iron   c coal   r stone boulder
+--   C the Core (its top-left tile)   T a tree   b a bush
+function M.fromLayout(level)
+  local rows = level.map.layout
+  local w = World.new(#rows[1], #rows)
+  w.seed, w.attempts, w.flavour = 0, 1, "meadow"
+  w.richBands = level.richBands
+  w.pockets = {}
+  local v = 0
+  for y, row in ipairs(rows) do
+    for x = 1, #row do
+      local ch, tx, ty = row:sub(x, x), x - 1, y - 1
+      if ch == "," then World.setTile(w, tx, ty, TALL)
+      elseif ch == "w" then World.setTile(w, tx, ty, WATER)
+      elseif ch == "s" then World.setTile(w, tx, ty, SAND)
+      elseif ch == "i" then World.setOre(w, tx, ty, IRON)
+      elseif ch == "c" then World.setOre(w, tx, ty, COAL)
+      elseif ch == "r" then World.setOre(w, tx, ty, STONE)
+      elseif ch == "C" then w.core = { x = tx, y = ty }
+      elseif ch == "T" then v = v + 1; w.decor[#w.decor + 1] = { kind = "tree", x = tx, y = ty, v = v % 3 }
+      elseif ch == "b" then v = v + 1; w.decor[#w.decor + 1] = { kind = "bush", x = tx, y = ty, v = v % 2 } end
+    end
+  end
+  return w
+end
+
 --- Generate a valid map for `level` from `seed`.
 -- Returns the world; world.seed is the seed actually used, world.attempts how many tries.
 function M.generate(level, seed)
+  if level.map.layout then return M.fromLayout(level) end
   for i = 0, 63 do
     local s = (i == 0) and seed or Rng.hash(seed, i)
     local w = attempt(level, s)

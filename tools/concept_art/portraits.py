@@ -159,6 +159,29 @@ def round_chibi(expr):
     return cv
 
 
+def directive():
+    """Sprig's pre-programmed Directive (D79): a warning triangle with an
+    exclamation mark replaces her face while it speaks."""
+    cv = Canvas(SZ, SZ)
+    top, base, l, r = 3, 32, 2, 33
+    for y in range(top, base + 1):
+        t = (y - top) / (base - top)
+        half = t * (r - l) / 2
+        cx = (l + r) / 2
+        x0, x1 = round(cx - half), round(cx + half)
+        cv.rect(x0, y, x1 - x0 + 1, 1, INK)
+    for y in range(top + 3, base - 1):
+        t = (y - top - 3) / (base - 1 - top - 3)
+        half = t * (r - l - 8) / 2
+        cx = (l + r) / 2
+        x0, x1 = round(cx - half), round(cx + half)
+        cv.rect(x0, y, x1 - x0 + 1, 1, C("sun", 2))
+        cv.px(x0, y, C("sun", 3))
+    cv.rect(16, 12, 4, 11, INK); cv.rect(17, 13, 2, 9, INK)
+    cv.rect(16, 25, 4, 4, INK)
+    return cv
+
+
 STYLES = [("VISOR FACE", visor_face), ("GBA BUST", gba_bust), ("ROUND CHIBI", round_chibi)]
 
 

@@ -46,12 +46,13 @@ function M.threatConfig(run, base)
   return th
 end
 
-M.LEVELS = {   -- campaign ladder (D41: 7 for now). Only Level 1 is built so far.
+M.LEVELS = {   -- Story Mode ladder (D41: 7 for now). [0] is the tutorial (D79).
   { name = "FIRST LIGHT", goal = "RESEARCH VICTORY", module = "data.levels.level01" },
   { name = "COPPER CREEK", goal = "RESEARCH VICTORY", module = "data.levels.level02" },
   { name = "SUNPETAL VALE" }, { name = "MISTY FEN" },
   { name = "THE RUST FIELDS" }, { name = "HOLLOW MESA" }, { name = "THE FIRST TREE" },
 }
+M.LEVELS[0] = { name = "WAKE UP", goal = "LEARN TO FLY AND BUILD", module = "data.levels.level00", tutorial = true }
 
 --- `sandbox`: the Sandbox options (data/levels/sandbox.lua), for a Sandbox run.
 function M.new(level, difficulty, seed, sandbox)
@@ -91,6 +92,7 @@ function M.describe(run)
   local d = M.DIFFICULTY[run.difficulty] or M.DIFFICULTY[1]
   local nights = run.daynight and run.daynight.nights or 0
   local when = run.won and "WON" or nights > 0 and ("NIGHT " .. nights) or "DAY 1"
+  if run.level == 0 and not run.sandbox then return "TUTORIAL - WAKE UP" end
   if run.sandbox then
     local SB = require("data.levels.sandbox")
     local n = SB.choice(SB.clean(run.sandbox), "size")

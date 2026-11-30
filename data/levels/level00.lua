@@ -1,0 +1,189 @@
+--- Level 0: "Wake Up", the tutorial (D79). Fully scripted on a hand-made map:
+-- it plays out the same way every time. Menus are taught by dialogue; everything
+-- else is triggered by what the player does. No story here (that starts in
+-- Level 1), no threats, no night.
+--
+-- Sprig is bubbly; her pre-programmed Directive ("[directive]", a warning-sign
+-- portrait) cuts in to explain the rules.
+--
+-- Step checks get `G` (questions about the game, see S.scriptAPI in
+-- src/app/states/play.lua) and `st` (scratch space for the step).
+
+local FURNACE = { x = 9, y = 8, rot = 3 }     -- 2x2, spout west into the Core
+local DRILL = { x = 16, y = 8, rot = 3 }      -- 2x2 on the iron, spout west
+local BELT = { { 15, 8 }, { 14, 8 }, { 13, 8 }, { 12, 8 }, { 11, 8 } }   -- to the furnace's back
+
+local function furnace(G)
+  for _, e in ipairs(G.placed("stone_furnace")) do return e end
+end
+
+local function drill(G)
+  for _, e in ipairs(G.placed("burner_drill")) do return e end
+end
+
+local steps = {
+  { id = "fly", goal = "FLY AROUND (D-PAD)",
+    say = { "[excited] HELLO? IS THIS THING ON? OH! HI! I'M SPRIG, A LITTLE SEED-DRONE.",
+            "[curious] I JUST WOKE UP. LET'S SEE IF MY PROPELLERS STILL WORK...",
+            "[directive] MOVE: D-PAD. FAST FLIGHT ON AND OFF: R2." },
+    check = function(G) return G.flown() >= 220 end,
+    done = { "[excited] WHEEE! I REMEMBER HOW TO FLY!" } },
+
+  { id = "stone", goal = "MINE 10 STONE (HOLD A ON A BOULDER)",
+    say = { "[curious] THE BIG GLASS DOME IS OUR CORE. AND THOSE TAN BOULDERS... I BET WE COULD BUILD SOMETHING WITH THEM.",
+            "[directive] HOLD A ON A BOULDER TO MINE IT. WHAT YOU MINE GOES STRAIGHT INTO THE CORE. THE TOP BAR SHOWS WHAT'S IN THE CORE." },
+    markers = { { kind = "point", x = 4, y = 4 }, { kind = "point", x = 6, y = 5 }, { kind = "point", x = 3, y = 7 } },
+    check = function(G) return G.mined("stone") >= 10 end },
+
+  { id = "craft_furnace", goal = "CRAFT A STONE FURNACE (X, THEN Y)",
+    say = { "[excited] TEN STONES! THAT'S ENOUGH FOR A FURNACE.",
+            "[directive] PRESS X TO OPEN THE MENU. ON THE CRAFT TAB, PICK THE STONE FURNACE AND PRESS Y TO CRAFT IT." },
+    check = function(G) return G.owned("stone_furnace") >= 1 end,
+    done = { "[happy] TA-DA! A FURNACE KIT." } },
+
+  { id = "place_furnace", goal = "PLACE THE FURNACE, SPOUT INTO THE CORE",
+    say = { "[directive] KITS WAIT IN THE HOTBAR AT THE BOTTOM. PICK ONE WITH L1 AND R1, THEN PRESS A TO PLACE IT. Y TURNS IT.",
+            "[directive] THE GOLD SPOUT IS WHERE A MACHINE'S ITEMS COME OUT. PUT THE FURNACE ON THE OUTLINE WITH ITS SPOUT AGAINST THE CORE." },
+    markers = { { kind = "ghost", building = "stone_furnace", x = FURNACE.x, y = FURNACE.y, rot = FURNACE.rot } },
+    check = function(G)
+      local e = furnace(G)
+      return e ~= nil and G.spoutIntoCore(e)
+    end },
+
+  { id = "iron", goal = "MINE 20 IRON ORE (HOLD A)",
+    say = { "[happy] NOW IT NEEDS SOMETHING TO SMELT. SEE THE PALE BLUE ROCKS TO THE EAST? THAT'S IRON!",
+            "[directive] MINE 20 IRON ORE." },
+    markers = { { kind = "point", x = 17, y = 6 }, { kind = "point", x = 15, y = 9 } },
+    check = function(G) return G.mined("iron_ore") >= 20 end },
+
+  { id = "load", goal = "LOAD THE FURNACE (A ON IT, THEN Y)",
+    say = { "[directive] PRESS A ON THE FURNACE. PICK IRON PLATE, THEN PRESS Y TO LOAD IT WITH ORE FROM THE CORE.",
+            "[directive] FURNACES BURN COAL FROM THE CORE. WE HAVE A LITTLE." },
+    markers = { { kind = "point", x = FURNACE.x + 1, y = FURNACE.y } },
+    check = function(G)
+      local e = furnace(G)
+      return e ~= nil and e.recipe == "iron_plate" and ((e.inbuf and (e.inbuf.iron_ore or 0) > 0) or e.status == "working")
+    end },
+
+  { id = "plates", goal = "MAKE 16 IRON PLATES",
+    say = { "[directive] THE FURNACE SPITS EACH PLATE STRAIGHT INTO THE CORE. LOAD IT AGAIN WHEN IT RUNS OUT." },
+    check = function(G) return G.core("iron_plate") >= 16 end },
+
+  { id = "craft_drill", goal = "CRAFT A BURNER DRILL AND 6 CONVEYOR BELTS",
+    say = { "[excited] SIXTEEN PLATES! ENOUGH FOR A BURNER DRILL AND SOME CONVEYOR BELTS.",
+            "[directive] OPEN CRAFT (X). A BURNER DRILL COSTS 8 PLATES, A CONVEYOR BELT 1. CRAFT A DRILL AND 6 BELTS." },
+    check = function(G) return G.owned("burner_drill") >= 1 and G.owned("conveyor") >= 6 end },
+
+  { id = "place_drill", goal = "PLACE THE DRILL ON THE IRON",
+    say = { "[directive] A DRILL MINES THE ORE UNDER IT AND SPITS IT OUT OF ITS SPOUT. PUT IT ON THE OUTLINE, SPOUT TOWARD THE FURNACE." },
+    markers = { { kind = "ghost", building = "burner_drill", x = DRILL.x, y = DRILL.y, rot = DRILL.rot } },
+    check = function(G)
+      local e = drill(G)
+      return e ~= nil and G.onOre(e)
+    end },
+
+  { id = "belt", goal = "PAINT A BELT FROM THE DRILL TO THE FURNACE'S BACK",
+    say = { "[curious] HOW DO WE GET THE ORE FROM THE DRILL TO THE FURNACE?",
+            "[directive] CONVEYOR BELTS CARRY ITEMS. PICK THE CONVEYOR, THEN HOLD A AND FLY: YOU PAINT A BELT BEHIND YOU.",
+            "[directive] BELTS FACE THE WAY YOU FLY AND TURN CORNERS BY THEMSELVES. A NEW MACHINE NEXT TO A BELT TURNS ITS BACK TO IT ON ITS OWN.",
+            "[directive] MACHINES PULL ITEMS IN AT THEIR BACK AND PUSH THEM OUT OF THEIR SPOUT. SO THE BELT MUST END AT THE FURNACE'S BACK." },
+    markers = { { kind = "path", tiles = BELT, rot = 3 } },
+    check = function(G) return G.sucked("stone_furnace") >= 1 end,
+    done = { "[excited] LOOK! THE ORE IS RIDING TO THE FURNACE ALL BY ITSELF!" } },
+
+  { id = "automate", goal = "LET IT MAKE 10 PLATES ON ITS OWN",
+    say = { "[directive] THIS IS AUTOMATION: EVERY MACHINE YOU ADD DOES A JOB YOU USED TO DO BY HAND." },
+    check = function(G, st)
+      st.base = st.base or G.core("iron_plate")
+      return G.core("iron_plate") >= st.base + 10
+    end,
+    done = { "[directive] TWO MORE TOOLS: B REMOVES A BUILDING AND GIVES ITS KIT BACK. L2 TURNS ON A PRECISION CURSOR FOR CAREFUL BUILDING.",
+             "[excited] I THINK I'M READY. LET'S GO WAKE THE WORLD!" } },
+}
+
+-- One-off reactions to what the player does (each says its piece once).
+local reactions = {
+  { id = "first_stone", step = "stone",
+    when = function(G) return G.mined("stone") >= 1 end,
+    say = { "[happy] OOF, HEAVY! NINE MORE." } },
+  { id = "wrong_spout", step = "place_furnace",
+    when = function(G, st, dt)
+      local e = furnace(G)
+      if e and not G.spoutIntoCore(e) then st.t = (st.t or 0) + dt else st.t = 0 end
+      return st.t > 1.2
+    end,
+    say = { "[worried] HMM, ITS SPOUT ISN'T POINTING AT THE CORE.",
+            "[directive] B REMOVES A BUILDING AND GIVES ITS KIT BACK. PICK IT UP, PRESS Y TO TURN IT, AND TRY AGAIN." } },
+  { id = "first_plate", step = "plates",
+    when = function(G) return G.core("iron_plate") >= 1 end,
+    say = { "[worried] THAT SURE WAS TEDIOUS. MAYBE I CAN USE A DRILL AND CONVEYOR BELTS TO AUTOMATE IT." } },
+  { id = "out_of_ore", step = "plates",
+    when = function(G, st, dt)
+      local e = furnace(G)
+      local empty = e and (e.inbuf.iron_ore or 0) == 0 and e.status ~= "working"
+      if empty then st.t = (st.t or 0) + dt else st.t = 0 end
+      return st.t > 2.5
+    end,
+    say = { "[curious] THE FURNACE IS EMPTY.",
+            "[directive] MINE MORE IRON ORE IF THE CORE HAS NONE, THEN PRESS A ON THE FURNACE AND Y TO LOAD IT." } },
+  { id = "not_on_ore", step = "place_drill",
+    when = function(G)
+      local e = drill(G)
+      return e ~= nil and not G.onOre(e)
+    end,
+    say = { "[directive] A DRILL ONLY WORKS ON ORE. B PICKS IT UP AGAIN." } },
+  { id = "belt_wrong_end", step = "belt",
+    when = function(G, st, dt)
+      if G.owned("conveyor") > 0 and G.placedCount("conveyor") >= 4 then st.t = (st.t or 0) + dt end
+      return (st.t or 0) > 14
+    end,
+    say = { "[worried] THE ORE ISN'T GETTING IN...",
+            "[directive] THE BELT HAS TO END AT THE FURNACE'S BACK, THE SIDE OPPOSITE ITS SPOUT, POINTING INTO IT." } },
+}
+
+local goals = {}
+for _, s in ipairs(steps) do goals[#goals + 1] = { id = s.id, text = s.goal, check = "script" } end
+
+return {
+  id = 0,
+  name = "WAKE UP",
+  tutorial = true,
+  map = {
+    layout = {
+      "TT..T...........T.........T.",
+      "..........,,...............T",
+      ".T.......b..,.......,,......",
+      ".....r............b...,.....",
+      "...rr..r....................",
+      "..r...r.r...................",
+      "....rr..........iii......T..",
+      "...r...........iiiii........",
+      "..r...C........iiiii..b.....",
+      "...r...........iiiii........",
+      "..,............iiiii....b...",
+      "...,............iii.........",
+      ".......................T....",
+      "............T...............",
+      ".wwww...ccc.................",
+      ".wwww...ccc...b.........,,..",
+      ".........c..................",
+      "....b.......,,......T.......",
+      "T.....T...................T.",
+      "............................",
+    },
+  },
+  richBands = { 1000, 2000 },     -- every ore tile mines at normal speed here
+  startingKits = {},
+  startingItems = { coal = 40 },
+  hotbar = {},
+  buildings = { "conveyor", "burner_drill", "stone_furnace" },
+  minable = { 1, 2, 3 },
+  dayStart = 30,
+  alwaysDay = true,
+  threats = {},
+  researchCap = 0,
+  noVictory = true,
+  goals = goals,
+  goalsShown = 1,                -- the Goals panel shows only the current step
+  script = { steps = steps, reactions = reactions },
+}

@@ -6,10 +6,18 @@ local M = {}
 
 M.LINGER = 1.6   -- seconds a ticked goal stays visible
 
-function M.new(defs, done)
-  local g = { defs = defs or {}, done = {}, ticked = {} }
+--- `max`: how many goals the panel shows at once (default 3; the tutorial shows 1).
+function M.new(defs, done, max)
+  local g = { defs = defs or {}, done = {}, ticked = {}, max = max or 3 }
   for id in pairs(done or {}) do g.done[id] = true end
   return g
+end
+
+--- Mark a goal done (scripted levels tick their own goals).
+function M.complete(g, id)
+  if g.done[id] then return end
+  g.done[id] = true
+  g.ticked[id] = M.LINGER
 end
 
 --- Evaluate unfinished goals. `checks[name](arg)` returns true when met.
@@ -43,7 +51,7 @@ function M.visible(g)
     if g.ticked[def.id] then out[#out + 1] = { def = def, done = true } end
   end
   for _, def in ipairs(g.defs) do
-    if #out >= 3 then break end
+    if #out >= g.max then break end
     if not g.done[def.id] then out[#out + 1] = { def = def, done = false } end
   end
   return out
