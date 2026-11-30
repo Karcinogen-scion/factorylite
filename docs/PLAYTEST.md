@@ -48,7 +48,11 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: electricity (D89)
+## Newest: weather (D90)
+
+Every level now has weather (not the tutorial): clear, breezy, rain and storms, a minute or few each. **Rain waters your farms** (and withered ground you've started preparing). **Wind** turns Wind Turbines faster. **Storms make the Blight grow twice as fast**, with a 20-second warning. A little icon by the clock shows the weather. Is the rain too often or not often enough? Are storms scary in a good way?
+
+## Electricity (D89)
 
 - **Level 1:** restore the Old Water Wheel and it gives you **4 Power Poles and an Electric Drill**. Chain the poles from the wheel to some iron (each pole reaches 6 tiles to the next, and powers what's within 2 tiles), then place the drill by the last pole. It mines with no coal and no smog.
 - **Level 2:** research **Electricity** (poles and Electric Drills to craft), then **Wind Power** (Wind Turbines and Batteries). A on a pole, turbine or battery shows how much power is made, used and stored.

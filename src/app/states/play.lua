@@ -10,6 +10,7 @@
 local Drone = require("src.sim.drone")
 local Camera = require("src.game.camera")
 local DayNight = require("src.sim.daynight")
+local Weather = require("src.sim.weather")
 local Gen = require("src.gen.worldgen")
 local Terrain = require("src.render.terrain")
 local Lighting = require("src.render.lighting")
@@ -289,6 +290,14 @@ function S.startRun(app, run)
   else
     S.daynight = DayNight.new(level.dayStart + (tonumber(os.getenv("FL_TIME") or "0")), level.daynight)
   end
+  -- D90: weather (none in the tutorial)
+  S.weather = (not level.tutorial) and Weather.new(run.seed, run.weather) or nil
+  if S.weather and os.getenv("FL_WEATHER") then   -- dev: FL_WEATHER=storm jumps to the first storm
+    Weather.extend(S.weather, 5000)
+    for _, sp in ipairs(S.weather.spells) do
+      if sp.kind == os.getenv("FL_WEATHER") then S.weather.time = sp.at + 8; break end
+    end
+  end
   S.goals = Goals.new(level.goals, run.goalsDone, level.goalsShown)
   S.script = level.script and Script.new(level.script, run.script) or nil   -- Level 0 (D79)
   if S.script and os.getenv("FL_STEP") and not run.script then   -- dev: start at step n (screenshots)
@@ -495,6 +504,7 @@ function S.save(app)
   if S.fallen then return end                    -- keep the last autosave to reload (D47)
   run.drone = { x = S.drone.x, y = S.drone.y }
   run.daynight = { t = S.daynight.t, nights = S.daynight.nights }
+  run.weather = S.weather and Weather.serialize(S.weather) or nil
   run.goalsDone = {}
   for id in pairs(S.goals.done) do run.goalsDone[id] = true end
   run.factory = Factory.serialize(S.factory)
@@ -1448,6 +1458,7 @@ function S.update(app, dt)
   S.run.playTime = (S.run.playTime or 0) + dt
   S.factory.dark = DayNight.darkness(S.daynight)   -- lamps light up when it's dark
   local dn = (not S.level.alwaysDay) and DayNight.update(S.daynight, dt)   -- Sandbox: Always day
+  if S.weather then S.updateWeather(dt) end
   if S.factory.creative then
     S.topUpT = S.topUpT - dt
     if S.topUpT <= 0 then S.topUpT = 0.5; S.topUp(); Builder.syncBar(S.builder, S.factory) end
@@ -1656,7 +1667,8 @@ local function drawProps(view, L)
         love.graphics.setColor(1, 1, 1, 1)
       end
       -- a gentle breeze (playtest #6): the canopy sways, the trunk stays put
-      Fx.drawSwaying(S.atlas, p.quad, p.x, p.py, S.t, p.x * 0.071 + p.py * 0.053, p.kind == "tree" and 4 or 2)
+      local gust = 0.5 + 0.5 * (S.factory.wind or 1)                  -- D90: the wind bends them more
+      Fx.drawSwaying(S.atlas, p.quad, p.x, p.py, S.t, p.x * 0.071 + p.py * 0.053, (p.kind == "tree" and 4 or 2) * gust)
     end
   end
 end
@@ -1783,6 +1795,75 @@ local function fmtTime(s)
   return ("%d:%02d"):format(math.floor(s / 60), s % 60)
 end
 
+--- D90: the weather moves on; tell the player when it matters.
+function S.updateWeather(dt)
+  local ev = Weather.update(S.weather, S.factory, dt)
+  local blightOn = S.threats.mode >= Blight.CREEPING
+  if ev == "storm_soon" then
+    S.say(blightOn and "A STORM IS COMING. THE BLIGHT LOVES STORMS." or "A STORM IS COMING.", 3)
+  elseif ev == "storm" then
+    S.say(blightOn and "STORM: THE BLIGHT GROWS TWICE AS FAST" or "STORM", 3)
+    S.app.ctx.sfx("nightfall", 0.5)
+  elseif ev == "rain" then
+    S.say("RAIN: FARMS ARE WATERED", 2.5)
+  end
+  if Weather.kind(S.weather) == "storm" then        -- lightning, now and then
+    S.flashT = (S.flashT or 6) - dt
+    if S.flashT <= 0 then S.flashT = 6 + (S.t * 7.31) % 9; S.flash = 0.35 end
+  end
+  if S.flash then S.flash = S.flash - dt; if S.flash <= 0 then S.flash = nil end end
+end
+
+--- D90: rain streaks, a darker sky in storms, lightning. Screen space, under the HUD.
+function S.drawWeather(L)
+  local w = S.weather
+  if not w then return end
+  local wet = Weather.wetness(w)
+  if wet > 0 then
+    local ink = C("ink", 1)
+    love.graphics.setColor(ink[1], ink[2], ink[3], 0.38 * wet * wet)   -- storms much darker than rain
+    love.graphics.rectangle("fill", 0, 0, L.viewW, L.viewH)
+    local n = math.floor(130 * wet)
+    local slant = 2 + Weather.wind(w) * 2
+    local cx, cy = S.camera.x or 0, S.camera.y or 0
+    local col = C("cream", 3)
+    love.graphics.setColor(col[1], col[2], col[3], 0.7)
+    love.graphics.setLineWidth(1)
+    for i = 1, n do
+      local sx = (i * 97.3 + S.t * 40 * slant - cx * 0.5) % (L.viewW + 20) - 10
+      local sy = (i * 53.7 + S.t * 300 - cy * 0.5) % (L.viewH + 20) - 10
+      love.graphics.line(sx, sy, sx - slant, sy + 9)
+    end
+  end
+  if S.flash then
+    love.graphics.setColor(1, 1, 1, math.min(0.6, S.flash * 2))
+    love.graphics.rectangle("fill", 0, 0, L.viewW, L.viewH)
+  end
+  love.graphics.setColor(1, 1, 1, 1)
+end
+
+-- a tiny weather icon by the clock (D90)
+local function drawWeatherIcon(x, y)
+  local w = S.weather
+  if not w then return end
+  local k = Weather.kind(w)
+  local soon = Weather.stormSoon(w)
+  if soon and math.floor(S.t * 3) % 2 == 0 then k = "storm" end
+  local cl, dk = C("cream", 3), C("stone", 1)
+  if k == "clear" then return end
+  if k == "breezy" then
+    U.rect(x, y + 1, 6, 1, cl); U.rect(x + 2, y + 3, 7, 1, cl); U.rect(x, y + 5, 5, 1, cl)
+    return
+  end
+  local cloud = k == "storm" and dk or cl
+  U.rect(x + 1, y + 1, 6, 3, cloud); U.rect(x + 2, y, 3, 1, cloud); U.rect(x, y + 2, 8, 2, cloud)
+  if k == "rain" then
+    U.rect(x + 1, y + 5, 1, 2, C("water", 3)); U.rect(x + 4, y + 5, 1, 2, C("water", 3)); U.rect(x + 7, y + 5, 1, 1, C("water", 3))
+  else
+    U.rect(x + 4, y + 4, 2, 1, C("sun", 3)); U.rect(x + 3, y + 5, 2, 1, C("sun", 3)); U.rect(x + 4, y + 6, 1, 1, C("sun", 3))
+  end
+end
+
 local function drawClock(fonts, L)
   local dn = S.daynight
   local name, p = DayNight.phase(dn)
@@ -1809,6 +1890,7 @@ local function drawClock(fonts, L)
     U.rect(mx + 1, 5, math.floor(20 * k), 3, k > 0.8 and C("blight", 4) or C("blight", 3))
     U.rect(mx - 4, 5, 3, 3, C("blight", 2))
   end
+  drawWeatherIcon(x - (diff >= Blight.CREEPING and 52 or 22), 2)
   -- tiny sun / moon icon
   local ix, iy = x - 10, 3
   if name == "night" or name == "dusk" then
@@ -2154,6 +2236,7 @@ function S.draw(app)
              S.lean or 0, 9, 9)
 
   view:beginHud()
+  S.drawWeather(L)
   U.strip(0, 0, L.viewW, 12)
   drawCoreItems(fonts)
   drawClock(fonts, L)

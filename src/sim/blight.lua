@@ -248,7 +248,9 @@ end
 function M.update(b, world, f, smog, events)
   if b.mode < M.CREEPING then return end
   local cfg = b.cfg
+  local boost = f.blightMul or 1                     -- D90: storms feed it twice as fast
   for i, fed in ipairs(smog.fed) do
+    fed = fed * boost
     if fed > 0 then
       b.creep = b.creep + fed * (cfg.creepPerSmog or 0.5)
       local cx = ((i - 1) % smog.cw + 0.5) * Smog.CELL
