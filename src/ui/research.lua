@@ -219,10 +219,14 @@ function M.draw(m, fonts, L)
   -- header: title, seeds waiting in libraries, the queue
   U.strip(0, 0, vw, 18, 0.85)
   U.rect(0, 18, vw, 1, C("sun", 1))
-  U.text(txt, m.embedded and "SEEDS" or "RESEARCH", 4, 6, C("leaf", 4), C("ink", 0))
+  local core = f and f.coreResearch               -- D80: research is spent in the Core
+  local head = core and "IN CORE" or (m.embedded and "SEEDS" or "RESEARCH")
+  U.text(txt, head, 4, 6, C("leaf", 4), C("ink", 0))
   local libs, seeds = libraries(f)
-  local hx = 4 + txt:getWidth(m.embedded and "SEEDS" or "RESEARCH") + 10
-  Icons.item(Research.wantsSeed(m.r) or "pip_seed", hx, 5)
+  local want = Research.wantsSeed(m.r) or (core and (f.coreItem or "grassland_sample")) or "pip_seed"
+  if core then seeds = require("src.sim.factory").count(f, want) end
+  local hx = 4 + txt:getWidth(head) + 10
+  Icons.item(want, hx, 5)
   U.text(txt, tostring(seeds), hx + 10, 6, C("cream", 3), C("ink", 0))
   local qx = vw - 4
   for i = math.min(#r.queue, 3), 1, -1 do
@@ -311,7 +315,7 @@ function M.draw(m, fonts, L)
   end
   if def.cost > 0 then
     Icons.item(def.seed or "pip_seed", ix + 6, ly)
-    U.text(txt, cost .. " SEEDS", ix + 17, ly, C("ink", 2))
+    U.text(txt, cost .. ((def.seed or ""):match("_sample$") and " SAMPLES" or " SEEDS"), ix + 17, ly, C("ink", 2))
     local left = cost - (r.progress[id] or 0)
     if st ~= "done" and st ~= "capped" then
       U.text(txt, fmtTime(left * Research.SEED_TIME / math.max(1, libs)), ix + 80, ly, C("ink", 2))
@@ -344,7 +348,9 @@ function M.draw(m, fonts, L)
     elseif st == "queued" then left = "X UNQUEUE"
     elseif st == "available" then left = "A QUEUE"
     elseif st == "locked" then left = "A QUEUE ALL" end
-    if libs == 0 and st ~= "done" and st ~= "capped" and not (m.msgT > 0) then left = "BUILD A SEED LIBRARY" end
+    if libs == 0 and not (f and f.coreResearch) and st ~= "done" and st ~= "capped" and not (m.msgT > 0) then
+      left = "BUILD A SEED LIBRARY"
+    end
     if left then
       local w = txt:getWidth(left) + 8
       U.rect(ix + 6, bly, w, 11, C("ink", 0)); U.rect(ix + 7, bly + 1, w - 2, 9, C("sun", 4))

@@ -9,17 +9,22 @@ local R = {
   },
   stone_furnace = {
     { id = "iron_plate", inputs = { iron_ore = 1 }, output = "iron_plate", time = 2.0 },
+    { id = "stone_brick", inputs = { stone = 2 }, output = "stone_brick", time = 2.0 },   -- D80
     -- Level 2: once Copper and Gears is researched
     { id = "copper_plate", inputs = { copper_ore = 1 }, output = "copper_plate", time = 2.0,
       requires = function(f) return f.unlocked ~= nil and f.unlocked.copper_plate == true end },
   },
   -- Level 2 (D70): two ingredients for Minerals (the fertilizer), salt rock for Salt
   stone_crusher = {
+    { id = "dirt", inputs = { stone = 1 }, output = "dirt", outputN = 2, time = 1.5 },   -- D80: for samples
     { id = "minerals", inputs = { stone = 1, iron_ore = 1 }, output = "minerals", outputN = 2, time = 2.0 },
     { id = "salt", inputs = { salt_rock = 1 }, output = "salt", outputN = 2, time = 1.5 },
   },
   -- parts first (Level 2: gears), then kits (D63: seeds grow now; see the greenhouse and farms)
   fabricator = {
+    -- D80: the first Nature Sample, Fabricator only (research is spent in the Core)
+    { id = "grassland_sample", inputs = { pip_seed = 1, dirt = 1, stone_brick = 1 }, output = "grassland_sample",
+      time = 2.0, part = true, always = true },
     { id = "gear", inputs = { iron_plate = 2 }, output = "gear", time = 1.0, part = true },
   },
   greenhouse = {
@@ -34,7 +39,7 @@ local R = {
 }
 
 -- Parts the Fabricator can make (shown in its picker's PARTS row once unlocked).
-R.PARTS = { gear = true }
+R.PARTS = { gear = true, grassland_sample = true }
 
 -- Fabricator kit recipes: same ingredients as hand-crafting, 2 s each.
 -- Kits for buildings that need research only show once they're researched

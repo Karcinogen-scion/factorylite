@@ -1031,6 +1031,10 @@ ICON_T = {
     "crystal": ["...k....", "..k3k...", ".k332k..", ".k332k..", "k33221k.", ".k321k..", "..k1k...", "...k...."],
     "wire": ["........", ".kkk....", "k232k.kk", "k2k2kk3k", ".kk.k32k", "....k22k", ".....kk.", "........"],
     "seed": ["....hh..", "...hHg..", "..kkgkk.", ".k3322k.", "k333221k", "k322211k", ".k2111k.", "..kkkk.."],
+    # Level 1 rebuild (D80): stone bricks, a heap of dirt, a sprout in a clay pot
+    "brick": ["........", ".kkkkkk.", ".k3322k.", "kkkkkkkk", "k332k32k", "k211k21k", "kkkkkkkk", "........"],
+    "pile": ["........", "...kk...", "..k32k..", ".k3h22k.", ".k3221k.", "k322211k", "k221111k", ".kkkkkk."],
+    "pot": [".hH...Hh", "..hHGHh.", "....G...", ".kkkkkk.", ".k3333k.", "..k221k.", "..k211k.", "...kkk.."],
     "chip": ["kkkkkkkk", "k221222k", "k2kkk23k", "k3k1k22k", "k2kkk22k", "k223212k", "kkkkkkkk", "........"],
 }
 
@@ -1059,6 +1063,9 @@ ITEMS = {
     "biomass": ("leaf", "leaf", (1, 2, 3)),
     "lifewater": ("drop", "teal", (1, 2, 3)),
     "pip seed": ("seed", "earth", (1, 2, 3)),
+    "stone brick": ("brick", "rust", (0, 1, 2)),
+    "dirt": ("pile", "earth", (0, 1, 2)),
+    "grassland sample": ("pot", "copper", (0, 1, 2)),
     "sprout seed": ("seed", "leaf", (1, 2, 3)),
     "gear seed": ("seed", "sun", (1, 2, 3)),
     "bloom seed": ("seed", "bloom", (0, 1, 2)),

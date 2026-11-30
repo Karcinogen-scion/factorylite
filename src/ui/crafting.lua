@@ -30,7 +30,7 @@ function M.new(level, unlocked, opts)
     local R = require("data.recipes")
     local parts = {}
     for _, r in ipairs(R.fabricator) do
-      if r.part and m.unlocked[r.id] then parts[#parts + 1] = r.id; m.isPart[r.id] = r end
+      if r.part and (r.always or m.unlocked[r.id]) then parts[#parts + 1] = r.id; m.isPart[r.id] = r end
     end
     if #parts > 0 then m.sections[1] = { id = "parts", name = "PARTS", items = parts } end
   end

@@ -13,4 +13,8 @@ return {
   pip_seed   = { name = "PIP SEED", icon = "pip seed" },
   sprout_seed = { name = "SPROUT SEED", icon = "sprout seed" },   -- Level 2: needs fertilized soil
   grass_seed = { name = "GRASS SEED", icon = "grass seed" },      -- Level 2: regrows withered ground
+  -- Level 1 rebuild (D80): intermediates and the first Nature Sample (research is spent in the Core)
+  stone_brick = { name = "STONE BRICK", icon = "stone brick" },   -- a furnace bakes stone
+  dirt       = { name = "DIRT", icon = "dirt" },                     -- a Stone Crusher grinds stone
+  grassland_sample = { name = "GRASSLAND SAMPLE", icon = "grassland sample" },   -- Fabricator only
 }

@@ -199,12 +199,12 @@ T["a Fabricator can make defense kits once they're researched (playtest bug)"] =
   local panel = MachinePanel.new(fab, f, level)
   local names = {}
   for _, sec in ipairs(panel.picker.sections) do names[#names + 1] = sec.name end
-  t.eq(table.concat(names, ","), "LOGISTICS", "defense hidden before research")
+  t.eq(table.concat(names, ","), "PARTS,LOGISTICS", "defense hidden before research (PARTS: the Grassland Sample)")
   f.unlocked.bramble_hedge = true
   panel = MachinePanel.new(fab, f, level)
   names = {}
   for _, sec in ipairs(panel.picker.sections) do names[#names + 1] = sec.name end
-  t.eq(table.concat(names, ","), "LOGISTICS,DEFENSE")
+  t.eq(table.concat(names, ","), "PARTS,LOGISTICS,DEFENSE")
   -- pick the hedge kit like a player would: DOWN to Defense, A
   local held, prev = {}, {}
   local inp = { tap = nil }
@@ -334,9 +334,9 @@ T["Level 2: Copper and Gears unlocks copper in the furnace and gears in the Fabr
   local Machines = require("src.sim.machines")
   local f = setup()
   local fur = Build.place(f, "stone_furnace", 2, 8, 1)
-  t.eq(#Machines.choices(f, fur), 2, "nothing, iron")
+  t.eq(#Machines.choices(f, fur), 3, "nothing, iron, stone brick (D80)")
   f.unlocked = { copper_plate = true, gear = true }
-  t.eq(Machines.choices(f, fur)[3], "copper_plate")
+  t.eq(Machines.choices(f, fur)[4], "copper_plate")
   Machines.setRecipe(f, fur, "copper_plate")
   Factory.addItem(f, "copper_ore", 3)
   Machines.loadFromCore(f, fur)
@@ -359,7 +359,7 @@ T["Level 2: the Stone Crusher makes Minerals from two ingredients, and Salt"] = 
   c = c or Build.place(f, "stone_crusher", 2, 8, 1, { unlocked = { stone_crusher = true } })
   t.ok(c, "placed")
   t.eq(c.recipe, "none", "it waits for you to pick")
-  t.eq(table.concat(Machines.choices(f, c), ","), "none,minerals,salt")
+  t.eq(table.concat(Machines.choices(f, c), ","), "none,dirt,minerals,salt")
   Machines.setRecipe(f, c, "minerals")
   Factory.addItem(f, "stone", 2); Factory.addItem(f, "iron_ore", 2)
   Machines.loadFromCore(f, c)

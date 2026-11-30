@@ -512,6 +512,42 @@ local function attempt(level, seed)
   end
   witherLand(w, rng, spec, ccx, ccy)
 
+  -- ruins (D80): old buildings to restore, on clear land at set distances; a
+  -- water wheel would rather stand by water
+  w.ruins = {}
+  for _, rs in ipairs(spec.ruins or {}) do
+    local size = 3
+    local function fits(x0, y0)
+      if x0 < 2 or y0 < 2 or x0 + size > w.w - 2 or y0 + size > w.h - 2 then return false end
+      for y = y0 - 1, y0 + size do
+        for x = x0 - 1, x0 + size do
+          if World.tile(w, x, y) == WATER or World.ore(w, x, y) ~= 0 or World.blight(w, x, y)
+             or World.withered(w, x, y) or avoidCore(x, y) then return false end
+        end
+      end
+      for _, r in ipairs(w.ruins) do
+        if math.abs(r.x - x0) < size + 4 and math.abs(r.y - y0) < size + 4 then return false end
+      end
+      return true
+    end
+    local function nearWater(x0, y0)
+      for y = y0 - 3, y0 + size + 2 do
+        for x = x0 - 3, x0 + size + 2 do if World.tile(w, x, y) == WATER then return true end end
+      end
+      return false
+    end
+    for try = 1, 160 do
+      local a, d = rng:range(0, 2 * math.pi), rng:range(rs.distance[1], rs.distance[2])
+      local x0 = math.floor(ccx + math.cos(a) * d - size / 2)
+      local y0 = math.floor(ccy + math.sin(a) * d - size / 2)
+      if fits(x0, y0) and (not rs.byWater or try > 100 or nearWater(x0, y0)) then
+        for y = y0, y0 + size - 1 do for x = x0, x0 + size - 1 do World.setTile(w, x, y, GRASS) end end
+        w.ruins[#w.ruins + 1] = { kind = rs.kind, x = x0, y = y0, visible = rs.visible }
+        break
+      end
+    end
+  end
+
   -- trees and bushes: clumpy, away from the Core, ore, water and Blight
   w.decor = {}
   local fseed = rng:int(1, 1e6)
@@ -521,8 +557,12 @@ local function attempt(level, seed)
   for y = 1, w.h - 2 do
     for x = 1, w.w - 2 do
       local t = World.tile(w, x, y)
+      local onRuin = false
+      for _, r in ipairs(w.ruins) do
+        if x >= r.x - 1 and x <= r.x + 3 and y >= r.y - 1 and y <= r.y + 4 then onRuin = true end
+      end
       if (t == GRASS or t == TALL) and World.ore(w, x, y) == 0 and not World.blight(w, x, y)
-         and not World.withered(w, x, y)
+         and not World.withered(w, x, y) and not onRuin
          and dist(x, y, ccx, ccy) > 6 then
         local f = Noise.fbm(fseed, x, y, { 12, 6 })
         local roll = rng:random()
@@ -579,6 +619,7 @@ function M.validate(level, w)
   ok, why = band(COPPER, "copper", spec.copper); if not ok then return ok, why end
   if countOre(w, STONE) < spec.stone.boulders[1] then return false, "not enough boulders" end
   if #w.hearts < spec.blight.patches[1] then return false, "no blight patch" end
+  if #(w.ruins or {}) < #(spec.ruins or {}) then return false, "ruins didn't fit" end
   for y = 0, w.h - 1 do
     for x = 0, w.w - 1 do
       if World.blight(w, x, y) and dist(x, y, ccx, ccy) < spec.blight.minDistance then

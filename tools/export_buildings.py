@@ -109,6 +109,11 @@ def main():
     squash.blit(smog.crop(0, 0, smog.w, smog.h - 1), 0, 1)
     at.add("smogling_0", smog)
     at.add("smogling_1", squash)
+    # ruins (D80): three kinds, 0 ruined / 1 cleared / 2 restored / 3 improved
+    import ruins_art as RA
+    for kind in RA.KINDS:
+        for st in range(4):
+            at.add("ruin_%s_%d" % (kind, st), RA.ruin(kind, st))
     at.add("heart_0", S.blight_heart(0))
     at.add("heart_1", S.blight_heart(1))
 

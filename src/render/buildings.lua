@@ -48,6 +48,7 @@ function M.spriteName(f, e, t, working)
     return "pebble_thrower_a" .. (math.floor(e.aim / (math.pi / 4) + 0.5) % 8)
   end
   if e.type == "lamp" then return working and "lamp_1" or "lamp_0" end
+  if e.type == "ruin" then return ("ruin_%s_%d"):format(e.ruin, math.min(3, e.stage or 0)) end
   if e.type == "pipe" then                         -- joins pipes and the buildings it feeds
     local m = 0
     for i, d in ipairs(Factory.DIRS) do
@@ -192,6 +193,16 @@ function M.drawFlat(f, t, left, top, right, bottom)
 end
 
 --- Tall things, for the y-sorted prop list: returns {y=, draw=fn} entries.
+--- A little teal bolt in the corner of a machine a restored water wheel powers (D80).
+function M.drawPowered(px, py, s)
+  local x, y = px + s - 7, py + 1
+  love.graphics.setColor(C("ink", 0))
+  love.graphics.rectangle("fill", x - 1, y - 1, 7, 9)
+  love.graphics.setColor(C("teal", 3))
+  love.graphics.polygon("fill", x + 3, y, x, y + 4, x + 2, y + 4, x + 1, y + 7, x + 5, y + 3, x + 3, y + 3, x + 4, y)
+  love.graphics.setColor(1, 1, 1, 1)
+end
+
 function M.props(f, t, left, top, right, bottom, out)
   M.load()
   local ink = C("ink", 0)
@@ -200,14 +211,17 @@ function M.props(f, t, left, top, right, bottom, out)
       local px, py, s = e.x * 16, e.y * 16, e.size * 16
       if px + s > left and px < right and py + s > top and py < bottom then
         local name = M.spriteName(f, e, t, e.status == "working")
+        local _, _, _, qh = quads[name]:getViewport()
+        local oy = math.max(0, qh - s)               -- tall sprites (ruins) rise above their footprint
         out[#out + 1] = {
           y = py + s,
           draw = function()
             love.graphics.setColor(ink[1], ink[2], ink[3], 0.35)
-            love.graphics.draw(image, quads[name], px + 2, py + 2)
+            love.graphics.draw(image, quads[name], px + 2, py + 2 - oy)
             if (e.hitT or 0) > 0 then love.graphics.setColor(1, 0.6, 0.6, 1)    -- being bitten
             else love.graphics.setColor(1, 1, 1, 1) end
-            love.graphics.draw(image, quads[name], px, py)
+            love.graphics.draw(image, quads[name], px, py - oy)
+            if e.powered then M.drawPowered(px, py, s) end   -- D80: run by a restored water wheel
             if Factory.def(e.type).rotates then M.drawFacing(px, py, e.size, e.rot, nil, e.reach) end
           end,
         }

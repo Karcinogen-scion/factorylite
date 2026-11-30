@@ -17,6 +17,9 @@ local Tuning = require("src.ui.tuning")
 local Menu = require("src.ui.menu")
 local Goals = require("src.game.goals")
 local Script = require("src.game.script")
+local Victory = require("src.game.victory")
+local Ruins = require("src.sim.ruins")
+local RuinPanel = require("src.ui.ruinpanel")
 local Run = require("src.app.run")
 local World = require("src.sim.world")
 local Factory = require("src.sim.factory")
@@ -198,6 +201,14 @@ function S.drawPortrait(x, y, talking, t, face)
     S.img.sprig = love.graphics.newImage("assets/sprites/sprig.png")
     S.sprigMeta = require("assets.sprites.sprig")
   end
+  if face == "archivist" then                      -- the Seed Vault itself: its glowing dome
+    S.archivistQuad = S.archivistQuad or love.graphics.newQuad(6, 4, 36, 36, S.img.core:getDimensions())
+    local glow = 0.85 + 0.15 * math.sin(t * (talking and 9 or 2))
+    love.graphics.setColor(glow, glow, glow, 1)
+    love.graphics.draw(S.img.core, S.archivistQuad, x, y)
+    love.graphics.setColor(1, 1, 1, 1)
+    return
+  end
   local m = S.sprigMeta
   local i = m[face or "happy"] or 0
   S.sprigQuads = S.sprigQuads or {}
@@ -340,6 +351,11 @@ function S.startRun(app, run)
   S.menu, S.panel, S.mining, S.chest = nil, nil, nil, nil
   S.menuTab = S.menuTab or PlayerMenu.CRAFTING   -- the player menu reopens on the last tab
   S.research = Research.new(level.researchCap or 1, run.research, { noVictory = level.noVictory })
+  S.factory.coreResearch = level.coreResearch    -- D80: Nature Samples are spent in the Core
+  S.factory.machineSpeed = level.machineSpeed    -- Level 0: a quick Greenhouse
+  S.factory.coreItem = level.coreItem            -- what the research tab shows the Core holding
+  S.vp = level.victory and Victory.new(level.victory, run.vp) or nil   -- D79: Victory Points
+  S.ruinPanel, S.goalsView = nil, nil
   local fresh = not run.factory
   if fresh and level.allResearch then Research.unlockAll(S.research) end   -- Sandbox: All unlocked
   S.factory.creative = level.resources == "infinite"                     -- Sandbox: Infinite
@@ -370,7 +386,12 @@ function S.startRun(app, run)
   S.dialogue, S.tipWait = nil, 1.0
   if level.sandbox then run.tutorial = run.tutorial or false end   -- Sandbox: no tips unless turned on
   if level.script then run.tutorial = false end                     -- the tutorial is its own guide
-  if run.tutorial == nil then S.askGuidance() end
+  if level.opening and not run.openingSeen then    -- D80: Level 1's story opening
+    run.openingSeen = true
+    S.dialogue = Dialogue.new(level.opening, { onDone = function()
+      if S.run.tutorial == nil then S.askGuidance() end
+    end })
+  elseif run.tutorial == nil then S.askGuidance() end
   S.particles = Particles.new()
   S.bugs = Bugs.new()                            -- ambient butterflies, bees, beetles, fireflies (D63)
   S.slide = { t = 0 }                            -- which menu is sliding in, and for how long
@@ -442,6 +463,7 @@ function S.save(app)
   run.research = Research.serialize(S.research)
   run.threats = Threats.serialize(S.threats, S.world)
   run.script = S.script and Script.serialize(S.script) or nil
+  run.vp = S.vp and Victory.serialize(S.vp) or nil
   Run.save(app.ctx.fs, run)
   S.savedFlash = 1.5
 end
@@ -454,6 +476,8 @@ local function openPause(app)
   app.ctx.sfx("ui_select")
   S.pause = Menu.new({
     { label = "RESUME", action = function() S.pause = nil end },
+    { label = "VICTORY POINTS", enabled = function() return S.vp ~= nil end,
+      action = function() S.pause = nil; S.goalsView = { scroll = 0, hold = {} } end },
     { label = "GOALS PANEL", value = function() return app.ctx.settings.goals and "ON" or "OFF" end,
       action = function() app.ctx.settings.goals = not app.ctx.settings.goals; app.ctx.applySettings() end,
       change = function() app.ctx.settings.goals = not app.ctx.settings.goals; app.ctx.applySettings() end },
@@ -532,6 +556,7 @@ local function goalChecks()
       return false
     end,
     coreHas = function(a) return Factory.count(S.factory, a[1]) >= a[2] end,
+    vp = function(n) return S.vp ~= nil and Victory.total(S.vp) >= n end,
     coreGot = function(item)               -- delivered to the Core by belt (not hand-mined)
       return ((S.factory.delivered or {})[item] or 0) > 0
     end,
@@ -598,6 +623,11 @@ function S.interact(tx, ty)
   end
   if e and Machines.isMachine(e) then
     S.panel = MachinePanel.new(e, S.factory, S.level)
+    return
+  end
+  if e and e.type == "ruin" then                 -- D80: restore it in stages
+    e.found = true
+    S.ruinPanel = RuinPanel.new(e, S.factory)
     return
   end
   if e and e.type == "chest" then                -- see what's inside, send it to the Core
@@ -772,6 +802,7 @@ function S.threatEvent(ev)
     ctx.sfxBeat("hit", ev.x, ev.y, 0.7)
   elseif ev.kind == "destroyed" then
     local e = ev.e
+    if S.vp then Victory.onBuildingLost(S.vp) end
     Particles.puff(ps, e.x * 16 + e.size * 8, e.y * 16 + e.size * 8, 14)
     S.say("LOST: " .. Factory.def(e.type).name, 2.5)
     ctx.sfxBeat("remove", e.x * 16, e.y * 16, 0.9)
@@ -817,7 +848,10 @@ function S.scriptAPI()
   if not S.G then
     -- looks the current run's factory up each time (a new run makes a new factory)
     local state = setmetatable({ flown = function() return S.flown end }, {
-      __index = function(_, k) if k == "factory" then return S.factory elseif k == "sucked" then return S.sucked end end })
+      __index = function(_, k)
+        if k == "factory" then return S.factory elseif k == "sucked" then return S.sucked
+        elseif k == "research" then return S.research end
+      end })
     S.G = require("src.game.scriptapi").new(state)
   end
   return S.G
@@ -906,20 +940,246 @@ function S.drawMarkers()
   love.graphics.setColor(1, 1, 1, 1)
 end
 
+-- Victory Points (D79/D80) ------------------------------------------------------
+
+--- Rows for the Goals panel and the full list: the ways to win and how far along.
+function S.vpRows()
+  local v, f = S.vp, S.factory
+  local rows = {}
+  for _, src in ipairs(v.cfg.sources or {}) do
+    if src == "hold" and S.threats.mode <= 1 then goto continue end   -- no attacks on Relaxed
+    local pts = v.pts[src] or 0
+    local label, prog = Victory.NAMES[src], ""
+    if src == "research" then
+      prog = pts > 0 and ("LEVEL " .. pts) or "LATER"
+    elseif src == "ruins" then
+      local r, n = Ruins.count(f)
+      prog = ("%d/%d"):format(r, n)
+    elseif src == "clean" then
+      prog = pts > 0 and "DONE" or ("%d:%02d/5:00"):format(math.floor(v.clean / 60), math.floor(v.clean % 60))
+    elseif src == "hold" then
+      prog = pts > 0 and "DONE" or (S.threats.mode <= 1 and "NOT ON RELAXED" or ("%d/%d"):format(v.streak, Victory.HOLD_NIGHTS))
+    elseif src == "requests" then
+      local got, r = Victory.requestProgress(v, f.delivered or {})
+      if r then label = Factory.itemName(r.item); prog = ("%d/%d"):format(got, r.n)
+      else prog = "ALL DONE" end
+    elseif src == "decor" then
+      label = "LAMPS"
+      prog = pts > 0 and "DONE" or ("%d/%d"):format(S.decorCount(), v.cfg.decorCount or 12)
+    end
+    rows[#rows + 1] = { src = src, label = label, prog = prog, pts = pts }
+    ::continue::
+  end
+  return rows
+end
+
+function S.decorCount()
+  local n = 0
+  for _, e in pairs(S.factory.entities) do if (S.vp.cfg.decor or {})[e.type] then n = n + 1 end end
+  return n
+end
+
+--- Points just earned: say so, and check for a new medal.
+function S.vpGains(list)
+  local any = false
+  for _, g in pairs(list) do
+    if g then
+      any = true
+      S.say(("+%d VICTORY POINT%s: %s"):format(g.n, g.n > 1 and "S" or "", g.why), 3.5)
+      S.app.ctx.sfx("research", 0.9)
+    end
+  end
+  if any then S.checkMedal() end
+end
+
+function S.checkMedal()
+  local v = S.vp
+  local m = Victory.medalFor(v)
+  if m <= (v.medal or 0) then return end
+  v.medal = m
+  if not S.run.won then S.win(m)                   -- Bronze wins the level
+  else
+    Profile.award(S.app.ctx.profile, S.run.level, m)
+    S.app.ctx.saveProfile()
+    S.say(({ "BRONZE", "SILVER", "GOLD" })[m] .. " MEDAL!", 4)
+    S.app.ctx.sfx("victory", 0.8)
+  end
+end
+
+S.RUIN_NOTICE = 6       -- tiles: Sprig notices a ruin this close
+S.RUIN_ARROW = 14       -- tiles: a ruin's arrow shows only this close (playtest: no clutter)
+
+function S.updateVictory(dt)
+  local v, f = S.vp, S.factory
+  -- ruins: noticing them, and stages finished
+  local dx, dy = S.drone.x / T, S.drone.y / T
+  for _, e in ipairs(Ruins.list(f)) do
+    local cx, cy = e.x + e.size / 2, e.y + e.size / 2
+    if not e.met and math.sqrt((cx - dx) ^ 2 + (cy - dy) ^ 2) <= S.RUIN_NOTICE and not S.dialogue then
+      e.met, e.found = true, true
+      local name = Ruins.def(e).name
+      if not S.run.seen.ruin then
+        S.run.seen.ruin = true
+        S.dialogue = Dialogue.new({
+          "[curious] HUH? WHAT'S THIS THING? IT LOOKS LIKE AN OLD BUILDING.",
+          "[directive] THIS IS A RUIN. RESTORE THESE TO GAIN A BONUS, UNCOVER THE PAST, AND GAIN A VICTORY POINT.",
+          "[happy] WELL, THAT ANSWERS THAT. PRESS A ON IT TO SEE WHAT IT NEEDS.",
+          "[curious] I WONDER IF THERE ARE MORE OF THESE OUT THERE...",
+        })
+      else
+        S.dialogue = Dialogue.new({ "[excited] ANOTHER RUIN! THIS ONE WAS AN " .. name .. "." })
+      end
+    end
+  end
+  local evs = f.ruinEvents
+  f.ruinEvents = nil
+  for _, ev in ipairs(evs or {}) do
+    local d = Ruins.def(ev.e)
+    S.app.ctx.sfx("victory", 0.7)
+    Particles.puff(S.particles, (ev.e.x + 1.5) * T, (ev.e.y + 1.5) * T, 24)
+    S.blooms = S.blooms or {}
+    for oy = 0, 2 do for ox = 0, 2 do S.blooms[#S.blooms + 1] = { x = ev.e.x + ox, y = ev.e.y + oy, t = -0.1 * (ox + oy) } end end
+    if ev.stage == Ruins.RESTORED then
+      local r, n = Ruins.count(f)
+      S.vpGains(Victory.onRuin(v, r, n))
+      S.dialogue = Dialogue.new(d.memory)
+      Builder.say(S.builder, "RESTORED: " .. d.perk[2])
+    elseif ev.stage == 3 then
+      S.say("IMPROVED: " .. d.name, 3)
+      Builder.say(S.builder, d.perk[3])
+    else
+      S.say(d.stages[ev.stage].name .. "ED: " .. d.name, 3)
+    end
+  end
+  -- the rest
+  local working = 0
+  for _, e in pairs(f.entities) do if Machines.isMachine(e) and e.status == "working" then working = working + 1 end end
+  S.vpGains({ Victory.tickClean(v, dt, working, f.smog), Victory.tickRequests(v, f.delivered or {}),
+              Victory.tickDecor(v, S.decorCount()) })
+end
+
+--- Goals panel (D79): the ways to win, not what to do next. Shows four at a time
+-- and scrolls through the rest by itself; the pause menu has the full list.
+S.VP_ROWS = 4
+function S.drawVP(fonts, L)
+  local v = S.vp
+  local f = fonts.text
+  local rows = S.vpRows()
+  local total = Victory.total(v)
+  local nxt, which = Victory.nextTarget(v)
+  local head = nxt and ("VICTORY %d  %s AT %d"):format(total, ({ "BRONZE", "SILVER", "GOLD" })[which], nxt)
+               or ("VICTORY %d  GOLD!"):format(total)
+  local shown = math.min(#rows, S.VP_ROWS)
+  local first = 0
+  if #rows > shown then first = math.floor(S.t / 4) % (#rows - shown + 1) end   -- a slow scroll
+  local w = f:getWidth(head) + 8
+  for k = 1, shown do
+    local r = rows[first + k]
+    w = math.max(w, f:getWidth(r.label) + f:getWidth(r.prog) + 26)
+  end
+  w = math.min(w, L.viewW - 4)
+  local x, y = 2, 14
+  local h = 13 + shown * 10
+  S.goalsRect = { x + w, y + h }
+  U.strip(x, y, w, h, 0.6)
+  U.text(f, head, x + 4, y + 2, C("sun", 3), C("ink", 0))
+  for k = 1, shown do
+    local r = rows[first + k]
+    local ry = y + 13 + (k - 1) * 10
+    local done = r.pts > 0
+    U.rect(x + 3, ry + 1, 6, 6, C("ink", 0))
+    U.rect(x + 4, ry + 2, 4, 4, done and C("leaf", 3) or C("cream", 1))
+    U.text(f, r.label, x + 12, ry, done and C("leaf", 4) or C("cream", 3))
+    U.text(f, r.prog, x + w - 4 - f:getWidth(r.prog), ry, C("cream", 2))
+  end
+  if #rows > shown then                            -- which part of the list this is
+    U.rect(x + w - 2, y + 13 + math.floor(first / #rows * shown * 10), 1, math.floor(shown / #rows * shown * 10), C("sun", 2))
+  end
+end
+
+--- The full list (pause menu → VICTORY POINTS): every way to win, with how it works.
+function S.updateGoalsView(input, dt)
+  local g = S.goalsView
+  if input:pressed("cancel") or input:pressed("pause") or input:pressed("confirm") then S.goalsView = nil; return end
+  local n = #S.vpRows()
+  if Menu.repeating(g, input, "up", dt) then g.scroll = math.max(0, g.scroll - 1) end
+  if Menu.repeating(g, input, "down", dt) then g.scroll = math.min(math.max(0, n - 1), g.scroll + 1) end
+end
+
+function S.drawGoalsView(fonts, L)
+  local g, v = S.goalsView, S.vp
+  local f = fonts.text
+  local vw, vh = L.viewW, L.viewH
+  local w, h = vw - 8, vh - 8
+  local x, y = 4, 4
+  U.window(x, y, w, h)
+  local title = "VICTORY POINTS"
+  U.rect(x + 8, y - 2, f:getWidth(title) + 10, 11, C("ink", 0))
+  U.rect(x + 9, y - 1, f:getWidth(title) + 8, 9, C("sun", 2))
+  U.text(f, title, x + 13, y, C("ink", 0))
+  local t = v.cfg.target or { 5, 8, 11 }
+  U.text(f, ("%d POINTS. BRONZE %d, SILVER %d, GOLD %d"):format(Victory.total(v), t[1], t[2], t[3]), x + 8, y + 14, C("ink", 0))
+  local rows = S.vpRows()
+  local ry = y + 28
+  local per = 34
+  local fits = math.floor((h - 44) / per)
+  g.scroll = math.min(g.scroll, math.max(0, #rows - fits))
+  for i = g.scroll + 1, math.min(#rows, g.scroll + fits) do
+    local r = rows[i]
+    U.rect(x + 6, ry - 2, w - 12, per - 3, r.pts > 0 and C("leaf", 4) or C("cream", 1))
+    U.text(f, r.label, x + 10, ry, C("ink", 0))
+    U.text(f, r.prog, x + w - 10 - f:getWidth(r.prog), ry, C("ink", 1))
+    local lines = Dialogue.wrap(f, Victory.HELP[r.src] or "", w - 24)
+    for k = 1, math.min(2, #lines) do U.text(f, lines[k], x + 10, ry + k * 10, C("ink", 2)) end
+    ry = ry + per
+  end
+  if g.scroll > 0 then U.text(f, "^", x + w - 12, y + 24, C("sun", 1)) end
+  if g.scroll + fits < #rows then U.text(f, "v", x + w - 12, y + h - 12, C("sun", 1)) end
+  U.text(f, "UP/DOWN SCROLL  B CLOSE", x + 8, y + h - 12, C("leaf", 1))
+end
+
+--- Arrows to ruins, only when Sprig is near one that's off screen (no clutter).
+function S.drawRuinArrows(fonts, L)
+  local hw, hh = L.viewW / 2, L.viewH / 2
+  for _, e in ipairs(Ruins.list(S.factory)) do
+    if (e.stage or 0) < 3 then
+      local cx, cy = (e.x + e.size / 2) * T, (e.y + e.size / 2) * T
+      local dist = math.sqrt((cx - S.drone.x) ^ 2 + (cy - S.drone.y) ^ 2) / T
+      local dx, dy = cx - S.camera.x, cy - S.camera.y
+      if dist <= S.RUIN_ARROW and (math.abs(dx) > hw or math.abs(dy) > hh) then
+        local my = dy < 0 and (hh - 34) or (hh - 38)
+        local k = math.min((hw - 14) / math.max(1e-6, math.abs(dx)), my / math.max(1e-6, math.abs(dy)))
+        local x, y = math.floor(hw + dx * k + 0.5), math.floor(hh + dy * k + 0.5)
+        local a = math.atan2(dy, dx)
+        for i, r in ipairs({ 8, 6 }) do
+          love.graphics.setColor(i == 1 and C("ink", 0) or C("stone", 3))
+          love.graphics.polygon("fill", x + math.cos(a) * r, y + math.sin(a) * r,
+            x + math.cos(a + 2.5) * r, y + math.sin(a + 2.5) * r, x + math.cos(a - 2.5) * r, y + math.sin(a - 2.5) * r)
+        end
+        love.graphics.setColor(C("teal", 1))
+        love.graphics.rectangle("fill", x - 1, y - 1, 3, 3)
+      end
+    end
+  end
+  love.graphics.setColor(1, 1, 1, 1)
+end
+
 --- A tech finished: unlock it, tell the player, and maybe win the level.
 function S.onResearch(id)
   local def = Research.def(id)
   S.applyResearch()
   S.app.ctx.sfx("research", 0.9)
   S.say("RESEARCH COMPLETE: " .. def.name, 3)
-  if def.victory and not S.run.won then S.win() end
+  if def.endless and S.vp then S.vpGains({ Victory.onEndless(S.vp) }) end
+  if def.victory and not S.run.won and not S.level.tutorial then S.win() end   -- (Level 0's script ends itself)
 end
 
 --- Victory researched (D37): award the medal and show the level-complete card.
-function S.win()
+function S.win(medal)
   local app, run = S.app, S.run
+  medal = medal or run.difficulty                  -- D79: Victory Points give the medal
   local prev = Profile.medal(app.ctx.profile, run.level)
-  Profile.award(app.ctx.profile, run.level, run.difficulty)
+  Profile.award(app.ctx.profile, run.level, medal)
   app.ctx.saveProfile()
   run.won = true
   S.save(app)
@@ -927,8 +1187,8 @@ function S.win()
   local nextLv = Run.LEVELS[run.level + 1]
   S.victory = {
     t = 0,
-    medal = run.difficulty,
-    newMedal = run.difficulty > prev,
+    medal = medal,
+    newMedal = medal > prev,
     nextName = nextLv and nextLv.name,
     nextReady = nextLv and nextLv.module ~= nil,
     menu = Menu.new({
@@ -1045,7 +1305,7 @@ function S.update(app, dt)
     end
     return
   end
-  if S.pause or S.menu or S.panel or S.chest then S.frameTap(input) end
+  if S.pause or S.menu or S.panel or S.chest or S.ruinPanel then S.frameTap(input) end
   if S.pause then                                -- menus pause the game (D33)
     if input:pressed("cancel") or input:pressed("pause") then S.pause = nil; return end
     S.pause:update(input, dt)
@@ -1078,6 +1338,14 @@ function S.update(app, dt)
     if not S.tuning.open then saveTuning(app) end
     return
   end
+  if S.goalsView then                            -- the full Victory Point list (pause menu)
+    S.updateGoalsView(input, dt)
+    return
+  end
+  if S.ruinPanel then                            -- ruin panel pauses the game (D33)
+    if RuinPanel.update(S.ruinPanel, input) == "close" then S.ruinPanel = nil end
+    return
+  end
   if S.chest then                                -- chest panel pauses the game (D33)
     if ChestPanel.update(S.chest, input, dt) == "close" or not S.factory.entities[S.chest.e.id] then S.chest = nil end
     return
@@ -1106,6 +1374,8 @@ function S.update(app, dt)
     S.topUpT = S.topUpT - dt
     if S.topUpT <= 0 then S.topUpT = 0.5; S.topUp(); Builder.syncBar(S.builder, S.factory) end
   end
+  if S.vp and dn == "nightfall" then Victory.onNightfall(S.vp) end
+  if S.vp and dn == "daybreak" and S.threats.mode > 1 then S.vpGains({ Victory.onDaybreak(S.vp) }) end
   if dn == "nightfall" then
     app.ctx.sfx("nightfall", 0.9)
     local n, size, waves = Threats.nightfall(S.threats, S.daynight.nights)
@@ -1198,6 +1468,7 @@ function S.update(app, dt)
   end
   Bugs.update(S.bugs, S.factory, dt, S.camera.x, S.camera.y, DayNight.darkness(S.daynight))
   if S.script then S.updateScript(dt) else Goals.update(S.goals, dt, goalChecks()) end
+  if S.vp then S.updateVictory(dt) end
   S.updateTips(dt)
   S.saveTimer = S.saveTimer - dt
   if S.saveTimer <= 0 then S.saveTimer = AUTOSAVE_EVERY; S.save(app) end
@@ -1688,8 +1959,7 @@ function S.drawVictory(fonts, L)
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.draw(img, q, x + 8, y + 22, 0, 2, 2)
   end
-  local d = Run.DIFFICULTY[v.medal]
-  U.text(f, d.medal .. " MEDAL", x + 36, y + 24, C("ink", 0))
+  U.text(f, ({ "BRONZE", "SILVER", "GOLD" })[v.medal] .. " MEDAL", x + 36, y + 24, C("ink", 0))
   U.text(f, v.newMedal and "NEW!" or "ALREADY EARNED", x + 36, y + 34, v.newMedal and C("leaf", 1) or C("ink", 2))
   -- stats
   local seeds = 0
@@ -1697,7 +1967,13 @@ function S.drawVictory(fonts, L)
   local sy = y + 54
   U.text(f, "TIME", x + 8, sy, C("ink", 2)); U.text(f, fmtClock(S.run.playTime), x + 70, sy, C("ink", 0))
   U.text(f, "NIGHTS", x + 8, sy + 10, C("ink", 2)); U.text(f, tostring(S.daynight.nights or 0), x + 70, sy + 10, C("ink", 0))
-  U.text(f, "SEEDS", x + 8, sy + 20, C("ink", 2)); U.text(f, tostring(seeds), x + 70, sy + 20, C("ink", 0))
+  if S.vp then                                     -- D79: the score, and the next medal
+    local nxt = Victory.nextTarget(S.vp)
+    U.text(f, "POINTS", x + 8, sy + 20, C("ink", 2))
+    U.text(f, Victory.total(S.vp) .. (nxt and ("  (NEXT MEDAL AT " .. nxt .. ")") or ""), x + 70, sy + 20, C("ink", 0))
+  else
+    U.text(f, "SEEDS", x + 8, sy + 20, C("ink", 2)); U.text(f, tostring(seeds), x + 70, sy + 20, C("ink", 0))
+  end
   if v.nextName then
     U.text(f, (v.nextReady and "UNLOCKED: " or "NEXT: ") .. v.nextName, x + 8, sy + 33, C("leaf", 1))
     if not v.nextReady then U.text(f, "(COMING SOON)", x + 8, sy + 43, C("ink", 2)) end
@@ -1803,14 +2079,18 @@ function S.draw(app)
   drawCoreItems(fonts)
   drawClock(fonts, L)
   local menuOpen = S.pause or S.tuning.open or S.menu or S.panel or S.chest or S.victory or S.fallen or S.dialogue
+    or S.ruinPanel or S.goalsView
   if not menuOpen then
     S.drawCoreArrow(fonts, L)
+    S.drawRuinArrows(fonts, L)
     ThreatsR.drawArrows(S.threats, S.camera.x, S.camera.y, L.viewW, L.viewH, S.t)
   end
   local rbH = 0
   local noHud = os.getenv("FL_NOHUD") == "1"       -- dev: clean frames for mockups
   S.goalsRect = nil
-  if app.ctx.settings.goals and not menuOpen and not noHud then S.drawGoals(fonts, L) end
+  if app.ctx.settings.goals and not menuOpen and not noHud then
+    if S.vp then S.drawVP(fonts, L) else S.drawGoals(fonts, L) end
+  end
   if not menuOpen and not noHud then rbH = S.drawResearchBar(fonts, L); drawHotbar(fonts, L); drawFast(fonts) end
   if S.tuning.open then
     Tuning.draw(S.tuning, fonts, L.viewW)
@@ -1822,6 +2102,10 @@ function S.draw(app)
     S.drawFramed(L, S.panel, function(IL) MachinePanel.draw(S.panel, S.factory, fonts, IL) end)
   elseif S.chest then
     S.drawFramed(L, S.chest, function(IL) ChestPanel.draw(S.chest, fonts, IL) end)
+  elseif S.ruinPanel then
+    S.drawFramed(L, S.ruinPanel, function(IL) RuinPanel.draw(S.ruinPanel, fonts, IL) end)
+  elseif S.goalsView then
+    S.drawFramed(L, S.goalsView, function(IL) S.drawGoalsView(fonts, IL) end)
   elseif S.dialogue then
     Dialogue.draw(S.dialogue, fonts, L, S.drawPortrait)
   elseif S.victory then

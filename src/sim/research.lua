@@ -50,7 +50,7 @@ end
 --- Seeds for level `k` of `id` (stackable techs double each level).
 function M.costAt(id, k)
   local t = TECH[id]
-  return t.cost * (2 ^ ((k or 1) - 1))
+  return math.floor(t.cost * ((t.growth or 2) ^ ((k or 1) - 1)) + 0.5)
 end
 
 --- Seeds the tech's next (or current) level costs.
@@ -62,11 +62,40 @@ end
 -- beyond it don't show at all, playtest #1). Sorted for a stable order.
 function M.visible(r)
   local out = {}
+  local allDone = true                            -- Endless Research waits for everything else
+  -- Level 0's techs (the tutorial's Victory) only show in Level 0
+  local function inLevel(t) return t.level <= r.cap and (t.level > 0 or r.cap == 0) end
   for id, t in pairs(TECH) do
-    if t.level <= r.cap and not (t.victory and (t.level ~= r.cap or r.noVictory)) then out[#out + 1] = id end
+    if inLevel(t) and not t.endless and not t.victory and not r.done[id] then allDone = false end
+  end
+  for id, t in pairs(TECH) do
+    if inLevel(t) and not (t.victory and (t.level ~= r.cap or r.noVictory))
+       and not (t.endless and (not r.noVictory or not allDone)) then out[#out + 1] = id end
   end
   table.sort(out)
   return out
+end
+
+--- Research spent in the Core (D80): `rate` Nature Samples a second while the
+-- current tech is paid in a sample the Core holds. Returns a finished tech id.
+M.CORE_RATE = 1.0
+function M.coreTick(r, f, dt)
+  local id = r.queue[1]
+  if not id then r.coreT = 0; return nil end
+  local item = TECH[id].seed
+  local Factory = require("src.sim.factory")
+  if not item or not (item:match("_sample$") or TECH[id].core) or Factory.count(f, item) < 1 then
+    r.coreT = 0; r.studying = nil; return nil
+  end
+  r.studying = item
+  r.coreT = (r.coreT or 0) + dt * (r.coreRate or M.CORE_RATE)
+  while r.coreT >= 1 do
+    r.coreT = r.coreT - 1
+    if not Factory.takeItem(f, item, 1) then r.coreT = 0; return nil end
+    local done = M.finishSeed(r)
+    if done then return done end
+  end
+  return nil
 end
 
 function M.capped(r, id) return TECH[id].level > r.cap end
@@ -137,7 +166,7 @@ function M.current(r) return r.queue[1] end
 -- level (Victory excepted when there's none).
 function M.unlockAll(r)
   for id, t in pairs(TECH) do
-    if t.level <= r.cap and not (t.victory and r.noVictory) then
+    if t.level <= r.cap and t.level > 0 and not (t.victory and r.noVictory) then
       r.done[id] = true
       if t.levels then r.levels[id] = t.levels end
     end

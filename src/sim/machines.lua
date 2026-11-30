@@ -145,6 +145,7 @@ end
 local function useFuel(f, e, dt)
   local def = BUILDINGS[e.type]
   if not def.smog then return true end                    -- clean machines need no fuel
+  if e.powered then return true end                       -- D80: run by a restored water wheel: clean
   if e.fuel <= 0 then
     if Factory.takeItem(f, "coal", 1) then e.fuel = e.fuel + (def.fuelPerCoal or R.FUEL_PER_COAL) else return false end
   end
@@ -213,6 +214,8 @@ local function spitOne(f, e, id, events)
         if not intoUs then ok = Belts.accept(f, dst, id, (front + 2) % 4) end
       elseif dst.type == "core" then
         Factory.receive(f, id); ok = true
+      elseif dst.type == "ruin" then
+        ok = require("src.sim.ruins").accept(f, dst, id)
       elseif dst.type == "chest" then
         dst.store = dst.store or {}
         if total(dst.store) < Belts.CHEST_CAP then dst.store[id] = (dst.store[id] or 0) + 1; ok = true end
@@ -350,6 +353,7 @@ local function updateOne(f, e, dt, events)
         -- greenhouses run on sunlight: half speed in the dark
         local speed = (e.type == "greenhouse") and 1 / (1 + (f.dark or 0)) or 1
         if e.type == "stone_furnace" then speed = speed * (e.tier or 1) * (f.furnaceMul or 1) end  -- Brick x2, upgrades
+        if f.machineSpeed and f.machineSpeed[e.type] then speed = speed * f.machineSpeed[e.type] end   -- Level 0
         e.progress = e.progress + dt * speed
         e.status = "working"
         if e.progress >= time then

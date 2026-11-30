@@ -9,12 +9,18 @@ local Storage = require("src.platform.storage")
 -- original Level 1 costs (playtest #4 tripled the real ones).
 local OLD_COSTS = { cultivation = 5, irrigation = 8, harvesting = 10, lamps = 4, bramble_hedge = 5,
                     pebble_thrower = 10, drone_tuneup = 8, victory_1 = 60 }
+-- D80 moved Level 1's research to Grassland Samples spent in the Core; Seed
+-- Libraries (Level 2) still study seeds, so these tests run them on Pip Seeds.
 local function oldCosts(fn)
   return function(t)
-    local saved = {}
-    for id, c in pairs(OLD_COSTS) do saved[id] = Research.def(id).cost; Research.def(id).cost = c end
+    local saved, seeds = {}, {}
+    for id, c in pairs(OLD_COSTS) do
+      local d = Research.def(id)
+      saved[id], seeds[id] = d.cost, d.seed
+      d.cost, d.seed = c, "pip_seed"
+    end
     local ok, err = pcall(fn, t)
-    for id, c in pairs(saved) do Research.def(id).cost = c end
+    for id, c in pairs(saved) do Research.def(id).cost = c; Research.def(id).seed = seeds[id] end
     if not ok then error(err, 0) end
   end
 end

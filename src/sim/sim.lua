@@ -8,6 +8,7 @@ local Threats = require("src.sim.threats")
 local Farm = require("src.sim.farm")
 local Water = require("src.sim.water")
 local Regrow = require("src.sim.regrow")
+local Ruins = require("src.sim.ruins")
 
 local M = {}
 
@@ -19,12 +20,17 @@ function M.advance(f, dt)
   local events, kits = {}, {}
   while f.simAcc >= M.DT do
     f.simAcc = f.simAcc - M.DT
+    Ruins.update(f, M.DT)                          -- restored ruins' rewards first: power (D80)
     Machines.update(f, M.DT, events)
     if f.threats then Threats.update(f.threats, f, M.DT, events) end
     if f.farm then Farm.update(f, M.DT) end
     Regrow.update(f, M.DT, events)                 -- grass spreading over withered ground (Level 2)
     Water.update(f, M.DT)
     Belts.update(f, M.DT)
+    if f.research and f.coreResearch then          -- D80: Nature Samples are spent in the Core
+      local done = require("src.sim.research").coreTick(f.research, f, M.DT)
+      if done then events[#events + 1] = { kind = "research", tech = done } end
+    end
     for _, k in ipairs(Factory.update(f, M.DT)) do kits[#kits + 1] = k end
   end
   return events, kits

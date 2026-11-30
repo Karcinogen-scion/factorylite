@@ -17,7 +17,14 @@ return {
     -- D68: withered ground gets more common with distance from the Core (none in
     -- the first 18 tiles); Level 1 has no regrowth yet, so ore tiles stay clear
     withered = { from = 18, full = 40, max = 0.10, keepOre = true },
-    water = { required = true, within = 16, clear = 4.5 },   -- a pond the first pipes can reach (D63);
+    water = { required = true, within = 16, clear = 4.5 },
+    -- D80: ruins to restore. The water wheel stands near the Core (by water if it can);
+    -- the others are farther out, to be found
+    ruins = {
+      { kind = "water_wheel", distance = { 7, 11 }, visible = true, byWater = true },
+      { kind = "old_greenhouse", distance = { 14, 22 } },
+      { kind = "observatory", distance = { 18, 27 } },
+    },   -- a pond the first pipes can reach (D63);
                                                     -- none closer than 4.5 tiles to the Core's centre
   },
 
@@ -27,12 +34,41 @@ return {
   startingKits = {},
   startingItems = { coal = 20 },
   -- default hotbar (8 slots)
-  hotbar = { "conveyor", "burner_drill", "stone_furnace", "greenhouse", "seed_library",
+  hotbar = { "conveyor", "burner_drill", "stone_furnace", "greenhouse", "stone_crusher",
              "fabricator", "junction", "chest" },
-  -- buildings this level offers (others hidden; locked ones need research)
-  buildings = { "conveyor", "junction", "chest", "burner_drill", "stone_furnace", "fabricator",
-                "seed_library", "lamp", "bramble_hedge", "pebble_thrower",
+  -- buildings this level offers (others hidden; locked ones need research). D80: no
+  -- Seed Library (research is spent in the Core); the Stone Crusher grinds Dirt.
+  buildings = { "conveyor", "junction", "chest", "burner_drill", "stone_furnace", "stone_crusher", "fabricator",
+                "lamp", "bramble_hedge", "pebble_thrower",
                 "greenhouse", "water_pump", "pipe", "pipe_ug", "irrigator", "harvester" },
+
+  -- D80: research is paid in Grassland Samples (Pip Seed + Dirt + Stone Brick, in a
+  -- Fabricator), belted into the Core and spent there, one a second
+  coreResearch = true,
+  coreItem = "grassland_sample",
+  noVictory = true,               -- no Victory research: the level is won with Victory Points
+
+  -- D79/D80: Victory Points. Bronze wins the level; medals are the score.
+  victory = {
+    target = { 5, 8, 11 },
+    sources = { "research", "ruins", "clean", "hold", "requests", "decor" },
+    requests = {                  -- the Archivist's Requests, belted into the Core, in order
+      { item = "iron_plate", n = 40 }, { item = "stone_brick", n = 40 }, { item = "dirt", n = 60 },
+      { item = "pip_seed", n = 30 }, { item = "grassland_sample", n = 15 },
+    },
+    decor = { lamp = true }, decorCount = 12,
+  },
+
+  -- D80: the story starts here (Level 0 is just the controls)
+  opening = {
+    "[archivist] SEED-DRONE SPRIG... ARE YOU AWAKE? GOOD. I AM THE ARCHIVIST, KEEPER OF THIS SEED VAULT.",
+    "[archivist] WHILE YOU SLEPT, THE OLD FACTORIES CHOKED THE SKY. THEN THE SMOG CAME ALIVE. WE CALL IT THE BLIGHT.",
+    "[archivist] IT ATE THE GREEN FROM THIS VALLEY. AND FAR AWAY, THE WORLD TREE HAS GONE DARK.",
+    "[worried] THAT'S... A LOT. WHERE DO WE EVEN START?",
+    "[archivist] HERE. GROW, BUILD, AND RESTORE WHAT WAS LOST. EVERY GOOD THING YOU DO EARNS A VICTORY POINT.",
+    "[archivist] FIVE POINTS WILL PROVE THIS VALLEY CAN LIVE AGAIN. HOW YOU EARN THEM IS UP TO YOU.",
+    "[excited] FIVE POINTS. GOT IT! LET'S GO!",
+  },
 
   -- day/night (D25): Level 1 starts late in the day so night falls ~4 min in
   dayStart = 180,   -- seconds into the 7-minute day
@@ -60,43 +96,31 @@ return {
   -- Playtest #2: the tips' length was right, there were just too many. Ten of the
   -- fifteen goals have a tip now (16 tips before); the rest only keep the order (a later tip
   -- waits until they're done). Tips must not assume where things are on the map.
+  -- D80: there's no goal list any more (the Goals panel shows the ways to earn Victory
+  -- Points). These goals only drive Sprig's tips, in order, for the new research chain.
   goals = {
-    { id = "fly", text = "FLY AROUND WITH THE D-PAD", check = "flown", arg = 160,
-      tip = { "FLY WITH THE D-PAD. PRESS R2 TO TOGGLE FAST FLIGHT.",
-              "THE BIG SEED VAULT IS OUR CORE. EVERYTHING WE GATHER ENDS UP IN THERE." } },
-    { id = "mine", text = "MINE 10 STONE BY HAND (HOLD A)", check = "handMined", arg = { "stone", 10 },
-      tip = { "[curious] WE START WITH NOTHING BUT A LITTLE COAL. EVERYTHING ELSE, WE MAKE OURSELVES!",
-              "HOLD A ON THE TAN BOULDERS TO MINE STONE. WHAT YOU MINE GOES STRAIGHT TO THE CORE." } },
-    { id = "furnace", text = "CRAFT A STONE FURNACE (X, THEN Y)", check = "hasBuilding", arg = "stone_furnace",
-      tip = { "TEN STONE MAKE A STONE FURNACE. PRESS X FOR CRAFTING, PICK THE FURNACE AND PRESS Y.",
-              "PUT IT DOWN WITH ITS GOLD SPOUT AGAINST THE CORE. MINE SOME PALE BLUE IRON ORE, THEN PRESS A ON IT, PICK IRON PLATE, AND Y LOADS IT." } },
-    { id = "smelt", text = "SET UP THE FURNACE (A: IRON PLATE, THEN Y)", check = "working", arg = "stone_furnace" },
+    { id = "mine", text = "MINE 10 STONE", check = "handMined", arg = { "stone", 10 },
+      tip = { "[curious] WE START WITH NOTHING BUT A LITTLE COAL. HOLD A ON TAN BOULDERS FOR STONE, PALE BLUE ROCKS FOR IRON." } },
+    { id = "furnace", text = "BUILD A STONE FURNACE", check = "hasBuilding", arg = "stone_furnace",
+      tip = { "TEN STONE MAKE A FURNACE (X, THEN Y). SPOUT AGAINST THE CORE, THEN A ON IT TO PICK WHAT IT MAKES." } },
     { id = "drill", text = "PUT A BURNER DRILL ON IRON", check = "working", arg = "burner_drill",
-      tip = { "[worried] DOING IT ALL BY HAND IS SLOW... 8 PLATES MAKE A BURNER DRILL. PLACE IT ON IRON ORE.",
-              "THE GOLD ARROW SHOWS ITS SPOUT. HOLD A AND FLY TO PAINT A BELT FROM THE SPOUT TO THE FURNACE'S BACK." } },
+      tip = { "[worried] DOING IT ALL BY HAND IS SLOW... 8 PLATES MAKE A BURNER DRILL. PUT IT ON IRON ORE.",
+              "HOLD A AND FLY TO PAINT A BELT FROM ITS SPOUT TO THE FURNACE'S BACK." } },
     { id = "coal", text = "BELT COAL INTO THE CORE", check = "coreGot", arg = "coal",
-      tip = { "EVERY BURNER NEEDS COAL, SO LET'S MINE MORE. PUT A DRILL ON THE DARK COAL ROCKS.",
-              "THEN HOLD A AND FLY TO PAINT A CONVEYOR FROM ITS SPOUT INTO THE CORE." } },
-    { id = "plates", text = "GET 20 IRON PLATES TO THE CORE", check = "coreHas", arg = { "iron_plate", 20 } },
-    { id = "greenhouse", text = "BUILD A GREENHOUSE", check = "working", arg = "greenhouse",
-      tip = { "[excited] NOW FOR SEEDS! A GREENHOUSE NEEDS 6 PLATES AND 4 STONE. HOLD A ON THE TAN BOULDERS FOR STONE.",
-              "PRESS A ON IT AND PICK PIP SEED. IT GROWS THEM IN THE SUN, SLOWER AT NIGHT. POINT ITS SPOUT AT A SEED LIBRARY." } },
-    { id = "library", text = "FEED SEEDS TO THE SEED LIBRARY", check = "libraryFed" },
-    { id = "cultivation", text = "RESEARCH CULTIVATION (X, RESEARCH TAB)", check = "researched", arg = "cultivation",
-      tip = { "PRESS X, THEN L1 OR R1 UNTIL YOU REACH THE RESEARCH TAB. QUEUE CULTIVATION WITH A.",
-              "IT TEACHES US TO FARM: ONE PIP PLANT GROWS INTO THREE SEEDS!" } },
-    { id = "water", text = "PIPE WATER TO THE CORE", check = "coreWater",
-      tip = { "[curious] FARMS NEED WATER. PUT A WATER PUMP RIGHT NEXT TO THE POND.",
-              "THEN HOLD A AND FLY TO PAINT PIPES FROM THE PUMP TO THE CORE. PIPES AND BELTS CAN'T SHARE A TILE." } },
-    { id = "farm", text = "TILL, WATER AND PLANT (SELECT: TOOLS)", check = "planted", arg = 3,
-      tip = { "PRESS SELECT FOR THE TOOL BAR. L1 AND R1 PICK A TOOL.",
-              "TILL THE GRASS, WATER IT, THEN PLANT PIP SEEDS. HOLD A AND FLY TO DO A WHOLE ROW." } },
-    { id = "harvest", text = "HARVEST A RIPE PIP PLANT", check = "harvested", arg = 1,
-      tip = { "PLANTS RIPEN IN A MINUTE ON WET SOIL. PRESS A ON A RIPE ONE, OR HOLD A AND FLY ALONG THE ROW.",
-              "EACH ONE GIVES 3 SEEDS. REPLANT AND WATER AGAIN, OR RESEARCH IRRIGATION AND THE HARVESTER TO DO IT FOR YOU." } },
+      tip = { "EVERY BURNER NEEDS COAL. PUT A DRILL ON THE DARK COAL ROCKS AND BELT IT INTO THE CORE." } },
+    { id = "greenhouse", text = "GROW PIP SEEDS", check = "working", arg = "greenhouse",
+      tip = { "[excited] NOW FOR SEEDS! BUILD A GREENHOUSE, PRESS A ON IT AND PICK PIP SEED." } },
+    { id = "crusher", text = "BUILD A STONE CRUSHER", check = "hasBuilding", arg = "stone_crusher",
+      tip = { "RESEARCH NEEDS GRASSLAND SAMPLES: A PIP SEED, SOME DIRT AND A STONE BRICK, PUT TOGETHER IN A FABRICATOR.",
+              "A STONE CRUSHER GRINDS STONE INTO DIRT. A FURNACE SET TO STONE BRICK BAKES BRICKS." } },
+    { id = "sample", text = "BELT A GRASSLAND SAMPLE INTO THE CORE", check = "coreGot", arg = "grassland_sample",
+      tip = { "PRESS A ON A FABRICATOR AND PICK GRASSLAND SAMPLE. FEED IT ALL THREE, AND POINT ITS SPOUT AT THE CORE.",
+              "[curious] THE CORE SPENDS ONE SAMPLE A SECOND ON WHATEVER YOU QUEUE IN RESEARCH (X, THEN THE RESEARCH TAB)." } },
+    { id = "cultivation", text = "RESEARCH CULTIVATION", check = "researched", arg = "cultivation",
+      tip = { "QUEUE CULTIVATION IN THE RESEARCH TAB. IT TEACHES US TO FARM: ONE PIP PLANT GROWS INTO THREE SEEDS!" } },
+    { id = "points", text = "EARN A VICTORY POINT", check = "vp", arg = 1,
+      tip = { "[happy] THE PANEL AT THE TOP LEFT LISTS EVERY WAY TO EARN VICTORY POINTS. PICK THE ONES YOU LIKE!",
+              "[curious] START ON THE PAUSE MENU SHOWS THEM ALL, WITH HOW EACH ONE WORKS." } },
     { id = "night", text = "SEE YOUR FIRST NIGHT", check = "night" },
-    { id = "victory", text = "RESEARCH VICTORY", check = "researched", arg = "victory_1" },
   },
-
-
 }

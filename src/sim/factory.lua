@@ -37,6 +37,12 @@ function M.new(world, level)
   if world.core then
     f.core = M.add(f, "core", world.core.x, world.core.y, 0)
   end
+  if level then                                     -- D80: the map's ruins (a restored save brings its own)
+    for _, r in ipairs(world.ruins or {}) do
+      local e = M.add(f, "ruin", r.x, r.y, 0)
+      e.ruin, e.stage, e.got, e.found = r.kind, 0, {}, r.visible or nil
+    end
+  end
   return f
 end
 
@@ -199,7 +205,7 @@ function M.serialize(f)
     if e.type ~= "core" then
       local st = { items = e.items, store = e.store, inbuf = e.inbuf, outbuf = e.outbuf,
                    progress = e.progress, recipe = e.recipe, fuel = e.fuel, hp = e.hp, shots = e.shots,
-                   water = e.water, reach = e.reach }
+                   water = e.water, reach = e.reach, ruin = e.ruin, stage = e.stage, got = e.got, found = e.found }
       ents[#ents + 1] = { e.kitType or e.type, e.x, e.y, e.rot, st }
     end
   end

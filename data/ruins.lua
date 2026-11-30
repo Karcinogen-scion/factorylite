@@ -1,0 +1,55 @@
+--- Ruins (D79/D80): old-world buildings you restore in stages. Each stage asks for
+-- materials, mostly intermediates; deliver them by belt or from the Core (A on the
+-- ruin, then Y). Restoring (the REBUILD stage) earns a Victory Point, makes the
+-- building work again and reveals a memory from the old world. IMPROVE is
+-- optional and makes the reward bigger. Numbers are first guesses.
+--
+--   stages[i] = { name, needs = { item = n } }   (1 CLEAR, 2 REBUILD, 3 IMPROVE)
+--   perk[k]   = what it does after stage k (2 restored, 3 improved)
+--   memory    = what the Directive reads out when it's restored
+--   size      = footprint in tiles (square)
+
+return {
+  water_wheel = {
+    name = "OLD WATER WHEEL", size = 3,
+    stages = {
+      { name = "CLEAR", needs = { stone = 20 } },
+      { name = "REBUILD", needs = { stone_brick = 30, iron_plate = 30 } },
+      { name = "IMPROVE", needs = { stone_brick = 60, iron_plate = 60 } },
+    },
+    power = { [2] = { radius = 7, machines = 6 }, [3] = { radius = 10, machines = 12 } },
+    perk = { [2] = "POWERS 6 MACHINES WITHIN 7 TILES: NO COAL, NO SMOG.",
+             [3] = "POWERS 12 MACHINES WITHIN 10 TILES." },
+    memory = { "[directive] RECORD FOUND. THE VALLEY RAN ON WATER AND WIND ONCE. THEN THE FACTORIES WANTED MORE, FASTER.",
+               "[directive] THE MILLERS WERE TOLD TO BURN COAL INSTEAD. THE SKY TURNED GREY WITHIN A YEAR.",
+               "[curious] SO THE SMOG CAME FROM... PEOPLE IN A HURRY?" },
+  },
+  old_greenhouse = {
+    name = "OLD GREENHOUSE", size = 3,
+    stages = {
+      { name = "CLEAR", needs = { stone = 15 } },
+      { name = "REBUILD", needs = { dirt = 40, stone_brick = 20, pip_seed = 10 } },
+      { name = "IMPROVE", needs = { dirt = 80, grassland_sample = 20 } },
+    },
+    seeds = { [2] = 12, [3] = 6 },                 -- a Pip Seed into the Core every this many seconds
+    perk = { [2] = "GROWS A PIP SEED EVERY 12 S, STRAIGHT INTO THE CORE.",
+             [3] = "A PIP SEED EVERY 6 S." },
+    memory = { "[directive] RECORD FOUND. THIS GREENHOUSE KEPT THE VALLEY'S SEEDS. A COPY OF EVERY PLANT THAT GREW HERE.",
+               "[directive] WHEN THE SMOG CAME ALIVE, THE KEEPERS SENT THE SEEDS TO THE VAULT. TO US.",
+               "[excited] WE'RE THE BACKUP! THAT'S KIND OF AMAZING." },
+  },
+  observatory = {
+    name = "OLD OBSERVATORY", size = 3,
+    stages = {
+      { name = "CLEAR", needs = { stone = 30 } },
+      { name = "REBUILD", needs = { stone_brick = 50, iron_plate = 50 } },
+      { name = "IMPROVE", needs = { grassland_sample = 40, stone_brick = 80 } },
+    },
+    research = { [2] = 2, [3] = 3 },               -- Nature Samples the Core spends a second
+    perk = { [2] = "THE CORE RESEARCHES TWICE AS FAST.",
+             [3] = "THREE TIMES AS FAST." },
+    memory = { "[directive] RECORD FOUND. THE ASTRONOMERS WATCHED THE WORLD TREES FROM HERE. THEY GLOWED AT NIGHT, LIKE LANTERNS.",
+               "[directive] THE LAST ENTRY: 'THE NEAREST TREE HAS GONE DARK. WE ARE LEAVING.'",
+               "[worried] ...THEN WE'D BETTER LIGHT IT AGAIN." },
+  },
+}

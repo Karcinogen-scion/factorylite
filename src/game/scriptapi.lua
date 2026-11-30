@@ -33,6 +33,12 @@ function M.new(s)
     return false
   end
   G.sucked = function(type) return s.sucked[type] or 0 end
+  G.researched = function(id) return s.research ~= nil and s.research.done[id] == true end
+  G.queued = function(id)
+    if not s.research then return false end
+    for _, q in ipairs(s.research.queue) do if q == id then return true end end
+    return s.research.done[id] == true
+  end
   G.spoutIntoCore = function(e)
     for _, t in ipairs(Machines.edgeTiles(e, e.rot)) do
       local o = Factory.at(s.factory, t[1], t[2])

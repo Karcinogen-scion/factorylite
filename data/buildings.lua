@@ -43,9 +43,11 @@ return {
                     kit = { stone = 10 }, desc = "SMELTS ORE. BURNS COAL." },   -- stone again (D79)
   fabricator    = { name = "FABRICATOR", size = 2, hp = 16, rotates = true, smog = true, category = "production",
                     kit = { iron_plate = 12 }, desc = "CRAFTS PARTS, SEEDS, KITS." },
+  -- D80: old-world ruins (data/ruins.lua): placed by the map, restored in stages, never built or removed
+  ruin           = { name = "RUIN", size = 3, walkable = true, ruin = true, desc = "RESTORE IT IN STAGES." },
   stone_crusher = { name = "STONE CRUSHER", size = 2, hp = 16, rotates = true, smog = true, category = "production",
-                    selector = true, locked = true, kit = { iron_plate = 6, gear = 4, copper_plate = 2 },
-                    desc = "GRINDS MINERALS AND SALT." },   -- Level 2 (D70)
+                    selector = true, kit = { stone = 10, iron_plate = 6 },
+                    desc = "GRINDS STONE INTO DIRT (AND MORE)." },   -- Level 1 since D80 (Level 2: D70)
   seed_library  = { name = "SEED LIBRARY", size = 2, hp = 16, rotates = true, category = "production",
                     kit = { iron_plate = 10, stone = 5 }, desc = "TURNS SEEDS INTO RESEARCH." },
 

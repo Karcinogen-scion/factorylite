@@ -1,6 +1,42 @@
 # Level 1: "First Light"
 
-> Status: **approved** (D45). Numbers are starting values to tune in playtesting.
+## Rebuilt (D80): read this first
+
+The original design below is kept for history; where they disagree, this section wins.
+
+- **Story:** the level opens with the **Archivist**, the Seed Vault's AI (its glowing dome is the portrait). It tells Sprig what happened, and that Victory Points will prove the valley can live again.
+- **Research is spent in the Core**, one **Grassland Sample** a second. The **Seed Library is gone.**
+  - A Grassland Sample is **Pip Seed + Dirt + Stone Brick**, made only in a **Fabricator**.
+  - **Dirt** comes from a **Stone Crusher** (1 stone → 2 dirt). It's buildable from the start and its kit is 10 stone + 6 iron plates.
+  - **Stone Brick** comes from a **furnace** set to Stone Brick (2 stone → 1 brick).
+  - The sample's icon is a sprout in a clay pot.
+- **No Victory research.** Once everything else is researched, **Endless Research** appears: 60 samples, then each level costs 1.5× the last, and every level is a Victory Point.
+- **Victory Points:** Bronze 5 wins the level, Silver 8, Gold 11 (medals are the score). Sources in Level 1:
+
+| Source | Points | How |
+|---|---|---|
+| Endless Research | 1 per level | after the whole tree |
+| Ruins | 1 each, +1 for all three | restore them (below) |
+| Clean factory | 2 | 5 minutes with no smog while 10 machines work |
+| Hold the Line | 1 | 3 nights in a row without losing a building (not on Relaxed) |
+| Archivist's Requests | 1 each | belt into the Core: 40 iron plates, 40 stone bricks, 60 dirt, 30 Pip Seeds, 15 Grassland Samples (in order) |
+| Decorations | 1 | 12 lamps |
+
+- **Ruins** (`data/ruins.lua`): three per map, each 3×3. Restore them in stages: CLEAR, then REBUILD (restored: a Victory Point and a memory the Directive reads out), then an optional IMPROVE. Deliver by belt, by machine spout, or from the Core (A on the ruin, then Y).
+
+| Ruin | Where | Clear / Rebuild / Improve | Restored | Improved |
+|---|---|---|---|---|
+| Old Water Wheel | 7–11 tiles from the Core, by water if possible; visible from the start | 20 stone / 30 brick + 30 plates / 60 + 60 | powers the 6 nearest burners within 7 tiles: no coal, no smog | 12 within 10 |
+| Old Greenhouse | 14–22 tiles | 15 stone / 40 dirt + 20 brick + 10 Pip Seeds / 80 dirt + 20 samples | a Pip Seed into the Core every 12 s | every 6 s |
+| Old Observatory | 18–27 tiles | 30 stone / 50 brick + 50 plates / 40 samples + 80 brick | the Core researches 2× as fast | 3× |
+
+- **Discovering ruins:**
+  - The first time Sprig flies near a ruin, she wonders what it is, the **Directive** explains ruins, and she wonders if there are more.
+  - **Arrows** point to a ruin only when it's within 14 tiles and off screen.
+- **Goals panel:** the ways to earn Victory Points with progress, four at a time, scrolling by itself. The full list, with how each works, is in the pause menu (**VICTORY POINTS**).
+- **Sprig's tips** (if you ask for them) follow the new chain: stone → furnace → drill → coal → greenhouse → crusher → a sample into the Core → Cultivation → your first Victory Point.
+
+> Status (original): **approved** (D45). Numbers are starting values to tune in playtesting.
 
 ## Purpose
 

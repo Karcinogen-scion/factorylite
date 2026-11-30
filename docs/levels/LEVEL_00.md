@@ -3,7 +3,7 @@
 > Built (D79). Data: `data/levels/level00.lua`. Script runner: `src/game/script.lua`. Test: `tests/test_tutorial.lua`.
 
 - **On the Story Mode level select** as "TUTORIAL", before Level 1. New players start with it selected; anyone can skip it, and Level 1 never needs it.
-- **Fully scripted, on a hand-made 28×20 map:** it plays out the same way every time. No threats, no night, no research, no story (the story starts in Level 1).
+- **Fully scripted, on a hand-made 28×20 map:** it plays out the same way every time. No threats, no night, no story (the story starts in Level 1). One research node, Victory, ends it.
 - **Sprig and the Directive:**
   - Sprig is bubbly.
   - Her pre-programmed **Directive** cuts in to explain rules. Its portrait is a warning triangle and its name tag is red.
@@ -26,6 +26,12 @@
 | 9 | Place the drill on the iron (outline at 16,8 facing west) | a drill on ore |
 | 10 | Paint a belt from the drill to the furnace's back (path 15,8 → 11,8) | the furnace's intake pulls in an item |
 | 11 | Let it make 10 plates on its own | 10 more plates in the Core |
+| 12 | Place a Greenhouse, spout into the Core (outline at 6,11 facing north) | its spout touches the Core |
+| 13 | Set the Greenhouse to Pip Seed | picked |
+| 14 | Queue Victory (X, then the Research tab) | queued |
+| 15 | Research Victory: the Core spends 30 Pip Seeds, one a second | researched |
+
+The last lesson is research (your note): Level 0's only node is **Victory**, paid in **Pip Seeds**, not Nature Samples. Its Greenhouse grows 5× faster (a seed every 3 s) so this doesn't drag. Assembly lines aren't taught here; players work them out in Level 1.
 
 Then the **Tutorial Complete** card offers Level 1, the level select, or keep flying.
 
@@ -39,3 +45,4 @@ Then the **Tutorial Complete** card offers Level 1, the level select, or keep fl
 | Furnace sits empty | Sprig, Directive | mine more, then A + Y to reload |
 | Drill placed off the ore | Directive | a drill only works on ore |
 | Belt down for 14 s and nothing gets in | Sprig, Directive | the belt must end at the furnace's back |
+| Greenhouse placed with its spout away from the Core | Directive | B picks it up, Y turns it |

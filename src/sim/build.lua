@@ -94,7 +94,7 @@ end
 
 --- Remove a building and return its kit to the Core (D43). The Core can't be removed.
 function M.deconstruct(f, e)
-  if not e or e.type == "core" then return false end
+  if not e or e.type == "core" or e.type == "ruin" then return false end
   for _, id in ipairs(Factory.contents(e)) do Factory.receive(f, id) end   -- nothing is lost
   Factory.removeEntity(f, e)
   local k = Factory.kind(e)

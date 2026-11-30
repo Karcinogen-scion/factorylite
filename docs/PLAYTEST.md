@@ -48,9 +48,19 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: Level 0, the tutorial (D79)
+## Newest: Level 1 rebuilt (D80)
 
-**Story Mode → TUTORIAL** (the node before Level 1; new players start on it). A scripted 5–8 minute lesson: fly, mine stone, craft and place a furnace, mine iron, load it, make plates by hand, craft a drill and belts, place the drill, paint the belt into the furnace's back, and watch it run by itself. Sprig chats; her **Directive** (warning-sign portrait, red name tag) explains the rules. Outlines on the map show where things go. Things to watch:
+Level 1 now plays the new way. The full list is in `docs/levels/LEVEL_01.md` (top section). Things to try:
+
+- **The opening:** the Archivist (the Core's AI) tells the story. Does it read well and stay short enough?
+- **Research:** build a Greenhouse (Pip Seeds), a Stone Crusher (Dirt) and a furnace on Stone Brick, then a Fabricator set to **Grassland Sample**. Belt samples into the Core and queue research: it spends one a second. Is feeding a Fabricator three things fun or fiddly?
+- **Ruins:** the Old Water Wheel is near the Core. Press A on it, then Y gives it what the Core has. Restored, it powers the nearest burners (a teal bolt shows) so they burn no coal. Two more ruins are out there to find.
+- **Victory Points:** the panel in the top left lists the ways to earn them. The pause menu's VICTORY POINTS shows how each works. 5 points wins the level (Bronze), 8 is Silver, 11 is Gold. Which routes did you take, and did any feel too easy or too hard?
+- Level 2 hasn't been updated yet (it still uses Seed Libraries).
+
+## Level 0, the tutorial (D79, D80)
+
+**Story Mode → TUTORIAL** (the node before Level 1; new players start on it). A scripted 6–9 minute lesson: fly, mine stone, craft and place a furnace, mine iron, load it, make plates by hand, craft a drill and belts, place the drill, paint the belt into the furnace's back, watch it run by itself, then grow Pip Seeds in a Greenhouse and research **Victory** with 30 of them. Sprig chats; her **Directive** (warning-sign portrait, red name tag) explains the rules. Outlines on the map show where things go. Things to watch:
 
 - Did your testers know what to do at every step? Which line confused them?
 - Was any step too long? (Making 16 plates by hand is meant to feel tedious, but not *too* tedious.)
