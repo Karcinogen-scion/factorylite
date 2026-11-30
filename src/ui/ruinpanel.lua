@@ -1,8 +1,9 @@
---- Ruin panel (A on a ruin, D80): what the next stage needs, what's arrived, and
--- what restoring it does. A restored ruin that makes something (the Apothecary,
--- D86) also shows what each batch takes, what it holds and how far along it is.
--- Pauses the game (D33).
---   Y: give what the Core has toward this stage · B: close
+--- Ruin panel (A on a ruin, D80): what it does, what the next stage needs and
+-- what's arrived. A restored ruin that makes something (the Apothecary, D86) also
+-- shows what each batch takes, what it holds and how far along it is. Each part
+-- has its own heading so the optional IMPROVE stage can't be mistaken for the
+-- brew's ingredients. Scrolls when it's too tall. Pauses the game (D33).
+--   Y: give what the Core has (stage and brew) · UP/DOWN: scroll · B: close
 -- Belts and machine spouts can deliver into a ruin too.
 
 local Factory = require("src.sim.factory")
@@ -15,12 +16,31 @@ local C = P.C
 
 local M = {}
 
-function M.new(e, f) return { e = e, f = f } end
+M.ROW = 11
+
+function M.new(e, f) return { e = e, f = f, scroll = 0, hold = {} } end
+
+local function sorted(t)
+  local ids = {}
+  for id in pairs(t) do ids[#ids + 1] = id end
+  table.sort(ids)
+  return ids
+end
+
+--- What a restored ruin makes (nil if it makes nothing, or isn't restored yet).
+function M.making(e)
+  local d = Ruins.def(e)
+  return d and d.makes and Ruins.restored(e) and d.makes or nil
+end
 
 --- Returns "close", "gave" (items moved), or nil.
-function M.update(m, input)
+function M.update(m, input, dt)
   if input:pressed("cancel") or input:pressed("pause") or input:pressed("confirm") then
     Menu.play("ui_back"); return "close"
+  end
+  if Menu.repeating(m, input, "up", dt or 0) and m.scroll > 0 then m.scroll = m.scroll - 1; Menu.play("ui_move") end
+  if Menu.repeating(m, input, "down", dt or 0) and m.scroll < (m.maxScroll or 0) then
+    m.scroll = m.scroll + 1; Menu.play("ui_move")
   end
   if input:pressed("rotate") and (Ruins.nextStage(m.e) or M.making(m.e)) then
     local n = Ruins.giveFromCore(m.f, m.e)
@@ -31,29 +51,70 @@ function M.update(m, input)
   return nil
 end
 
-local function sorted(t)
-  local ids = {}
-  for id in pairs(t) do ids[#ids + 1] = id end
-  table.sort(ids)
-  return ids
-end
-local function needs(st) return sorted(st.needs) end
-
---- What a restored ruin makes (nil if it makes nothing, or isn't restored yet).
-function M.making(e)
-  local d = Ruins.def(e)
-  return d and d.makes and Ruins.restored(e) and d.makes or nil
+local function wrap(font, text, width)
+  local out, cur = {}, ""
+  for word in text:gmatch("%S+") do
+    local try = cur == "" and word or (cur .. " " .. word)
+    if font:getWidth(try) > width and cur ~= "" then out[#out + 1] = cur; cur = word else cur = try end
+  end
+  if cur ~= "" then out[#out + 1] = cur end
+  return out
 end
 
-function M.draw(m, fonts, L)
-  local txt = fonts.text
-  local vw, vh = L.viewW, L.viewH
+-- The panel's rows, top to bottom: { kind, ... } (each one ROW tall).
+local function rows(m, txt, width)
   local e, d = m.e, Ruins.def(m.e)
   local stage = e.stage or 0
   local st = Ruins.nextStage(e)
   local mk = M.making(e)
-  local rows = (st and #needs(st) or 0) + (mk and #sorted(mk.inputs) + 2 or 0)
-  local w, h = math.min(200, vw - 12), 74 + rows * 11
+  local out = {}
+  local function head(text) out[#out + 1] = { kind = "head", text = text } end
+  local function para(text, col)
+    for _, line in ipairs(wrap(txt, text, width)) do out[#out + 1] = { kind = "text", text = line, col = col } end
+  end
+  local function gap() out[#out + 1] = { kind = "gap" } end
+  local function needs(list, have)
+    for _, id in ipairs(sorted(list)) do out[#out + 1] = { kind = "item", id = id, got = have[id] or 0, want = list[id] } end
+  end
+  if Ruins.restored(e) then
+    head(stage >= 3 and "IMPROVED" or "RESTORED")
+    para(d.perk[stage] or "", C("teal", 1))
+  end
+  if mk then                                       -- the Apothecary's brew (D86)
+    gap()
+    local t = mk.time[stage] or mk.time[Ruins.RESTORED]
+    head(("BREWING: 1 %s EVERY %dS"):format(Factory.itemName(mk.item), t))
+    out[#out + 1] = { kind = "bar", p = math.min(1, (e.brewT or 0) / t), id = mk.item }
+    needs(mk.inputs, e.inbuf or {})
+  end
+  if st then
+    if Ruins.restored(e) then gap() end
+    if st.name == "IMPROVE" then head("TO IMPROVE (OPTIONAL)") else head("TO " .. st.name) end
+    needs(st.needs, e.got or {})
+    local next = stage + 1 >= Ruins.RESTORED and d.perk[stage + 1] or d.perk[Ruins.RESTORED]
+    if stage + 1 < Ruins.RESTORED then
+      gap(); head("ONCE RESTORED"); para(d.perk[Ruins.RESTORED] or "", C("teal", 1))
+    elseif next then
+      para("THEN: " .. next, C("teal", 1))
+    end
+  end
+  return out
+end
+
+function M.draw(m, fonts, L)
+  local txt = fonts.text
+  local mini = fonts.mini or txt
+  local vw, vh = L.viewW, L.viewH
+  local e, d = m.e, Ruins.def(m.e)
+  local stage = e.stage or 0
+  local w = math.min(200, vw - 12)
+  local list = rows(m, txt, w - 16)
+  local R = M.ROW
+  local fit = math.max(3, math.floor((vh - 24 - 40) / R))      -- rows that fit on screen
+  local shown = math.min(#list, fit)
+  m.maxScroll = math.max(0, #list - shown)
+  m.scroll = math.min(m.scroll or 0, m.maxScroll)
+  local h = 24 + shown * R + 18
   local x, y = math.floor((vw - w) / 2), math.floor((vh - h) / 2)
   U.window(x, y, w, h)
   local title = d.name
@@ -72,58 +133,30 @@ function M.draw(m, fonts, L)
     px = px + txt:getWidth(s.name) + 11
   end
   local ry = y + 24
-  if st then
-    U.text(txt, (st.name == "IMPROVE" and "OPTIONAL: " or "") .. "NEEDS", x + 8, ry, C("ink", 2))
-    ry = ry + 11
-    for _, id in ipairs(needs(st)) do
-      local got, want = (e.got or {})[id] or 0, st.needs[id]
-      Icons.item(id, x + 8, ry)
-      U.text(txt, Factory.itemName(id), x + 20, ry, C("ink", 0))
-      local s = ("%d/%d"):format(got, want)
-      U.text(txt, s, x + w - 52 - txt:getWidth(s), ry, got >= want and C("leaf", 1) or C("ink", 0))
-      local core = "CORE " .. Factory.count(m.f, id)
-      U.text(fonts.mini or txt, core, x + w - 8 - (fonts.mini or txt):getWidth(core), ry + 1, C("ink", 2))
-      ry = ry + 11
+  for i = m.scroll + 1, m.scroll + shown do
+    local r = list[i]
+    if r.kind == "head" then
+      U.text(txt, r.text, x + 8, ry, C("ink", 2))
+    elseif r.kind == "text" then
+      U.text(txt, r.text, x + 8, ry, r.col or C("ink", 0))
+    elseif r.kind == "item" then
+      Icons.item(r.id, x + 8, ry)
+      U.text(txt, Factory.itemName(r.id), x + 20, ry, C("ink", 0))
+      local s = ("%d/%d"):format(r.got, r.want)
+      U.text(txt, s, x + w - 52 - txt:getWidth(s), ry, r.got >= r.want and C("leaf", 1) or C("ink", 0))
+      local core = "CORE " .. Factory.count(m.f, r.id)
+      U.text(mini, core, x + w - 8 - mini:getWidth(core), ry + 1, C("ink", 2))
+    elseif r.kind == "bar" then
+      Icons.item(r.id, x + 8, ry)
+      U.rect(x + 20, ry + 2, w - 28, 6, C("ink", 0))
+      U.rect(x + 21, ry + 3, math.floor((w - 30) * r.p), 4, C("bloom", 2))
     end
-  else
-    U.text(txt, "FULLY RESTORED!", x + 8, ry, C("leaf", 1))
-    ry = ry + 11
+    ry = ry + R
   end
-  if mk then                                       -- the Apothecary's brew (D86)
-    ry = ry + 2
-    local t = mk.time[stage] or mk.time[Ruins.RESTORED]
-    local prog = math.min(1, (e.brewT or 0) / t)
-    Icons.item(mk.item, x + 8, ry)
-    U.text(txt, "BREWS " .. Factory.itemName(mk.item) .. (" (%dS)"):format(t), x + 20, ry, C("ink", 0))
-    ry = ry + 11
-    U.rect(x + 8, ry + 2, w - 16, 5, C("ink", 0))
-    U.rect(x + 9, ry + 3, math.floor((w - 18) * prog), 3, C("bloom", 2))
-    ry = ry + 9
-    for _, id in ipairs(sorted(mk.inputs)) do
-      local have, want = (e.inbuf or {})[id] or 0, mk.inputs[id]
-      Icons.item(id, x + 8, ry)
-      U.text(txt, Factory.itemName(id), x + 20, ry, C("ink", 0))
-      local s = ("%d/%d"):format(have, want)
-      U.text(txt, s, x + w - 52 - txt:getWidth(s), ry, have >= want and C("leaf", 1) or C("ink", 0))
-      local core = "CORE " .. Factory.count(m.f, id)
-      U.text(fonts.mini or txt, core, x + w - 8 - (fonts.mini or txt):getWidth(core), ry + 1, C("ink", 2))
-      ry = ry + 11
-    end
-  end
-  -- what it does
-  local perkStage = math.max(Ruins.RESTORED, math.min(3, stage + (st and 1 or 0)))
-  local perk = d.perk[stage >= Ruins.RESTORED and stage or perkStage] or ""
-  local label = stage >= Ruins.RESTORED and "NOW: " or "RESTORED: "
-  local lines = {}
-  for line in ((label .. perk) .. " "):gmatch("(.-) ") do lines[#lines + 1] = line end
-  local cur, out = "", {}
-  for _, word in ipairs(lines) do
-    local try = cur == "" and word or (cur .. " " .. word)
-    if txt:getWidth(try) > w - 16 then out[#out + 1] = cur; cur = word else cur = try end
-  end
-  if cur ~= "" then out[#out + 1] = cur end
-  for i = 1, math.min(2, #out) do U.text(txt, out[i], x + 8, ry + 2 + (i - 1) * 10, C("teal", 1)) end
-  local hint = m.msg or ((st or mk) and "Y GIVE FROM CORE  B CLOSE" or "B CLOSE")
+  if m.scroll > 0 then U.text(txt, "^", x + w - 12, y + 9, C("sun", 0)) end           -- more above / below
+  if m.scroll < m.maxScroll then U.text(txt, "v", x + w - 12, y + h - 13, C("sun", 0)) end
+  local canGive = Ruins.nextStage(e) or M.making(e)
+  local hint = m.msg or (canGive and "Y GIVE FROM CORE  B CLOSE" or "B CLOSE")
   U.text(txt, hint, x + 8, y + h - 13, m.msg and C("sun", 0) or C("leaf", 1))
 end
 

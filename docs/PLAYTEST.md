@@ -48,7 +48,13 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: Hearts and the Remedy (D86)
+## Newest: ruin panel, Blighted ruins, plainer descriptions (D87)
+
+- **Ruins look Blighted** until you clear them (violet veins, crust, goo); cleared ruins keep dead veins until restored.
+- **Ruin panel:** separate headings for what it does now, what it's brewing, and what the next stage needs (the Apothecary's IMPROVE is clearly optional). Up/down scrolls when it's long.
+- **Descriptions** trimmed to what things do (Victory now just says "WINS THE LEVEL.").
+
+## Hearts and the Remedy (D86)
 
 Level 2 has a fourth ruin, the **Old Apothecary**, the farthest out. Restore it, then feed it 10 Salt, 10 Minerals and 5 Riverbank Samples (belt it in, or A on it and Y) and it brews a **Remedy** into the Core. The **Remedy tool** appears on your tool bar (Select). Fly next to a Blight Heart and press A: the whole patch turns to grass, and you get a Victory Point. Is the Apothecary too far, or too expensive? Is the cure satisfying to watch?
 

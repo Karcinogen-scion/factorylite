@@ -4,8 +4,8 @@
     kinds: water_wheel, old_greenhouse, observatory
     states: 0 ruined, 1 cleared, 2 restored, 3 improved
 
-Ruined: broken walls, rubble, violet Blight stains. Cleared: the rubble is gone,
-still broken. Restored: whole again, cream and gold, a moss tuft. Improved: plus
+Ruined: broken walls, rubble, Blighted (violet tint, glowing veins, goo at the
+base). Cleared: the rubble and goo are gone, still broken, dead veins left. Restored: whole again, cream and gold, a moss tuft. Improved: plus
 flowers, a banner and gold trim.
 """
 import math
@@ -276,8 +276,76 @@ KINDS = {"water_wheel": water_wheel, "old_greenhouse": old_greenhouse, "observat
          "pump_house": pump_house, "apothecary": apothecary}
 
 
+def blighted(cv, seed, live=True):
+    """The Blight's mark on a ruin (your direction: ruins look Blighted).
+    live (state 0, ruined): violet-tinted stone, crusted Blight patches on the
+    walls, thick glowing veins climbing from goo pooled at the base, pink pustules.
+    not live (state 1, cleared): the goo and crust are scraped off; dead
+    grey-violet veins and a faint tint are left."""
+    rng = np.random.default_rng(seed)
+    a = cv.a
+    solid = a[:, :, 3] > 0
+    ink = np.all(a[:, :, :3] == np.array(OUT[:3], np.uint8), axis=2)
+    body_ = solid & ~ink
+    tint = np.array(C("blight", 1) if live else C("stone", 0), np.float32)
+    t = 0.40 if live else 0.18
+    a[body_, :3] = (a[body_, :3].astype(np.float32) * (1 - t) + tint * t).astype(np.uint8)
+    cols = np.where(solid.any(axis=0))[0]
+    rows_ = np.where(solid.any(axis=1))[0]
+    if len(cols) == 0:
+        return
+    top, bot = int(rows_.min()), int(rows_.max())
+
+    def on(x, y):
+        return 0 <= x < cv.w and 0 <= y < cv.h and solid[y, x]
+
+    if live:                                   # crusted patches on the walls
+        for _ in range(3):
+            cx = int(rng.choice(cols)); cy = int(rng.integers(top + (bot - top) // 3, bot - 4))
+            r = rng.integers(3, 6)
+            for y in range(cy - r, cy + r + 1):
+                for x in range(cx - r - 1, cx + r + 2):
+                    d = ((x - cx) / (r + 1.0)) ** 2 + ((y - cy) / float(r)) ** 2
+                    if d <= 1.0 - 0.25 * rng.random() and on(x, y):
+                        cv.px(x, y, C("blight", 1) if d > 0.45 else C("blight", 2))
+            cv.px(cx, cy, C("blight", 4)); cv.px(cx + 1, cy - 1, C("blight", 3))
+    # veins: thick random walks up from the base, only over the building itself
+    for _ in range(10 if live else 5):
+        x = int(rng.choice(cols))
+        y = int(np.where(solid[:, x])[0].max())
+        for k in range(int(rng.integers(14, 30 if live else 18))):
+            if on(x, y):
+                if live:
+                    cv.px(x, y, C("blight", 3) if k % 5 == 0 else C("blight", 2))
+                    if on(x + 1, y):
+                        cv.px(x + 1, y, C("blight", 1))
+                else:
+                    cv.px(x, y, C("blight", 1))
+            y -= 1
+            x += int(rng.choice([-1, 0, 0, 1]))
+            if y < top:
+                break
+        if live and on(x, y + 1):
+            cv.px(x, y + 1, C("blight", 4))                          # a pustule at the tip
+    if not live:
+        return
+    # goo pooled at the base, climbing a little
+    for _ in range(int(rng.integers(3, 5))):
+        cx, w = int(rng.integers(3, cv.w - 3)), int(rng.integers(8, 16))
+        for x in range(cx - w // 2, cx + w // 2 + 1):
+            hgt = int(2 + 4 * math.cos((x - cx) / (w / 2 + 0.01) * math.pi / 2) + rng.integers(0, 2))
+            for y in range(cv.h - hgt, cv.h):
+                cv.px(x, y, C("blight", 1))
+            cv.px(x, cv.h - hgt, C("blight", 2))
+            cv.px(x, cv.h - hgt - 1, C("blight", 0))
+        cv.px(cx, cv.h - 4, C("blight", 4)); cv.px(cx + 3, cv.h - 3, C("blight", 3)); cv.px(cx - 3, cv.h - 2, C("blight", 3))
+
+
 def ruin(kind, state):
-    return KINDS[kind](state)
+    cv = KINDS[kind](state)
+    if state <= 1:
+        blighted(cv, seed=len(kind) * 7 + state, live=state == 0)
+    return cv
 
 
 if __name__ == "__main__":

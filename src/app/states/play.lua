@@ -1414,7 +1414,7 @@ function S.update(app, dt)
     return
   end
   if S.ruinPanel then                            -- ruin panel pauses the game (D33)
-    if RuinPanel.update(S.ruinPanel, input) == "close" then S.ruinPanel = nil end
+    if RuinPanel.update(S.ruinPanel, input, dt) == "close" then S.ruinPanel = nil end
     return
   end
   if S.chest then                                -- chest panel pauses the game (D33)

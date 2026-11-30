@@ -32,7 +32,7 @@ return {
                  desc = { "PICKS AND REPLANTS RIPE", "PLANTS FOR YOU." } },
   lamps = { name = "LAMPS", level = 1, cost = 12, seed = "grassland_sample", needs = { "pip_seed" },
             unlocks = { "lamp" }, icon = "lamp", pos = { 1, 2 },
-            desc = { "LIGHT UP THE NIGHT, FOR FREE.", "THEY COUNT AS DECORATIONS." } },
+            desc = { "LAMPS. FREE TO RUN.", "THEY COUNT AS DECORATIONS." } },
   bramble_hedge = { name = "BRAMBLE HEDGES", level = 1, cost = 15, seed = "grassland_sample", needs = { "pip_seed" },
                     unlocks = { "bramble_hedge" }, icon = "hedge", pos = { 1, 0 },
                     desc = { "A THORNY WALL THE BLIGHT", "CAN'T CREEP THROUGH." } },
@@ -50,7 +50,7 @@ return {
                 desc = { "EACH LEVEL: 1 VICTORY POINT.", "EACH COSTS 1.5X THE LAST." } },
   victory_1 = { name = "VICTORY", level = 1, cost = 180, seed = "grassland_sample", needs = { "cultivation" },
                 victory = true, icon = "victory", pos = { 3, 1.5 }, big = true,
-                desc = { "WINS THE LEVEL. THE ARCHIVIST", "WILL BE SO PROUD OF YOU." } },
+                desc = { "WINS THE LEVEL.", "" } },
   -- (playtest #4: Level 1 costs tripled, Cultivation doubled, so a few Greenhouses
 -- aren't enough and farming pays off)
   -- Level 2 (teasers in Level 1). Layout and icons get their final pass in stage E.
@@ -108,5 +108,5 @@ return {
                 desc = { "EACH LEVEL: 1 VICTORY POINT.", "EACH COSTS 1.5X THE LAST." } },
   victory_2 = { name = "VICTORY", level = 2, cost = 300, seed = "riverbank_sample", needs = { "regrowth" },
                 victory = true, icon = "victory", pos = { 10.5, 1.5 }, big = true,
-                desc = { "WINS THE LEVEL. THE LAND", "REMEMBERS HOW TO GROW." } },
+                desc = { "WINS THE LEVEL.", "" } },
 }
