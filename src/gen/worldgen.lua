@@ -340,7 +340,6 @@ local function attempt(level, seed)
   local rng = Rng.new(seed)
   local w = World.new(spec.width, spec.height)
   w.seed = seed
-  w.richBands = level.richBands               -- D69 distances, if the level sets its own
 
   -- Core: 3x3, somewhere in the centre third
   local r = spec.core.region
@@ -703,7 +702,6 @@ function M.fromLayout(level)
   local rows = level.map.layout
   local w = World.new(#rows[1], #rows)
   w.seed, w.attempts, w.flavour = 0, 1, "meadow"
-  w.richBands = level.richBands
   w.pockets = {}
   local v = 0
   for y, row in ipairs(rows) do

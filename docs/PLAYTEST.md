@@ -48,7 +48,15 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: Level 1 rebuilt (D80)
+## Newest: one set of rules (D81)
+
+Buildings, recipes and mechanics are now the same in every level and in Freeplay; only research belongs to a level.
+
+- **No more Seed Library anywhere.** Research is spent in the Core in Level 2 and Freeplay too.
+- **Level 2:** copper ore can only be mined once Copper and Gears is researched, and salt rock once Salting is. The crusher's Minerals and Salt also need their research.
+- **Level 0** asks for three Greenhouses (no more speeded-up Greenhouse).
+
+## Level 1 rebuilt (D80)
 
 Level 1 now plays the new way. The full list is in `docs/levels/LEVEL_01.md` (top section). Things to try:
 

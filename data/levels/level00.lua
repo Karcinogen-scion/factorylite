@@ -12,7 +12,9 @@
 local FURNACE = { x = 9, y = 8, rot = 3 }     -- 2x2, spout west into the Core
 local DRILL = { x = 16, y = 8, rot = 3 }      -- 2x2 on the iron, spout west
 local BELT = { { 15, 8 }, { 14, 8 }, { 13, 8 }, { 12, 8 }, { 11, 8 } }   -- to the furnace's back
-local GREENHOUSE = { x = 6, y = 11, rot = 0 } -- 2x2 under the Core, spout north into it
+-- three 2x2 Greenhouses around the Core, spouts into it (D81: no special speed in
+-- Level 0, so three of them grow the 30 seeds for Victory in about 2.5 minutes)
+local GREENHOUSES = { { x = 6, y = 11, rot = 0 }, { x = 8, y = 11, rot = 0 }, { x = 4, y = 8, rot = 1 } }
 
 local function furnace(G)
   for _, e in ipairs(G.placed("stone_furnace")) do return e end
@@ -22,8 +24,12 @@ local function drill(G)
   for _, e in ipairs(G.placed("burner_drill")) do return e end
 end
 
-local function greenhouse(G)
-  for _, e in ipairs(G.placed("greenhouse")) do return e end
+local function greenhouses(G) return G.placed("greenhouse") end
+
+local function feedingCore(G)
+  local n = 0
+  for _, e in ipairs(greenhouses(G)) do if G.spoutIntoCore(e) then n = n + 1 end end
+  return n
 end
 
 local steps = {
@@ -105,22 +111,21 @@ local steps = {
     done = { "[directive] TWO MORE TOOLS: B REMOVES A BUILDING AND GIVES ITS KIT BACK. L2 TURNS ON A PRECISION CURSOR FOR CAREFUL BUILDING." } },
 
   -- the last lesson: research (playtest: Level 0 ends by researching its one node, Victory)
-  { id = "greenhouse", goal = "PLACE A GREENHOUSE, SPOUT INTO THE CORE",
+  { id = "greenhouse", goal = "PLACE 3 GREENHOUSES, SPOUTS INTO THE CORE",
     say = { "[happy] PLATES, ALL BY THEMSELVES! NOW... I'M A SEED-DRONE. LET'S GROW SOMETHING.",
-            "[directive] A GREENHOUSE GROWS PIP SEEDS. CRAFT ONE (6 PLATES AND 4 STONE: MINE MORE STONE IF YOU NEED IT).",
-            "[directive] PLACE IT ON THE OUTLINE UNDER THE CORE, ITS SPOUT AGAINST THE CORE." },
-    markers = { { kind = "ghost", building = "greenhouse", x = GREENHOUSE.x, y = GREENHOUSE.y, rot = GREENHOUSE.rot } },
-    check = function(G)
-      local e = greenhouse(G)
-      return e ~= nil and G.spoutIntoCore(e)
-    end },
+            "[directive] A GREENHOUSE GROWS PIP SEEDS. EACH COSTS 6 PLATES AND 4 STONE. THE FURNACE KEEPS MAKING PLATES; MINE MORE STONE.",
+            "[directive] CRAFT THREE AND PLACE THEM ON THE OUTLINES AROUND THE CORE, SPOUTS AGAINST IT." },
+    markers = { { kind = "ghost", building = "greenhouse", x = GREENHOUSES[1].x, y = GREENHOUSES[1].y, rot = GREENHOUSES[1].rot },
+                { kind = "ghost", building = "greenhouse", x = GREENHOUSES[2].x, y = GREENHOUSES[2].y, rot = GREENHOUSES[2].rot },
+                { kind = "ghost", building = "greenhouse", x = GREENHOUSES[3].x, y = GREENHOUSES[3].y, rot = GREENHOUSES[3].rot } },
+    check = function(G) return feedingCore(G) >= 3 end },
 
-  { id = "seeds", goal = "SET THE GREENHOUSE TO PIP SEED (A ON IT)",
-    say = { "[directive] PRESS A ON THE GREENHOUSE AND PICK PIP SEED. IT GROWS THEM BY ITSELF AND SENDS THEM INTO THE CORE." },
-    markers = { { kind = "point", x = GREENHOUSE.x + 1, y = GREENHOUSE.y } },
+  { id = "seeds", goal = "SET THE GREENHOUSES TO PIP SEED (A ON EACH)",
+    say = { "[directive] PRESS A ON EACH GREENHOUSE AND PICK PIP SEED. THEY GROW THEM BY THEMSELVES AND SEND THEM INTO THE CORE." },
     check = function(G)
-      local e = greenhouse(G)
-      return e ~= nil and e.recipe == "pip_seed"
+      local n = 0
+      for _, e in ipairs(greenhouses(G)) do if e.recipe == "pip_seed" then n = n + 1 end end
+      return n >= 3
     end },
 
   { id = "queue", goal = "QUEUE VICTORY (X, THEN THE RESEARCH TAB)",
@@ -130,7 +135,7 @@ local steps = {
     check = function(G) return G.queued("victory_0") end },
 
   { id = "research", goal = "RESEARCH VICTORY (30 PIP SEEDS)",
-    say = { "[directive] THE CORE SPENDS ONE PIP SEED A SECOND ON WHAT YOU QUEUED. VICTORY NEEDS 30.",
+    say = { "[directive] THE CORE SPENDS ONE PIP SEED A SECOND ON WHAT YOU QUEUED, AS FAST AS THEY ARRIVE. VICTORY NEEDS 30.",
             "[directive] THE BAR AT THE TOP RIGHT SHOWS HOW FAR ALONG IT IS." },
     check = function(G) return G.researched("victory_0") end,
     done = { "[excited] WE DID IT! I THINK I'M READY. LET'S GO WAKE THE WORLD!" } },
@@ -163,8 +168,9 @@ local reactions = {
             "[directive] MINE MORE IRON ORE IF THE CORE HAS NONE, THEN PRESS A ON THE FURNACE AND Y TO LOAD IT." } },
   { id = "greenhouse_spout", step = "greenhouse",
     when = function(G, st, dt)
-      local e = greenhouse(G)
-      if e and not G.spoutIntoCore(e) then st.t = (st.t or 0) + dt else st.t = 0 end
+      local wrong = false
+      for _, e in ipairs(greenhouses(G)) do if not G.spoutIntoCore(e) then wrong = true end end
+      if wrong then st.t = (st.t or 0) + dt else st.t = 0 end
       return st.t > 1.2
     end,
     say = { "[directive] ITS SPOUT ISN'T AGAINST THE CORE. B PICKS IT UP; Y TURNS IT." } },
@@ -214,19 +220,11 @@ return {
       "............................",
     },
   },
-  richBands = { 1000, 2000 },     -- every ore tile mines at normal speed here
   startingKits = {},
   startingItems = { coal = 40 },
-  hotbar = {},
-  buildings = { "conveyor", "burner_drill", "stone_furnace", "greenhouse" },
-  minable = { 1, 2, 3 },
   dayStart = 30,
   alwaysDay = true,
-  threats = {},
   researchCap = 0,               -- just Level 0's Victory node, paid in Pip Seeds spent in the Core
-  coreResearch = true,
-  coreItem = "pip_seed",
-  machineSpeed = { greenhouse = 5 },   -- a seed every 3 s, so the 30 for Victory don't drag
   goals = goals,
   goalsShown = 1,                -- the Goals panel shows only the current step
   script = { steps = steps, reactions = reactions },

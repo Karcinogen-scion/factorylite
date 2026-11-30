@@ -11,7 +11,6 @@ local Belts = require("src.sim.belts")
 local World = require("src.sim.world")
 local R = require("data.recipes")
 local BUILDINGS = require("data.buildings")
-local Research = require("src.sim.research")
 
 local M = {}
 
@@ -19,11 +18,10 @@ M.SUCK_INTERVAL = 0.20   -- s between pulls
 M.SPIT_INTERVAL = 0.30   -- s between spits
 M.OUT_CAP = 4            -- output buffer before the machine reports "blocked"
 M.IN_CRAFTS = 2          -- pull inputs for up to this many crafts ahead
-M.LIBRARY_CAP = 10       -- Seed Library holds this many seeds
 M.SMOG_PER_SEC = 1       -- smog per second while a dirty machine works (src/sim/smog.lua)
 
 local DIRS = Factory.DIRS
-M.MACHINES = { burner_drill = true, stone_furnace = true, fabricator = true, seed_library = true, stone_crusher = true,
+M.MACHINES = { burner_drill = true, stone_furnace = true, fabricator = true, stone_crusher = true,
                bloom_sprinkler = true,
                pebble_thrower = true, lamp = true, greenhouse = true, harvester = true }
 M.HARVEST_RANGE = 2      -- tiles around a Harvester it reaches
@@ -31,7 +29,7 @@ M.HARVEST_EVERY = 1.0    -- s between plants it picks
 M.LAMP_DARK = 0.25       -- lamps light up once it's this dark (f.dark, set by the play state)
 M.AMMO_CAP = 6
 M.BLOOM_CAP = 10         -- Minerals a Bloom Sprinkler holds
-local f_research         -- the research being studied (set while libraries update)           -- ammo items a Pebble Thrower holds (src/sim/enemies.lua fires them)
+-- ammo items a Pebble Thrower holds (src/sim/enemies.lua fires them)
 local AMMO = { stone = true, iron_plate = true }
 
 function M.isMachine(e) return M.MACHINES[e.type] == true end
@@ -101,10 +99,6 @@ local function total(t) local n = 0 for _, c in pairs(t) do n = n + c end return
 --- Would machine `e` accept one `id` right now (as an input)?
 function M.wants(e, id)
   init(e)
-  if e.type == "seed_library" then                -- the seed the research wants (Pip or Sprout, Level 2)
-    local want = (f_research and Research.wantsSeed(f_research)) or "pip_seed"
-    return id == want and (e.inbuf[id] or 0) < M.LIBRARY_CAP
-  end
   if e.type == "bloom_sprinkler" then            -- Minerals by belt (Level 2)
     return id == "minerals" and (e.inbuf[id] or 0) < M.BLOOM_CAP
   end
@@ -232,41 +226,7 @@ local function spitOne(f, e, id, events)
   return false
 end
 
---- Seed Library: study one seed at a time for the research queue.
-local function study(f, e, dt, events)
-  local r = f.research
-  if e.progress > 0 then
-    e.progress = e.progress + dt * (f.libraryMul or 1)   -- Library Speed upgrades (Level 2)
-    e.status = "working"
-    if e.progress >= Research.SEED_TIME then
-      e.progress = 0
-      if r and Research.current(r) then
-        local done = Research.finishSeed(r)
-        events[#events + 1] = { kind = "study", e = e }
-        if done then events[#events + 1] = { kind = "research", e = e, tech = done } end
-      else                                     -- research was un-queued mid-study: keep the seed
-        if r then r.inflight = math.max(0, r.inflight - 1) end
-        local seed = e.studying or "pip_seed"
-        e.inbuf[seed] = (e.inbuf[seed] or 0) + 1
-      end
-    end
-    return
-  end
-  local seed = r and Research.wantsSeed(r)
-  if not seed then
-    e.status = "noresearch"
-  elseif (e.inbuf[seed] or 0) == 0 then
-    e.status = "starved"
-  elseif Research.canStart(r, seed) then
-    e.inbuf[seed] = e.inbuf[seed] - 1
-    e.studying = seed
-    Research.startSeed(r)
-    e.progress = dt
-    e.status = "working"
-  else
-    e.status = "idle"                          -- other libraries already cover what's left
-  end
-end
+-- (D81: the Seed Library is gone; research is spent in the Core, src/sim/research.lua)
 
 --- Harvester: pick the nearest ripe plant in reach, replant it, keep the seeds.
 local function harvest(f, e, dt, events)
@@ -306,9 +266,7 @@ local function updateOne(f, e, dt, events)
   end
 
   -- 2. work
-  if e.type == "seed_library" then
-    study(f, e, dt, events)
-  elseif e.type == "harvester" then
+  if e.type == "harvester" then
     harvest(f, e, dt, events)
   elseif e.type == "bloom_sprinkler" then        -- waters and fertilizes in src/sim/water.lua
   elseif e.type == "lamp" then                   -- lit at night, for free (D79)
@@ -353,7 +311,6 @@ local function updateOne(f, e, dt, events)
         -- greenhouses run on sunlight: half speed in the dark
         local speed = (e.type == "greenhouse") and 1 / (1 + (f.dark or 0)) or 1
         if e.type == "stone_furnace" then speed = speed * (e.tier or 1) * (f.furnaceMul or 1) end  -- Brick x2, upgrades
-        if f.machineSpeed and f.machineSpeed[e.type] then speed = speed * f.machineSpeed[e.type] end   -- Level 0
         e.progress = e.progress + dt * speed
         e.status = "working"
         if e.progress >= time then
@@ -385,10 +342,6 @@ M.HAND_LOAD_CRAFTS = 10   -- load up to this many crafts' worth of input
 --- What `e` can be hand-loaded with: item -> how many it can hold.
 function M.handLoadable(e)
   init(e)
-  if e.type == "seed_library" then
-    local want = (f_research and Research.wantsSeed(f_research)) or "pip_seed"
-    return { [want] = M.LIBRARY_CAP }
-  end
   if e.type == "bloom_sprinkler" then return { minerals = M.BLOOM_CAP } end
   if e.type == "pebble_thrower" then return { stone = M.AMMO_CAP, iron_plate = M.AMMO_CAP } end
   local r = M.recipe(e)
@@ -439,12 +392,6 @@ end
 
 function M.update(f, dt, events)
   local list = machineList(f)
-  f_research = f.research
-  if f.research then                           -- seeds being studied right now (survives save/load)
-    local n = 0
-    for _, e in ipairs(list) do if e.type == "seed_library" and (e.progress or 0) > 0 then n = n + 1 end end
-    f.research.inflight = n
-  end
   for _, e in ipairs(list) do updateOne(f, e, dt, events) end
 end
 

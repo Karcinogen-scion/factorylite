@@ -36,7 +36,7 @@ function M.new(level, unlocked, opts)
   end
   for _, sec in ipairs(M.SECTIONS) do
     local list = {}
-    for _, id in ipairs(level.buildings or {}) do
+    for _, id in ipairs(require("src.game.catalog").forLevel(level)) do   -- D81: one catalog
       local def = BUILDINGS[id]
       if def and def.category == sec.id and not (def.locked and not m.unlocked[id]) then list[#list + 1] = id end
     end

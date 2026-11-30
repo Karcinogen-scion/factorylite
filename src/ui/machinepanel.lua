@@ -68,7 +68,6 @@ end
 function M.update(m, input, dt)
   local e = m.e
   m.msgT = math.max(0, (m.msgT or 0) - (dt or 1 / 60))
-  if e.type == "seed_library" and input:pressed("confirm") then return "research" end
   if input:pressed("cancel") or input:pressed("pause") then return "close" end
   -- the recipe list (furnace, Greenhouse)
   if m.choices then
@@ -217,44 +216,7 @@ function M.draw(m, f, fonts, L)
     U.text(txt, ("MINERALS %d/%d"):format(e.inbuf.minerals or 0, Machines.BLOOM_CAP), x + 19, ry + 21, C("ink", 0))
   elseif e.type == "lamp" or e.type == "pebble_thrower" then
     U.text(txt, BUILDINGS[e.type].desc or "", x + 8, ry, C("ink", 2))
-  elseif e.type == "seed_library" then
-    local Research = require("src.sim.research")
-    local r = f.research
-    local want = (r and Research.wantsSeed(r)) or "pip_seed"   -- Pip or Sprout (Level 2)
-    Icons.item(want, x + 8, ry)
-    U.text(txt, ("SEEDS %d/%d"):format(e.inbuf[want] or 0, Machines.LIBRARY_CAP), x + 19, ry, C("ink", 0))
-    local line = "1 SEED → RESEARCH · " .. math.floor(Research.SEED_TIME) .. " S"
-    U.text(txt, line, x + w - 8 - txt:getWidth(line), ry, C("ink", 2))
-    local cur = r and Research.current(r)
-    if cur then
-      local def = Research.def(cur)
-      U.text(txt, "STUDYING FOR " .. def.name, x + 8, ry + 11, C("ink", 2))
-      -- this seed, then the tech
-      U.rect(x + 8, ry + 22, w - 16, 5, C("ink", 0))
-      U.rect(x + 9, ry + 23, math.floor((w - 18) * math.min(1, e.progress / Research.SEED_TIME)), 3, C("sun", 2))
-      U.rect(x + 8, ry + 29, w - 16, 5, C("ink", 0))
-      U.rect(x + 9, ry + 30, math.floor((w - 18) * Research.fraction(r, cur)), 3, C("leaf", 3))
-    else
-      U.text(txt, "QUEUE A TECH IN RESEARCH", x + 8, ry + 11, C("ink", 2))
-    end
-  else
-    local r = Machines.recipe(e)
-    local label = Line.line(r.inputs, r.output, 1, r.time)
-    if e.type == "greenhouse" then label = label .. " (" .. math.floor(r.time * 2) .. " S AT NIGHT)" end
-    U.text(txt, label, x + 8, ry, C("ink", 0))
-    -- inputs: have / need
-    local ix = x + 8
-    for id, need in pairs(r.inputs) do
-      Icons.item(id, ix, ry + 11)
-      local s = ("%d/%d"):format(e.inbuf[id] or 0, need)
-      love.graphics.setFont(mini)
-      love.graphics.setColor((e.inbuf[id] or 0) >= need and C("leaf", 1) or C("ink", 2))
-      love.graphics.print(s, ix + 10, ry + 13)
-      ix = ix + 14 + mini:getWidth(s) + 6
-    end
-    -- progress
-    U.rect(x + 8, ry + 24, w - 16, 5, C("ink", 0))
-    U.rect(x + 9, ry + 25, math.floor((w - 18) * math.min(1, e.progress / r.time)), 3, C("leaf", 3))
+
   end
   -- fuel
   if BUILDINGS[e.type].smog then
@@ -262,7 +224,7 @@ function M.draw(m, f, fonts, L)
     U.text(txt, ("FUEL %ds  CORE COAL %d"):format(math.max(0, math.floor(e.fuel)), Factory.count(f, "coal")),
            x + 20, y + h - 30, C("ink", 2))
   end
-  local hint = e.type == "seed_library" and "A RESEARCH  B CLOSE" or (m.choices and "A PICK  B CLOSE" or "B CLOSE")
+  local hint = m.choices and "A PICK  B CLOSE" or "B CLOSE"
   local hand = {}
   if Machines.handLoadable(e) then hand[#hand + 1] = "Y LOAD" end
   if next(e.outbuf) then

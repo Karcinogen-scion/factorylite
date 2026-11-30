@@ -17,9 +17,7 @@ local M = {}
 -- a stable order (anything else the Core holds is listed after)
 local ITEM_ORDER = { "iron_ore", "iron_plate", "coal", "stone", "pip_seed", "copper_ore", "copper_plate", "gear",
                      "salt_rock" }
-local KIT_ORDER = { "conveyor", "junction", "chest", "lamp", "burner_drill", "stone_furnace", "fabricator",
-                    "seed_library", "greenhouse", "water_pump", "pipe", "pipe_ug", "irrigator", "harvester",
-                    "bramble_hedge", "pebble_thrower" }
+local KIT_ORDER = require("src.game.catalog").ORDER   -- D81: the one building catalog
 
 local function ordered(order, have)
   local out, seen = {}, {}

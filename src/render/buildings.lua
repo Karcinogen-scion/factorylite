@@ -278,7 +278,7 @@ function M.drawBadges(f, t, left, top, right, bottom)
         elseif st == "starved" then
           local R = require("src.sim.machines")
           local r = R.recipe(e)
-          local need = r and next(r.inputs or {}) or (e.type == "seed_library" and "pip_seed")
+          local need = r and next(r.inputs or {}) or nil
                        or (e.type == "pebble_thrower" and "stone")
           if need then Icons.item(need, bx + 1, by + 1) end
         else

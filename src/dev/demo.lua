@@ -32,7 +32,7 @@ end
 
 function M.build(f)
   -- the player starts with no kits (D64); the demo brings its own
-  for k, n in pairs({ burner_drill = 2, stone_furnace = 1, seed_library = 1, conveyor = 40, junction = 2 }) do
+  for k, n in pairs({ burner_drill = 2, stone_furnace = 1, conveyor = 40, junction = 2 }) do
     f.kits[k] = (f.kits[k] or 0) + n
   end
   local w = f.world
@@ -73,11 +73,10 @@ function M.build(f)
   -- point the last belt into the Core
   local last = Factory.at(f, x, y)
   if last and last.type == "conveyor" then Factory.setRot(f, last, (dir > 0) and 1 or 3) end
-  -- the Greenhouse (D63) spits Pip Seeds straight into a Seed Library in front of it
+  -- the Greenhouse (D63) spits Pip Seeds into the Core next to it
   f.kits.greenhouse = (f.kits.greenhouse or 0) + 1
-  local gh = Build.place(f, "greenhouse", core.x + 4, cy - 2, 0)
+  local gh = Build.place(f, "greenhouse", core.x - 2, cy - 1, 1)
   if gh then gh.recipe = "pip_seed" end
-  Build.place(f, "seed_library", core.x + 4, cy - 4, 0)
   -- FL_DEMO_FARM=1: a pump on the nearest shore piped to the Core, and an irrigated
   -- Pip farm with a Harvester (research for all of it is assumed done)
   if os.getenv("FL_DEMO_FARM") then M.farm(f) end

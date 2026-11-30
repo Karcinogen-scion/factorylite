@@ -26,15 +26,18 @@ function M.threatMode(run)
 end
 
 --- The level's threat tuning, made tougher on Wild.
-function M.threatConfig(run, base)
+--- The Blight's tuning for a run (D81: one tuning, data/threats.lua, for every level),
+-- scaled by the difficulty, or by Freeplay's sliders (`level.threatScale`).
+function M.threatConfig(run, level)
+  local base = require("data.threats")
   local d = (not run.sandbox) and M.DIFFICULTY[run.difficulty or M.DEFAULT_DIFFICULTY]
-  local sc = d and d.scale
-  if not sc or not base then return base end
+  local sc = (level and level.threatScale) or (d and d.scale)
+  if not sc then return base end
   local th = {}
   for k, v in pairs(base) do th[k] = v end
   local function n(v, k) return math.max(1, math.floor(v * k + 0.5)) end
-  th.creepPerSmog = (base.creepPerSmog or 0.3) * sc.spread
-  th.anger = (base.anger or 35) / sc.spread
+  th.creepPerSmog = base.creepPerSmog * sc.spread
+  th.anger = base.anger / sc.spread
   if base.attackSize then th.attackSize = { n(base.attackSize[1], sc.enemies), n(base.attackSize[2], sc.enemies) } end
   if base.wave then
     local wv = {}

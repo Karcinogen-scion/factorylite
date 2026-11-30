@@ -48,9 +48,6 @@ return {
   stone_crusher = { name = "STONE CRUSHER", size = 2, hp = 16, rotates = true, smog = true, category = "production",
                     selector = true, kit = { stone = 10, iron_plate = 6 },
                     desc = "GRINDS STONE INTO DIRT (AND MORE)." },   -- Level 1 since D80 (Level 2: D70)
-  seed_library  = { name = "SEED LIBRARY", size = 2, hp = 16, rotates = true, category = "production",
-                    kit = { iron_plate = 10, stone = 5 }, desc = "TURNS SEEDS INTO RESEARCH." },
-
   -- D79: lamps light for free (burning coal caused blackouts), so the kit costs a little more
   lamp           = { name = "LAMP", size = 1, hp = 6, category = "logistics", locked = true, light = 44,
                      kit = { iron_plate = 4, stone = 2 }, desc = "LIGHTS THE NIGHT. FREE TO RUN." },

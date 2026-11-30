@@ -66,6 +66,35 @@ packaging/    android/, desktop/
 
 **Levels are data.** Each `data/levels/levelNN.lua` declares the unlocked buildings, research cap, starting kits, Victory tech (named "Awaken The World Tree" on the last level), generator guarantees, map size and the time of day it starts. Adding a level is mostly writing one of these files.
 
+### 3.1 One set of rules (D81)
+
+Buildings, recipes, kit costs and game mechanics are the same in every level and in Freeplay. Rebalancing one thing changes it everywhere.
+
+| Shared, in one place | Where |
+|---|---|
+| Buildings, kits, sizes, hit points | `data/buildings.lua` |
+| Which buildings exist at which stage of the game (menu order too) | `data/catalog.lua` |
+| Recipes (machines, Fabricator kits and parts) | `data/recipes.lua` |
+| Items | `data/items.lua` |
+| Research nodes, what they unlock, what they cost | `data/research.lua` |
+| Ruins | `data/ruins.lua` |
+| The Blight's and the Smoglings' tuning | `data/threats.lua` (scaled by the difficulty, or by Freeplay's sliders) |
+| Ore richness by distance | `src/sim/world.lua` (`RICH_BANDS`) |
+| Which ores can be mined | `src/game/catalog.lua` (iron, coal, stone always; copper and salt rock with research) |
+
+**A level** (`data/levels/*.lua`) may only set:
+- its map (generator settings, or Level 0's hand-made layout);
+- its research cap, which decides which buildings and techs it offers;
+- whether it has a Victory node (`noVictory`);
+- its Victory Points setup, story, goals and tips, and script;
+- starting items and the starting time of day.
+
+Level 0 is also always-day and peaceful.
+
+`tests/test_rules.lua` fails if a level file sets anything else (buildings, ores, hotbar, machine speeds, ore richness, Blight tuning, recipes). It also checks that every building is in the catalog, every recipe uses real items, and every research unlock exists.
+
+**Research is spent in the Core in every level**, one of the tech's item a second. A restored Observatory and Research Speed make it faster. There is no Seed Library.
+
 ## 4. Rendering
 
 - **Resolution:** scale = user setting, or by default the largest integer that keeps the short side ≥ 240 px. View = `floor(screen / scale)`. 3x on the Rotate gives 240×240 (D34).

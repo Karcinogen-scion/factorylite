@@ -228,7 +228,9 @@ function M.restore(world, data)
     end
   end
   for k, v in pairs(data.items or {}) do f.items[k] = v end
-  for k, v in pairs(data.kits or {}) do f.kits[k] = v end
+  for k, v in pairs(data.kits or {}) do                -- (a building that no longer exists drops out, D81)
+    if BUILDINGS[k] then f.kits[k] = v end
+  end
   for i, v in ipairs(data.queue or {}) do f.queue[i] = v end
   f.craftT = data.craftT or 0
   f.smog = data.smog or 0

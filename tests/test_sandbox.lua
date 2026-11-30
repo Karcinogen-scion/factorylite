@@ -91,15 +91,17 @@ T["no Victory in Sandbox research, and All unlocked finishes the tree"] = functi
 end
 
 T["threat sliders scale the Blight and the Smoglings"] = function(t)
-  local weak = SB.level({ threat = 3, enemies = 1, strength = 1, spread = 1 })
-  local strong = SB.level({ threat = 3, enemies = 4, strength = 3, spread = 3 })
-  t.ok(strong.threats.wave.base > weak.threats.wave.base)
-  t.ok(strong.threats.creepPerSmog > weak.threats.creepPerSmog)
-  t.ok(strong.threats.anger < weak.threats.anger)
+  local Run = require("src.app.run")
+  local wl, sl = SB.level({ threat = 3, enemies = 1, strength = 1, spread = 1 }), SB.level({ threat = 3, enemies = 4, strength = 3, spread = 3 })
+  local weak = Run.threatConfig({ sandbox = {} }, wl)
+  local strong = Run.threatConfig({ sandbox = {} }, sl)
+  t.ok(strong.wave.base > weak.wave.base)
+  t.ok(strong.creepPerSmog > weak.creepPerSmog)
+  t.ok(strong.anger < weak.anger)
   local w = World.new(20, 20)
   w.core = { x = 8, y = 8 }
   local f = Factory.new(w, {})
-  local th = Threats.new(f, 3, strong.threats, 1)
+  local th = Threats.new(f, 3, strong, 1)
   local e = Enemies.spawn(th.enemies, "smogling", 10, 10)
   t.near(e.hp, Enemies.KINDS.smogling.hp * 1.6, 1e-9)
 end

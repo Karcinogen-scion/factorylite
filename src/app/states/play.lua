@@ -232,6 +232,10 @@ function S.applyResearch()
   for k in pairs(Research.tools(S.research)) do tools[k] = true end
   S.drone.speedMul = Research.has(S.research, "drone_tuneup") and 1.2 or 1
   -- stackable upgrades (Level 2): each level speeds things up a little more
+  -- D81: ores worth mining come from research, not the level (copper, salt rock)
+  local minable = require("src.game.catalog").minable(un)
+  for k in pairs(S.builder.opts.minable) do S.builder.opts.minable[k] = nil end
+  for k in pairs(minable) do S.builder.opts.minable[k] = true end
   local m = Research.multipliers(S.research)
   local f = S.factory
   f.drillMul, f.furnaceMul, f.growMul, f.libraryMul = m.drill, m.furnace, m.grow, m.library
@@ -302,7 +306,9 @@ function S.startRun(app, run)
   end
   S.world.bloom = S.factory.regrow and S.factory.regrow.bloom   -- regrown tiles keep their flowers
   S.props = buildProps(S.world, S.factory.cleared)  -- trees already built over stay gone
-  S.builder = Builder.new(run.hotbar or level.hotbar, run.toolbar)
+  local bar = {}                                   -- (drop buildings that no longer exist, D81)
+  for i = 1, 8 do local id = (run.hotbar or {})[i]; bar[i] = (id and Factory.def(id)) and id or false end
+  S.builder = Builder.new(bar, run.toolbar)        -- D81: the bar fills from your kits
   -- dev: FL_HAND=stone_furnace puts a kit of it in your hand (screenshots)
   local devHand = os.getenv("FL_HAND")
   if devHand then
@@ -313,7 +319,6 @@ function S.startRun(app, run)
   S.builder.reserved = {}
   for i = 1, 8 do S.builder.reserved[i] = (run.hotbarReserved or {})[i] or nil end
   Builder.syncBar(S.builder, S.factory, true)    -- only what you have kits for (playtest #3)
-  for _, o in ipairs(level.minable or {}) do S.builder.opts.minable[o] = true end   -- Level 2: copper, salt
   S.factory.minable = S.builder.opts.minable     -- drills ignore locked ores (copper)
   S.factory.unlocked = S.builder.opts.unlocked   -- the Fabricator only offers kits you can build
   -- the tool bar (D63): what each tool does on a tile
@@ -351,9 +356,6 @@ function S.startRun(app, run)
   S.menu, S.panel, S.mining, S.chest = nil, nil, nil, nil
   S.menuTab = S.menuTab or PlayerMenu.CRAFTING   -- the player menu reopens on the last tab
   S.research = Research.new(level.researchCap or 1, run.research, { noVictory = level.noVictory })
-  S.factory.coreResearch = level.coreResearch    -- D80: Nature Samples are spent in the Core
-  S.factory.machineSpeed = level.machineSpeed    -- Level 0: a quick Greenhouse
-  S.factory.coreItem = level.coreItem            -- what the research tab shows the Core holding
   S.vp = level.victory and Victory.new(level.victory, run.vp) or nil   -- D79: Victory Points
   S.ruinPanel, S.goalsView = nil, nil
   local fresh = not run.factory
@@ -372,7 +374,7 @@ function S.startRun(app, run)
   S.toast, S.victory = nil, nil
   -- the Blight (Stage 8): Bronze peaceful, Silver creeping, Gold creeping + night waves
   local mode = level.tutorial and 1 or Run.threatMode(run)   -- the tutorial is always peaceful
-  S.threats = Threats.new(S.factory, mode, Run.threatConfig(run, level.threats), run.seed, run.threats)
+  S.threats = Threats.new(S.factory, mode, Run.threatConfig(run, level), run.seed, run.threats)
   S.factory.threats = S.threats
   if run.threats then                            -- restored Blight growth: re-bake the ground
     S.terrain = Terrain.new(S.world)
@@ -418,7 +420,7 @@ end
 --- Buildings you can build right now (unlocked, offered by this level, craftable).
 function S.availableKits()
   local out = {}
-  for _, id in ipairs(S.level.buildings or {}) do
+  for _, id in ipairs(require("src.game.catalog").forLevel(S.level)) do
     local def = Factory.def(id)
     if def and def.kit and (not def.locked or S.builder.opts.unlocked[id]) then out[#out + 1] = id end
   end
@@ -559,13 +561,6 @@ local function goalChecks()
     vp = function(n) return S.vp ~= nil and Victory.total(S.vp) >= n end,
     coreGot = function(item)               -- delivered to the Core by belt (not hand-mined)
       return ((S.factory.delivered or {})[item] or 0) > 0
-    end,
-    libraryFed = function()
-      for _, e in pairs(S.factory.entities) do
-        if e.type == "seed_library" and e.inbuf and ((e.inbuf.pip_seed or 0) > 0 or (e.inbuf.sprout_seed or 0) > 0
-           or (e.progress or 0) > 0) then return true end
-      end
-      return false
     end,
     researchQueued = function()
       if #S.research.queue > 0 then return true end
@@ -745,9 +740,6 @@ function S.handleEvents(events)
       Particles.puff(ps, ox, oy, 6)
       Particles.fly(ps, ev.item, ox - 4, oy - 4, ev.x * 16 + 4, ev.y * 16 + 4, 0.18, 3)
       ctx.sfxBeat("spit", ox, oy, 0.6)
-    elseif ev.kind == "study" then                -- a seed studied: a little sparkle
-      local cx, cy = e.x * 16 + e.size * 8, e.y * 16 + e.size * 4
-      Particles.puff(ps, cx, cy, 4)
     elseif ev.kind == "research" then
       S.onResearch(ev.tech)
     elseif ev.kind == "harvest" then              -- the Harvester picks a plant
@@ -1241,7 +1233,6 @@ function S.musicMix()
     local active
     if e.type == "core" then active = true
     elseif e.type == "conveyor" then active = #e.items > 0
-    elseif e.type == "seed_library" then active = e.status == "working"      -- studying a seed
     else active = e.status == "working" end
     if active then
       local d = math.sqrt((e.x + e.size / 2 - cx) ^ 2 + (e.y + e.size / 2 - cy) ^ 2)

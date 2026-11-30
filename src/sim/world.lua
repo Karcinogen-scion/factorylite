@@ -42,7 +42,7 @@ end
 
 --- Ore quality (D69): how rich the ore at (x, y) is, from its distance to the
 -- Core's centre. Plain (x1) near the Core, rich (x1.5) farther out, very rich (x2)
--- far away. `w.richBands` (from the level) overrides the distances.
+-- far away. The same everywhere (D81); `w.richBands` is only for tests.
 M.RICH_BANDS = { 16, 28 }
 function M.richness(w, x, y)
   if not w.core then return 1 end

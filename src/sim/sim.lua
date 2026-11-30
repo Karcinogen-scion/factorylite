@@ -27,7 +27,7 @@ function M.advance(f, dt)
     Regrow.update(f, M.DT, events)                 -- grass spreading over withered ground (Level 2)
     Water.update(f, M.DT)
     Belts.update(f, M.DT)
-    if f.research and f.coreResearch then          -- D80: Nature Samples are spent in the Core
+    if f.research then                             -- D80/D81: research is spent in the Core, everywhere
       local done = require("src.sim.research").coreTick(f.research, f, M.DT)
       if done then events[#events + 1] = { kind = "research", tech = done } end
     end

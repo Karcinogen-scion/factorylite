@@ -3,8 +3,6 @@
 -- module turns it into a level table that the play state runs like any level.
 -- No goals, no Victory, no medals (the World Tree goal comes later, O12).
 
-local L1 = require("data.levels.level01")
-local L2 = require("data.levels.level02")
 
 local M = {}
 
@@ -139,36 +137,20 @@ function M.level(opts)
     map.withered = { from = 9, full = math.floor(size * 0.4), max = 0.22, keepOre = true }
   end
 
-  -- threats: Level 1's tuning, scaled by the sliders
-  local th = {}
-  for k, v in pairs(L1.threats) do th[k] = v end
-  local en, sp = ENEMIES[opts.enemies], SPREAD[opts.spread]
-  th.creepPerSmog = L1.threats.creepPerSmog * sp
-  th.anger = L1.threats.anger / sp
-  th.attackSize = { scaled(L1.threats.attackSize[1], en), scaled(L1.threats.attackSize[2], en) }
-  local wv = {}
-  for k, v in pairs(L1.threats.wave) do wv[k] = v end
-  wv.base = scaled(wv.base, en)
-  wv.perNight = scaled(wv.perNight, en)
-  wv.perWave = scaled(wv.perWave, en)
-  th.wave = wv
-  th.strength = STRENGTH[opts.strength]
+  -- threats: the one shared tuning (data/threats.lua), scaled by the sliders (D81)
+  local threatScale = { enemies = ENEMIES[opts.enemies], spread = SPREAD[opts.spread], strength = STRENGTH[opts.strength] }
 
   return {
     id = "sandbox",
     name = "FREEPLAY",
     sandbox = true,
     map = map,
-    richBands = { math.floor(16 * math.max(1, math.min(2, s))), math.floor(28 * math.max(1, math.min(2, s))) },
     startingKits = {},
     startingItems = { coal = 20 },
-    hotbar = L1.hotbar,
-    buildings = L2.buildings,                     -- everything built so far
-    minable = { 1, 2, 3, 4, 5 },
     dayStart = 30,
     daynight = DAYS[opts.day],
     alwaysDay = opts.day == 4,
-    threats = th,
+    threatScale = threatScale,
     researchCap = 2,                              -- every level's techs, in one tree
     noVictory = true,                             -- no win in Sandbox (for now)
     allResearch = opts.research == 2,

@@ -27,15 +27,13 @@ end
 
 local T = {}
 
--- 30x20 world, Core at (20,8), with `n` Seed Libraries placed in a row
-local function setup(n)
+-- 30x20 world, Core at (20,8). D81: research is spent in the Core in every level.
+local function setup()
   local w = World.new(30, 20)
   w.core = { x = 20, y = 8 }
-  local f = Factory.new(w, { startingKits = { seed_library = n or 1 } })
+  local f = Factory.new(w, {})
   f.research = Research.new(1)
-  local libs = {}
-  for i = 1, n or 1 do libs[i] = Build.place(f, "seed_library", 2 + (i - 1) * 3, 2, 0) end
-  return f, libs
+  return f
 end
 
 local function run(f, seconds)
@@ -47,7 +45,7 @@ local function run(f, seconds)
   return all
 end
 
-local function feed(lib, n) lib.inbuf = lib.inbuf or {}; lib.inbuf.pip_seed = (lib.inbuf.pip_seed or 0) + n end
+local function feed(f, n) Factory.addItem(f, "pip_seed", n) end
 
 T["Level 1 tree: eight techs to research; Level 2 techs stay hidden"] = function(t)
   local r = Research.new(1)
@@ -82,64 +80,51 @@ T["un-queueing a tech also drops what depends on it"] = function(t)
   t.eq(table.concat(r.queue, ","), "drone_tuneup")
 end
 
-T["a library studies one Pip Seed every 6 s and finishes the tech"] = oldCosts(function(t)
-  local f, libs = setup(1)
-  local lib = libs[1]
+T["the Core spends one Pip Seed a second and finishes the tech"] = oldCosts(function(t)
+  local f = setup()
+  feed(f, 10)
   run(f, 1)
-  t.eq(lib.status, "noresearch", "nothing queued yet")
-  Research.enqueue(f.research, "bramble_hedge")
-  run(f, 0.1)
-  t.eq(lib.status, "starved", "no seeds yet")
-  feed(lib, 10)
-  local events = run(f, 6 * 5 - 0.2)
-  t.eq(Research.state(f.research, "bramble_hedge"), "queued", "not quite: 5 seeds x 6 s")
+  t.eq(Factory.count(f, "pip_seed"), 10, "nothing queued: nothing spent")
+  Research.enqueue(f.research, "bramble_hedge")             -- 5 seeds
+  local events = run(f, 4.8)
+  t.eq(Research.state(f.research, "bramble_hedge"), "queued", "not quite: 5 seeds x 1 s")
   t.eq(f.research.progress.bramble_hedge, 4)
   events = run(f, 0.4)
   local got
   for _, e in ipairs(events) do if e.kind == "research" then got = e.tech end end
   t.eq(got, "bramble_hedge", "completion event")
-  t.eq(Research.state(f.research, "bramble_hedge"), "done")
-  t.eq(lib.inbuf.pip_seed, 5, "used exactly 5 seeds")
+  t.eq(Factory.count(f, "pip_seed"), 5, "used exactly 5 seeds")
   t.ok(Research.unlocked(f.research).bramble_hedge, "unlocks the building")
   run(f, 7)
-  t.eq(lib.inbuf.pip_seed, 5, "stops when the queue is empty")
-  t.eq(lib.status, "noresearch")
+  t.eq(Factory.count(f, "pip_seed"), 5, "stops when the queue is empty")
 end)
 
-T["two libraries work in parallel without wasting seeds"] = oldCosts(function(t)
-  local f, libs = setup(2)
-  Research.enqueue(f.research, "bramble_hedge")           -- 5 seeds
-  feed(libs[1], 10); feed(libs[2], 10)
-  run(f, 6 * 3 + 0.5)
-  t.eq(Research.state(f.research, "bramble_hedge"), "done", "5 seeds across 2 libraries: 3 rounds")
-  t.eq(libs[1].inbuf.pip_seed + libs[2].inbuf.pip_seed, 15, "only 5 seeds consumed in total")
-end)
-
-T["un-queueing mid-study hands the seed back"] = oldCosts(function(t)
-  local f, libs = setup(1)
-  Research.enqueue(f.research, "drone_tuneup")
-  feed(libs[1], 1)
-  run(f, 2)
-  t.eq(libs[1].inbuf.pip_seed, 0, "studying it")
-  Research.dequeue(f.research, "drone_tuneup")
+T["research waits when the Core runs out, and un-queueing keeps what was put in"] = oldCosts(function(t)
+  local f = setup()
+  Research.enqueue(f.research, "drone_tuneup")              -- 8 seeds
+  feed(f, 3)
   run(f, 5)
-  t.eq(libs[1].inbuf.pip_seed, 1, "back in the library")
+  t.eq(f.research.progress.drone_tuneup, 3, "spent all 3, then waits")
+  Research.dequeue(f.research, "drone_tuneup")
+  feed(f, 2); run(f, 3)
+  t.eq(Factory.count(f, "pip_seed"), 2, "nothing queued, nothing spent")
+  t.eq(f.research.progress.drone_tuneup, 3, "kept for later")
 end)
 
 T["Victory wins the level"] = oldCosts(function(t)
-  local f, libs = setup(1)
+  local f = setup()
   t.eq(Research.won(f.research), false)
   Research.enqueue(f.research, "victory_1")
-  feed(libs[1], 10)
-  for _ = 1, 7 do run(f, 6 * 10 + 1); feed(libs[1], 10) end       -- Cultivation (5) + Victory (60)
+  feed(f, 70)
+  run(f, 66)                                                -- Cultivation (5) + Victory (60)
   t.eq(Research.won(f.research), true)
 end)
 
-T["research state survives a save and a library mid-study"] = oldCosts(function(t)
-  local f, libs = setup(1)
+T["research state survives a save mid-way"] = oldCosts(function(t)
+  local f = setup()
   Research.enqueue(f.research, "pebble_thrower")
-  feed(libs[1], 10)
-  run(f, 6 * 6 + 3)                                         -- hedges done, 1 seed into the thrower, 1 mid-study
+  feed(f, 20)
+  run(f, 6.5)                                               -- hedges done (5), 1 into the thrower
   local saved = Storage.deserialize(Storage.serialize({
     research = Research.serialize(f.research), factory = Factory.serialize(f) }))
   local f2 = Factory.restore(f.world, saved.factory)
@@ -147,9 +132,8 @@ T["research state survives a save and a library mid-study"] = oldCosts(function(
   t.eq(Research.state(f2.research, "bramble_hedge"), "done")
   t.eq(table.concat(f2.research.queue, ","), "pebble_thrower")
   t.eq(f2.research.progress.pebble_thrower, 1)
-  run(f, 3.2); run(f2, 3.2)
+  run(f, 2); run(f2, 2)
   t.eq(f2.research.progress.pebble_thrower, f.research.progress.pebble_thrower, "same as never saving")
-  t.eq(f2.research.progress.pebble_thrower, 2)
 end)
 
 

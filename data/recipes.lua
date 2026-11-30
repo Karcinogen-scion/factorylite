@@ -17,8 +17,10 @@ local R = {
   -- Level 2 (D70): two ingredients for Minerals (the fertilizer), salt rock for Salt
   stone_crusher = {
     { id = "dirt", inputs = { stone = 1 }, output = "dirt", outputN = 2, time = 1.5 },   -- D80: for samples
-    { id = "minerals", inputs = { stone = 1, iron_ore = 1 }, output = "minerals", outputN = 2, time = 2.0 },
-    { id = "salt", inputs = { salt_rock = 1 }, output = "salt", outputN = 2, time = 1.5 },
+    { id = "minerals", inputs = { stone = 1, iron_ore = 1 }, output = "minerals", outputN = 2, time = 2.0,
+      requires = function(f) return f.unlocked ~= nil and f.unlocked.minerals == true end },
+    { id = "salt", inputs = { salt_rock = 1 }, output = "salt", outputN = 2, time = 1.5,
+      requires = function(f) return f.unlocked ~= nil and f.unlocked.salt == true end },
   },
   -- parts first (Level 2: gears), then kits (D63: seeds grow now; see the greenhouse and farms)
   fabricator = {
@@ -35,7 +37,6 @@ local R = {
     { id = "grass_seed", inputs = { pip_seed = 1 }, output = "grass_seed", time = 15.0,
       requires = function(f) return f.unlocked ~= nil and f.unlocked.grass_seed == true end },
   },
-  seed_library = {},   -- consumes Science Seeds (Stage 7)
 }
 
 -- Parts the Fabricator can make (shown in its picker's PARTS row once unlocked).
@@ -44,11 +45,8 @@ R.PARTS = { gear = true, grassland_sample = true }
 -- Fabricator kit recipes: same ingredients as hand-crafting, 2 s each.
 -- Kits for buildings that need research only show once they're researched
 -- (src/ui/machinepanel.lua checks f.unlocked).
-local kitOrder = { "conveyor", "junction", "chest", "burner_drill", "stone_furnace", "fabricator", "seed_library",
-                   "bramble_hedge", "pebble_thrower", "lamp", "greenhouse", "water_pump", "pipe", "pipe_ug",
-                   "irrigator", "harvester", "belt_ug", "splitter", "stone_crusher", "bloom_sprinkler",
-                   "fast_belt", "geared_drill", "brick_furnace" }
-for _, b in ipairs(kitOrder) do
+for _, entry in ipairs(require("data.catalog")) do   -- D81: every building in the catalog, in its order
+  local b = entry.id
   local def = BUILDINGS[b]
   if def and def.kit then
     R.fabricator[#R.fabricator + 1] = { id = "kit_" .. b, inputs = def.kit, output = "kit:" .. b, time = 2.0 }

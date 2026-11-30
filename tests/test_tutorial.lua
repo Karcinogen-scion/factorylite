@@ -82,17 +82,23 @@ T["Level 0 plays through from flying to automation"] = function(t)
   t.eq(stepId(sc), "automate", "ore reached the furnace's back by belt")
   step(60)
   t.eq(stepId(sc), "greenhouse", "automation done; plates " .. Factory.count(f, "iron_plate"))
-  hand("stone", 4)
-  t.ok(Factory.queueCraft(f, "greenhouse")); step(1.0)
-  local gh = Build.place(f, "greenhouse", 6, 11, 0)
-  t.ok(gh, "greenhouse fits on its outline"); step(0.1)
-  t.eq(stepId(sc), "seeds", "its spout feeds the Core")
-  Machines.setRecipe(f, gh, "pip_seed"); step(0.1)
+  hand("stone", 12); Factory.addItem(f, "iron_plate", 20)        -- (the furnace keeps making plates)
+  for _ = 1, 3 do t.ok(Factory.queueCraft(f, "greenhouse")) end
+  step(3.0)
+  local ghs = {}
+  for i, g in ipairs({ { 6, 11, 0 }, { 8, 11, 0 }, { 4, 8, 1 } }) do
+    ghs[i] = Build.place(f, "greenhouse", g[1], g[2], g[3])
+    t.ok(ghs[i], "greenhouse " .. i .. " fits on its outline")
+  end
+  step(0.1)
+  t.eq(stepId(sc), "seeds", "all three spouts feed the Core")
+  for _, gh in ipairs(ghs) do Machines.setRecipe(f, gh, "pip_seed") end
+  step(0.1)
   t.eq(stepId(sc), "queue")
   t.eq(#Research.visible(f.research), 1, "one node: Victory")
   t.ok(Research.enqueue(f.research, "victory_0")); step(0.1)
   t.eq(stepId(sc), "research")
-  step(100)
+  step(160)                                                  -- 3 Greenhouses: a seed every 5 s
   t.ok(Research.has(f.research, "victory_0"), "30 Pip Seeds spent in the Core; seeds left " .. Factory.count(f, "pip_seed"))
   step(0.2)
   t.ok(sc.finished, "the tutorial finished")

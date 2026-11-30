@@ -76,19 +76,20 @@ function M.visible(r)
   return out
 end
 
---- Research spent in the Core (D80): `rate` Nature Samples a second while the
--- current tech is paid in a sample the Core holds. Returns a finished tech id.
+--- Research spent in the Core (D80, D81: in every level): one of the current
+-- tech's item a second (faster with a restored Observatory and Research Speed),
+-- while the Core holds it. Returns a finished tech id.
 M.CORE_RATE = 1.0
 function M.coreTick(r, f, dt)
   local id = r.queue[1]
   if not id then r.coreT = 0; return nil end
   local item = TECH[id].seed
   local Factory = require("src.sim.factory")
-  if not item or not (item:match("_sample$") or TECH[id].core) or Factory.count(f, item) < 1 then
+  if not item or Factory.count(f, item) < 1 then
     r.coreT = 0; r.studying = nil; return nil
   end
   r.studying = item
-  r.coreT = (r.coreT or 0) + dt * (r.coreRate or M.CORE_RATE)
+  r.coreT = (r.coreT or 0) + dt * (r.coreRate or M.CORE_RATE) * (f.libraryMul or 1)
   while r.coreT >= 1 do
     r.coreT = r.coreT - 1
     if not Factory.takeItem(f, item, 1) then r.coreT = 0; return nil end

@@ -33,19 +33,11 @@ return {
     flavours = { "meadow", "forest", "rocky" },
     lakeBias = 0.05,
   },
-  richBands = { 14, 26 },    -- D69: rich from 14 tiles, very rich from 26
 
   startingKits = {},
   startingItems = { coal = 20 },
-  hotbar = L1.hotbar,
-  buildings = { "conveyor", "fast_belt", "junction", "chest", "belt_ug", "splitter",
-                "burner_drill", "geared_drill", "stone_furnace", "brick_furnace", "stone_crusher",
-                "fabricator", "seed_library", "lamp", "bramble_hedge", "pebble_thrower",
-                "greenhouse", "water_pump", "pipe", "pipe_ug", "irrigator", "bloom_sprinkler", "harvester" },
-  minable = { 1, 2, 3, 4, 5 },   -- iron, coal, stone, copper, salt
 
   dayStart = L1.dayStart,
-  threats = L1.threats,
   researchCap = 2,
 
   -- Goals run in order and drive Sprig's tips (two pages each). Playtest: the tips
@@ -79,6 +71,6 @@ return {
               "UPGRADES ARE CRAFTED FROM THE OLD BUILDING: BUILD ONE ON TOP AND THE OLD KIT COMES BACK." } },
     { id = "victory", text = "RESEARCH VICTORY", check = "researched", arg = "victory_2",
       tip = { "[excited] LAST STRETCH! VICTORY NEEDS 300 SPROUT SEEDS.",
-              "MORE LIBRARIES, A BIG SPROUT FARM AND THE SPEED UPGRADES WILL GET US THERE. YOU'VE GOT THIS!" } },
+              "A BIG SPROUT FARM FEEDING THE CORE, AND THE SPEED UPGRADES, WILL GET US THERE. YOU'VE GOT THIS!" } },
   },
 }

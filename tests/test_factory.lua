@@ -195,16 +195,16 @@ T["a Fabricator can make defense kits once they're researched (playtest bug)"] =
   local f = setup()
   f.unlocked = {}
   local fab = Build.place(f, "fabricator", 10, 10, 1)         -- spout east, back west
-  local level = { buildings = { "conveyor", "bramble_hedge", "pebble_thrower" } }
+  local level = { researchCap = 1 }                          -- D81: from the one catalog
   local panel = MachinePanel.new(fab, f, level)
   local names = {}
   for _, sec in ipairs(panel.picker.sections) do names[#names + 1] = sec.name end
-  t.eq(table.concat(names, ","), "PARTS,LOGISTICS", "defense hidden before research (PARTS: the Grassland Sample)")
+  t.eq(table.concat(names, ","), "PARTS,LOGISTICS,PRODUCTION,FARMING", "defense hidden before research")
   f.unlocked.bramble_hedge = true
   panel = MachinePanel.new(fab, f, level)
   names = {}
   for _, sec in ipairs(panel.picker.sections) do names[#names + 1] = sec.name end
-  t.eq(table.concat(names, ","), "PARTS,LOGISTICS,DEFENSE")
+  t.eq(table.concat(names, ","), "PARTS,LOGISTICS,PRODUCTION,FARMING,DEFENSE")
   -- pick the hedge kit like a player would: DOWN to Defense, A
   local held, prev = {}, {}
   local inp = { tap = nil }
@@ -214,7 +214,7 @@ T["a Fabricator can make defense kits once they're researched (playtest bug)"] =
     held[a] = true; MachinePanel.update(panel, inp, 1 / 60); prev = { [a] = true }
     held[a] = nil; MachinePanel.update(panel, inp, 1 / 60); prev = {}
   end
-  press("down"); press("confirm")
+  press("down"); press("down"); press("down"); press("confirm")   -- Logistics → Production → Farming → Defense
   t.eq(fab.recipe, "kit_bramble_hedge")
   local chest = Build.place(f, "chest", 9, 10, 0)
   chest.store.pip_seed = 4
@@ -359,6 +359,8 @@ T["Level 2: the Stone Crusher makes Minerals from two ingredients, and Salt"] = 
   c = c or Build.place(f, "stone_crusher", 2, 8, 1, { unlocked = { stone_crusher = true } })
   t.ok(c, "placed")
   t.eq(c.recipe, "none", "it waits for you to pick")
+  t.eq(table.concat(Machines.choices(f, c), ","), "none,dirt", "Minerals and Salt need research (D81)")
+  f.unlocked = { minerals = true, salt = true }
   t.eq(table.concat(Machines.choices(f, c), ","), "none,dirt,minerals,salt")
   Machines.setRecipe(f, c, "minerals")
   Factory.addItem(f, "stone", 2); Factory.addItem(f, "iron_ore", 2)

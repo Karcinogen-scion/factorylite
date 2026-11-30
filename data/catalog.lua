@@ -1,0 +1,29 @@
+--- The building catalog (D81): one list, in menu order, with the level each
+-- building first appears in. Every level offers the buildings of its own level and
+-- the ones before (up to its research cap), still subject to research
+-- (`locked` buildings need a tech). Levels never list buildings themselves, so a
+-- change to a building, its kit or its recipes applies everywhere.
+return {
+  { id = "conveyor", level = 0 },
+  { id = "burner_drill", level = 0 },
+  { id = "stone_furnace", level = 0 },
+  { id = "greenhouse", level = 0 },
+  { id = "junction", level = 1 },
+  { id = "chest", level = 1 },
+  { id = "stone_crusher", level = 1 },
+  { id = "fabricator", level = 1 },
+  { id = "lamp", level = 1 },
+  { id = "bramble_hedge", level = 1 },
+  { id = "pebble_thrower", level = 1 },
+  { id = "water_pump", level = 1 },
+  { id = "pipe", level = 1 },
+  { id = "pipe_ug", level = 1 },
+  { id = "irrigator", level = 1 },
+  { id = "harvester", level = 1 },
+  { id = "fast_belt", level = 2 },
+  { id = "belt_ug", level = 2 },
+  { id = "splitter", level = 2 },
+  { id = "geared_drill", level = 2 },
+  { id = "brick_furnace", level = 2 },
+  { id = "bloom_sprinkler", level = 2 },
+}

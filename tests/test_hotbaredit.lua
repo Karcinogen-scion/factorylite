@@ -13,12 +13,13 @@ local function input(p)
   }
 end
 
-local LEVEL = { buildings = { "conveyor", "junction", "chest", "lamp", "burner_drill", "stone_furnace" } }
+local LEVEL = { researchCap = 1 }    -- D81: buildings come from the one catalog
+local KITS = { "conveyor", "junction", "chest", "lamp", "burner_drill", "stone_furnace" }
 
 local function setup()
   local b = Builder.new({ "conveyor", "burner_drill", "stone_furnace", false, false, false, false, false })
   local f = Factory.new(World.new(8, 8), { startingItems = {} })
-  for _, id in ipairs(LEVEL.buildings) do f.kits[id] = 1 end
+  for _, id in ipairs(KITS) do f.kits[id] = 1 end
   return b, HotbarEdit.new(LEVEL, {}, b, f), f
 end
 
@@ -31,7 +32,7 @@ T["hotbar tab: a building from the grid drops onto a build slot"] = function(t)
   f2.kits.junction = 0
   HotbarEdit.refresh(m2)
   t.eq(#m2.list, 4, "only kits you have (playtest #3)")
-  m.row, m.col = 2, 3                     -- grid row (no tools yet): chest
+  m.row, m.col = 2, 5                     -- grid row (no tools yet), catalog order: chest is 5th
   HotbarEdit.update(m, input({ confirm = true }), 0.016)
   t.eq(m.held.id, "chest"); t.eq(m.row, 1, "jumps up to the build bar")
   m.col = 5

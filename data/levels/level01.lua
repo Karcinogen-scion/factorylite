@@ -33,19 +33,7 @@ return {
   -- hand, the first kits are hand-crafted and the first furnace is loaded by hand.
   startingKits = {},
   startingItems = { coal = 20 },
-  -- default hotbar (8 slots)
-  hotbar = { "conveyor", "burner_drill", "stone_furnace", "greenhouse", "stone_crusher",
-             "fabricator", "junction", "chest" },
-  -- buildings this level offers (others hidden; locked ones need research). D80: no
-  -- Seed Library (research is spent in the Core); the Stone Crusher grinds Dirt.
-  buildings = { "conveyor", "junction", "chest", "burner_drill", "stone_furnace", "stone_crusher", "fabricator",
-                "lamp", "bramble_hedge", "pebble_thrower",
-                "greenhouse", "water_pump", "pipe", "pipe_ug", "irrigator", "harvester" },
 
-  -- D80: research is paid in Grassland Samples (Pip Seed + Dirt + Stone Brick, in a
-  -- Fabricator), belted into the Core and spent there, one a second
-  coreResearch = true,
-  coreItem = "grassland_sample",
   noVictory = true,               -- no Victory research: the level is won with Victory Points
 
   -- D79/D80: Victory Points. Bronze wins the level; medals are the score.
@@ -73,20 +61,6 @@ return {
   -- day/night (D25): Level 1 starts late in the day so night falls ~4 min in
   dayStart = 180,   -- seconds into the 7-minute day
 
-  -- the Blight (src/sim/threats.lua). Calibrated so ~3 burners make it creep
-  -- ~20 tiles and send about one small attack in 15 min on Silver; heavy
-  -- over-building (10 burners) can bring it to your door.
-  threats = {
-    creepPerSmog = 0.3,      -- creep per unit of smog the Blight absorbs
-    creepGrowth = 0.05,      -- each tile costs this much more creep than the last
-    -- playtest #3/#4: Gold was no threat. Attacks come sooner and bigger. Gold
-    -- nights bring 3, 5, 7 ... waves, spread over the 3-minute night; night 1's
-    -- waves have 6, 7, 8 Smoglings (+1 a wave, +3 for every night after)
-    anger = 35,              -- smog a Heart soaks up before it sends Smoglings
-    attackCooldown = 50,     -- seconds between one Heart's attacks
-    attackSize = { 3, 5 },
-    wave = { waves = 3, wavesPerNight = 2, gap = 55, span = 165, base = 6, perNight = 3, perWave = 1, jitter = 1 },
-  },
 
   -- research (data/research.lua): techs up to this level; the next level's show as teasers
   researchCap = 1,
