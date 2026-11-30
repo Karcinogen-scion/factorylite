@@ -32,6 +32,17 @@ function M.award(p, level, difficulty)
   if difficulty > M.medal(p, level) then p.medals[level] = difficulty end
 end
 
+--- Best Victory Point score on a level (D79: medals are a score), 0 if none.
+function M.score(p, level)
+  return (p.scores or {})[level] or 0
+end
+
+--- Record a score; keeps the best.
+function M.recordScore(p, level, n)
+  p.scores = p.scores or {}
+  if n > (p.scores[level] or 0) then p.scores[level] = n end
+end
+
 --- Level N is playable once Level N-1 has at least Bronze (Level 1 always).
 function M.unlocked(p, level)
   if level <= 1 then return true end

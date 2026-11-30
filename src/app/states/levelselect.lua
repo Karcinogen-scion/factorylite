@@ -201,10 +201,25 @@ function S.draw(app)
   U.rect(15, wy - 5, f:getWidth(tab) + 8, 9, C("leaf", 2))
   U.text(f, tab, 19, wy - 4, P.white, C("ink", 0))
   U.text(f, lv.name, 12, wy + 6, C("ink", 0))
+  -- your best on this level (D79: medals are a Victory Point score, not a difficulty)
+  local bestMedal = Profile.medal(prof, S.level)
+  local bestScore = Profile.score(prof, S.level)
+  if S.level > 0 and lv.module then
+    local label = bestMedal > 0 and (bestScore > 0 and (bestScore .. " PTS") or "BEST") or "NO MEDAL YET"
+    local lx = ww - 2 - f:getWidth(label)
+    U.text(f, label, lx, wy + 6, bestMedal > 0 and C("ink", 0) or C("ink", 2))
+    if bestMedal > 0 then
+      love.graphics.setColor(1, 1, 1, 1)
+      love.graphics.draw(S.medals, S.medalQuads[bestMedal - 1], lx - 14, wy + 2)
+    end
+  end
   local unlocked = Profile.unlocked(prof, S.level)
   local status
+  local vt = lv.module and S.level > 0 and require(lv.module).victory
   if not unlocked then status = "LOCKED: BRONZE ON LEVEL " .. (S.level - 1)
   elseif not lv.module then status = "NOT BUILT YET"
+  elseif vt then                                  -- the medal targets, in points
+    status = ("GOAL: %d POINTS (SILVER %d, GOLD %d)"):format(vt.target[1], vt.target[2], vt.target[3])
   else status = "GOAL: " .. lv.goal end
   U.text(f, status, 12, wy + 16, unlocked and lv.module and C("leaf", 1) or C("blight", 2))
 
@@ -223,10 +238,8 @@ function S.draw(app)
     U.rect(cx, cy, cw - 2, 37, C("ink", 0))
     U.rect(cx + 1, cy + 1, cw - 4, 35, on and C("leaf", 4) or C("cream", 2))
     if on then U.rect(cx - 1, cy - 1, cw, 1, C("sun", 2)); U.rect(cx - 1, cy + 37, cw, 1, C("sun", 2)) end
-    love.graphics.setColor(1, 1, 1, 1)
-    love.graphics.draw(S.medals, S.medalQuads[(best >= i or on) and (i - 1) or 3], cx + 3, cy + 3)
-    local m = MEDAL_RAMP[i]
-    U.text(f, d.name, cx + 16, cy + 5, on and C("ink", 0) or C("ink", 1))
+    -- (no medals here: difficulty doesn't decide the medal any more, D79)
+    U.text(f, d.name, cx + 4, cy + 5, on and C("ink", 0) or C("ink", 1))
     for k, line in ipairs(d.lines) do
       U.text(f, line, cx + 4, cy + 8 + k * 9, on and C("ink", 0) or C("ink", 2))
     end

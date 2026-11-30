@@ -48,7 +48,12 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: the 3×3 Fabricator and ways to assemble (D84)
+## Newest: level select medals; tips
+
+- **Level select:** the difficulty cards no longer show medals (the medal is your Victory Point score). Each level shows its targets ("GOAL: 5 POINTS (SILVER 8, GOLD 11)") and your best medal and score.
+- **Sprig's tips:** the three-ingredient hint only appears with Sprig's tips on.
+
+## The 3×3 Fabricator and ways to assemble (D84)
 
 The Fabricator is now 3×3. A 3-ingredient recipe like the Grassland Sample can be fed several ways; try them:
 

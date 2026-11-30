@@ -26,4 +26,11 @@ T["settings fall back to defaults and ignore unknown keys"] = function(t)
   t.ok(s.tuning and s.tuning.drone and s.tuning.camera)
 end
 
+T["best Victory Point score per level (D79: medals are a score)"] = function(t)
+  local p = Profile.new()
+  t.eq(Profile.score(p, 1), 0)
+  Profile.recordScore(p, 1, 6); Profile.recordScore(p, 1, 4)
+  t.eq(Profile.score(p, 1), 6, "keeps the best")
+end
+
 return T

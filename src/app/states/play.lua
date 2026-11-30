@@ -194,10 +194,10 @@ function S.eventTip(id, texts)
 end
 
 --- The first time a machine is set to a 3-ingredient recipe (D84), Sprig wonders how
--- and the Directive lists the ways to feed it. Once per run, tips on or off.
+-- and the Directive lists the ways to feed it. Once per run, with Sprig's tips on.
 function S.assemblyTip(e)
   local r = e and Machines.recipe(e)
-  if not r or S.run.seen.assembly or S.dialogue then return end
+  if not r or not S.run.tutorial or S.run.seen.assembly or S.dialogue then return end   -- tips on only
   local n = 0
   for _ in pairs(r.inputs or {}) do n = n + 1 end
   if n < 3 then return end
@@ -992,6 +992,12 @@ end
 --- Points just earned: say so, and check for a new medal.
 function S.vpGains(list)
   local any = false
+  for _, g in pairs(list) do if g then any = true end end
+  if any then                                     -- the best score per level, for the level select
+    Profile.recordScore(S.app.ctx.profile, S.run.level, Victory.total(S.vp))
+    S.app.ctx.saveProfile()
+  end
+  any = false
   for _, g in pairs(list) do
     if g then
       any = true
