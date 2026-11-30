@@ -1,6 +1,6 @@
-# Concept: What Sprout & Sprocket Is About (DRAFT for discussion)
+# Concept: The Overhaul (agreed direction, D79)
 
-> Status: **draft, nothing decided.** This is the "north star" for the overhaul you asked for: the game's concept, what a cozy late-game solarpunk factory looks like, and what that tells us is missing. No game code changes until we agree. Decisions land in DECISIONS.md once made.
+> Status: **the direction is agreed** (see D79 in DECISIONS.md). Numbers marked *(first guess)* get tuned in playtesting. Items under "Still open" at the end need your answer before they're built. Nothing here is in the game yet.
 
 ![The valley, late game](concept/vision_valley_late_labels.png)
 
@@ -10,167 +10,210 @@
 
 ![A ruin, before and after restoring it](concept/vision_restore.png)
 
-*Concept art made with `tools/concept_art/vision.py` in the game's own pixel style. Everything new here (turbines, water wheel, horticulture towers, flower beds, beehives, solar canopy, the mill, the tram, helper drones) is a proposal, not a promise.*
+*Concept art from `tools/concept_art/vision.py`, in the game's own pixel style.*
 
 ---
 
-## 1. The fantasy, in one line
+## 1. The fantasy
 
-**You are a little seed-drone, and the factory you build becomes the garden.**
+**You are a little seed-drone, and the factory you build becomes the garden.** Most factory games end with a planet paved over. Ours ends with a valley that's greener *because* of the factory: turbines on the hill, a water wheel by the river, vines on the towers, bees in the flower beds, lanterns at dusk.
 
-Most factory games end with a planet paved over. Ours ends with the opposite: the factory is woven *into* the land, and the land gets greener *because* of it. The late-game picture is not "more machines". It's a valley where turbines turn on the hill, a water wheel hums by the river, vines climb the towers, bees work the flower beds, and lanterns come on at dusk.
+**It's a sandbox. There's no single way to win.** Every level is won by collecting **Victory Points**, and there are many ways to earn them: research, restoring ruins, a clean factory, beauty, healing the Blight, defending, exploring. Players pick the routes they enjoy.
 
-## 2. Pillars (proposed additions to GDD §2)
+## 2. Pillars
 
-The existing pillars stay (pocket, smooth drone, readable, dirty to clean, learn by running further, earn your automation). Four to add:
+The existing pillars stay (built for the pocket, smooth as a drone, readable at 3.5", dirty to clean, learn by running further, earn your automation). Added:
 
-1. **Everything gives something back.** Clean buildings add to the world: shade, flowers, water, habitat. A tidy factory *looks* lovely, and players should want to make it lovely.
-2. **Power comes from the world.** Wind on the hills, water in the rivers, sun by day. Each has a rhythm (day and night, gusts, the river's flow), so planning power is a calm puzzle, not a grind.
-3. **Growing is building.** Plants aren't a side system. Seeds, crops, flowers and bees are real production chains that feed research and restoration.
-4. **Restore, don't conquer.** Ruins from the old world are rebuilt, the Blight is healed back, and each restored place tells a bit of the story.
+1. **Many ways to win.** No route is required; each Victory Point source asks for a different kind of play.
+2. **Everything gives something back.** Clean buildings add flowers, shade, water and light. A tidy factory looks lovely.
+3. **Power comes from the world.** Wind, water and sun, each with a rhythm (day and night, gusts, weather).
+4. **Growing is building.** Seeds, crops, flowers and bees are real production chains.
+5. **Restore, don't conquer.** Ruins are rebuilt, Hearts are cured, and each restored place tells a bit of the story.
 
-## 3. The arc: smoke → spark → garden
+## 3. Game modes and difficulty
 
-The pictures above are the same valley:
+- **Story Mode** (was Campaign): the level ladder, with Level 0 as an optional tutorial at the start.
+- **Freeplay** (was Sandbox): the long-term heart of the game. It takes the same Victory Points, ruins and Hearts on a customizable map.
+- **Difficulty is renamed and re-defaulted.** Playtesting showed today's Gold (Creeping + Night Waves) is the intended experience, so it becomes the default. Names *(first guess, see Still open)*:
 
-| Stage | What you see | What you do |
+| New name | Is today's | What happens |
 |---|---|---|
-| **Smoke** (start of every level) | Withered ground, a ruin, smog drifting violet, the Blight on the horizon | Mine by hand, burner drills, a furnace, the first belts |
-| **Spark** (mid) | Turbines go up, power poles, electric machines, the first ruin restored | Replace burners with clean tech, start feeding a Fabricator, grow seeds |
-| **Garden** (late) | Turbines, towers, flower beds, bees, the restored mill, lanterns, the tram | Big research, restoring the last ruins, healing land, decorating for fun |
+| **Relaxed** | Bronze / Peaceful | Hearts sleep; no attacks |
+| **Standard** (default) | Gold | Creeping, plus night waves that grow every night |
+| **Wild** | (new) | Standard, harder: more and stronger Smoglings, faster Blight |
 
-Each level replays this arc a little further (the "foot race" of D21). The campaign as a whole replays it once more: Level 1 is all smoke, the last level is all garden.
+- **Medals are no longer tied to difficulty.** They are a **Victory Point score** (§4).
 
-## 4. What the picture shows, and what we have
+## 4. Victory Points
 
-| In the art | What it does in play | Today |
+- Each level has a **target**. Reaching it **wins the level** (level-complete card, then keep building).
+- Points are **never taken away** once earned.
+- **Medals come from your score** on that level, which encourages playing on and restoring more. *(First guess, Level 1:)* Bronze 5, Silver 8, Gold 11. Level select shows your best score.
+- No single source can reach Bronze alone, so the routes have to mix.
+
+### Ways to earn them
+
+| Source | Points | How *(first guess where marked)* |
 |---|---|---|
-| Wind turbines | Power anywhere; more on open ground, gusts vary it | ❌ missing |
-| Water wheel | Steady power, only on a river (our water shader already knows which way rivers flow) | ❌ missing |
-| Solar field, solar canopy over belts | Day-only power; the canopy shares a tile with a belt | ❌ missing |
-| Batteries, power poles | Carry power through the night; connect it | ❌ missing |
-| Horticulture towers | Vertical farms: lots of crops on a small footprint, need water and power | ❌ missing |
-| Flower beds, wildflowers | Grown for fun (see §6.5) | ❌ missing |
-| Beehives | Pollinate nearby plants (see §6.5) | ❌ missing |
-| Restored Old Mill | A ruin rebuilt as a quest (see §6.3) | ❌ missing |
-| Helper drones | Late-game carriers (like logistics bots) | ❌ missing |
-| Solar tram | Long-distance transport (rail, D12) | ❌ missing |
-| Lanterns, string lights, bench, trellis | Cozy decorations | 🟡 lamps only |
-| Fabricators everywhere | The hub of intermediate products | 🟡 exists, rarely needed |
-| Electric drills on rich ore | Clean mining | 🟡 burner and geared only |
-| Greenhouse, Stone Crusher, belts, splitters | | ✅ have |
+| **Endless Research** | 1 each | After everything available is researched, a repeatable node appears. Each repeat costs about 1.5× the last |
+| **Restore a ruin** | 1 each, +1 for all | See §6 |
+| **Clean factory** | 2 | No smog for 5 minutes while at least 10 machines are working *(first guess)*. (A plain "zero smog" snapshot would reward an empty base) |
+| **Decorations** | 1 | 20 decorations placed *(first guess)*; painted buildings count |
+| **Cure a Heart** | 1 each | With a Remedy (§7). Its Blight turns to grassland; withered ground stays withered |
+| **Greening** | 1 per tier | Regrow 50 / 150 / 300 withered tiles *(first guess)* |
+| **Hold the Line** | 1 | Survive 3 nights in a row without losing a building (not on Relaxed) |
+| **Archivist's Requests** | 1 each | Small delivery jobs ("send 40 Copper Wire"). The next one appears after each is done |
+| **Clean Power** | 1 | Every powered machine runs on wind, water or sun |
+| **Pollinators** | 1 | Beehives and flowers beside every farm |
+| **A Rare Visitor** | 1 | Healed land attracts a rare creature (a golden butterfly, a deer). Find it |
+| **Landmark** | 2 | Each level's special place (a World Tree sapling, an old fountain) restored as a big final project. It carries the story |
 
-The big gaps are **power**, **horticulture**, **intermediate products**, **quests (ruins)** and **decoration**.
+Which sources exist depends on the level: Level 1 won't have power, so no Clean Power there.
 
-## 5. Introduction: tutorial and story, separated
+## 5. Research: Nature Samples
 
-### 5.1 Level 0, "Wake Up" (controls and one small factory)
+- The **Seed Library goes**. The **Greenhouse stays** and still grows seeds.
+- **Seeds + intermediates → a Nature Sample**, made **only in a Fabricator**. Samples are belted to the Core, and **the Core spends one per second** on the current research. A tech costing 180 takes 180 s, taking one Sample at a time and pausing when they run out.
+- Each Sample has a **themed name** *(first guesses)*:
 
-A tiny map with no threats and no night, about 5–8 minutes. Sprig teaches one thing at a time, and **a ghost outline on the map shows exactly where to put things**. Each step waits until you've done it.
-
-1. Fly with the D-pad. R2 toggles fast flight.
-2. Hold A on iron rock to mine it by hand.
-3. Open crafting (X), craft a Stone Furnace, place it. What the spout means, and which way it faces.
-4. Load the furnace (Y), take plates.
-5. Craft a Burner Drill and place it on ore, facing a tile where a belt will go.
-6. **Painting belts:** hold A and fly. The belt follows you, **turns corners by itself** and **faces the way you're flying**.
-7. Paint drill → furnace. Sprig explains that **machines suck items in at the back and spit them out the spout**, so the belt must arrive at the back.
-8. Paint furnace → Core. The first plates arrive by themselves. The "earn your automation" moment.
-9. Remove something (B), and the precision cursor (L2).
-
-It ends with: "You know how to build now. Let's go wake the world." Level 1 unlocks. Level 0 can be replayed from the level select and skipped by anyone who's played before.
-
-**Needs:** ghost placement markers, button icons in Sprig's text, a "show me again" option, and a tiny hand-made map (not generated).
-
-### 5.2 The story starts in Level 1 (prologue)
-
-Level 1 opens with a short scene of 3–5 still panels and text. The Archivist wakes Sprig, the valley is grey with smog, and far away the World Tree has gone dark. After that, story comes in small pieces, never as long text:
-- **Restored ruins** each give a memory from the old world: who lived here, what went wrong.
-- Short **Sprig and Archivist exchanges** at milestones.
-- Each level's Victory reveals a little more about the Blight.
-
-## 6. Systems that follow from the concept
-
-### 6.1 Research, reworked (your idea)
-
-- The **Seed Library goes; the Greenhouse stays** and still grows seeds.
-- **Seeds + a material → a research item.** The Fabricator makes it; it's belted to the Core, and **the Core spends one per second** on the current research (180 items = 180 s, taken one at a time, stopping when they run out).
-- This puts research at the end of a real supply chain, gives the Fabricator a job, and makes the Core the heart of the base.
-
-**Names for the research item** (my suggestions):
-- **Seed Pods** (seed + iron plate shell), my favourite. Tiers: Pip Pod, Sprout Pod, then later Bloom Pod and so on.
-- **Seed Packets**.
-- **Field Notes** ("studying" a seed).
-- **Sample Jars** (seed + glass, later tiers).
-
-**Each tier adds ingredients.** Pip Pod = Pip Seed + Iron Plate. Sprout Pod = Sprout Seed + Copper Wire + Gear. Later pods need intermediates from the next tier.
-
-### 6.2 More intermediate ingredients (your latest idea)
-
-Intermediates make the Fabricator the hub of the base, give ruins something to ask for, and turn short chains into a web. A proposed ladder:
-
-| Level | New intermediates | Made from |
+| Sample | Level | Made from |
 |---|---|---|
-| 1 | **Stone Brick** (furnace), **Iron Rod** | stone; iron plate |
-| 2 | **Gear**, **Copper Wire**, **Pipe Fitting**, Minerals, Salt | iron plate; copper plate; iron + copper |
-| 3 (power) | **Glass**, **Circuit**, **Motor**, **Turbine Blade** | sand; wire + plate; gear + wire + rod; planks + glass |
-| 4 (bio) | **Planks**, **Fiber/Rope**, **Compost**, **Honey/Wax**, **Dye** | trees; fiber plants; crop waste; beehives; flowers |
-| 5+ | Solar Cell, Battery Cell, Bioplastic, … | glass + circuit; …; … |
+| **Grassland Sample** | 1 | Pip Seed + Stone Brick |
+| **Riverbank Sample** | 2 | Sprout Seed + Copper Wire + Minerals |
+| **Meadow Sample** | later | Flower + Glass |
+| **Woodland Sample** | later | Acorn + Planks + Resin |
+| **Wetland, Orchard, Highland…** | later | |
 
-**Fabricator-only recipes?** If the player can hand-craft intermediates and research items, they'll skip the Fabricator again (your playtest). I suggest kits stay hand-craftable, so the "every manual step stays possible" pillar holds, but **intermediates and research items are machine-only**, or very slow by hand.
+- **Intermediates are Fabricator-only**, so the factory carries the research and the Fabricator earns its place. **Kits stay hand-craftable**, so every manual step is still possible.
 
-### 6.3 Ruins and restoration (quests)
+### Intermediates *(first-guess ladder)*
 
-- Each level has **2–4 ruins** from the old world.
-- **Restoring takes stages**, and each stage asks for a list of materials, mostly **intermediates**:
-  1. **Clear:** cheap; stone and plates, by hand.
-  2. **Rebuild:** intermediates; best fed by belt.
-  3. **Improve:** optional, bigger, for a bigger reward.
-- **Delivery:** a ruin accepts items like a Core, from belts or by Sprig dropping them off.
-- **Rewards:** the restored building *works*, a perk, and a story memory. Ideas:
-
-| Ruin | Restored, it… | Improved, it… |
+| Level | New intermediates | From |
 |---|---|---|
-| Old Mill | gives a little free power (its sails) | grinds Minerals |
-| Pump House | joins a water network for free | waters crops around it |
-| Signal Tower | shows ore and ruins on the map | reaches the next valley (a level's last quest?) |
-| Old Greenhouse | grows seeds without care | grows Sprout Seeds too |
-| Tram Station | a tram line to a far ore field | faster tram |
-| Observatory | research goes faster | Sun-tier teaser |
+| 1 | Stone Brick, Iron Rod | stone (furnace); iron plate |
+| 2 | Gear, Copper Wire, Pipe Fitting, Minerals, Salt | iron; copper; iron + copper; crusher |
+| later | Glass, Circuit, Motor, Turbine Blade, Planks, Rope, Honey, Wax, Dye, Compost, … | |
 
-**How big?** I'd aim for a Clear stage of about 2 minutes, a Rebuild stage of about 5–10 minutes of production, and an Improve stage of 10+ minutes. Bigger in later levels.
+## 6. Ruins
 
-**Victory:** maybe it needs both the Victory research *and* one key ruin restored, so quests aren't optional fluff. Or ruins stay optional and give medals or stars.
+- **One ruin is visible near the Core from the start.** The first time you fly near it, the Directive explains it (§9) and mentions there may be more.
+- **The others are hidden** around the map and are found by flying near them.
+- **Restoring takes stages**, each asking for a list of materials, mostly **intermediates**. A ruin accepts deliveries like the Core, by belt or from Sprig.
+  1. **Clear:** cheap.
+  2. **Rebuild:** intermediates.
+  3. **Improve:** optional, for a bigger reward.
+- **A restored ruin** works again, gives a bonus, reveals a **story memory**, and is worth **1 Victory Point** (+1 for restoring every ruin on the map).
+- **Arrows:** a ruin's arrow shows **only when Sprig is near it** (about 24 tiles *(first guess)*), so the screen stays clear. (The Core arrow stays as it is.)
 
-### 6.4 Power (the "Spark" stage, Level 3 in the ladder)
+| Ruin *(ideas)* | Restored | Improved |
+|---|---|---|
+| **Old Mill / Water Wheel House** (Level 1) | **Your first clean power** (§8) | more power |
+| Pump House | joins a water network | waters crops nearby |
+| Signal Tower | shows ore and ruins on the map | |
+| Old Greenhouse | grows seeds by itself | grows Sprout Seeds too |
+| Tram Station | a tram to a far ore field | faster tram |
+| Observatory | faster research | |
+| **Apothecary** | **makes Remedies** (§7) | makes them faster |
 
-- **Wind turbine:** works anywhere, more on open ground away from trees, and gusts make it vary. We already have a breeze for the trees, so it could drive both.
-- **Water wheel:** must sit on a flowing river; steady output, and rivers become precious land.
-- **Solar:** daytime only. The **solar canopy** stands over a belt line, so power and belts share space.
-- **Batteries** fill by day and carry you through the night. **Poles** link it all automatically (GDD §12).
-- **Weather (idea):** breezy days (more wind, trees sway harder), rainy days (crops water themselves, the river runs faster, solar dims). Gentle, and something to plan around.
+## 7. Curing a Heart: the Remedy
 
-### 6.5 Horticulture, flowers and bees
+- **A Remedy can only be made in a special restored ruin** (the Apothecary, or another name).
+- It needs **a lot of intermediates**, so the player has to design a way to get them to that ruin, wherever it is on the map.
+- **Sprig carries** the Remedy to a Heart. The Heart is cured with a big bloom: its Blight turns to grassland, withered ground stays, and you earn **1 Victory Point**.
 
-- **Horticulture towers:** vertical farms. Lots of crops on 2×2 tiles, needing water and power. This is the late-game answer to big flat farms.
-- **Flowers, grown for fun:** many colours, planted with a Flower Seed tool or in flower beds. Purely cosmetic is fine. Or:
-- **Bees (idea):** a beehive pollinates plants nearby. Crops grow faster near flowers and hives, and hives make Honey/Wax, an intermediate for later pods and cozy items. Flowers stay "for fun" but have a reason to sit next to the farm.
-- **Dye from flowers (idea):** recolour belts, roofs and banners. Pure decoration, collected through play.
+## 8. Power, and weather
 
-### 6.6 Coziness everywhere (ideas)
+- **Level 1:** restoring the Old Mill / Water Wheel House gives the **first clean power**. A first electric machine (an Electric Furnace) runs on it without smoke.
+- **Level 2:** wind turbines, poles and batteries become research. Going smoke-free becomes a real route to points (Clean factory, Clean Power).
+- **Power has rhythms.** Wind gusts (the same breeze that sways the trees), water is steady but only on rivers, and solar works by day only.
+- **Weather:**
+  - **Breezy days:** more wind power, and the trees sway harder.
+  - **Rainy days:** crops water themselves, the river runs faster, solar dims.
 
-- **Living buildings:** clean buildings slowly grow moss, vines and flowers over time. Old factories look loved.
-- **Decorations** cost a little and do nothing but please: lanterns, string lights, benches, trellis arches, paths, fences, banners.
-- **Wildlife returns** to healed land: more butterflies and bees, fireflies at night, birds on the turbines.
-- **Helper drones** in the late game carry items between chests and buildings, like little Sprigs. They're logistics bots, but adorable.
+## 9. Sprig and the Directive
 
-## 7. Questions for you
+Sprig keeps her bubbly personality, but a **pre-programmed Directive** sometimes overrides her for a moment to explain something. Her portrait changes to a **warning triangle with an exclamation mark** while it speaks. Example, the first time you fly near a ruin:
 
-1. **The research item's name**: Seed Pods, Seed Packets, Field Notes, Sample Jars, or something else? And should it (and intermediates) be **machine-only**?
-2. **Ruins:** visible from the start, or **found** by exploring? Required for Victory, or optional for extra rewards?
-3. **Flowers:** purely for fun, or should bees give them a light job (pollination, honey)?
-4. **Power:** still Level 3? And do you like weather (wind and rain days)?
-5. **Level 0:** must it be played before Level 1 (skippable), or is it just offered?
-6. Anything in the picture that **doesn't** fit your idea of the game, or anything missing from it?
+> **Sprig:** Huh? What's this thing? It looks like an old building.
+> **Directive ⚠:** This is a ruin. Restore these to gain a bonus, uncover the past, and gain a Victory Point.
+> **Sprig:** Well, that answers that.
 
-Once these are settled, I'd update the GDD and level plan, then redo Levels 1 and 2 around the new research and ruins before building new tiers.
+The Directive teaches rules and mechanics; Sprig reacts, jokes and wonders.
+
+## 10. Level 0: the tutorial
+
+- **Fully scripted, on a hand-made map; it plays out the same way every time.** It's offered on the Story Mode level select; experienced players can skip straight to Level 1.
+- **Menus are taught by dialogue** (opening crafting, the hotbar). **Everything else is triggered by what the player does.** For example, after smelting the first iron plate by hand:
+  > **Sprig:** That sure was tedious. Maybe I can use the drill and conveyor belts to automate it.
+- **The lessons, in order:**
+  1. Fly; fast flight.
+  2. Mine by hand.
+  3. Craft and place a furnace (its spout and facing).
+  4. Load it; take plates.
+  5. A Burner Drill on ore.
+  6. **Painting belts:** hold A and fly; they turn corners and face the way you fly.
+  7. Drill → belt → furnace. **Machines take items in at the back and spit them out the spout.**
+  8. Furnace → Core.
+  9. Removing things; precision mode.
+- **Ghost outlines** on the map show where to put things during the lessons.
+- **The story** stays out of Level 0. It starts in Level 1 with a short opening scene; after that it comes from restored ruins, the Landmark and short Sprig/Archivist moments.
+
+## 11. Goals panel: back
+
+The **Goals panel returns in the top left, toggled on and off like before**. Playtesters forgot what they were doing. It shows the current goal and the **Victory Points tally** (see Still open).
+
+## 12. Flowers and dye
+
+- **Flowers** grow for fun.
+- **Their light job:** the Fabricator turns them into **Dye**, and a **Paint tool** recolours buildings and belts.
+- **Pollinators** and the **Decorations** points (painted buildings count) give them a reason to be there.
+
+## 13. Buildings: more sizes
+
+Everything is 1×1 or 2×2 today (the Core is 3×3), which feels samey. Proposed:
+
+| Size | Buildings *(first guess)* |
+|---|---|
+| 1×1 | belts, poles, lamps, beehive, wind turbine (tall), flower bed |
+| 2×2 | Burner Drill, Stone Furnace, Pebble Thrower |
+| **3×3** | **Fabricator** (the hub should feel big), **Greenhouse**, Electric Drill, Apothecary |
+| **2×3 / 3×2** | Stone Crusher, Water Wheel (must touch a river), Battery bank |
+| **4×4** | Horticulture Tower base, Landmarks |
+
+Non-square buildings need **rotation support in the engine** (agreed, worth it).
+
+## 14. Smaller agreed changes
+
+- **Stone Furnace is made of stone again.**
+- **Lamps give light for free** (no coal, no smog). Their kit costs a little more to compensate (*first guess:* 4 iron plates + 2 stone, was 3 iron plates). Burning all the coal and causing a blackout isn't the play we want.
+- **Renames:** Campaign → **Story Mode**, Sandbox → **Freeplay**.
+
+## 15. Suggested build order (once you say go)
+
+1. **Quick wins (small and independent):**
+   - the Goals panel back;
+   - lamps free;
+   - the Stone Furnace from stone;
+   - renaming the modes and difficulties, with the new default.
+2. **Foundations:**
+   - non-square buildings;
+   - Victory Points and point-based medals;
+   - the Directive in dialogue;
+   - ruin arrows that show only nearby.
+3. **Research rework:**
+   - Nature Samples, intermediates and research at the Core;
+   - the Seed Library removed.
+4. **Ruins:**
+   - delivery, stages, memories and rewards;
+   - the Level 1 power ruin and the Electric Furnace.
+5. **Rebuild Levels 1 and 2** around all of this, and **Freeplay** with Victory Points.
+6. **Level 0**, scripted, once the systems it teaches are final.
+7. **Then:** Hearts and Remedies, power and weather, flowers and dye, decorations, and the other Victory Point sources.
+
+## Still open
+
+1. **Difficulty names:** Relaxed / Standard / Wild, or your own? Is a harder "Wild" wanted, or just two settings?
+2. **Medal scores:** is Bronze 5 / Silver 8 / Gold 11 the right feel for Level 1, and should the level be won at Bronze?
+3. **Goals panel:** with many ways to win, what should it list? A suggested next step plus the points tally? Or the points sources with ticks?
+4. **Remedy ruin's name:** Apothecary, Herbalist's Hut, Old Infirmary?
+5. **Freeplay:** the same Victory Point target per map size, or no target at all?
