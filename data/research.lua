@@ -58,7 +58,7 @@ return {
                   unlocks = { "belt_ug", "splitter" }, icon = "suction", pos = { 4, 0 },
                   desc = { "UNDERGROUND BELTS (5 TILES)", "AND SPLITTERS." } },
   copper_gears = { iconItem = "gear", name = "COPPER AND GEARS", level = 2, cost = 50, seed = "grassland_sample", needs = { "pip_seed" },
-                   unlocks = { "copper_plate", "gear", "copper_wire" }, icon = "drone", pos = { 4, 2 },
+                   unlocks = { "copper_plate", "gear" }, icon = "drone", pos = { 4, 2 },
                    desc = { "FURNACES SMELT COPPER. THE", "FABRICATOR MAKES GEARS." } },
   sprout_seed = { name = "SPROUT SEED", level = 2, cost = 0, known = true, icon = "sprout", pos = { 6, 0.5 },
                   desc = { "GROWS IN FERTILIZED SOIL. THE", "GREENHOUSE MAKES THE FIRST." } },

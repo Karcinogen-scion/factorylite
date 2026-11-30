@@ -74,15 +74,16 @@ Which sources exist depends on the level: Level 1 won't have power, so no Clean 
 
 - The **Seed Library goes**. The **Greenhouse stays** and still grows seeds.
 - **Seeds + intermediates → a Nature Sample**, made **only in a Fabricator**. Samples are belted to the Core, and **the Core spends one per second** on the current research. A tech costing 180 takes 180 s, taking one Sample at a time and pausing when they run out.
-- Each Sample has a **themed name** *(first guesses)*:
+- Each Sample has a **themed name**, and its recipe follows one rule (D83):
+  1. **the new need the level introduces** (its seed);
+  2. **a Stone Brick**, the pot the plant goes in;
+  3. **an intermediate the level introduces**, which is where most of the rising complexity comes from.
 
 | Sample | Level | Made from |
 |---|---|---|
-| **Grassland Sample** | 1 | Pip Seed + Stone Brick |
-| **Riverbank Sample** | 2 | Sprout Seed + Copper Wire + Minerals |
-| **Meadow Sample** | later | Flower + Glass |
-| **Woodland Sample** | later | Acorn + Planks + Resin |
-| **Wetland, Orchard, Highland…** | later | |
+| **Grassland Sample** | 1 | Pip Seed + Stone Brick + Dirt ✅ |
+| **Riverbank Sample** | 2 | Sprout Seed + Stone Brick + Minerals ✅ |
+| **Meadow, Woodland, Wetland, Orchard, Highland…** | later | that level's seed + Stone Brick + that level's intermediate |
 
 - **Intermediates are Fabricator-only**, so the factory carries the research and the Fabricator earns its place. **Kits stay hand-craftable**, so every manual step is still possible.
 

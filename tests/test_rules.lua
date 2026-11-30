@@ -57,7 +57,7 @@ end
 T["research pays in real items, and unlocks only real buildings or recipe keys"] = function(t)
   -- unlock keys that aren't buildings: recipes research opens up, and Long Suction's Reach
   local recipeKeys = { copper_plate = true, gear = true, minerals = true, salt = true, sprout_seed = true, grass_seed = true,
-                       long_suction = true, copper_wire = true, riverbank_sample = true }
+                       long_suction = true, riverbank_sample = true }
   for id, tech in pairs(TECH) do
     if tech.seed then t.ok(ITEMS[tech.seed], id .. " pays in an unknown item " .. tech.seed) end
     for _, u in ipairs(tech.unlocks or {}) do
@@ -73,6 +73,18 @@ T["what a level offers grows with its research cap, from the same catalog"] = fu
   local m = Catalog.minable({})
   t.ok(m[1] and m[2] and m[3] and not m[4] and not m[5], "copper and salt need research")
   t.ok(Catalog.minable({ copper_plate = true })[4])
+end
+
+T["every Nature Sample is a seed + a Stone Brick (the pot) + one intermediate (D83)"] = function(t)
+  for _, r in ipairs(R.fabricator) do
+    if r.output:match("_sample$") then
+      local n, seed = 0, false
+      for id in pairs(r.inputs) do n = n + 1; if id:match("_seed$") then seed = true end end
+      t.eq(n, 3, r.output .. " has three ingredients")
+      t.ok(seed, r.output .. " starts from a seed")
+      t.eq(r.inputs.stone_brick, 1, r.output .. " has its Stone Brick pot")
+    end
+  end
 end
 
 T["every research node is paid in a Nature Sample (D82), except the tutorial's one Victory"] = function(t)

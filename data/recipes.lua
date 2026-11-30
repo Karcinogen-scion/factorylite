@@ -24,13 +24,14 @@ local R = {
   },
   -- parts first (Level 2: gears), then kits (D63: seeds grow now; see the greenhouse and farms)
   fabricator = {
-    -- D80: the first Nature Sample, Fabricator only (research is spent in the Core)
+    -- D80: the first Nature Sample, Fabricator only (research is spent in the Core):
+    -- Pip Seed (Level 1's need) + Stone Brick (the pot) + Dirt (Level 1's intermediate)
     { id = "grassland_sample", inputs = { pip_seed = 1, dirt = 1, stone_brick = 1 }, output = "grassland_sample",
       time = 2.0, part = true, always = true },
     { id = "gear", inputs = { iron_plate = 2 }, output = "gear", time = 1.0, part = true },
-    -- D82: Level 2's Nature Sample, and the wire it needs (research unlocks both)
-    { id = "copper_wire", inputs = { copper_plate = 1 }, output = "copper_wire", outputN = 2, time = 1.0, part = true },
-    { id = "riverbank_sample", inputs = { sprout_seed = 1, minerals = 1, copper_wire = 1 }, output = "riverbank_sample",
+    -- Level 2's Nature Sample (D82, D83), unlocked by the Minerals research. Every sample is:
+    -- the level's new need (its seed) + a Stone Brick (the pot) + the level's new intermediate
+    { id = "riverbank_sample", inputs = { sprout_seed = 1, stone_brick = 1, minerals = 1 }, output = "riverbank_sample",
       time = 2.0, part = true },
   },
   greenhouse = {
@@ -44,7 +45,7 @@ local R = {
 }
 
 -- Parts the Fabricator can make (shown in its picker's PARTS row once unlocked).
-R.PARTS = { gear = true, grassland_sample = true, copper_wire = true, riverbank_sample = true }
+R.PARTS = { gear = true, grassland_sample = true, riverbank_sample = true }
 
 -- Fabricator kit recipes: same ingredients as hand-crafting, 2 s each.
 -- Kits for buildings that need research only show once they're researched
