@@ -39,7 +39,7 @@ T["placement rules and reasons"] = function(t)
   ok, why = Build.check(f, "conveyor", 18, 1); t.eq(why, "Blighted")
   ok, why = Build.check(f, "burner_drill", 5, 5); t.eq(why, "Needs ore")
   t.ok(Build.check(f, "burner_drill", 2, 2), "drill on iron")
-  ok, why = Build.check(f, "fabricator", 4, 4); t.eq(why, "No kit")
+  ok, why = Build.check(f, "fabricator", 4, 4); t.eq(why, "None left")
   ok, why = Build.check(f, "bramble_hedge", 4, 4); t.eq(why, "Needs research")
   ok, why = Build.check(f, "conveyor", 20, 3); t.eq(why, "Edge of map")
 end
@@ -58,7 +58,7 @@ end
 T["resources are never spent at placement"] = function(t)
   local f = setup({ conveyor = 0 }, { iron_plate = 50 })
   local e, why = Build.place(f, "conveyor", 1, 1, 1)
-  t.eq(e, nil); t.eq(why, "No kit"); t.eq(Factory.count(f, "iron_plate"), 50)
+  t.eq(e, nil); t.eq(why, "None left"); t.eq(Factory.count(f, "iron_plate"), 50)
 end
 
 T["hand-craft queue: pays when ordered, one beat (0.67 s) per kit, refundable"] = function(t)

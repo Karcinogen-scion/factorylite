@@ -101,7 +101,7 @@ return {
               "[worried] Prepared ground is the Blight's favourite food, so plant what you prepare." } },
     { id = "upgrade", text = "Build a Geared Drill", check = "hasBuilding", arg = "geared_drill",
       tip = { "Rich ore far away mines faster. A Geared Drill mines twice as fast again.",
-              "Upgrades are crafted from the old building: build one on top and the old kit comes back." } },
+              "Upgrades are crafted from the old building: build one on top and the old one comes back." } },
     { id = "points", text = "Earn six Victory Points", check = "vp", arg = 6,
       tip = { "[happy] The panel at the top left counts our Victory Points. Here, greening the land counts too!",
               "[curious] Ruins, requests, a Clean Factory... pause (Start), then Victory Points, to see them all. Six points is Bronze." } },

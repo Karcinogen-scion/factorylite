@@ -54,10 +54,10 @@ local steps = {
     say = { "[excited] Ten Stone! That's enough for a furnace.",
             "[directive] Press X to open the menu. On the Craft tab, pick the Stone Furnace and press Y to craft it." },
     check = function(G) return G.owned("stone_furnace") >= 1 end,
-    done = { "[happy] Ta-da! A furnace kit." } },
+    done = { "[happy] Ta-da! A Stone Furnace." } },
 
   { id = "place_furnace", goal = "Place the Stone Furnace next to the Core",
-    say = { "[directive] Building Kits appear in the Hotbar. Scroll through the Hotbar with L1 and R1.",
+    say = { "[directive] Crafted buildings appear in the Hotbar. Scroll through the Hotbar with L1 and R1.",
             "[directive] Press A to place buildings.",
             "[directive] The gold spout is where a machine's items come out. Put the furnace on the outline with its spout against the Core.",},
     markers = { { kind = "ghost", building = "stone_furnace", x = FURNACE.x, y = FURNACE.y, rot = FURNACE.rot } },
@@ -172,6 +172,24 @@ local reactions = {
     end,
     say = { "[worried] Uh oh, the furnace turned away from the Core! Its plates won't get in.",
             "[directive] Press Y on a building to rotate it. Rotate the Stone Furnace, so it's pointing into the Core." } },
+  -- playtest: running out of Coal. Once, any time after the furnace is placed: the
+  -- furnace or the drill has stopped for Coal and the Core has none.
+  { id = "out_of_coal",
+    steps = { "iron", "load", "plates", "craft_drill", "place_drill", "belt", "automate", "greenhouse", "seeds", "queue", "research" },
+    when = function(G, st, dt)
+      local stopped = false
+      if G.core("coal") == 0 then
+        for _, type in ipairs({ "stone_furnace", "burner_drill" }) do
+          for _, e in ipairs(G.placed(type)) do if e.status == "nofuel" then stopped = true end end
+        end
+      end
+      if stopped then st.t = (st.t or 0) + dt else st.t = 0 end
+      return st.t > 2.0
+    end,
+    say = { "[worried] Uh oh, my machines stopped. I'm out of Coal!",
+            "[curious] My scans say there's Coal just south of the Core.",
+            "[directive] Hold A on Coal to mine it.",
+            "[directive] Place a Burner Drill on Coal and use a Conveyor Belt to carry it into the Core. Then it never runs out." } },
   { id = "out_of_ore", step = "plates",
     when = function(G, st, dt)
       local e = furnace(G)

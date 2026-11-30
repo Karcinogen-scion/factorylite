@@ -52,7 +52,7 @@ function M.check(f, type, x, y, opts)
   end
   if def.needsOre and not hasOre then return false, "Needs ore" end
   if def.needsShore and not Water.shore(f, x, y) then return false, "Needs water next to it" end
-  if not opts.ignoreKit and Factory.kitCount(f, type) < 1 then return false, "No kit" end
+  if not opts.ignoreKit and Factory.kitCount(f, type) < 1 then return false, "None left" end
   return true
 end
 
@@ -194,7 +194,7 @@ local function paintTile(f, stroke, tx, ty, rot, opts, result)
     end
     local placed, why = M.place(f, type, tx, ty, rot, opts)     -- (a Fast Belt over a belt upgrades it)
     if placed then Factory.setRot(f, placed, rot) end
-    if not placed then result.reason = why; return why ~= "No kit" end
+    if not placed then result.reason = why; return why ~= "None left" end
     result.placed = result.placed + 1
     return true
   end
@@ -203,7 +203,7 @@ local function paintTile(f, stroke, tx, ty, rot, opts, result)
   local r = stroke.rot or M.autoFacing(f, type, x, y) or M.FALLBACK_ROT
   local placed, why = M.place(f, type, x, y, r, opts)
   if placed then result.placed = result.placed + 1 else result.reason = why end
-  return why ~= "No kit"
+  return why ~= "None left"
 end
 
 --- Feed the stroke the tile the drone is now over. Belts face the direction you

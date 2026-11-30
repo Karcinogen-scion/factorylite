@@ -32,7 +32,7 @@ local STATUS = {
 
 local function itemName(id)
   local kit = id:match("^kit:(.+)$")
-  if kit then return BUILDINGS[kit].name .. " Kit" end
+  if kit then return BUILDINGS[kit].name end
   return ITEMS[id] and ITEMS[id].name or id
 end
 

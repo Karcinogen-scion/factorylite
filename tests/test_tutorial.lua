@@ -122,4 +122,21 @@ T["a furnace placed facing away gets the Directive's hint"] = function(t)
   t.ok(#said > n and hint:find("rotate it"), "hint: " .. hint)
 end
 
+T["running out of Coal gets a nudge to automate it (playtest)"] = function(t)
+  local level, w, f, state, sc, step, said = setup()
+  state.flown = 300; step(0.1)
+  state.fast = true; step(0.1)
+  f.handMined = { stone = 10 }; Factory.addItem(f, "stone", 10); step(0.1)
+  Factory.queueCraft(f, "stone_furnace"); step(1.0)
+  local fur = Build.place(f, "stone_furnace", 9, 8, 3); step(0.1)
+  t.eq(stepId(sc), "iron")
+  f.handMined.iron_ore = 20; Factory.addItem(f, "iron_ore", 20); step(0.1)
+  Machines.setRecipe(f, fur, "iron_plate"); Machines.loadFromCore(f, fur)
+  f.items.coal = 0; fur.fuel = 0
+  local n = #said
+  step(3)
+  local hint = table.concat(said[#said], " ")
+  t.ok(#said > n and hint:find("Burner Drill on Coal"), "hint: " .. hint)
+end
+
 return T

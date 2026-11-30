@@ -195,7 +195,7 @@ function M.draw(m, fonts, x, y, w, h)
   bar(M.BUILD, "Build Bar", b.hotbar)
   if hasTools(m) then bar(M.TOOLS, "Tool Bar", b.toolbar) end
   -- the kits you have (scrolls a row at a time to keep the cursor in view)
-  header(fonts, "Your kits", x + 5, yy, w - 6)
+  header(fonts, "Your buildings", x + 5, yy, w - 6)
   yy = yy + 11
   local gx = x + 6
   local gw = math.floor((w - 12) / M.COLS)
@@ -207,7 +207,7 @@ function M.draw(m, fonts, x, y, w, h)
     if r > m.gridTop + rowsFit - 1 then m.gridTop = r - rowsFit + 1 end
   end
   m.gridTop = math.max(0, math.min(m.gridTop, gridRows - rowsFit))
-  if #m.list == 0 then U.text(txt, "No kits yet: craft some (Craft tab)", x + 6, yy + 2, C("ink", 2)) end
+  if #m.list == 0 then U.text(txt, "No buildings yet: craft some (Craft tab)", x + 6, yy + 2, C("ink", 2)) end
   for i, id in ipairs(m.list) do
     local r = math.floor((i - 1) / M.COLS) - m.gridTop
     if r >= 0 and r < rowsFit then

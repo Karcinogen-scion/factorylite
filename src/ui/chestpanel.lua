@@ -16,7 +16,7 @@ function M.new(e, f) return { e = e, f = f, sel = 1, hold = {} } end
 
 local function itemName(id)
   local kit = id:match("^kit:(.+)$")
-  if kit then return BUILDINGS[kit].name .. " Kit" end
+  if kit then return BUILDINGS[kit].name end
   return ITEMS[id] and ITEMS[id].name or (id:gsub("_", " "):gsub("(%a)(%w*)", function(a, b) return a:upper() .. b end))
 end
 

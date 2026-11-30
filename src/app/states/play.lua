@@ -1488,7 +1488,7 @@ function S.emitAmbient(dt)
   end
 end
 
-local ERRORS = { ["No kit"] = true, Water = true, Blighted = true, Occupied = true, ["Withered ground"] = true,
+local ERRORS = { ["None left"] = true, Water = true, Blighted = true, Occupied = true, ["Withered ground"] = true,
                  ["Needs ore"] = true, ["Needs research"] = true, ["Edge of map"] = true }
 
 --- The factory as an ensemble (D52): each layer's presence comes from the
@@ -1720,7 +1720,7 @@ function S.update(app, dt)
   -- the factory runs in fixed steps
   local events, kits = Sim.advance(S.factory, dt)
   for _, kit in ipairs(kits) do
-    Builder.say(S.builder, "Kit ready: " .. Factory.def(kit).name)
+    Builder.say(S.builder, "Crafted: " .. Factory.def(kit).name)
     S.kitNote(app)
   end
   S.handleEvents(events)

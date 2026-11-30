@@ -209,7 +209,7 @@ function M.draw(m, f, fonts, x, y, w, h)
   local enough = true
   for item, need in pairs(def.kit or {}) do if Factory.count(f, item) < need then enough = false end end
   U.text(txt, line, x + 7, lineY, (enough or m.fab) and C("ink", 0) or C("red", 1))
-  local kits = ("Kits %d"):format(Factory.kitCount(f, id))
+  local kits = ("Have %d"):format(Factory.kitCount(f, id))
   local q = queued(f, id)
   if q > 0 then kits = kits .. (" +%d"):format(q) end
   U.text(txt, kits, x + w - 7 - txt:getWidth(kits), py + 4, C("ink", 0))

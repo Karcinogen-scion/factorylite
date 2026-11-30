@@ -70,10 +70,10 @@ function M.draw(f, research, fonts, x, y, w, h)
   end
   -- building kits
   yy = yy + 4
-  header(fonts, "Building Kits", x + 4, yy, w - 4)
+  header(fonts, "Buildings", x + 4, yy, w - 4)
   yy = yy + 12
   local kits = ordered(KIT_ORDER, f.kits)
-  if #kits == 0 then U.text(txt, "No kits", x + 6, yy, C("ink", 2)); yy = yy + 13
+  if #kits == 0 then U.text(txt, "None yet", x + 6, yy, C("ink", 2)); yy = yy + 13
   else
     yy = yy + grid(fonts, kits, x + 6, yy, w - 10, function(id, cx, cy)
       local img, q = BuildR.quad(BuildR.iconName(id))

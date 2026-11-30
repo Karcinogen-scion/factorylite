@@ -48,7 +48,7 @@ return {
                     kit = { stone = 10 }, desc = "Smelts ore. Burns Coal." },   -- stone again (D79)
   -- D84: 3x3, so its back takes three belts: one per ingredient of a 3-ingredient recipe
   fabricator    = { name = "Fabricator", size = 3, hp = 24, rotates = true, smog = true, category = "production",
-                    kit = { iron_plate = 12 }, desc = "Assembles samples, parts, kits." },
+                    kit = { iron_plate = 12 }, desc = "Assembles samples, parts and buildings." },
   -- D80: old-world ruins (data/ruins.lua): placed by the map, restored in stages, never built or removed
   ruin           = { name = "Ruin", size = 3, walkable = true, ruin = true, desc = "Restore it in stages." },
   -- D92: a level's Landmark: a big 4x4 ruin (data/ruins.lua, landmark = true)

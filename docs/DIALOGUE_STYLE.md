@@ -81,7 +81,8 @@ The goal panel says **what** to achieve; the dialogue says **how**.
   - *"I should use a drill to mine Copper."*
   - *"I should use an Electric Drill to mine Copper."*
 - Plurals keep the capital: Conveyor Belts, Pip Seeds.
-- A building's kit is "<name> Kit" (Stone Furnace Kit); "a furnace kit" stays lower case, like "a drill".
+- **No "Kit"** (playtest: it confused people). A crafted building is just called by its name: "Craft a Stone
+  Furnace", "Crafted buildings appear in the Hotbar".
 - Tags stay lower case: `[directive]`, `[archivist]`, `[curious]`.
 
 ## 10. The tutorial has no story

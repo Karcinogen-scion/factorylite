@@ -310,7 +310,7 @@ function M.update(b, f, input, dt, tx, ty, flying)
   elseif b.stroke and input:down("confirm") then
     local r = Build.strokeTo(f, b.stroke, tx, ty, b.opts)
     ev.placed = ev.placed + r.placed
-    if r.reason == "No kit" then M.say(b, "No kit") end
+    if r.reason == "None left" then M.say(b, "None left") end
     if r.stopped then b.stroke = nil end
   end
   if not input:down("confirm") then b.stroke = nil end

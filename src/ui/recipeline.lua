@@ -10,7 +10,7 @@ local SHORT = { iron_ore = "Iron Ore", iron_plate = "Plate", coal = "Coal", ston
 
 function M.name(id)
   local kit = id:match("^kit:(.+)$")
-  if kit then return BUILDINGS[kit].name .. " Kit" end
+  if kit then return BUILDINGS[kit].name end
   return SHORT[id] or (id:gsub("_", " "):gsub("(%a)(%w*)", function(a, b) return a:upper() .. b end))
 end
 
