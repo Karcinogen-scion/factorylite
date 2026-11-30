@@ -137,14 +137,14 @@ T["research state survives a save mid-way"] = oldCosts(function(t)
 end)
 
 
-T["Level 2's tree: everything can be reached, Victory costs 300 Sprout Seeds, Level 1's Victory is hidden"] = function(t)
+T["Level 2's tree: everything can be reached, Victory costs 300 Riverbank Samples, Level 1's Victory is hidden"] = function(t)
   local r = Research.new(2)
   local vis = {}
   for _, id in ipairs(Research.visible(r)) do vis[id] = true end
   t.eq(vis.victory_1, nil, "Level 1's Victory isn't in Level 2")
   t.ok(vis.victory_2 and vis.logistics_2 and vis.drill_speed and vis.cultivation, "Level 1's techs come back too")
   t.ok(Research.enqueue(r, "victory_2"))
-  t.eq(Research.def("victory_2").cost, 300); t.eq(Research.def("victory_2").seed, "sprout_seed")
+  t.eq(Research.def("victory_2").cost, 300); t.eq(Research.def("victory_2").seed, "riverbank_sample")
   for _, id in ipairs(Research.visible(r)) do
     local r2 = Research.new(2)
     if not Research.def(id).known then t.ok(Research.enqueue(r2, id), "reachable: " .. id) end

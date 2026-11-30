@@ -55,6 +55,7 @@ Buildings, recipes and mechanics are now the same in every level and in Freeplay
 - **No more Seed Library anywhere.** Research is spent in the Core in Level 2 and Freeplay too.
 - **Level 2:** copper ore can only be mined once Copper and Gears is researched, and salt rock once Salting is. The crusher's Minerals and Salt also need their research.
 - **Level 0** asks for three Greenhouses (no more speeded-up Greenhouse).
+- **All research is paid in Nature Samples (D82).** Level 2's first techs take Grassland Samples; after Sprout Seeds, its research takes **Riverbank Samples**: Sprout Seed + Minerals + Copper Wire (Copper Wire: a Fabricator part, 1 copper plate → 2).
 
 ## Level 1 rebuilt (D80)
 

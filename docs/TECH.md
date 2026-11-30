@@ -93,7 +93,7 @@ Level 0 is also always-day and peaceful.
 
 `tests/test_rules.lua` fails if a level file sets anything else (buildings, ores, hotbar, machine speeds, ore richness, Blight tuning, recipes). It also checks that every building is in the catalog, every recipe uses real items, and every research unlock exists.
 
-**Research is spent in the Core in every level**, one of the tech's item a second. A restored Observatory and Research Speed make it faster. There is no Seed Library.
+**Research is spent in the Core in every level**, one of the tech's item a second. A restored Observatory and Research Speed make it faster. There is no Seed Library. **Every research node is paid in a Nature Sample** (D82): Grassland (Level 1 on), Riverbank (Level 2's later techs). The only exception is the tutorial's Victory node, which takes Pip Seeds.
 
 ## 4. Rendering
 

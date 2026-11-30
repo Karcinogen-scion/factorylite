@@ -1066,6 +1066,7 @@ ITEMS = {
     "stone brick": ("brick", "rust", (0, 1, 2)),
     "dirt": ("pile", "earth", (0, 1, 2)),
     "grassland sample": ("pot", "copper", (0, 1, 2)),
+    "riverbank sample": ("pot", "water", (0, 1, 2)),      # D82: the same sprout, in a river-blue pot
     "sprout seed": ("seed", "leaf", (1, 2, 3)),
     "gear seed": ("seed", "sun", (1, 2, 3)),
     "bloom seed": ("seed", "bloom", (0, 1, 2)),

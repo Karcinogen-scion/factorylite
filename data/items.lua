@@ -17,4 +17,7 @@ return {
   stone_brick = { name = "STONE BRICK", icon = "stone brick" },   -- a furnace bakes stone
   dirt       = { name = "DIRT", icon = "dirt" },                     -- a Stone Crusher grinds stone
   grassland_sample = { name = "GRASSLAND SAMPLE", icon = "grassland sample" },   -- Fabricator only
+  -- D82: Level 2's intermediate and its Nature Sample
+  copper_wire = { name = "COPPER WIRE", icon = "wire" },             -- Fabricator: 1 copper plate -> 2
+  riverbank_sample = { name = "RIVERBANK SAMPLE", icon = "riverbank sample" },   -- Fabricator only
 }

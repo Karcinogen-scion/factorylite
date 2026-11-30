@@ -309,13 +309,15 @@ function M.draw(m, fonts, L)
     U.text(txt, s, ix + iw - 6 - txt:getWidth(s), iy + 18, C("sun", 0))
     if st == "done" then cost = Research.costAt(id, def.levels) end
   end
+  local timeText, timeX
   if def.cost > 0 then
     Icons.item(def.seed or "pip_seed", ix + 6, ly)
-    U.text(txt, cost .. ((def.seed or ""):match("_sample$") and " SAMPLES" or " SEEDS"), ix + 17, ly, C("ink", 2))
+    local costText = cost .. ((def.seed or ""):match("_sample$") and " SAMPLES" or " SEEDS")
+    U.text(txt, costText, ix + 17, ly, C("ink", 2))
     local left = cost - (r.progress[id] or 0)
     if st ~= "done" and st ~= "capped" then
       local rate = (r.coreRate or Research.CORE_RATE) * ((m.f and m.f.libraryMul) or 1)   -- spent in the Core (D81)
-      U.text(txt, fmtTime(left / rate), ix + 80, ly, C("ink", 2))
+      timeText, timeX = fmtTime(left / rate), ix + 23 + txt:getWidth(costText)
     end
   end
   local status, scol
@@ -328,7 +330,9 @@ function M.draw(m, fonts, L)
   elseif def.cost == 0 then status, scol = "KNOWN", C("leaf", 1)
   else status, scol = "AVAILABLE", C("leaf", 1) end
   if st == "done" and def.cost == 0 then status = "KNOWN" end
-  U.text(txt, status, ix + iw - 6 - txt:getWidth(status), ly, scol)
+  local sx = ix + iw - 6 - txt:getWidth(status)
+  U.text(txt, status, sx, ly, scol)
+  if timeText and timeX + txt:getWidth(timeText) + 4 <= sx then U.text(txt, timeText, timeX, ly, C("ink", 2)) end   -- if it fits
   -- progress bar
   local by = ly + 11
   U.rect(ix + 6, by, iw - 12, 9, C("ink", 0))
