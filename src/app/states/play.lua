@@ -965,7 +965,8 @@ end
 function S.scriptAPI()
   if not S.G then
     -- looks the current run's factory up each time (a new run makes a new factory)
-    local state = setmetatable({ flown = function() return S.flown end }, {
+    local state = setmetatable({ flown = function() return S.flown end,
+                                 usedFast = function() return S.run.usedFast == true end }, {
       __index = function(_, k)
         if k == "factory" then return S.factory elseif k == "sucked" then return S.sucked
         elseif k == "research" then return S.research end
@@ -1653,6 +1654,7 @@ function S.update(app, dt)
   -- R2 toggles fast flight (D65)
   if input:pressed("fast") then
     S.fast = not S.fast
+    if S.fast then S.run.usedFast = true end       -- (the tutorial's fast-flight step)
     app.ctx.sfx("ui_move", 0.6)
   end
   -- L2 toggles the precision cursor (playtest #2: a toggle, not a hold)

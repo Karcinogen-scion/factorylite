@@ -18,7 +18,7 @@ function M.new(profile) return { p = profile, sel = 1, scroll = 0, reading = nil
 function M.speaker(line)
   local tag, rest = line:match("^%[(%a+)%]%s*(.*)$")
   if not tag then return "Sprig", line end
-  return SPEAKER[tag] or "Sprig", rest
+  return SPEAKER[tag:lower()] or "Sprig", rest
 end
 
 --- Returns "close" when done.

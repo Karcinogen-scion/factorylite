@@ -36,14 +36,16 @@ local steps = {
   { id = "fly", goal = "Fly around",
     say = { "[curious] Initiating systems test.",
             "[directive] Use the D-pad to move around." },
-    check = function(G) return G.flown() >= 220 end,
+    check = function(G) return G.flown() >= 220 end },
+
+  { id = "fast", goal = "Try fast flight",
     say = { "[directive] Use R2 to toggle fast flight." },
-    check = function(G) return G.flown() >= 220 end,
-    done = { "[excited] That's done. Let's see what I need to do."} },
+    check = function(G) return G.usedFast() end,
+    done = { "[excited] That's done. Let's see what I need to do." } },
 
   { id = "stone", goal = "Mine 10 stone",
     say = { "[curious] Those tan boulders. I bet I could build something with them.",
-            "[directive] Hold A on a boulder to mine it." },
+            "[directive] Hold A on a boulder to mine it.",
             "[directive] Mine 10 stone." },
     markers = { { kind = "point", x = 4, y = 4 }, { kind = "point", x = 6, y = 5 }, { kind = "point", x = 3, y = 7 } },
     check = function(G) return G.mined("stone") >= 10 end },
@@ -56,7 +58,7 @@ local steps = {
 
   { id = "place_furnace", goal = "Place the Stone Furnace next to the Core",
     say = { "[directive] Building Kits appear in the Hotbar. Scroll through the Hotbar with L1 and R1.",
-            "[directive] Press A to place buildings",
+            "[directive] Press A to place buildings.",
             "[directive] The gold spout is where a machine's items come out. Put the furnace on the outline with its spout against the Core.",},
     markers = { { kind = "ghost", building = "stone_furnace", x = FURNACE.x, y = FURNACE.y, rot = FURNACE.rot } },
     check = function(G)
@@ -66,13 +68,13 @@ local steps = {
 
   { id = "iron", goal = "Mine 20 iron ore",
     say = { "[happy] It's so cute!",
-            "[Curious] Now it needs something to smelt. My scans say there's iron to the east.",
+            "[curious] Now it needs something to smelt. My scans say there's iron to the east.",
             "[directive] Mine 20 iron ore." },
     markers = { { kind = "point", x = 17, y = 6 }, { kind = "point", x = 15, y = 9 } },
     check = function(G) return G.mined("iron_ore") >= 20 end },
 
   { id = "load", goal = "Smelt iron ore",
-    say = { "[directive] Press A on the furnace. Pick iron plate, then press Y to load it with ore",
+    say = { "[directive] Press A on the furnace. Pick iron plate, then press Y to load it with ore.",
             "[directive] Furnaces burn coal from the Core." },
     markers = { { kind = "point", x = FURNACE.x + 1, y = FURNACE.y } },
     check = function(G)
@@ -103,24 +105,24 @@ local steps = {
             "[directive] Use Conveyor Belts to move items from one place to another.",
             "[directive] Belts face the way you fly and turn corners by themselves.",
             "[directive] Machines suck items in at their back and push them out of their front.", 
-            "[directive] Use a conveyor belt to transport the iron ore from the Burner Drill to the Stone Furnace"},
+            "[directive] Use a conveyor belt to transport the iron ore from the Burner Drill to the Stone Furnace." },
     markers = { { kind = "path", tiles = BELT, rot = 3 } },
     check = function(G) return G.sucked("stone_furnace") >= 1 end,
     done = { "[excited] Look! The ore is riding to the furnace all by itself!" } },
 
   { id = "automate", goal = "Automatically smelt 4 plates",
-    say = { "[Happy] I've automated iron plates!" },
+    say = { "[happy] I've automated iron plates!" },
     check = function(G, st)
       st.base = st.base or G.core("iron_plate")
       return G.core("iron_plate") >= st.base + 4
     end,
-    done = { "[directive] Press B on a building to remove", "[directive] Press L2 to toggle Precision building."  } },
+    done = { "[directive] Press B on a building to remove it.", "[directive] Press L2 to toggle precision building." } },
 
   -- the last lesson: research (playtest: Level 0 ends by researching its one node, Victory)
   { id = "greenhouse", goal = "Place 3 Greenhouses, spouts into the Core",
     say = { "[happy] Now... I'm a seed-drone. Let's grow something.",
-            "[directive] A Greenhouses are used to grow seeds.",
-            "[directive] Craft three Greenhouses and place them on the outlines around the Core. Make sure their pointing into the Core." },
+            "[directive] Greenhouses are used to grow seeds.",
+            "[directive] Craft three Greenhouses and place them on the outlines around the Core. Make sure they're pointing into the Core." },
     markers = { { kind = "ghost", building = "greenhouse", x = GREENHOUSES[1].x, y = GREENHOUSES[1].y, rot = GREENHOUSES[1].rot },
                 { kind = "ghost", building = "greenhouse", x = GREENHOUSES[2].x, y = GREENHOUSES[2].y, rot = GREENHOUSES[2].rot },
                 { kind = "ghost", building = "greenhouse", x = GREENHOUSES[3].x, y = GREENHOUSES[3].y, rot = GREENHOUSES[3].rot } },

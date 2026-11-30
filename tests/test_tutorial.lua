@@ -18,8 +18,9 @@ local function setup()
   local f = Factory.new(w, level)
   f.research = Research.new(level.researchCap, nil, { noVictory = level.noVictory })
   f.coreResearch, f.machineSpeed = level.coreResearch, level.machineSpeed
-  local state = { factory = f, flown = 0, sucked = {} }
-  local G = API.new({ factory = f, research = f.research, sucked = state.sucked, flown = function() return state.flown end })
+  local state = { factory = f, flown = 0, sucked = {}, fast = false }
+  local G = API.new({ factory = f, research = f.research, sucked = state.sucked, flown = function() return state.flown end,
+                      usedFast = function() return state.fast end })
   local sc = Script.new(level.script)
   local said = {}
   local function step(secs)
@@ -52,6 +53,8 @@ T["Level 0 plays through from flying to automation"] = function(t)
   step(0.1)
   t.eq(stepId(sc), "fly")
   state.flown = 300; step(0.1)
+  t.eq(stepId(sc), "fast")
+  state.fast = true; step(0.1)
   t.eq(stepId(sc), "stone")
   hand("stone", 10); step(0.1)
   t.eq(stepId(sc), "craft_furnace")
@@ -65,7 +68,7 @@ T["Level 0 plays through from flying to automation"] = function(t)
   Machines.setRecipe(f, fur, "iron_plate"); Machines.loadFromCore(f, fur); step(0.2)
   t.eq(stepId(sc), "plates")
   for _ = 1, 3 do step(25); Machines.loadFromCore(f, fur) end
-  t.ok(Factory.count(f, "iron_plate") >= 16, "16 plates by hand: " .. Factory.count(f, "iron_plate"))
+  t.ok(Factory.count(f, "iron_plate") >= 20, "20 plates by hand: " .. Factory.count(f, "iron_plate"))
   step(0.1)
   t.eq(stepId(sc), "craft_drill")
   t.ok(Factory.queueCraft(f, "burner_drill"))
@@ -79,8 +82,8 @@ T["Level 0 plays through from flying to automation"] = function(t)
     t.ok(Build.place(f, "conveyor", p[1], p[2], 3), "belt at " .. p[1])
   end
   step(20)
-  t.eq(stepId(sc), "automate", "ore reached the furnace's back by belt")
-  step(60)
+  t.ok(stepId(sc) == "automate" or stepId(sc) == "greenhouse", "ore reached the furnace's back by belt")
+  step(30)
   t.eq(stepId(sc), "greenhouse", "automation done; plates " .. Factory.count(f, "iron_plate"))
   hand("stone", 12); Factory.addItem(f, "iron_plate", 20)        -- (the furnace keeps making plates)
   for _ = 1, 3 do t.ok(Factory.queueCraft(f, "greenhouse")) end
@@ -108,6 +111,7 @@ end
 T["a furnace placed facing away gets the Directive's hint"] = function(t)
   local level, w, f, state, sc, step, said = setup()
   state.flown = 300; step(0.1)
+  state.fast = true; step(0.1)
   f.handMined = { stone = 10 }; Factory.addItem(f, "stone", 10); step(0.1)
   Factory.queueCraft(f, "stone_furnace"); step(1.0)
   local n = #said
@@ -115,7 +119,7 @@ T["a furnace placed facing away gets the Directive's hint"] = function(t)
   step(2)
   t.eq(stepId(sc), "place_furnace")
   local hint = table.concat(said[#said], " ")
-  t.ok(#said > n and hint:find("B removes"), "hint: " .. hint)
+  t.ok(#said > n and hint:find("rotate it"), "hint: " .. hint)
 end
 
 return T

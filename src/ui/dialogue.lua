@@ -43,7 +43,7 @@ local function layout(d, font, width)
   for _, text in ipairs(d.texts) do
     -- "[worried] text": Sprig's expression for this text (default: happy)
     local face, rest = text:match("^%[(%a+)%]%s*(.*)$")
-    face, text = face or "happy", rest or text
+    face, text = (face or "happy"):lower(), rest or text   -- ([Curious] works like [curious])
     local lines = M.wrap(font, text, width)
     for i = 1, #lines, M.LINES do
       local page = { face = face }

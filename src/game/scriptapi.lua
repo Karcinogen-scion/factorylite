@@ -19,6 +19,7 @@ function M.new(s)
   end
   local G = {}
   G.flown = function() return s.flown() end
+  G.usedFast = function() return s.usedFast() end   -- R2 turned fast flight on at least once
   G.mined = function(item) return (s.factory.handMined or {})[item] or 0 end
   G.core = function(item) return Factory.count(s.factory, item) end
   G.placed = placed
