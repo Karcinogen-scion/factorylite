@@ -58,6 +58,17 @@ Cut anything the screen already shows or the player will find out by doing:
 - **motivation the next step gives anyway**: the "That sure was tedious…" reaction went; the next step automates it.
 - **extra detail in a hint**: *"The belt has to end at the furnace's back."* (not "…the side opposite its spout, pointing into it").
 
+## 6b. Don't talk down: no selling the instruction
+
+Give the instruction and stop. Don't add a sentence telling the player why it's a good idea or what they'll gain;
+they can see it for themselves, and it reads as talking down to them.
+- ~~"Place a Burner Drill on Coal and use a Conveyor Belt to carry it into the Core. **Then it never runs out.**"~~
+- ~~"**Then it keeps itself topped up. One less thing to do by hand!**"~~
+- ~~"A Fabricator fed by belts **saves a lot of crafting**."~~
+
+A plain rule is fine ("An Electric Drill runs on power instead of Coal."): it says how something works, not why
+the player should be pleased about it.
+
 ## 7. Goals name the outcome, not the button
 
 The goal panel says **what** to achieve; the dialogue says **how**.

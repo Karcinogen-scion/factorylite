@@ -39,7 +39,7 @@ return {
              [3] = "A Pip Seed every 6 s." },
     memory = { "[directive] Record found. This Greenhouse kept the valley's seeds. A copy of every plant that grew here.",
                "[directive] When the smog came alive, the keepers sent the seeds to the Vault. To us.",
-               "[excited] We're the backup! That's kind of amazing." },
+               "[excited] So I'm part of the backup! That's kind of amazing." },
   },
   -- D85: first found in Level 2 (any level's map can place any ruin)
   pump_house = {
@@ -70,7 +70,7 @@ return {
              [3] = "Brews Remedies twice as fast." },
     memory = { "[directive] Record found. The Apothecary studied the Blight. She learned that Salt hurts it and good soil tempts it.",
                "[directive] Her last note: 'A Heart can be calmed. Feed it something it can't eat.'",
-               "[excited] So we can cure the Hearts! Let's brew a Remedy." },
+               "[excited] So I can cure the Hearts! I need to brew a Remedy." },
   },
   -- D92: Landmarks, each level's big final project (4x4). All three stages are
   -- needed; finishing the last is worth 2 Victory Points and tells the story.
@@ -98,7 +98,7 @@ return {
     memory = { "[archivist] The fountain runs again. It was the heart of Copper Creek.",
                "[archivist] The people met here every evening. The last of them left a note in the basin.",
                "[directive] Record found: 'We are going south, to the Vault. If anyone finds this, the water is still good.'",
-               "[curious] The Vault... that's us. Did they ever get there?",
+               "[curious] The Vault... that's my home. Did they ever get there?",
                "[archivist] ...I will tell you when you are ready, Sprig." },
   },
   observatory = {
@@ -113,6 +113,6 @@ return {
              [3] = "Three times as fast." },
     memory = { "[directive] Record found. The astronomers watched the World Trees from here. They glowed at night, like lanterns.",
                "[directive] The last entry: 'The nearest tree has gone dark. We are leaving.'",
-               "[worried] ...Then we'd better light it again." },
+               "[worried] ...then I'd better light it again." },
   },
 }

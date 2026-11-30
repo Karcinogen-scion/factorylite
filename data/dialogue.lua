@@ -12,45 +12,50 @@
 return {
   -- asked once at the start of a level, if Sprig's tips haven't been set yet
   ask_guidance = {
-    "[excited] Hi! I'm Sprig, your seed-drone. The Blight has made this land sick, but together we can help it grow again.",
-    "[curious] Would you like me to guide you? I'll share tips as we go.",
+    "[curious] My Directive can give me tips as I go. Should I keep them on?",
   },
-  ask_guidance_yes = "Yes please",           -- the two answers
-  ask_guidance_no = "No thanks",
-  guidance_declined = { "Okay! If you change your mind, turn my tips on in the pause menu (Start)." },
+  ask_guidance_yes = "Keep tips on",         -- the two answers
+  ask_guidance_no = "Turn tips off",
+  guidance_declined = { "[directive] Press Start and choose Sprig's tips to turn them back on." },
 
   -- tips (only with Sprig's tips on), once a run each
   out_of_coal = {
-    "[worried] Our machines stopped. We're out of Coal!",
-    "[directive] Hold A on the dark Coal rocks for a little. Better: put a Burner Drill on Coal with its spout against the Core, or belt its Coal in.",
-    "[happy] Then it keeps itself topped up. One less thing to do by hand!",
+    "[worried] Uh oh, my machines stopped. I'm out of Coal!",
+    "[directive] Hold A on Coal to mine it.",
+    "[directive] Place a Burner Drill on Coal and use a Conveyor Belt to carry it into the Core.",
   },
   three_ingredients = {
-    "[curious] Three ingredients at once? How do we get them all in there?",
-    "[directive] A Fabricator's back is three tiles wide: run one belt per ingredient into it, side by side.",
-    "[directive] Or run one mixed belt along its back. It takes what it needs; the rest rolls on.",
-    "[directive] Machines can also spit straight into it from any side. A Chest behind it works too, and Y loads it from the Core.",
+    "[curious] Three ingredients at once? How do I get them all in there?",
+    "[directive] A Fabricator's back is three tiles wide. Run one Conveyor Belt per ingredient into it, side by side.",
+    "[directive] Or run one mixed Conveyor Belt along its back. It takes what it needs.",
+    "[directive] Machines can also feed it directly from any side.",
+    "[directive] A Chest behind it works too.",
+    "[directive] Press A on it, then Y, to load it from the Core.",
     "[happy] So many ways! I like having options.",
   },
   smoglings = {
-    "[worried] Uh-oh, Smoglings! The Blight sends them after our smoky machines.",
-    "When one gets close I lock on. Press B to zap it with my laser! Hedges and Pebble Throwers help too.",
+    "[worried] Uh-oh, Smoglings! The Blight sends them after my smoky machines.",
+    "[directive] When a Smogling gets close, my laser locks on. Press B to fire.",
+    "[directive] Bramble Hedges and Pebble Throwers help defend.",
   },
   first_remedy = {
-    "[excited] Our first Remedy!",
-    "[directive] Pick the Remedy on the Tool Bar (Select), fly to a Blight Heart and press A. Its whole patch will heal.",
+    "[excited] My first Remedy!",
+    "[directive] Press Select for the Tool Bar and choose the Remedy.",
+    "[directive] Fly to a Blight Heart and press A to cure it. Curing a Heart heals all the Blight around it.",
   },
   water_wheel_gift = {                       -- added after the Old Water Wheel's memory
-    "[excited] It left us something! Power Poles and an Electric Drill.",
-    "[directive] Power only travels along Power Poles. A pole links to poles up to 6 tiles away and powers what's within 2 tiles of it.",
-    "[directive] Put a pole next to the wheel, chain poles to Iron, and place the Electric Drill by the last one. It burns no Coal.",
+    "[excited] It left me something! Power Poles and an Electric Drill.",
+    "[directive] Power travels along Power Poles. A Power Pole links to other poles up to 6 tiles away.",
+    "[directive] A Power Pole powers buildings within 2 tiles of it.",
+    "[directive] An Electric Drill runs on power instead of Coal.",
+    "[directive] Chain Power Poles from the Old Water Wheel to Iron Ore, and place the Electric Drill by the last one.",
   },
 
   -- always
   first_ruin = {
-    "[curious] Huh? What's this thing? It looks like an old building.",
-    "[directive] This is a ruin. Restore these to gain a bonus, uncover the past, and gain a Victory Point.",
-    "[happy] Well, that answers that. Press A on it to see what it needs.",
+    "[curious] Huh? What's this? It looks like an old building.",
+    "[directive] This is a ruin. Restoring it gives a bonus, a memory of the past and a Victory Point.",
+    "[directive] Press A on it to see what it needs.",
     "[curious] I wonder if there are more of these out there...",
   },
   another_ruin = { "[excited] Another ruin! This one was an {name}." },

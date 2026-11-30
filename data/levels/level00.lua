@@ -189,7 +189,7 @@ local reactions = {
     say = { "[worried] Uh oh, my machines stopped. I'm out of Coal!",
             "[curious] My scans say there's Coal just south of the Core.",
             "[directive] Hold A on Coal to mine it.",
-            "[directive] Place a Burner Drill on Coal and use a Conveyor Belt to carry it into the Core. Then it never runs out." } },
+            "[directive] Place a Burner Drill on Coal and use a Conveyor Belt to carry it into the Core." } },
   { id = "out_of_ore", step = "plates",
     when = function(G, st, dt)
       local e = furnace(G)
