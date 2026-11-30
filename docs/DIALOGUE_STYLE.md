@@ -4,22 +4,33 @@ Drawn from your rewrite of Level 0 (commit f4d6bb5). Use it for every new line,
 and when revising old ones. Where the files are and how to edit them:
 [EDITING_DIALOGUE.md](EDITING_DIALOGUE.md).
 
+## Who Sprig is
+
+**Sprig is a friendly AI who knows she's a robot.** She's like a person: warm,
+curious, excited, sometimes worried. **The Directive is the robotic part of her**:
+built-in knowledge she calls on when she needs it, the way an AI assistant uses a
+skill. When the Directive speaks, it's Sprig looking something up inside herself.
+
+**We play as Sprig**, so the game is told from her point of view: her lines are in
+the first person.
+
 ## 1. Each voice has one job
 
 | Voice | Job | Says | Never |
 |---|---|---|---|
-| **Directive** `[directive]` | Teaches. Rules and controls. | Imperatives: *"Use the D-pad to move around."* | Jokes, feelings, story, chatter |
-| **Sprig** (mood tags) | Reacts. Notices, wonders, celebrates. | First person, short: *"How do I get the ore from the drill to the furnace?"* | Instructions, controls, costs, numbers to hit |
-| **Archivist** `[archivist]` | Story (from Level 1 on). | | Controls (that's the Directive's) |
+| **Directive** `[directive]` | Sprig's built-in know-how: rules and controls. | Imperatives: *"Use the D-pad to move around."* | Jokes, feelings, story, chatter |
+| **Sprig** (mood tags) | Reacts as herself: notices, wonders, celebrates. | First person, short: *"How do I get the Iron Ore from the drill to the furnace?"* | Instructions, controls, costs, numbers to hit (she leaves those to the Directive) |
+| **Archivist** `[archivist]` | Story (from Level 1 on). | | Controls (those are the Directive's) |
 
 Before → after (yours):
 - Sprig: *"Sixteen plates! Enough for a Burner Drill and some conveyor belts."* → *"Twenty plates! I bet I could use these for something."* (the Directive says what to craft)
 - Sprig: *"See the pale blue rocks to the east? That's iron!"* → *"Now it needs something to smelt. My scans say there's iron to the east."*
 
-## 2. Sprig says "I", and sounds like a little robot
+## 2. Sprig says "I", and knows what she is
 
-Sprig is the player: *"How do **I** get the ore…"*, *"**I** did it!"*, *"**I've** automated iron plates!"*. Not "we".
-A little machine flavour is welcome: *"Initiating systems test."*, *"My scans say…"*.
+Sprig is the player, so she says "I", not "we": *"How do **I** get the ore…"*, *"**I** did it!"*, *"**I've** automated Iron Plates!"*.
+She's a person who happens to be a robot, and she knows it: *"Initiating systems test."*, *"My scans say…"* are her
+talking about herself, not a machine voice. The cold, exact voice belongs to the Directive.
 
 ## 3. The Directive teaches in two beats: the rule, then the task
 
@@ -60,16 +71,21 @@ The goal panel says **what** to achieve; the dialogue says **how**.
 - `[worried]` Sprig names what's wrong: *"Hmm, the Stone Furnace isn't pointing into the Core."*
 - `[directive]` gives the quickest fix, fixing in place before rebuilding (rotate with Y rather than remove with B and place again).
 
-## 9. Plain words, game names
+## 9. Plain words, and capitals for things in the game
 
 - Machines **suck items in at their back and push them out of their front**; things point **into** the Core.
-- Call things by their in-game names, capitalized like the game does: Stone Furnace, Burner Drill, Greenhouse, Hotbar, Building Kits.
+- **If it's a thing in the game, capitalize its name**: buildings, items, resources, tools, places (Conveyor Belts,
+  Burner Drill, Stone Furnace, Iron Ore, Copper, Pip Seeds, Hotbar, the Core).
+- **A general word stays lower case**, even when it refers to game things, because nothing in the game is
+  named just that: drill, furnace, belt, machine, seeds.
+  - *"I should use a drill to mine Copper."*
+  - *"I should use an Electric Drill to mine Copper."*
+- Plurals keep the capital: Conveyor Belts, Pip Seeds.
 
 ## 10. The tutorial has no story
 
 Level 0 ends on the player's success (*"I did it! I think I'm ready."*), not on lore. The story starts in Level 1.
 
-## Still to decide
+## Numbers
 
-- **Common nouns:** your lines use both "Conveyor Belts" and "conveyor belt", and both "Victory" and "victory". Which way should they go?
-- **Numbers:** round numbers (20 stone, 20 plates) read well. Should that be the rule?
+Use whatever amounts feel good to play; there's no rule.
