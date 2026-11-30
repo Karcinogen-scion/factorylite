@@ -48,7 +48,11 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: level select medals; tips
+## Newest: Level 2 redone (D85)
+
+Level 2 is won with Victory Points (Bronze 6). New: **Greening** points for regrowing withered ground (50, 150, 300 tiles), the **Old Pump House** ruin by the pocket (keeps nearby farms watered), Level 2's own Endless Research, and an opening from the Archivist. Does greening feel like a good main route here? Is 6 points the right length?
+
+## Level select medals; tips
 
 - **Level select:** the difficulty cards no longer show medals (the medal is your Victory Point score). Each level shows its targets ("GOAL: 5 POINTS (SILVER 8, GOLD 11)") and your best medal and score.
 - **Sprig's tips:** the three-ingredient hint only appears with Sprig's tips on.

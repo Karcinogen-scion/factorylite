@@ -38,6 +38,21 @@ return {
                "[directive] WHEN THE SMOG CAME ALIVE, THE KEEPERS SENT THE SEEDS TO THE VAULT. TO US.",
                "[excited] WE'RE THE BACKUP! THAT'S KIND OF AMAZING." },
   },
+  -- D85: first found in Level 2 (any level's map can place any ruin)
+  pump_house = {
+    name = "OLD PUMP HOUSE", size = 3,
+    stages = {
+      { name = "CLEAR", needs = { stone = 25 } },
+      { name = "REBUILD", needs = { copper_plate = 30, stone_brick = 30 } },
+      { name = "IMPROVE", needs = { minerals = 40, copper_plate = 60 } },
+    },
+    waters = { [2] = 6, [3] = 9 },                 -- keeps farmland within this many tiles wet
+    perk = { [2] = "KEEPS FARMLAND WITHIN 6 TILES WATERED.",
+             [3] = "WATERS FARMLAND WITHIN 9 TILES." },
+    memory = { "[directive] RECORD FOUND. THE PUMP HOUSE FED THE VALLEY'S FIELDS FROM THE CREEK. WATER FOR EVERYONE, FOR FREE.",
+               "[directive] WHEN THE BLIGHT TOOK THE FAR BANK, THE PUMPS WERE TURNED OFF ONE BY ONE TO STARVE IT.",
+               "[curious] IT DIDN'T WORK, DID IT? THE BLIGHT DOESN'T DRINK. IT EATS." },
+  },
   observatory = {
     name = "OLD OBSERVATORY", size = 3,
     stages = {

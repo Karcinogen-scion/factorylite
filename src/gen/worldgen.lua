@@ -520,8 +520,9 @@ local function attempt(level, seed)
       if x0 < 2 or y0 < 2 or x0 + size > w.w - 2 or y0 + size > w.h - 2 then return false end
       for y = y0 - 1, y0 + size do
         for x = x0 - 1, x0 + size do
+          -- (withered ground is fine: Level 2's land is mostly withered; the footprint is cleared)
           if World.tile(w, x, y) == WATER or World.ore(w, x, y) ~= 0 or World.blight(w, x, y)
-             or World.withered(w, x, y) or avoidCore(x, y) then return false end
+             or avoidCore(x, y) then return false end
         end
       end
       for _, r in ipairs(w.ruins) do
@@ -540,7 +541,9 @@ local function attempt(level, seed)
       local x0 = math.floor(ccx + math.cos(a) * d - size / 2)
       local y0 = math.floor(ccy + math.sin(a) * d - size / 2)
       if fits(x0, y0) and (not rs.byWater or try > 100 or nearWater(x0, y0)) then
-        for y = y0, y0 + size - 1 do for x = x0, x0 + size - 1 do World.setTile(w, x, y, GRASS) end end
+        for y = y0, y0 + size - 1 do
+          for x = x0, x0 + size - 1 do World.setTile(w, x, y, GRASS); World.setWithered(w, x, y, false) end
+        end
         w.ruins[#w.ruins + 1] = { kind = rs.kind, x = x0, y = y0, visible = rs.visible }
         break
       end

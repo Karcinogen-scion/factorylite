@@ -1,5 +1,29 @@
 # Level 2: "Copper Creek"
 
+## Redone the new way (D85): read this first
+
+The original spec below is kept for history; where they disagree, this section wins (also D81–D84: one set of rules, Nature Samples, the 3×3 Fabricator).
+
+- **Won with Victory Points:** Bronze 6, Silver 10, Gold 14. There's no Victory research.
+- **Research** is spent in the Core:
+  - Grassland Samples for Logistics II, Copper and Gears, Minerals and Salting;
+  - **Riverbank Samples** (Sprout Seed + Stone Brick + Minerals) for everything after;
+  - **Endless Research** (Level 2's own) once the tree is done.
+- **Ways to earn points:**
+  - Endless Research;
+  - ruins (+1 for all three);
+  - **Greening:** a point each at 50, 150 and 300 tiles of withered ground regrown;
+  - clean factory;
+  - Hold the Line;
+  - Archivist's Requests: 60 copper plates, 60 Minerals, 40 Sprout Seeds, 20 Riverbank Samples, 20 Grass Seeds;
+  - 16 lamps.
+- **Ruins:**
+  - **Old Pump House:** new, visible by the pocket. Restored, it keeps farmland within 6 tiles watered (9 improved).
+  - **Old Water Wheel:** by the creek if it can be.
+  - **Old Observatory:** far out.
+- **Story:** the Archivist opens the level: the land is drained, and greening it makes room for the factory.
+
+
 > Status: **built** (D73 world, D74 content), ready for its first playtest. Numbers are first guesses for tuning.
 
 ## Purpose

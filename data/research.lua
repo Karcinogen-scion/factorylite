@@ -101,6 +101,11 @@ return {
   library_speed = { name = "RESEARCH SPEED", level = 2, cost = 30, levels = 3, seed = "riverbank_sample", needs = { "regrowth" },
                     upgrade = "library", per = 0.2, iconItem = "grassland_sample", iconUp = true, pos = { 9, 3 },
                     desc = { "THE CORE RESEARCHES 20%", "FASTER EACH LEVEL." } },
+  -- D85: Level 2's Endless Research (each level a Victory Point), once its tree is done
+  endless_2 = { name = "ENDLESS RESEARCH", level = 2, cost = 80, levels = 999, growth = 1.5, endless = true,
+                seed = "riverbank_sample", needs = { "regrowth" }, icon = "victory", iconItem = "riverbank_sample",
+                pos = { 10.5, 1.5 }, big = true,
+                desc = { "EACH LEVEL: 1 VICTORY POINT.", "EACH COSTS 1.5X THE LAST." } },
   victory_2 = { name = "VICTORY", level = 2, cost = 300, seed = "riverbank_sample", needs = { "regrowth" },
                 victory = true, icon = "victory", pos = { 10.5, 1.5 }, big = true,
                 desc = { "WINS THE LEVEL. THE LAND", "REMEMBERS HOW TO GROW." } },

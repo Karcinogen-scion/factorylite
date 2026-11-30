@@ -197,7 +197,47 @@ def observatory(state):
     return cv
 
 
-KINDS = {"water_wheel": water_wheel, "old_greenhouse": old_greenhouse, "observatory": observatory}
+def pump_house(state):
+    """D85: a squat stone pump house with a teal tank and pipes running out to the fields."""
+    cv = Canvas(W, H)
+    whole = state >= 2
+    stone_wall(cv, 4, 30, 30, 32)
+    cv.rect(13, 46, 8, 15, OUT)
+    cv.rect(14, 47, 6, 14, C("earth", 2) if whole else C("ink", 1))
+    cv.rect(8, 36, 6, 6, OUT); cv.rect(9, 37, 4, 4, C("sun", 3) if whole else C("ink", 1))
+    cv.rect(24, 36, 6, 6, OUT); cv.rect(25, 37, 4, 4, C("teal", 2) if whole else C("ink", 1))
+    if whole:
+        cv.rrect(1, 20, 36, 13, C("rust", 1), OUT, r=2)             # a tiled roof
+        for x in range(3, 35, 4):
+            cv.rect(x, 22, 1, 9, C("rust", 0))
+        cv.rect(2, 21, 34, 1, C("rust", 2))
+    else:
+        broken_top(cv, 4, 30, 30, 8, seed=5)
+    # the tank and its pipe
+    tank = C("teal", 2) if whole else C("stone", 1)
+    cv.rrect(35, 26, 12, 30, tank, OUT, r=4)
+    cv.rect(37, 28, 2, 26, C("teal", 3) if whole else C("stone", 2))
+    if whole:
+        cv.rect(36, 40, 10, 1, C("sun", 2)); cv.rect(36, 32, 10, 1, C("sun", 2))
+        cv.rect(37, 57, 11, 4, OUT); cv.rect(38, 58, 10, 2, C("teal", 1))      # pipe out to the fields
+        for (x, y) in ((44, 62), (46, 61)):
+            cv.px(x, y, C("water", 3))
+        moss(cv, 6, 57)
+    else:
+        cv.line(37, 24, 46, 18, C("rust", 1))                           # a snapped pipe
+        cv.px(46, 18, OUT)
+    if state == 0:
+        stains(cv, 4, 30, 30, 32, 22, 17)
+        rubble(cv, 19)
+    if state == 3:
+        flowers(cv, 21)
+        banner(cv, 2, 6)
+        cv.rect(4, 60, 30, 1, C("sun", 2))
+    return cv
+
+
+KINDS = {"water_wheel": water_wheel, "old_greenhouse": old_greenhouse, "observatory": observatory,
+         "pump_house": pump_house}
 
 
 def ruin(kind, state):
@@ -205,7 +245,7 @@ def ruin(kind, state):
 
 
 if __name__ == "__main__":
-    sheet = Canvas(4 * 52, 3 * 68, C("leaf", 1))
+    sheet = Canvas(4 * 52, len(KINDS) * 68, C("leaf", 1))
     for j, k in enumerate(KINDS):
         for s in range(4):
             sheet.blit(ruin(k, s), s * 52 + 2, j * 68 + 2)

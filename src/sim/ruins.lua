@@ -104,6 +104,21 @@ function M.update(f, dt)
       if e.seedT >= d.seeds[st] then e.seedT = e.seedT - d.seeds[st]; Factory.addItem(f, "pip_seed", 1) end
     end
     if d.research and d.research[st] then rate = math.max(rate, d.research[st]) end
+    if d.waters and d.waters[st] then                -- the Pump House: farmland around it stays wet
+      e.waterT = (e.waterT or 0) + dt
+      if e.waterT >= 2 then
+        e.waterT = 0
+        local Farm = require("src.sim.farm")
+        local r, cx, cy = d.waters[st], e.x + 1.5, e.y + 1.5
+        for y = math.floor(cy - r), math.ceil(cy + r) do
+          for x = math.floor(cx - r), math.ceil(cx + r) do
+            if (x + 0.5 - cx) ^ 2 + (y + 0.5 - cy) ^ 2 <= r * r and Farm.tile(f, x, y) then
+              Farm.water(f, x, y, function() return true end)
+            end
+          end
+        end
+      end
+    end
     if d.power and d.power[st] then wheels[#wheels + 1] = { e = e, p = d.power[st] } end
   end
   if f.research then f.research.coreRate = rate end

@@ -18,7 +18,7 @@ M.HOLD_NIGHTS = 3       -- nights in a row without losing a building
 
 M.NAMES = {
   research = "ENDLESS RESEARCH", ruins = "RUINS", clean = "CLEAN FACTORY",
-  hold = "HOLD THE LINE", requests = "REQUESTS", decor = "DECORATIONS",
+  hold = "HOLD THE LINE", requests = "REQUESTS", decor = "DECORATIONS", greening = "GREENING",
 }
 M.HELP = {
   research = "ONCE EVERYTHING IS RESEARCHED: 1 POINT A LEVEL, EACH LEVEL COSTS MORE.",
@@ -27,7 +27,9 @@ M.HELP = {
   hold = "1 POINT: 3 NIGHTS IN A ROW WITHOUT LOSING A BUILDING.",
   requests = "1 POINT EACH: BELT WHAT THE ARCHIVIST ASKS FOR INTO THE CORE.",
   decor = "1 POINT: PLACE DECORATIONS AROUND YOUR FACTORY.",
+  greening = "1 POINT EACH AT 50, 150 AND 300 TILES OF WITHERED GROUND REGROWN.",
 }
+M.GREENING = { 50, 150, 300 }
 
 function M.new(cfg, saved)
   local v = { cfg = cfg or {}, pts = {}, clean = 0, streak = 0, lost = false, req = 1, reqBase = nil, medal = 0 }
@@ -136,6 +138,21 @@ function M.requestProgress(v, delivered)
   local r = M.currentRequest(v)
   if not r then return nil end
   return math.min(r.n, (delivered[r.item] or 0) - (v.reqBase or (delivered[r.item] or 0))), r
+end
+
+--- Greening: `regrown` = tiles of withered ground grown back so far.
+function M.tickGreening(v, regrown)
+  if not M.has(v, "greening") then return nil end
+  local tiers = v.cfg.greening or M.GREENING
+  local got = v.pts.greening or 0
+  if tiers[got + 1] and regrown >= tiers[got + 1] then return gain(v, "greening", 1, "THE LAND GROWS BACK") end
+  return nil
+end
+
+--- The next Greening tier (nil when all are done).
+function M.nextGreening(v)
+  local tiers = v.cfg.greening or M.GREENING
+  return tiers[(v.pts.greening or 0) + 1]
 end
 
 --- Decorations: how many decorations stand now.

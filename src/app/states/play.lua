@@ -973,6 +973,11 @@ function S.vpRows()
       local got, r = Victory.requestProgress(v, f.delivered or {})
       if r then label = Factory.itemName(r.item); prog = ("%d/%d"):format(got, r.n)
       else prog = "ALL DONE" end
+    elseif src == "greening" then
+      local n = 0
+      for _ in pairs(S.factory.regrow and S.factory.regrow.bloom or {}) do n = n + 1 end
+      local nxt = Victory.nextGreening(v)
+      prog = nxt and ("%d/%d"):format(n, nxt) or "DONE"
     elseif src == "decor" then
       label = "LAMPS"
       prog = pts > 0 and "DONE" or ("%d/%d"):format(S.decorCount(), v.cfg.decorCount or 12)
@@ -1070,8 +1075,10 @@ function S.updateVictory(dt)
   -- the rest
   local working = 0
   for _, e in pairs(f.entities) do if Machines.isMachine(e) and e.status == "working" then working = working + 1 end end
+  local regrown = 0
+  for _ in pairs(f.regrow and f.regrow.bloom or {}) do regrown = regrown + 1 end
   S.vpGains({ Victory.tickClean(v, dt, working, f.smog), Victory.tickRequests(v, f.delivered or {}),
-              Victory.tickDecor(v, S.decorCount()) })
+              Victory.tickDecor(v, S.decorCount()), Victory.tickGreening(v, regrown) })
 end
 
 --- Goals panel (D79): the ways to win, not what to do next. Shows four at a time
@@ -1186,7 +1193,7 @@ function S.onResearch(id)
   S.applyResearch()
   S.app.ctx.sfx("research", 0.9)
   S.say("RESEARCH COMPLETE: " .. def.name, 3)
-  if def.endless and S.vp then S.vpGains({ Victory.onEndless(S.vp) }) end
+  if def.endless and S.vp then S.vpGains({ Victory.onEndless(S.vp) }) end   -- any level's Endless Research
   if def.victory and not S.run.won and not S.level.tutorial then S.win() end   -- (Level 0's script ends itself)
 end
 

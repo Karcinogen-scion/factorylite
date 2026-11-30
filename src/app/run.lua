@@ -51,7 +51,7 @@ end
 
 M.LEVELS = {   -- Story Mode ladder (D41: 7 for now). [0] is the tutorial (D79).
   { name = "FIRST LIGHT", goal = "EARN VICTORY POINTS", module = "data.levels.level01" },
-  { name = "COPPER CREEK", goal = "RESEARCH VICTORY", module = "data.levels.level02" },
+  { name = "COPPER CREEK", goal = "EARN VICTORY POINTS", module = "data.levels.level02" },
   { name = "SUNPETAL VALE" }, { name = "MISTY FEN" },
   { name = "THE RUST FIELDS" }, { name = "HOLLOW MESA" }, { name = "THE FIRST TREE" },
 }

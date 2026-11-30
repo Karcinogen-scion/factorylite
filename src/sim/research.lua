@@ -70,7 +70,7 @@ function M.visible(r)
   end
   for id, t in pairs(TECH) do
     if inLevel(t) and not (t.victory and (t.level ~= r.cap or r.noVictory))
-       and not (t.endless and (not r.noVictory or not allDone)) then out[#out + 1] = id end
+       and not (t.endless and (not r.noVictory or not allDone or t.level ~= r.cap)) then out[#out + 1] = id end
   end
   table.sort(out)
   return out

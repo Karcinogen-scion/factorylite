@@ -1,7 +1,7 @@
---- Level 2: "Copper Creek". See docs/levels/LEVEL_02.md (approved, D70).
+--- Level 2: "Copper Creek". See docs/levels/LEVEL_02.md (D70; redone the new way, D85).
 -- Growth: a cramped start ringed by withered ground, copper across the creek,
--- Minerals and Sprout Seeds, regrowing the land, then scaling up to research
--- Victory (300 Sprout Seeds).
+-- Minerals and Sprout Seeds, regrowing the land, then scaling up. Won with
+-- Victory Points (D79): greening the land is the new way to earn them.
 
 local L1 = require("data.levels.level01")
 
@@ -32,6 +32,34 @@ return {
     -- the creek is the river here: no river or lakeland flavours, and fewer lakes
     flavours = { "meadow", "forest", "rocky" },
     lakeBias = 0.05,
+    -- D85: ruins. The Old Pump House stands by the pocket (by the creek if it can);
+    -- an Old Water Wheel and an Old Observatory are out in the withered land
+    ruins = {
+      { kind = "pump_house", distance = { 6, 9 }, visible = true, byWater = true },
+      { kind = "water_wheel", distance = { 12, 22 }, byWater = true },
+      { kind = "observatory", distance = { 20, 32 } },
+    },
+  },
+
+  noVictory = true,               -- D85: no Victory research; the level is won with Victory Points
+  victory = {
+    target = { 6, 10, 14 },
+    sources = { "research", "ruins", "greening", "clean", "hold", "requests", "decor" },
+    requests = {                  -- the Archivist's Requests, belted into the Core, in order
+      { item = "copper_plate", n = 60 }, { item = "minerals", n = 60 }, { item = "sprout_seed", n = 40 },
+      { item = "riverbank_sample", n = 20 }, { item = "grass_seed", n = 20 },
+    },
+    decor = { lamp = true }, decorCount = 16,
+  },
+
+  -- the story goes on (the Archivist, the Seed Vault's AI)
+  opening = {
+    "[archivist] SPRIG. THE VALLEY YOU WOKE IS BREATHING AGAIN. BUT THE BLIGHT HAS BEEN HERE LONGER.",
+    "[archivist] THIS IS COPPER CREEK. THE LAND IS WITHERED ALL AROUND US: DRAINED, GREY, TOO TIRED TO BUILD ON.",
+    "[worried] IT'S SO CROWDED... CAN WE EVEN FIT A FACTORY HERE?",
+    "[archivist] NOT YET. GRIND MINERALS, FEED THE SOIL, AND GROW IT BACK. THE MORE LAND YOU HEAL, THE MORE ROOM YOU HAVE.",
+    "[archivist] SIX VICTORY POINTS THIS TIME. GREENING THE LAND COUNTS TOWARD THEM.",
+    "[excited] GROWING THE LAND BACK? THAT'S MY FAVOURITE KIND OF JOB!",
   },
 
   startingKits = {},
@@ -70,8 +98,8 @@ return {
     { id = "upgrade", text = "BUILD A GEARED DRILL", check = "hasBuilding", arg = "geared_drill",
       tip = { "RICH ORE FAR AWAY MINES FASTER. A GEARED DRILL MINES TWICE AS FAST AGAIN.",
               "UPGRADES ARE CRAFTED FROM THE OLD BUILDING: BUILD ONE ON TOP AND THE OLD KIT COMES BACK." } },
-    { id = "victory", text = "RESEARCH VICTORY", check = "researched", arg = "victory_2",
-      tip = { "[excited] LAST STRETCH! VICTORY NEEDS 300 RIVERBANK SAMPLES.",
-              "A BIG SPROUT FARM, FABRICATORS FEEDING THE CORE AND THE SPEED UPGRADES WILL GET US THERE. YOU'VE GOT THIS!" } },
+    { id = "points", text = "EARN SIX VICTORY POINTS", check = "vp", arg = 6,
+      tip = { "[happy] THE PANEL AT THE TOP LEFT LISTS EVERY WAY TO EARN POINTS. HERE, GREENING THE LAND COUNTS TOO!",
+              "[curious] RUINS, REQUESTS, A CLEAN FACTORY... PICK THE ONES YOU LIKE. SIX POINTS IS BRONZE." } },
   },
 }
