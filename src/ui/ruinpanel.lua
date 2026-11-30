@@ -1,5 +1,7 @@
 --- Ruin panel (A on a ruin, D80): what the next stage needs, what's arrived, and
--- what restoring it does. Pauses the game (D33).
+-- what restoring it does. A restored ruin that makes something (the Apothecary,
+-- D86) also shows what each batch takes, what it holds and how far along it is.
+-- Pauses the game (D33).
 --   Y: give what the Core has toward this stage · B: close
 -- Belts and machine spouts can deliver into a ruin too.
 
@@ -20,7 +22,7 @@ function M.update(m, input)
   if input:pressed("cancel") or input:pressed("pause") or input:pressed("confirm") then
     Menu.play("ui_back"); return "close"
   end
-  if input:pressed("rotate") and Ruins.nextStage(m.e) then
+  if input:pressed("rotate") and (Ruins.nextStage(m.e) or M.making(m.e)) then
     local n = Ruins.giveFromCore(m.f, m.e)
     if n > 0 then m.msg = ("GAVE %d FROM THE CORE"):format(n); Menu.play("kit"); return "gave" end
     m.msg = "THE CORE HAS NONE OF THESE"
@@ -29,11 +31,18 @@ function M.update(m, input)
   return nil
 end
 
-local function needs(st)
+local function sorted(t)
   local ids = {}
-  for id in pairs(st.needs) do ids[#ids + 1] = id end
+  for id in pairs(t) do ids[#ids + 1] = id end
   table.sort(ids)
   return ids
+end
+local function needs(st) return sorted(st.needs) end
+
+--- What a restored ruin makes (nil if it makes nothing, or isn't restored yet).
+function M.making(e)
+  local d = Ruins.def(e)
+  return d and d.makes and Ruins.restored(e) and d.makes or nil
 end
 
 function M.draw(m, fonts, L)
@@ -42,7 +51,8 @@ function M.draw(m, fonts, L)
   local e, d = m.e, Ruins.def(m.e)
   local stage = e.stage or 0
   local st = Ruins.nextStage(e)
-  local rows = st and #needs(st) or 0
+  local mk = M.making(e)
+  local rows = (st and #needs(st) or 0) + (mk and #sorted(mk.inputs) + 2 or 0)
   local w, h = math.min(200, vw - 12), 74 + rows * 11
   local x, y = math.floor((vw - w) / 2), math.floor((vh - h) / 2)
   U.window(x, y, w, h)
@@ -79,6 +89,27 @@ function M.draw(m, fonts, L)
     U.text(txt, "FULLY RESTORED!", x + 8, ry, C("leaf", 1))
     ry = ry + 11
   end
+  if mk then                                       -- the Apothecary's brew (D86)
+    ry = ry + 2
+    local t = mk.time[stage] or mk.time[Ruins.RESTORED]
+    local prog = math.min(1, (e.brewT or 0) / t)
+    Icons.item(mk.item, x + 8, ry)
+    U.text(txt, "BREWS " .. Factory.itemName(mk.item) .. (" (%dS)"):format(t), x + 20, ry, C("ink", 0))
+    ry = ry + 11
+    U.rect(x + 8, ry + 2, w - 16, 5, C("ink", 0))
+    U.rect(x + 9, ry + 3, math.floor((w - 18) * prog), 3, C("bloom", 2))
+    ry = ry + 9
+    for _, id in ipairs(sorted(mk.inputs)) do
+      local have, want = (e.inbuf or {})[id] or 0, mk.inputs[id]
+      Icons.item(id, x + 8, ry)
+      U.text(txt, Factory.itemName(id), x + 20, ry, C("ink", 0))
+      local s = ("%d/%d"):format(have, want)
+      U.text(txt, s, x + w - 52 - txt:getWidth(s), ry, have >= want and C("leaf", 1) or C("ink", 0))
+      local core = "CORE " .. Factory.count(m.f, id)
+      U.text(fonts.mini or txt, core, x + w - 8 - (fonts.mini or txt):getWidth(core), ry + 1, C("ink", 2))
+      ry = ry + 11
+    end
+  end
   -- what it does
   local perkStage = math.max(Ruins.RESTORED, math.min(3, stage + (st and 1 or 0)))
   local perk = d.perk[stage >= Ruins.RESTORED and stage or perkStage] or ""
@@ -92,7 +123,7 @@ function M.draw(m, fonts, L)
   end
   if cur ~= "" then out[#out + 1] = cur end
   for i = 1, math.min(2, #out) do U.text(txt, out[i], x + 8, ry + 2 + (i - 1) * 10, C("teal", 1)) end
-  local hint = m.msg or (st and "Y GIVE FROM CORE  B CLOSE" or "B CLOSE")
+  local hint = m.msg or ((st or mk) and "Y GIVE FROM CORE  B CLOSE" or "B CLOSE")
   U.text(txt, hint, x + 8, y + h - 13, m.msg and C("sun", 0) or C("leaf", 1))
 end
 

@@ -19,6 +19,7 @@ M.HOLD_NIGHTS = 3       -- nights in a row without losing a building
 M.NAMES = {
   research = "ENDLESS RESEARCH", ruins = "RUINS", clean = "CLEAN FACTORY",
   hold = "HOLD THE LINE", requests = "REQUESTS", decor = "DECORATIONS", greening = "GREENING",
+  hearts = "CURE HEARTS",
 }
 M.HELP = {
   research = "ONCE EVERYTHING IS RESEARCHED: 1 POINT A LEVEL, EACH LEVEL COSTS MORE.",
@@ -28,6 +29,7 @@ M.HELP = {
   requests = "1 POINT EACH: BELT WHAT THE ARCHIVIST ASKS FOR INTO THE CORE.",
   decor = "1 POINT: PLACE DECORATIONS AROUND YOUR FACTORY.",
   greening = "1 POINT EACH AT 50, 150 AND 300 TILES OF WITHERED GROUND REGROWN.",
+  hearts = "1 POINT PER HEART: BREW A REMEDY IN A RESTORED APOTHECARY, CARRY IT TO A HEART.",
 }
 M.GREENING = { 50, 150, 300 }
 
@@ -80,6 +82,9 @@ local function gain(v, source, n, why)
   v.pts[source] = (v.pts[source] or 0) + n
   return { source = source, n = n, why = why }
 end
+
+--- Blight Hearts cured with a Remedy (D86): one point each.
+function M.onHearts(v, n) if n and n > 0 then return gain(v, "hearts", n, n > 1 and "HEARTS CURED" or "A HEART CURED") end end
 
 --- Endless Research: one point per level researched.
 function M.onEndless(v) return gain(v, "research", 1, "ENDLESS RESEARCH") end

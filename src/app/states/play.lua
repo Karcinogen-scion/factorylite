@@ -248,6 +248,10 @@ function S.applyResearch()
   local tools = S.builder.opts.tools
   for k in pairs(tools) do tools[k] = nil end
   for k in pairs(Research.tools(S.research)) do tools[k] = true end
+  for _, e in ipairs(Ruins.list(S.factory)) do        -- D86: a restored Apothecary gives the Remedy tool
+    local d = Ruins.def(e)
+    if d.makes and Ruins.restored(e) then tools[d.makes.item] = true end
+  end
   S.drone.speedMul = Research.has(S.research, "drone_tuneup") and 1.2 or 1
   -- stackable upgrades (Level 2): each level speeds things up a little more
   -- D81: ores worth mining come from research, not the level (copper, salt rock)
@@ -363,6 +367,8 @@ function S.startRun(app, run)
       local ok, why = Regrow.plant(f, x, y, evs)
       S.handleEvents(evs)
       return ok, why
+    elseif tool == "remedy" then                    -- D86: cure a Blight Heart
+      return S.useRemedy(x, y)
     elseif tool == "salt" then                      -- kill Blight / make a firebreak
       local ok, why = Regrow.salt(f, x, y)
       if ok then S.terrain:invalidate(x, y); S.handleEvents({ { kind = "salted", x = x, y = y } }) end
@@ -423,6 +429,20 @@ function S.startRun(app, run)
   S.flown, S.lastX, S.lastY = 0, dx, dy
   S.saveTimer = AUTOSAVE_EVERY
   S.applySettings(app)
+  -- dev: FL_RUINS="apothecary=2,+apothecary" sets ruin stages, gives items ("item:n"),
+  -- and "+kind" opens that ruin's panel (screenshots of late-level states)
+  if os.getenv("FL_RUINS") then
+    for tok in os.getenv("FL_RUINS"):gmatch("[^,]+") do
+      local kind, n = tok:match("^(%w+)=(%d+)$")
+      local item, k = tok:match("^([%w_]+):(%d+)$")
+      for _, e in ipairs(Ruins.list(S.factory)) do
+        if kind and e.ruin == kind then e.stage, e.got, e.found = tonumber(n), {}, true end
+        if tok == "+" .. e.ruin then S.ruinPanel = RuinPanel.new(e, S.factory) end
+      end
+      if item then Factory.addItem(S.factory, item, tonumber(k)) end
+    end
+    S.dialogue = nil
+  end
   S.applyResearch()
   S.tuning = Tuning.new({ drone = S.drone.params, camera = S.camera.params },
                         { drone = Drone.DEFAULTS, camera = Camera.DEFAULTS })
@@ -1060,7 +1080,15 @@ function S.updateVictory(dt)
     Particles.puff(S.particles, (ev.e.x + 1.5) * T, (ev.e.y + 1.5) * T, 24)
     S.blooms = S.blooms or {}
     for oy = 0, 2 do for ox = 0, 2 do S.blooms[#S.blooms + 1] = { x = ev.e.x + ox, y = ev.e.y + oy, t = -0.1 * (ox + oy) } end end
-    if ev.stage == Ruins.RESTORED then
+    if ev.kind == "made" then
+      S.say("A " .. Factory.itemName(ev.item) .. " IS READY IN THE CORE", 3)
+      if not S.run.seen.remedy and S.run.tutorial then
+        S.run.seen.remedy = true
+        S.dialogue = Dialogue.new({ "[excited] OUR FIRST REMEDY!",
+          "[directive] PICK THE REMEDY ON THE TOOL BAR (SELECT), FLY TO A BLIGHT HEART AND PRESS A. ITS WHOLE PATCH WILL HEAL." })
+      end
+    elseif ev.stage == Ruins.RESTORED then
+      S.applyResearch()                            -- (a restored Apothecary adds the Remedy tool)
       local r, n = Ruins.count(f)
       S.vpGains(Victory.onRuin(v, r, n))
       S.dialogue = Dialogue.new(d.memory)
@@ -1185,6 +1213,27 @@ function S.drawRuinArrows(fonts, L)
     end
   end
   love.graphics.setColor(1, 1, 1, 1)
+end
+
+--- The Remedy (D86): A on a Blight Heart with the Remedy tool. Its patch heals into
+-- grassland in a bloom; withered ground stays withered. One Victory Point a Heart.
+function S.useRemedy(x, y)
+  local f = S.factory
+  if Factory.count(f, "remedy") < 1 then return false, "NO REMEDY" end
+  local cured, tiles = Blight.cure(S.threats.blight, S.world, x, y)
+  if not cured then return false, "FLY TO A HEART" end
+  Factory.takeItem(f, "remedy", 1)
+  S.blooms = S.blooms or {}
+  for k, t in ipairs(tiles) do
+    S.terrain:invalidate(t[1], t[2])
+    if k % 2 == 1 then S.blooms[#S.blooms + 1] = { x = t[1], y = t[2], t = -0.02 * k } end
+  end
+  Particles.puff(S.particles, x * T + 8, y * T + 8, 30)
+  S.app.ctx.sfx("victory", 0.9)
+  S.say(#cured > 1 and "HEARTS CURED!" or "A HEART CURED!", 3)
+  if S.vp then S.vpGains({ Victory.onHearts(S.vp, #cured) }) end
+  f.version = f.version + 1
+  return true
 end
 
 --- A tech finished: unlock it, tell the player, and maybe win the level.
@@ -1608,7 +1657,7 @@ end
 
 --- Bottom HUD: held building tag, hotbar with kit counts, craft queue, messages.
 local TOOL_LABEL = { till = "TILL", water = "WATER", plant_pip = "PIP SEED", fertilize = "FERTILIZE",
-                     plant_sprout = "SPROUT SEED", plant_grass = "GRASS SEED", salt = "SALT" }
+                     plant_sprout = "SPROUT SEED", plant_grass = "GRASS SEED", salt = "SALT", remedy = "REMEDY ON A HEART" }
 
 local function toolIcon(tool, x, y, alpha) Icons.tool(tool, x, y, alpha) end
 
@@ -1642,7 +1691,7 @@ local function drawHotbar(fonts, L)
       if tool and b.opts.tools[tool] then
         toolIcon(tool, x + 3, y + 3)
         local SEED_OF = { plant_pip = "pip_seed", plant_sprout = "sprout_seed", plant_grass = "grass_seed",
-                          fertilize = "minerals", salt = "salt" }
+                          fertilize = "minerals", salt = "salt", remedy = "remedy" }
         if SEED_OF[tool] then                        -- how many are left to use
           local s = tostring(Factory.count(f, SEED_OF[tool]))
           love.graphics.setFont(mini)
@@ -1684,6 +1733,7 @@ local function drawHotbar(fonts, L)
   local label, fill, ink = nil, C("cream", 3), nil
   local type, tool = Builder.handType(b), Builder.handTool(b)
   if type then label = ("%s X%d"):format(Factory.def(type).name, Factory.kitCount(f, type))
+  elseif tool == "remedy" then label = ("REMEDY X%d: A ON A HEART"):format(Factory.count(f, "remedy"))
   elseif tool then label = TOOL_LABEL[tool] .. ": HOLD A + FLY"
   end
   local tagRow = y0 - 15
@@ -1833,9 +1883,9 @@ local BLOOM_COLS = { { "bloom", 2 }, { "sun", 3 }, { "cream", 3 }, { "bloom", 1 
 function S.drawBlooms()
   for _, b in ipairs(S.blooms or {}) do
     local cx, cy = b.x * T + 8, b.y * T + 8
-    local p = math.min(1, b.t / 0.5)
+    local p = math.min(1, math.max(0, b.t) / 0.5)
     local g = C("leaf", 3)                         -- a soft green ring growing from the centre
-    love.graphics.setColor(g[1], g[2], g[3], (1 - p) * 0.8)
+    love.graphics.setColor(g[1], g[2], g[3], b.t >= 0 and (1 - p) * 0.8 or 0)   -- (waits while t < 0)
     love.graphics.circle("line", cx, cy, 2 + p * 9)
     local fade = b.t > 1.0 and (1.4 - b.t) / 0.4 or 1
     for k = 0, 2 do                                -- three flowers popping up with a bounce
@@ -2083,7 +2133,7 @@ function S.draw(app)
     end
   end
   Bugs.lights(S.bugs, lights)
-  for _, h in ipairs(w.hearts) do
+  for _, h in ipairs(S.threats.blight.hearts) do        -- (cured Hearts are gone, D86)
     local m = C("blight", 4)
     lights[#lights + 1] = { (h.x + 0.5) * T, (h.y + 0.5) * T, 28, m[1] * 0.7, m[2] * 0.7, m[3] * 0.7 }
   end

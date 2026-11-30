@@ -127,6 +127,7 @@ end
 --   FL_DIFF=1..3        play: difficulty when started directly (FL_STATE=play)
 --   FL_SANDBOX=k=v,...  play: a Sandbox run with these options (data/levels/sandbox.lua ids)
 --   FL_STEP=n           play, Level 0: start the tutorial script at step n
+--   FL_RUINS=...        play: "kind=stage" sets ruin stages, "item:n" gives items, "+kind" opens its panel
 --   FL_NOHUD=1          play: hide the hotbar and Goals panel (clean frames for mockups)
 --   FL_DEMO_DEFENSE=1   with FL_DEMO: also a hedge wall and a stocked Pebble Thrower
 local screenshotPath = os.getenv("FL_SCREENSHOT")

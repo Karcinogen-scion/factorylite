@@ -53,6 +53,22 @@ return {
                "[directive] WHEN THE BLIGHT TOOK THE FAR BANK, THE PUMPS WERE TURNED OFF ONE BY ONE TO STARVE IT.",
                "[curious] IT DIDN'T WORK, DID IT? THE BLIGHT DOESN'T DRINK. IT EATS." },
   },
+  -- D86: the only place a Remedy can be made. Restored, it brews one from what you
+  -- deliver (by belt, spout or Y from the Core); Sprig carries it to a Blight Heart.
+  apothecary = {
+    name = "OLD APOTHECARY", size = 3,
+    stages = {
+      { name = "CLEAR", needs = { stone = 30 } },
+      { name = "REBUILD", needs = { stone_brick = 40, copper_plate = 40, salt = 20 } },
+      { name = "IMPROVE", needs = { riverbank_sample = 30, minerals = 60 } },
+    },
+    makes = { item = "remedy", inputs = { salt = 10, minerals = 10, riverbank_sample = 5 }, time = { [2] = 40, [3] = 20 } },
+    perk = { [2] = "BREWS REMEDIES. CARRY ONE TO A BLIGHT HEART TO CURE IT.",
+             [3] = "BREWS REMEDIES TWICE AS FAST." },
+    memory = { "[directive] RECORD FOUND. THE APOTHECARY STUDIED THE BLIGHT. SHE LEARNED THAT SALT HURTS IT AND GOOD SOIL TEMPTS IT.",
+               "[directive] HER LAST NOTE: 'A HEART CAN BE CALMED. FEED IT SOMETHING IT CAN'T EAT.'",
+               "[excited] SO WE CAN CURE THE HEARTS! LET'S BREW A REMEDY." },
+  },
   observatory = {
     name = "OLD OBSERVATORY", size = 3,
     stages = {

@@ -18,4 +18,5 @@ return {
   dirt       = { name = "DIRT", icon = "dirt" },                     -- a Stone Crusher grinds stone
   grassland_sample = { name = "GRASSLAND SAMPLE", icon = "grassland sample" },   -- Fabricator only
   riverbank_sample = { name = "RIVERBANK SAMPLE", icon = "riverbank sample" },   -- Level 2 (D82), Fabricator only
+  remedy     = { name = "REMEDY", icon = "remedy" },   -- D86: brewed in a restored Apothecary; cures a Blight Heart
 }

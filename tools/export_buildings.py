@@ -215,11 +215,19 @@ def main():
             cv.px(x, y, WHITE_)
         return S.outline(cv)
 
+    def icon_remedy():                     # D86: a round pink tonic bottle with a cork and a leaf
+        cv = Canvas(12, 12)
+        cv.rect(5, 0, 3, 2, PC("earth", 3))
+        cv.rect(5, 2, 3, 2, PC("cream", 3))
+        cv.disc(6, 7, 4, PC("bloom", 1)); cv.disc(5, 6, 2, PC("bloom", 2)); cv.px(4, 5, WHITE_)
+        cv.px(8, 4, PC("leaf", 3)); cv.px(9, 3, PC("leaf", 4))
+        return S.outline(cv)
+
     tools = [("till", TM.icon_till), ("water", TM.icon_water), ("plant_pip", TM.icon_seeds), ("harvest", TM.icon_harvest),
              ("fertilize", icon_fertilize),
              ("plant_sprout", lambda: seed_bag("leaf", ((6, 1), (7, 0), (5, 0)))),
              ("plant_grass", lambda: seed_bag("teal", ((5, 1), (6, 0), (7, 1), (8, 0)))),
-             ("salt", icon_salt)]
+             ("salt", icon_salt), ("remedy", icon_remedy)]
     strip = Canvas(12 * len(tools), 12)
     for i, (_, fn) in enumerate(tools):
         strip.blit(fn(), i * 12, 0)

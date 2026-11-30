@@ -9,6 +9,7 @@ local Victory = require("src.game.victory")
 local Farm = require("src.sim.farm")
 local Gen = require("src.gen.worldgen")
 local L2 = require("data.levels.level02")
+local Blight = require("src.sim.blight")
 
 local T = {}
 
@@ -32,10 +33,11 @@ T["Greening: a point at 50, 150 and 300 regrown tiles"] = function(t)
   t.eq(v.pts.greening, 3); t.eq(Victory.nextGreening(v), nil)
 end
 
-T["Level 2's map has its three ruins, the Pump House near the Core"] = function(t)
+T["Level 2's map has its four ruins, the Pump House near the Core"] = function(t)
   for seed = 1, 6 do
     local w = Gen.generate(L2, seed)
-    t.eq(#w.ruins, 3)
+    t.eq(#w.ruins, 4)
+    t.eq(w.ruins[4].kind, "apothecary")
     t.eq(w.ruins[1].kind, "pump_house"); t.ok(w.ruins[1].visible)
     for _, r in ipairs(w.ruins) do
       for y = r.y, r.y + 2 do for x = r.x, r.x + 2 do t.ok(not World.withered(w, x, y), "footprint cleared") end end
@@ -54,6 +56,65 @@ T["a restored Pump House keeps nearby farmland wet"] = function(t)
   run(3)
   t.ok(Farm.tile(f, 9, 6).wet, "in range")
   t.ok(not Farm.tile(f, 18, 6).wet, "out of range")
+end
+
+-- D86: Hearts and the Remedy
+local function blightWorld()
+  local w = World.new(30, 20)
+  w.core = { x = 25, y = 10 }
+  for y = 0, 19 do for x = 0, 4 do World.setBlight(w, x, y, true) end end      -- patch A, Hearts at (2,5) and (2,15)
+  for y = 8, 12 do for x = 10, 13 do World.setBlight(w, x, y, true) end end    -- patch B, Heart at (11,10)
+  w.hearts = { { x = 2, y = 5 }, { x = 2, y = 15 }, { x = 11, y = 10 } }
+  return w
+end
+
+T["a Remedy cures a Heart's whole patch (and any Heart in it); a cure survives a save"] = function(t)
+  local w = blightWorld()
+  local b = Blight.new(w, 2, {}, 1)
+  t.eq(Blight.cure(b, w, 8, 8), nil, "no Heart there")
+  local cured, tiles = Blight.cure(b, w, 3, 6)          -- next to the first Heart
+  t.eq(#cured, 2, "both Hearts in patch A")
+  t.eq(#tiles, 100)
+  t.ok(not World.blight(w, 0, 0) and not World.blight(w, 4, 19), "patch A is gone")
+  t.ok(World.blight(w, 11, 10), "patch B is untouched")
+  t.eq(#b.hearts, 1); t.eq(b.hearts[1].idx, 3)
+  b.hearts[1].anger = 0.5
+  local saved = Blight.serialize(b, w)
+  local w2 = blightWorld()                               -- a fresh copy of the map, as on load
+  local b2 = Blight.new(w2, 2, {}, 1, saved)
+  t.eq(#b2.hearts, 1); t.eq(b2.hearts[1].idx, 3)
+  t.eq(b2.hearts[1].anger, 0.5, "anger kept by the Heart's index")
+  t.ok(not World.blight(w2, 2, 5), "cured ground stays cured")
+end
+
+T["Victory: a point per Heart cured"] = function(t)
+  local v = Victory.new(L2.victory)
+  local g = Victory.onHearts(v, 2)
+  t.eq(g.n, 2); t.eq(v.pts.hearts, 2)
+  t.eq(Victory.onHearts(v, 0), nil)
+end
+
+T["a restored Apothecary brews a Remedy into the Core from what it's given"] = function(t)
+  local w = World.new(30, 30)
+  w.core = { x = 20, y = 20 }
+  local f = Factory.new(w, { startingItems = { salt = 30, minerals = 30, riverbank_sample = 12 } })
+  local e = Factory.add(f, "ruin", 5, 5, 0)
+  e.ruin, e.stage, e.got = "apothecary", 1, {}
+  t.eq(Ruins.wantsForMaking(e, "salt"), 0, "not until it's restored")
+  e.stage = 2
+  t.ok(Ruins.accept(f, e, "salt"), "a belt can deliver")
+  t.ok(not Ruins.accept(f, e, "iron_plate"), "only what it brews with")
+  local moved = Ruins.giveFromCore(f, e)
+  t.ok(moved > 0)
+  t.eq(e.inbuf.salt, 20, "holds two batches")
+  t.eq(e.inbuf.riverbank_sample, 10)
+  -- improving needs 30 Riverbank Samples: the Core is now short, so Y gave none toward it
+  for _ = 1, 41 * 60 do Sim.advance(f, 1 / 60) end
+  t.eq(Factory.count(f, "remedy"), 1)
+  t.eq(e.inbuf.salt, 10)
+  local made = false
+  for _, ev in ipairs(f.ruinEvents or {}) do if ev.kind == "made" and ev.item == "remedy" then made = true end end
+  t.ok(made, "the play state hears about it")
 end
 
 return T

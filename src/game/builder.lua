@@ -14,7 +14,7 @@ local BUILDINGS = require("data.buildings")
 local M = {}
 
 -- every tool, and the tool bar's default order (D63, D65; Level 2 adds the rest)
-M.TOOLS = { "till", "water", "plant_pip", "fertilize", "plant_sprout", "plant_grass", "salt" }
+M.TOOLS = { "till", "water", "plant_pip", "fertilize", "plant_sprout", "plant_grass", "salt", "remedy" }
 M.PIPETTE_HOLD = 0.4  -- hold Y this long to copy the building under the cursor
 M.MSG_TIME = 1.2
 

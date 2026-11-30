@@ -48,7 +48,11 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: Level 2 redone (D85)
+## Newest: Hearts and the Remedy (D86)
+
+Level 2 has a fourth ruin, the **Old Apothecary**, the farthest out. Restore it, then feed it 10 Salt, 10 Minerals and 5 Riverbank Samples (belt it in, or A on it and Y) and it brews a **Remedy** into the Core. The **Remedy tool** appears on your tool bar (Select). Fly next to a Blight Heart and press A: the whole patch turns to grass, and you get a Victory Point. Is the Apothecary too far, or too expensive? Is the cure satisfying to watch?
+
+## Level 2 redone (D85)
 
 Level 2 is won with Victory Points (Bronze 6). New: **Greening** points for regrowing withered ground (50, 150, 300 tiles), the **Old Pump House** ruin by the pocket (keeps nearby farms watered), Level 2's own Endless Research, and an opening from the Archivist. Does greening feel like a good main route here? Is 6 points the right length?
 

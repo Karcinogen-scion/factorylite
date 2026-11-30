@@ -22,8 +22,13 @@ M.DECAY_EVERY = 1.0    -- s per tile a cut-off patch dies back (D68: matches gra
 
 --- mode: 1..3 (the run's difficulty). cfg: the level's `threats` table.
 function M.new(world, mode, cfg, seed, saved)
-  local b = { mode = mode or 1, cfg = cfg or {}, rng = Rng.new(seed or 1), added = {}, creep = 0, hearts = {} }
-  for i, h in ipairs(world.hearts or {}) do b.hearts[i] = { x = h.x, y = h.y, anger = 0 } end
+  local b = { mode = mode or 1, cfg = cfg or {}, rng = Rng.new(seed or 1), added = {}, creep = 0, hearts = {},
+              cured = {} }
+  local curedSet = {}
+  for _, i in ipairs(saved and saved.cured or {}) do curedSet[i] = true; b.cured[#b.cured + 1] = i end
+  for i, h in ipairs(world.hearts or {}) do                -- (cured Hearts stay cured, D86)
+    if not curedSet[i] then b.hearts[#b.hearts + 1] = { x = h.x, y = h.y, anger = 0, idx = i } end
+  end
   b.decayT = 0
   if saved then
     local n = world.w * world.h
@@ -38,23 +43,63 @@ function M.new(world, mode, cfg, seed, saved)
     end
     b.decayT = saved.decayT or 0
     b.creep = saved.creep or 0
-    for i, a in ipairs(saved.anger or {}) do if b.hearts[i] then b.hearts[i].anger = a end end
-    for i, c in ipairs(saved.cool or {}) do if b.hearts[i] then b.hearts[i].cool = c end end
+    for _, h in ipairs(b.hearts) do               -- by each Heart's place in the world's list
+      h.anger = (saved.angerBy or {})[tostring(h.idx)] or (saved.anger or {})[h.idx] or 0
+      h.cool = (saved.coolBy or {})[tostring(h.idx)] or (saved.cool or {})[h.idx]
+    end
   end
   return b
 end
 
 function M.serialize(b, world)
-  local added, anger, cool = {}, {}, {}
+  local added, anger, cool, cured = {}, {}, {}, {}
   for i, v in ipairs(b.added) do added[i] = v end
-  for i, h in ipairs(b.hearts) do anger[i] = math.floor(h.anger * 100) / 100; cool[i] = h.cool or 0 end
-  local out = { added = added, creep = b.creep, anger = anger, cool = cool, decayT = b.decayT }
+  for _, h in ipairs(b.hearts) do
+    anger[tostring(h.idx)] = math.floor(h.anger * 100) / 100; cool[tostring(h.idx)] = h.cool or 0
+  end
+  for i, v in ipairs(b.cured) do cured[i] = v end
+  local out = { added = added, creep = b.creep, angerBy = anger, coolBy = cool, decayT = b.decayT, cured = cured }
   if world then
     local n = world.w * world.h
     out.blightMask = World.packMask(world.blightMap, n)
     out.witheredMask = World.packMask(world.witheredMap or {}, n)
   end
   return out
+end
+
+--- Cure the Heart at or next to (x, y) with a Remedy (D86): its whole patch turns
+-- back into grassland (withered ground stays withered), and any other Heart in
+-- the same patch is cured with it. Returns the Hearts cured and the tiles healed
+-- ({x, y} list), or nil if there's no Heart there.
+function M.cure(b, world, x, y)
+  local target
+  for _, h in ipairs(b.hearts) do
+    if math.abs(h.x - x) <= 1 and math.abs(h.y - y) <= 1 then target = h; break end
+  end
+  if not target then return nil end
+  local W, H, blight = world.w, world.h, world.blightMap
+  local seen, stack, tiles = {}, {}, {}
+  local start = target.y * W + target.x + 1
+  seen[start] = true; stack[1] = start
+  while #stack > 0 do
+    local i = stack[#stack]; stack[#stack] = nil
+    local tx = (i - 1) % W
+    local ty = (i - 1 - tx) / W
+    if blight[i] then tiles[#tiles + 1] = { tx, ty } end
+    for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+      local nx, ny = tx + d[1], ty + d[2]
+      local j = ny * W + nx + 1
+      if nx >= 0 and ny >= 0 and nx < W and ny < H and blight[j] and not seen[j] then seen[j] = true; stack[#stack + 1] = j end
+    end
+  end
+  for _, t in ipairs(tiles) do World.setBlight(world, t[1], t[2], false) end
+  local keep, cured = {}, {}
+  for _, h in ipairs(b.hearts) do
+    if h == target or seen[h.y * W + h.x + 1] then cured[#cured + 1] = h; b.cured[#b.cured + 1] = h.idx
+    else keep[#keep + 1] = h end
+  end
+  b.hearts = keep
+  return cured, tiles
 end
 
 --- Which Blight tiles are still connected to a Heart: index -> true.

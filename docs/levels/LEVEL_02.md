@@ -11,7 +11,8 @@ The original spec below is kept for history; where they disagree, this section w
   - **Endless Research** (Level 2's own) once the tree is done.
 - **Ways to earn points:**
   - Endless Research;
-  - ruins (+1 for all three);
+  - ruins (+1 for all four);
+  - **Cure Hearts:** a point per Blight Heart cured with a Remedy (D86);
   - **Greening:** a point each at 50, 150 and 300 tiles of withered ground regrown;
   - clean factory;
   - Hold the Line;
@@ -21,6 +22,7 @@ The original spec below is kept for history; where they disagree, this section w
   - **Old Pump House:** new, visible by the pocket. Restored, it keeps farmland within 6 tiles watered (9 improved).
   - **Old Water Wheel:** by the creek if it can be.
   - **Old Observatory:** far out.
+  - **Old Apothecary (D86):** farthest out. Clear 30 stone; rebuild with 40 Stone Bricks, 40 copper plates, 20 Salt. Restored, it **brews a Remedy** every 40 s (20 s improved) from 10 Salt, 10 Minerals and 5 Riverbank Samples, delivered by belt, spout or Y from the Core. It holds two batches. The Remedy goes into the Core.
 - **Story:** the Archivist opens the level: the land is drained, and greening it makes room for the factory.
 
 

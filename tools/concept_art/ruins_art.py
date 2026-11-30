@@ -236,8 +236,44 @@ def pump_house(state):
     return cv
 
 
+def apothecary(state):
+    """D86: a narrow stone cottage with a herb garden roof, a round window and a
+    bubbling copper still: where Remedies are brewed."""
+    cv = Canvas(W, H)
+    whole = state >= 2
+    stone_wall(cv, 6, 28, 30, 34)
+    cv.rect(17, 46, 8, 15, OUT)
+    cv.rect(18, 47, 6, 14, C("earth", 2) if whole else C("ink", 1))
+    cv.disc(21, 37, 4, OUT); cv.disc(21, 37, 3, C("bloom", 2) if whole else C("ink", 1))   # round window
+    if whole:
+        cv.rect(19, 36, 1, 2, WHITE)
+        cv.rrect(3, 16, 36, 14, C("leaf", 2), OUT, r=3)             # herb-garden roof
+        for x in range(6, 36, 4):
+            cv.px(x, 18 + (x % 3), [C("bloom", 2), C("sun", 3), WHITE, C("leaf", 4)][x % 4])
+        cv.rect(30, 6, 5, 12, C("stone", 1)); cv.rect(30, 6, 5, 2, OUT)      # chimney
+        for k in range(3):
+            cv.disc(33 + k, 3 - k, 1 + k % 2, C("bloom", 2))                  # pink steam
+    else:
+        broken_top(cv, 6, 28, 30, 8, seed=12)
+    # the still
+    still = C("copper", 1) if whole else C("rust", 0)
+    cv.disc(41, 52, 6, OUT); cv.disc(41, 52, 5, still); cv.px(39, 49, C("copper", 3) if whole else C("rust", 1))
+    cv.rect(40, 40, 2, 8, OUT); cv.rect(40, 40, 6, 2, OUT)
+    if whole:
+        cv.rect(37, 58, 9, 3, OUT); cv.rect(38, 59, 7, 1, C("bloom", 2))
+        moss(cv, 8, 57)
+    if state == 0:
+        stains(cv, 6, 28, 30, 34, 24, 23)
+        rubble(cv, 25)
+    if state == 3:
+        flowers(cv, 27)
+        banner(cv, 2, 4)
+        cv.rect(6, 60, 30, 1, C("sun", 2))
+    return cv
+
+
 KINDS = {"water_wheel": water_wheel, "old_greenhouse": old_greenhouse, "observatory": observatory,
-         "pump_house": pump_house}
+         "pump_house": pump_house, "apothecary": apothecary}
 
 
 def ruin(kind, state):

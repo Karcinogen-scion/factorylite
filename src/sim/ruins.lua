@@ -41,9 +41,26 @@ local function finishIfDone(f, e)
   f.version = f.version + 1
 end
 
+--- A restored ruin that makes something (the Apothecary, D86): how many more of
+-- `id` it would hold for that (two batches' worth).
+function M.wantsForMaking(e, id)
+  local d = DEFS[e.ruin]
+  if not (d and d.makes and M.restored(e)) then return 0 end
+  local want = d.makes.inputs[id]
+  if not want then return 0 end
+  return want * 2 - ((e.inbuf or {})[id] or 0)
+end
+
 --- One item arrives (from a belt or a spout). Returns true if it was wanted.
 function M.accept(f, e, id)
-  if M.need(e, id) <= 0 then return false end
+  if M.need(e, id) <= 0 then
+    if M.wantsForMaking(e, id) > 0 then
+      e.inbuf = e.inbuf or {}
+      e.inbuf[id] = (e.inbuf[id] or 0) + 1
+      return true
+    end
+    return false
+  end
   e.got = e.got or {}
   e.got[id] = (e.got[id] or 0) + 1
   finishIfDone(f, e)
@@ -53,8 +70,16 @@ end
 --- Give what the Core has toward the current stage. Returns how many items moved.
 function M.giveFromCore(f, e)
   local st = M.nextStage(e)
-  if not st then return 0 end
   local moved = 0
+  local d = DEFS[e.ruin]
+  if d.makes and M.restored(e) then                 -- what it makes, from the Core too
+    e.inbuf = e.inbuf or {}
+    for id in pairs(d.makes.inputs) do
+      local n = math.min(M.wantsForMaking(e, id), Factory.count(f, id))
+      if n > 0 and Factory.takeItem(f, id, n) then e.inbuf[id] = (e.inbuf[id] or 0) + n; moved = moved + n end
+    end
+  end
+  if not st then return moved end
   e.got = e.got or {}
   for id in pairs(st.needs) do
     local n = math.min(M.need(e, id), Factory.count(f, id))
@@ -104,6 +129,23 @@ function M.update(f, dt)
       if e.seedT >= d.seeds[st] then e.seedT = e.seedT - d.seeds[st]; Factory.addItem(f, "pip_seed", 1) end
     end
     if d.research and d.research[st] then rate = math.max(rate, d.research[st]) end
+    if d.makes and d.makes.time[st] then           -- the Apothecary brews into the Core (D86)
+      e.inbuf = e.inbuf or {}
+      local ready = true
+      for id, n in pairs(d.makes.inputs) do if (e.inbuf[id] or 0) < n then ready = false end end
+      if ready then
+        e.brewT = (e.brewT or 0) + dt
+        if e.brewT >= d.makes.time[st] then
+          e.brewT = 0
+          for id, n in pairs(d.makes.inputs) do e.inbuf[id] = e.inbuf[id] - n end
+          Factory.addItem(f, d.makes.item, 1)
+          f.ruinEvents = f.ruinEvents or {}
+          f.ruinEvents[#f.ruinEvents + 1] = { kind = "made", e = e, item = d.makes.item }
+        end
+      else
+        e.brewT = 0
+      end
+    end
     if d.waters and d.waters[st] then                -- the Pump House: farmland around it stays wet
       e.waterT = (e.waterT or 0) + dt
       if e.waterT >= 2 then
