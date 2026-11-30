@@ -32,6 +32,17 @@ function M.award(p, level, difficulty)
   if difficulty > M.medal(p, level) then p.medals[level] = difficulty end
 end
 
+--- The story journal (D92): has the player seen entry `id`?
+function M.storySeen(p, id) return (p.story or {})[id] == true end
+
+--- Unlock a journal entry. Returns true if it's new.
+function M.unlockStory(p, id)
+  p.story = p.story or {}
+  if p.story[id] then return false end
+  p.story[id] = true
+  return true
+end
+
 --- Best Victory Point score on a level (D79: medals are a score), 0 if none.
 function M.score(p, level)
   return (p.scores or {})[level] or 0

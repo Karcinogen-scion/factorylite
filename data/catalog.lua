@@ -21,6 +21,7 @@ return {
   { id = "irrigator", level = 1 },
   { id = "harvester", level = 1 },
   { id = "flower_bed", level = 1 },        -- D91: decorations, from the start of Level 1
+  { id = "beehive", level = 1 },           -- D92
   { id = "fence", level = 1 },
   { id = "stone_path", level = 1 },
   { id = "bench", level = 1 },

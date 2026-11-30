@@ -66,6 +66,7 @@ function M.spriteName(f, e, t, working)
   end
   if e.type == "stone_path" then return "stone_path_v" .. (e.x * 7 + e.y * 3) % 4 end
   if e.type == "fountain" then return "fountain_" .. math.floor(t * 4) % 3 end
+  if e.type == "beehive" then return "beehive_" .. (e.busy and math.floor(t * 4) % 2 or 0) end   -- D92
   if e.type == "wind_turbine" then                 -- D89: turns with the wind
     return "wind_turbine_" .. math.floor(t * 8 * (f.wind or 1)) % (FRAMES.wind_turbine or 1)
   end
@@ -73,7 +74,7 @@ function M.spriteName(f, e, t, working)
     local cap = Factory.def("battery").store
     return "battery_" .. math.min(3, math.floor((e.charge or 0) / cap * 3 + 0.5))
   end
-  if e.type == "ruin" then return ("ruin_%s_%d"):format(e.ruin, math.min(3, e.stage or 0)) end
+  if e.ruin then return ("ruin_%s_%d"):format(e.ruin, math.min(3, e.stage or 0)) end   -- ruins and Landmarks
   if e.type == "pipe" then                         -- joins pipes and the buildings it feeds
     local m = 0
     for i, d in ipairs(Factory.DIRS) do

@@ -72,6 +72,35 @@ return {
                "[directive] HER LAST NOTE: 'A HEART CAN BE CALMED. FEED IT SOMETHING IT CAN'T EAT.'",
                "[excited] SO WE CAN CURE THE HEARTS! LET'S BREW A REMEDY." },
   },
+  -- D92: Landmarks, each level's big final project (4x4). All three stages are
+  -- needed; finishing the last is worth 2 Victory Points and tells the story.
+  world_tree = {
+    name = "WORLD TREE SAPLING", size = 4, landmark = true,
+    stages = {
+      { name = "CLEAR", needs = { stone = 60 } },
+      { name = "REPLANT", needs = { dirt = 80, stone_brick = 40, iron_plate = 60 } },
+      { name = "AWAKEN", needs = { grassland_sample = 60, red_flower = 15, blue_flower = 15 } },
+    },
+    perk = { [3] = "2 VICTORY POINTS. IT GLOWS AT NIGHT." },
+    memory = { "[archivist] THE SAPLING IS AWAKE. LOOK AT IT GLOW, SPRIG.",
+               "[archivist] EVERY VALLEY HAD A WORLD TREE ONCE. THEY KEPT THE LAND ALIVE, AND THE LAND KEPT THEM.",
+               "[archivist] WHEN THE TREES WENT DARK, THE BLIGHT CAME. THIS IS THE FIRST TO SHINE AGAIN.",
+               "[excited] THE OBSERVATORY'S LAST NOTE SAID THE NEAREST TREE HAD GONE DARK. NOT ANY MORE!" },
+  },
+  old_fountain = {
+    name = "OLD FOUNTAIN", size = 4, landmark = true,
+    stages = {
+      { name = "CLEAR", needs = { stone = 80 } },
+      { name = "REBUILD", needs = { stone_brick = 80, copper_plate = 80, salt = 40 } },
+      { name = "SPRING", needs = { riverbank_sample = 60, minerals = 80, blue_flower = 30 } },
+    },
+    perk = { [3] = "2 VICTORY POINTS. WATER FLOWS AGAIN." },
+    memory = { "[archivist] THE FOUNTAIN RUNS AGAIN. IT WAS THE HEART OF COPPER CREEK.",
+               "[archivist] THE PEOPLE MET HERE EVERY EVENING. THE LAST OF THEM LEFT A NOTE IN THE BASIN.",
+               "[directive] RECORD FOUND: 'WE ARE GOING SOUTH, TO THE VAULT. IF ANYONE FINDS THIS, THE WATER IS STILL GOOD.'",
+               "[curious] THE VAULT... THAT'S US. DID THEY EVER GET THERE?",
+               "[archivist] ...I WILL TELL YOU WHEN YOU ARE READY, SPRIG." },
+  },
   observatory = {
     name = "OLD OBSERVATORY", size = 3,
     stages = {

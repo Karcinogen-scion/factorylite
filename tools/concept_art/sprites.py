@@ -905,6 +905,22 @@ def flower_bed(colour=None, frame=0):
     return cv
 
 
+def beehive(frame=0):
+    """Beehive (1x1, D92): a straw skep on a little stand, two bees about."""
+    cv = Canvas(T, T)
+    cv.rect(3, 13, 10, 2, OUT); cv.rect(4, 13, 8, 1, C("earth", 2))
+    for (y, hw, c) in ((3, 3, 3), (5, 5, 3), (7, 6, 2), (9, 6, 3), (11, 6, 2)):
+        cv.rect(8 - hw - 1, y, 2 * hw + 2, 2, OUT)
+    for (y, hw, c) in ((3, 3, 3), (5, 5, 3), (7, 6, 2), (9, 6, 3), (11, 6, 2)):
+        cv.rect(8 - hw, y, 2 * hw, 2, C("sun", c)); cv.rect(8 - hw, y + 1, 2 * hw, 1, C("sun", c - 1))
+    cv.rect(7, 2, 2, 1, OUT)
+    cv.rect(7, 10, 2, 2, OUT)                                   # the door
+    for k, (x, y) in enumerate(((2, 2), (13, 5))):
+        x += (frame + k) % 2
+        cv.px(x, y, C("ink", 0)); cv.px(x + 1, y, C("sun", 3)); cv.px(x, y - 1, WHITE)
+    return cv
+
+
 def fence(conn=()):
     """Stone fence (1x1): low brick posts with a rail that joins its neighbours."""
     cv = Canvas(T, T)

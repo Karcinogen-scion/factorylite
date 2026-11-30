@@ -40,13 +40,15 @@ return {
       { kind = "water_wheel", distance = { 12, 22 }, byWater = true },
       { kind = "observatory", distance = { 20, 32 } },
       { kind = "apothecary", distance = { 24, 34 } },
+      { kind = "old_fountain", distance = { 18, 30 }, byWater = true },   -- D92: the Landmark
     },
   },
 
   noVictory = true,               -- D85: no Victory research; the level is won with Victory Points
   victory = {
     target = { 6, 10, 14 },
-    sources = { "research", "ruins", "greening", "clean", "hold", "requests", "decor", "hearts" },
+    sources = { "research", "ruins", "landmark", "greening", "clean", "cleanpower", "hold", "requests", "decor",
+                "hearts", "pollinators", "visitor" },
     requests = {                  -- the Archivist's Requests, belted into the Core, in order
       { item = "copper_plate", n = 60 }, { item = "minerals", n = 60 }, { item = "sprout_seed", n = 40 },
       { item = "riverbank_sample", n = 20 }, { item = "grass_seed", n = 20 },

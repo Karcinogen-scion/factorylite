@@ -24,6 +24,7 @@ return {
       { kind = "water_wheel", distance = { 7, 11 }, visible = true, byWater = true },
       { kind = "old_greenhouse", distance = { 14, 22 } },
       { kind = "observatory", distance = { 18, 27 } },
+      { kind = "world_tree", distance = { 20, 28 } },   -- D92: the Landmark
     },   -- a pond the first pipes can reach (D63);
                                                     -- none closer than 4.5 tiles to the Core's centre
   },
@@ -39,7 +40,7 @@ return {
   -- D79/D80: Victory Points. Bronze wins the level; medals are the score.
   victory = {
     target = { 5, 8, 11 },
-    sources = { "research", "ruins", "clean", "hold", "requests", "decor" },
+    sources = { "research", "ruins", "landmark", "clean", "hold", "requests", "decor", "pollinators", "visitor" },
     requests = {                  -- the Archivist's Requests, belted into the Core, in order
       { item = "iron_plate", n = 40 }, { item = "stone_brick", n = 40 }, { item = "dirt", n = 60 },
       { item = "pip_seed", n = 30 }, { item = "grassland_sample", n = 15 },

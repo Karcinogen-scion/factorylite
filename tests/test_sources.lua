@@ -1,0 +1,113 @@
+-- The last Victory Point sources (D92): Landmarks, Clean Power, Pollinators, a
+-- Rare Visitor; Freeplay's endless Requests (D93); the story journal.
+local World = require("src.sim.world")
+local Factory = require("src.sim.factory")
+local Build = require("src.sim.build")
+local Machines = require("src.sim.machines")
+local Farm = require("src.sim.farm")
+local Sim = require("src.sim.sim")
+local Ruins = require("src.sim.ruins")
+local Bees = require("src.sim.bees")
+local Victory = require("src.game.victory")
+
+local T = {}
+
+local function setup()
+  local w = World.new(40, 30); w.core = { x = 34, y = 24 }
+  return Factory.new(w, {})
+end
+
+T["a Landmark is a 4x4 ruin: all three stages restore it, for 2 points; it isn't counted as a ruin"] = function(t)
+  local f = setup()
+  local e = Factory.add(f, "landmark", 4, 4, 0)
+  e.ruin, e.stage, e.got = "world_tree", 0, {}
+  local r = Factory.add(f, "ruin", 20, 4, 0); r.ruin, r.stage, r.got = "observatory", 0, {}
+  t.eq(e.size, 4); t.eq(Ruins.restoredAt(e), 3); t.eq(Ruins.restoredAt(r), 2)
+  local _, n = Ruins.count(f); t.eq(n, 1, "only the observatory counts as a ruin")
+  for _, st in ipairs(Ruins.def(e).stages) do
+    for id, k in pairs(st.needs) do Factory.addItem(f, id, k) end
+    Ruins.giveFromCore(f, e)
+  end
+  t.eq(e.stage, 3); t.ok(Ruins.restored(e))
+  t.ok(Ruins.accept(f, e, "stone") == false, "takes nothing more")
+  local v = Victory.new({ sources = { "landmark" } })
+  t.eq(Victory.onLandmark(v).n, 2); t.eq(Victory.total(v), 2)
+end
+
+T["Clean Power: 5 minutes without coal while 6 electric machines work"] = function(t)
+  local v = Victory.new({ sources = { "cleanpower" } })
+  t.eq(Victory.tickCleanPower(v, 1, 6, 10), nil)       -- (the first tick just remembers)
+  for _ = 1, 200 do Victory.tickCleanPower(v, 1, 6, 10) end
+  Victory.tickCleanPower(v, 1, 6, 11)                   -- a coal burned: start again
+  t.eq(v.cleanPower, 0)
+  Victory.tickCleanPower(v, 1, 5, 11)                   -- too few machines
+  t.eq(v.cleanPower, 0)
+  local got
+  for _ = 1, 301 do got = got or Victory.tickCleanPower(v, 1, 6, 11) end
+  t.ok(got); t.eq(v.pts.cleanpower, 1)
+end
+
+T["a busy Beehive speeds up crops near it; three such hives earn Pollinators"] = function(t)
+  local f = setup()
+  f.kits = { beehive = 3, flower_bed = 1 }
+  f.items.pip_seed = 20
+  for y = 5, 6 do for x = 2, 5 do Farm.till(f, x, y); Farm.tile(f, x, y).wet = true; Farm.plant(f, x, y, "pip") end end
+  Farm.till(f, 20, 20); Farm.tile(f, 20, 20).wet = true
+  Farm.plant(f, 20, 20, "pip")
+  local hive = Build.place(f, "beehive", 3, 3, 0)
+  Sim.advance(f, 1 / 60)
+  t.ok(not hive.busy, "no flowers yet")
+  local fb = Build.place(f, "flower_bed", 6, 3, 0)
+  Machines.setRecipe(f, fb, "red_flower")
+  for _ = 1, 150 do Sim.advance(f, 1 / 60) end
+  t.ok(hive.busy); t.eq(hive.farmTiles, 8)
+  local near, far = Farm.tile(f, 3, 5).crop.t, Farm.tile(f, 20, 20).crop.t
+  t.ok(math.abs(near / far - 1.25) < 0.05, "25% faster: " .. near .. " vs " .. far)
+  t.eq(Bees.count(f), 1)
+  local v = Victory.new({ sources = { "pollinators" } })
+  t.eq(Victory.tickPollinators(v, 2), nil); t.ok(Victory.tickPollinators(v, 3))
+end
+
+T["a Rare Visitor comes once the land is lovely, and only once"] = function(t)
+  local v = Victory.new({ sources = { "visitor" }, decorCount = 20 })
+  t.ok(not Victory.visitorDue(v, 19, 49))
+  t.ok(Victory.visitorDue(v, 20, 0)); t.ok(Victory.visitorDue(v, 0, 50))
+  v.visitor = { x = 1, y = 1 }
+  t.ok(not Victory.visitorDue(v, 30, 60), "already here")
+  t.eq(Victory.onVisitor(v).n, 1)
+  t.ok(not Victory.visitorDue(v, 30, 60), "found")
+  local v2 = Victory.new(v.cfg, Victory.serialize({ pts = {}, clean = 0, streak = 0, lost = false, req = 1, medal = 0,
+                                                    cleanPower = 0, visitor = { x = 3, y = 4 } }))
+  t.eq(v2.visitor.x, 3, "a visitor waiting survives a save")
+end
+
+T["Freeplay: a score with no medals, and endless Requests for things you've made"] = function(t)
+  local v = Victory.new({ scoreOnly = true, endlessRequests = true, sources = { "requests" } })
+  t.eq(Victory.medalFor(v, 99), 0); t.eq(Victory.nextTarget(v), nil)
+  local delivered = {}
+  t.eq(Victory.tickRequests(v, delivered), nil); t.eq(Victory.currentRequest(v), nil, "nothing made yet")
+  delivered.coal, delivered.iron_plate = 50, 5
+  Victory.tickRequests(v, delivered)
+  local r = Victory.currentRequest(v)
+  t.eq(r.item, "iron_plate", "not coal"); t.eq(r.n, 30)
+  delivered.iron_plate = 35
+  t.ok(Victory.tickRequests(v, delivered))
+  Victory.tickRequests(v, delivered)
+  t.eq(Victory.currentRequest(v).n, 40, "a little more each time")
+end
+
+T["the story journal: every entry has a title and lines; speakers come from the tags"] = function(t)
+  local Journal = require("src.ui.journal")
+  local ids = {}
+  for _, e in ipairs(require("data.story")) do
+    t.ok(e.title and #e.lines > 0, e.id); t.ok(not ids[e.id], "unique"); ids[e.id] = true
+  end
+  t.ok(ids.level_1 and ids.landmark_world_tree and ids.ruin_apothecary)
+  t.eq(Journal.speaker("[archivist] HELLO"), "ARCHIVIST")
+  t.eq(Journal.speaker("[excited] HI!"), "SPRIG")
+  local Profile = require("src.app.profile")
+  local p = Profile.new()
+  t.ok(Profile.unlockStory(p, "level_1")); t.ok(not Profile.unlockStory(p, "level_1")); t.ok(Profile.storySeen(p, "level_1"))
+end
+
+return T

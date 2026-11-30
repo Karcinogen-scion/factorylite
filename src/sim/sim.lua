@@ -25,6 +25,7 @@ function M.advance(f, dt)
     Power.update(f, M.DT)                          -- D89: share out power before machines run
     Machines.update(f, M.DT, events)
     if f.threats then Threats.update(f.threats, f, M.DT, events) end
+    require("src.sim.bees").update(f, M.DT)       -- D92: busy hives pollinate nearby crops
     if f.farm then Farm.update(f, M.DT) end
     Regrow.update(f, M.DT, events)                 -- grass spreading over withered ground (Level 2)
     Water.update(f, M.DT)

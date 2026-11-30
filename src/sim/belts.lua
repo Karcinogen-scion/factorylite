@@ -105,7 +105,7 @@ local function putAt(f, x, y, id, fromSide, p)
   elseif n.type == "core" then
     Factory.receive(f, id)
     return true
-  elseif n.type == "ruin" then                          -- D80: only what its current stage needs
+  elseif Factory.def(n.type).ruin then                  -- D80: only what its current stage needs (D92: Landmarks too)
     return require("src.sim.ruins").accept(f, n, id)
   elseif n.type == "chest" then
     n.store = n.store or {}
@@ -158,7 +158,7 @@ local function deliver(f, e, it, overshoot)
   elseif n.type == "core" then
     Factory.receive(f, it.id)
     return true
-  elseif n.type == "ruin" then
+  elseif Factory.def(n.type).ruin then
     return require("src.sim.ruins").accept(f, n, it.id)
   elseif n.type == "chest" then
     n.store = n.store or {}

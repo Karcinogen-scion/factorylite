@@ -106,6 +106,7 @@ def main():
     for col in ("red", "yellow", "blue"):
         for k in range(2):
             at.add("flower_bed_%s_%d" % (col, k), S.flower_bed(col, k))
+    add("beehive", [S.beehive(k) for k in range(2)])
     add("fence", [S.fence(())])
     for m in range(16):
         conn = tuple(L for bit, L in ((1, "N"), (2, "E"), (4, "S"), (8, "W")) if m & bit)

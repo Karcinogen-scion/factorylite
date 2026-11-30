@@ -76,13 +76,14 @@ local function rows(m, txt, width)
   local function needs(list, have)
     for _, id in ipairs(sorted(list)) do out[#out + 1] = { kind = "item", id = id, got = have[id] or 0, want = list[id] } end
   end
+  local RS = Ruins.restoredAt(e)                   -- (a Landmark's is its last stage, D92)
   if Ruins.restored(e) then
-    head(stage >= 3 and "IMPROVED" or "RESTORED")
+    head((stage >= 3 and not Ruins.isLandmark(e)) and "IMPROVED" or "RESTORED")
     para(d.perk[stage] or "", C("teal", 1))
   end
   if mk then                                       -- the Apothecary's brew (D86)
     gap()
-    local t = mk.time[stage] or mk.time[Ruins.RESTORED]
+    local t = mk.time[stage] or mk.time[RS]
     head(("BREWING: 1 %s EVERY %dS"):format(Factory.itemName(mk.item), t))
     out[#out + 1] = { kind = "bar", p = math.min(1, (e.brewT or 0) / t), id = mk.item }
     needs(mk.inputs, e.inbuf or {})
@@ -91,9 +92,9 @@ local function rows(m, txt, width)
     if Ruins.restored(e) then gap() end
     if st.name == "IMPROVE" then head("TO IMPROVE (OPTIONAL)") else head("TO " .. st.name) end
     needs(st.needs, e.got or {})
-    local next = stage + 1 >= Ruins.RESTORED and d.perk[stage + 1] or d.perk[Ruins.RESTORED]
-    if stage + 1 < Ruins.RESTORED then
-      gap(); head("ONCE RESTORED"); para(d.perk[Ruins.RESTORED] or "", C("teal", 1))
+    local next = stage + 1 >= RS and d.perk[stage + 1] or d.perk[RS]
+    if stage + 1 < RS then
+      gap(); head("ONCE RESTORED"); para(d.perk[RS] or "", C("teal", 1))
     elseif next then
       para("THEN: " .. next, C("teal", 1))
     end

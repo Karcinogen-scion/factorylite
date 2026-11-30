@@ -51,6 +51,8 @@ return {
                     kit = { iron_plate = 12 }, desc = "ASSEMBLES SAMPLES, PARTS, KITS." },
   -- D80: old-world ruins (data/ruins.lua): placed by the map, restored in stages, never built or removed
   ruin           = { name = "RUIN", size = 3, walkable = true, ruin = true, desc = "RESTORE IT IN STAGES." },
+  -- D92: a level's Landmark: a big 4x4 ruin (data/ruins.lua, landmark = true)
+  landmark       = { name = "LANDMARK", size = 4, walkable = true, ruin = true, desc = "RESTORE IT IN STAGES." },
   stone_crusher = { name = "STONE CRUSHER", size = 2, hp = 16, rotates = true, smog = true, category = "production",
                     selector = true, kit = { stone = 10, iron_plate = 6 },
                     desc = "GRINDS STONE INTO DIRT (AND MORE)." },   -- Level 1 since D80 (Level 2: D70)
@@ -96,6 +98,9 @@ return {
   -- the Decorations points by `decor` (painted buildings count too: src/game/decor.lua)
   flower_bed     = { name = "FLOWER BED", size = 1, hp = 6, rotates = true, category = "decor", selector = true, decor = 1,
                      kit = { stone = 4, pip_seed = 1 }, desc = "GROWS RED, YELLOW OR BLUE FLOWERS." },
+  -- D92: busy near a blooming Flower Bed, it makes crops within 3 tiles grow 25% faster
+  beehive        = { name = "BEEHIVE", size = 1, hp = 6, category = "farming", decor = 1,
+                     kit = { iron_plate = 2, pip_seed = 3 }, desc = "NEAR A FLOWER BED: CROPS WITHIN 3 GROW 25% FASTER." },
   fence          = { name = "FENCE", size = 1, hp = 8, category = "decor", decor = 0.25, paint = true,
                      kit = { stone_brick = 1 }, desc = "A LOW STONE FENCE. HOLD A TO PAINT." },
   stone_path     = { name = "STONE PATH", size = 1, hp = 6, walkable = true, category = "decor", decor = 0.25, paint = true,

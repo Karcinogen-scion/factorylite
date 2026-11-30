@@ -145,7 +145,10 @@ local function useFuel(f, e, dt)
   local def = BUILDINGS[e.type]
   if not def.smog then return true end                    -- clean machines need no fuel
   if e.fuel <= 0 then
-    if Factory.takeItem(f, "coal", 1) then e.fuel = e.fuel + (def.fuelPerCoal or R.FUEL_PER_COAL) else return false end
+    if Factory.takeItem(f, "coal", 1) then
+      e.fuel = e.fuel + (def.fuelPerCoal or R.FUEL_PER_COAL)
+      f.coalBurned = (f.coalBurned or 0) + 1         -- (Clean Power counts this, D92)
+    else return false end
   end
   e.fuel = e.fuel - dt
   local smog = (def.smogRate or M.SMOG_PER_SEC) * dt
@@ -212,7 +215,7 @@ local function spitOne(f, e, id, events)
         if not intoUs then ok = Belts.accept(f, dst, id, (front + 2) % 4) end
       elseif dst.type == "core" then
         Factory.receive(f, id); ok = true
-      elseif dst.type == "ruin" then
+      elseif BUILDINGS[dst.type].ruin then           -- a ruin or a Landmark
         ok = require("src.sim.ruins").accept(f, dst, id)
       elseif dst.type == "chest" then
         dst.store = dst.store or {}

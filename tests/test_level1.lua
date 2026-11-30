@@ -84,11 +84,12 @@ T["Level 1's tree: no Victory node; Endless Research appears once everything's d
   t.ok(Research.enqueue(r, "endless_1")); t.ok(Research.enqueue(r, "endless_1"), "queue it again")
 end
 
-T["Level 1's map has three ruins on clear land, the water wheel near the Core"] = function(t)
+T["Level 1's map has three ruins and the World Tree on clear land, the water wheel near the Core"] = function(t)
   local L1 = require("data.levels.level01")
   for seed = 1, 8 do
     local w = Gen.generate(L1, seed)
-    t.eq(#w.ruins, 3)
+    t.eq(#w.ruins, 4)
+    t.eq(w.ruins[4].kind, "world_tree"); t.eq(w.ruins[4].size, 4)
     local f = Factory.new(w, L1)
     local r, n = Ruins.count(f)
     t.eq(r, 0); t.eq(n, 3)

@@ -146,12 +146,14 @@ end
 function M.update(f, dt)
   if not f.farm then return end
   local mul = f.growMul or 1                     -- Growth upgrades (Level 2)
-  for _, t in pairs(f.farm.tiles) do
+  local bees = f.pollinated or {}                -- D92: busy Beehives nearby speed it up
+  for i, t in pairs(f.farm.tiles) do
     local c = t.crop
     if c and t.wet then
       local def = M.CROPS[c.id] or M.CROPS.pip
       local grow = def.grow or M.GROW
-      if c.t < grow and (not def.fert or t.fert) then c.t = math.min(grow, c.t + dt * mul) end
+      local m = bees[i] and mul * 1.25 or mul
+      if c.t < grow and (not def.fert or t.fert) then c.t = math.min(grow, c.t + dt * m) end
     end
   end
 end

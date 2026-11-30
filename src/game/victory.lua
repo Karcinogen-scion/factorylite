@@ -19,7 +19,8 @@ M.HOLD_NIGHTS = 3       -- nights in a row without losing a building
 M.NAMES = {
   research = "ENDLESS RESEARCH", ruins = "RUINS", clean = "CLEAN FACTORY",
   hold = "HOLD THE LINE", requests = "REQUESTS", decor = "DECORATIONS", greening = "GREENING",
-  hearts = "CURE HEARTS",
+  hearts = "CURE HEARTS", cleanpower = "CLEAN POWER", pollinators = "POLLINATORS", visitor = "A RARE VISITOR",
+  landmark = "LANDMARK",
 }
 M.HELP = {
   research = "ONCE EVERYTHING IS RESEARCHED: 1 POINT A LEVEL, EACH LEVEL COSTS MORE.",
@@ -30,12 +31,21 @@ M.HELP = {
   decor = "1 POINT: DECORATE. LAMPS, FLOWER BEDS, BENCHES, STATUES, FOUNTAINS AND PAINT ALL COUNT.",
   greening = "1 POINT EACH AT 50, 150 AND 300 TILES OF WITHERED GROUND REGROWN.",
   hearts = "1 POINT PER HEART: BREW A REMEDY IN A RESTORED APOTHECARY, CARRY IT TO A HEART.",
+  cleanpower = "1 POINT: BURN NO COAL FOR 5 MINUTES WHILE 6 ELECTRIC MACHINES WORK.",
+  pollinators = "1 POINT: 3 BEEHIVES, EACH WITH A FLOWER BED AND 8 FARM TILES WITHIN 3 TILES.",
+  visitor = "1 POINT: DECORATE OR REGROW THE LAND, AND SOMETHING RARE COMES TO VISIT. FIND IT.",
+  landmark = "2 POINTS: RESTORE THE LEVEL'S LANDMARK, ALL THREE STAGES.",
 }
+M.CLEAN_POWER_TIME = 300   -- s without burning coal...
+M.CLEAN_POWER_MACHINES = 6 -- ...while at least this many electric machines work
+M.POLLINATED_HIVES = 3
+M.VISITOR_REGROWN = 50     -- regrown tiles that bring the Rare Visitor (or the decorations target)
 M.GREENING = { 50, 150, 300 }
 
 function M.new(cfg, saved)
-  local v = { cfg = cfg or {}, pts = {}, clean = 0, streak = 0, lost = false, req = 1, reqBase = nil, medal = 0 }
+  local v = { cfg = cfg or {}, pts = {}, clean = 0, cleanPower = 0, streak = 0, lost = false, req = 1, reqBase = nil, medal = 0 }
   if saved then
+    v.cleanPower, v.visitor, v.reqItem, v.reqN = saved.cleanPower or 0, saved.visitor, saved.reqItem, saved.reqN
     for k, n in pairs(saved.pts or {}) do v.pts[k] = n end
     v.clean, v.streak, v.lost = saved.clean or 0, saved.streak or 0, saved.lost or false
     v.req, v.reqBase, v.medal = saved.req or 1, saved.reqBase, saved.medal or 0
@@ -46,7 +56,8 @@ end
 function M.serialize(v)
   local pts = {}
   for k, n in pairs(v.pts) do pts[k] = n end
-  return { pts = pts, clean = v.clean, streak = v.streak, lost = v.lost, req = v.req, reqBase = v.reqBase, medal = v.medal }
+  return { pts = pts, clean = v.clean, streak = v.streak, lost = v.lost, req = v.req, reqBase = v.reqBase, medal = v.medal,
+           cleanPower = v.cleanPower, visitor = v.visitor, reqItem = v.reqItem, reqN = v.reqN }
 end
 
 function M.has(v, source)
@@ -62,6 +73,7 @@ end
 
 --- The medal the score reaches (0 none, 1 Bronze, 2 Silver, 3 Gold).
 function M.medalFor(v, total)
+  if v.cfg.scoreOnly then return 0 end            -- Freeplay: a score, no medals (D93)
   local t = v.cfg.target or { 5, 8, 11 }
   local m = 0
   for i = 1, 3 do if (total or M.total(v)) >= t[i] then m = i end end
@@ -70,6 +82,7 @@ end
 
 --- Points for the next medal (nil once Gold).
 function M.nextTarget(v)
+  if v.cfg.scoreOnly then return nil end
   local t = v.cfg.target or { 5, 8, 11 }
   local tot = M.total(v)
   for i = 1, 3 do if tot < t[i] then return t[i], i end end
@@ -125,15 +138,33 @@ end
 
 --- Archivist's Requests: `delivered` = items belted into the Core so far, by id.
 function M.currentRequest(v)
+  if v.cfg.endlessRequests then                    -- Freeplay (D93): made up as you go
+    return v.reqItem and { item = v.reqItem, n = v.reqN } or nil
+  end
   return (v.cfg.requests or {})[v.req]
 end
 
+-- Freeplay's endless Requests: what's asked for next is something you've already
+-- belted into the Core (so it can always be done), a little more each time.
+M.REQUEST_SKIP = { coal = true, stone = true, iron_ore = true, copper_ore = true, salt_rock = true }
+local function newRequest(v, delivered)
+  local pool = {}
+  for id, n in pairs(delivered) do if n > 0 and not M.REQUEST_SKIP[id] then pool[#pool + 1] = id end end
+  if #pool == 0 then return end
+  table.sort(pool)
+  v.reqItem = pool[(v.req * 7) % #pool + 1]
+  v.reqN = 30 + 10 * (v.req - 1)
+  v.reqBase = delivered[v.reqItem] or 0
+end
+
 function M.tickRequests(v, delivered)
+  if v.cfg.endlessRequests and not v.reqItem and M.has(v, "requests") then newRequest(v, delivered) end
   local r = M.currentRequest(v)
   if not r or not M.has(v, "requests") then return nil end
   if not v.reqBase then v.reqBase = delivered[r.item] or 0 end
   if (delivered[r.item] or 0) - v.reqBase >= r.n then
     v.req, v.reqBase = v.req + 1, nil
+    v.reqItem, v.reqN = nil, nil
     return gain(v, "requests", 1, "A REQUEST DONE")
   end
   return nil
@@ -144,6 +175,37 @@ function M.requestProgress(v, delivered)
   if not r then return nil end
   return math.min(r.n, (delivered[r.item] or 0) - (v.reqBase or (delivered[r.item] or 0))), r
 end
+
+--- A Landmark restored (D92): two points.
+function M.onLandmark(v) return gain(v, "landmark", 2, "THE LANDMARK LIVES") end
+
+--- Clean Power (D92): call every tick with the electric machines working and the
+-- coal burned so far (a running total).
+function M.tickCleanPower(v, dt, electric, coalBurned)
+  if not M.has(v, "cleanpower") or (v.pts.cleanpower or 0) > 0 then return nil end
+  if electric >= M.CLEAN_POWER_MACHINES and v.lastCoal and coalBurned <= v.lastCoal then
+    v.cleanPower = v.cleanPower + dt
+  else
+    v.cleanPower = 0
+  end
+  v.lastCoal = coalBurned
+  if v.cleanPower >= M.CLEAN_POWER_TIME then return gain(v, "cleanpower", 1, "CLEAN POWER") end
+  return nil
+end
+
+--- Pollinators (D92): `hives` = Beehives with a Flower Bed and enough farm tiles near.
+function M.tickPollinators(v, hives)
+  if not M.has(v, "pollinators") or (v.pts.pollinators or 0) > 0 then return nil end
+  if hives >= M.POLLINATED_HIVES then return gain(v, "pollinators", 1, "THE BEES ARE BUSY") end
+  return nil
+end
+
+--- A Rare Visitor (D92): is it time for one to come? (decorations target or regrowth)
+function M.visitorDue(v, decor, regrown)
+  if not M.has(v, "visitor") or (v.pts.visitor or 0) > 0 or v.visitor then return false end
+  return decor >= (v.cfg.decorCount or 20) or regrown >= M.VISITOR_REGROWN
+end
+function M.onVisitor(v) v.visitor = nil; return gain(v, "visitor", 1, "A RARE VISITOR") end
 
 --- Greening: `regrown` = tiles of withered ground grown back so far.
 function M.tickGreening(v, regrown)

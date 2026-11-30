@@ -514,8 +514,9 @@ local function attempt(level, seed)
   -- ruins (D80): old buildings to restore, on clear land at set distances; a
   -- water wheel would rather stand by water
   w.ruins = {}
+  local RUINS = require("data.ruins")
   for _, rs in ipairs(spec.ruins or {}) do
-    local size = 3
+    local size = (RUINS[rs.kind] or {}).size or 3            -- (D92: a Landmark is 4x4)
     local function fits(x0, y0)
       if x0 < 2 or y0 < 2 or x0 + size > w.w - 2 or y0 + size > w.h - 2 then return false end
       for y = y0 - 1, y0 + size do
@@ -526,7 +527,7 @@ local function attempt(level, seed)
         end
       end
       for _, r in ipairs(w.ruins) do
-        if math.abs(r.x - x0) < size + 4 and math.abs(r.y - y0) < size + 4 then return false end
+        if math.abs(r.x - x0) < math.max(size, r.size) + 4 and math.abs(r.y - y0) < math.max(size, r.size) + 4 then return false end
       end
       return true
     end
@@ -544,7 +545,7 @@ local function attempt(level, seed)
         for y = y0, y0 + size - 1 do
           for x = x0, x0 + size - 1 do World.setTile(w, x, y, GRASS); World.setWithered(w, x, y, false) end
         end
-        w.ruins[#w.ruins + 1] = { kind = rs.kind, x = x0, y = y0, visible = rs.visible }
+        w.ruins[#w.ruins + 1] = { kind = rs.kind, x = x0, y = y0, visible = rs.visible, size = size }
         break
       end
     end
@@ -561,7 +562,7 @@ local function attempt(level, seed)
       local t = World.tile(w, x, y)
       local onRuin = false
       for _, r in ipairs(w.ruins) do
-        if x >= r.x - 1 and x <= r.x + 3 and y >= r.y - 1 and y <= r.y + 4 then onRuin = true end
+        if x >= r.x - 1 and x <= r.x + r.size and y >= r.y - 1 and y <= r.y + r.size + 1 then onRuin = true end
       end
       if (t == GRASS or t == TALL) and World.ore(w, x, y) == 0 and not World.blight(w, x, y)
          and not World.withered(w, x, y) and not onRuin

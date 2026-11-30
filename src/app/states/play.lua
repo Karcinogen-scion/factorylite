@@ -424,7 +424,7 @@ function S.startRun(app, run)
   S.menuTab = S.menuTab or PlayerMenu.CRAFTING   -- the player menu reopens on the last tab
   S.research = Research.new(level.researchCap or 1, run.research, { noVictory = level.noVictory })
   S.vp = level.victory and Victory.new(level.victory, run.vp) or nil   -- D79: Victory Points
-  S.ruinPanel, S.goalsView = nil, nil
+  S.ruinPanel, S.goalsView, S.journal = nil, nil, nil
   local fresh = not run.factory
   if fresh and level.allResearch then Research.unlockAll(S.research) end   -- Sandbox: All unlocked
   S.factory.creative = level.resources == "infinite"                     -- Sandbox: Infinite
@@ -457,6 +457,7 @@ function S.startRun(app, run)
   if level.script then run.tutorial = false end                     -- the tutorial is its own guide
   if level.opening and not run.openingSeen then    -- D80: Level 1's story opening
     run.openingSeen = true
+    if Profile.unlockStory(app.ctx.profile, "level_" .. tostring(run.level)) then app.ctx.saveProfile() end   -- D92
     S.dialogue = Dialogue.new(level.opening, { onDone = function()
       if S.run.tutorial == nil then S.askGuidance() end
     end })
@@ -566,6 +567,8 @@ local function openPause(app)
     { label = "RESUME", action = function() S.pause = nil end },
     { label = "VICTORY POINTS", enabled = function() return S.vp ~= nil end,
       action = function() S.pause = nil; S.goalsView = { scroll = 0, hold = {} } end },
+    { label = "STORY JOURNAL", action = function()                  -- D92
+      S.pause = nil; S.journal = require("src.ui.journal").new(app.ctx.profile) end },
     { label = "GOALS PANEL", value = function() return app.ctx.settings.goals and "ON" or "OFF" end,
       action = function() app.ctx.settings.goals = not app.ctx.settings.goals; app.ctx.applySettings() end,
       change = function() app.ctx.settings.goals = not app.ctx.settings.goals; app.ctx.applySettings() end },
@@ -717,7 +720,7 @@ function S.interact(tx, ty)
     end
     return
   end
-  if e and e.type == "ruin" then                 -- D80: restore it in stages
+  if e and Factory.def(e.type).ruin then         -- D80: restore it in stages (D92: Landmarks too)
     e.found = true
     S.ruinPanel = RuinPanel.new(e, S.factory)
     return
@@ -1060,6 +1063,19 @@ function S.vpRows()
     elseif src == "decor" then
       label = "DECORATIONS"
       prog = pts > 0 and "DONE" or ("%d/%d"):format(S.decorCount(), v.cfg.decorCount or 12)
+    elseif src == "hearts" then
+      prog = tostring(pts)
+    elseif src == "cleanpower" then                -- D92
+      prog = pts > 0 and "DONE" or ("%d:%02d/5:00"):format(math.floor(v.cleanPower / 60), math.floor(v.cleanPower % 60))
+    elseif src == "pollinators" then
+      prog = pts > 0 and "DONE" or ("%d/%d HIVES"):format(require("src.sim.bees").count(f), Victory.POLLINATED_HIVES)
+    elseif src == "visitor" then
+      prog = pts > 0 and "FOUND" or (v.visitor and "SOMEWHERE..." or "NOT YET")
+    elseif src == "landmark" then
+      local lm
+      for _, e in ipairs(Ruins.list(f)) do if Ruins.isLandmark(e) then lm = e end end
+      label = lm and Ruins.def(lm).name or label
+      prog = pts > 0 and "DONE" or (lm and lm.found and ("%d/3"):format(lm.stage or 0) or "NOT FOUND")
     end
     rows[#rows + 1] = { src = src, label = label, prog = prog, pts = pts }
     ::continue::
@@ -1074,7 +1090,7 @@ function S.vpGains(list)
   local any = false
   for _, g in pairs(list) do if g then any = true end end
   if any then                                     -- the best score per level, for the level select
-    Profile.recordScore(S.app.ctx.profile, S.run.level, Victory.total(S.vp))
+    Profile.recordScore(S.app.ctx.profile, S.level.sandbox and "freeplay" or S.run.level, Victory.total(S.vp))
     S.app.ctx.saveProfile()
   end
   any = false
@@ -1102,6 +1118,62 @@ function S.checkMedal()
   end
 end
 
+--- A Rare Visitor (D92): once the land is lovely (decorations target, or 50 tiles
+-- regrown), a golden butterfly comes and flutters about on grass 15-30 tiles from
+-- the Core. No arrow: a trail of sparkles. Fly to it to find it.
+S.VISITOR_FIND = 1.5    -- tiles
+function S.updateVisitor(dt, regrown)
+  local v = S.vp
+  if not v.visitor and Victory.visitorDue(v, S.decorCount(), regrown) then
+    local w, c = S.world, S.world.core
+    local seed = (S.run.seed or 1) * 31 + Victory.total(v)
+    for k = 1, 60 do
+      local a = (seed * 0.37 + k * 2.1) % (2 * math.pi)
+      local d = 15 + (seed * 7 + k * 13) % 16
+      local x, y = math.floor(c.x + 1.5 + math.cos(a) * d), math.floor(c.y + 1.5 + math.sin(a) * d)
+      if World.inBounds(w, x, y) and World.tile(w, x, y) ~= World.WATER and not World.blight(w, x, y)
+         and not World.withered(w, x, y) then
+        v.visitor = { x = x + 0.5, y = y + 0.5 }
+        S.say("SOMETHING GOLDEN IS FLUTTERING ABOUT OUT THERE...", 4)
+        break
+      end
+    end
+  end
+  local vis = v.visitor
+  if not vis then return end
+  vis.t = (vis.t or 0) + dt                         -- a lazy loop around where it landed
+  vis.dx, vis.dy = math.cos(vis.t * 0.7) * 1.5 + math.sin(vis.t * 1.9) * 0.4, math.sin(vis.t * 0.9) * 1.2
+  local bx, by = vis.x + vis.dx, vis.y + vis.dy
+  S.visitorT = (S.visitorT or 0) - dt
+  if S.visitorT <= 0 then                           -- sparkles
+    S.visitorT = 0.15
+    Particles.puff(S.particles, bx * T, by * T, 1)
+  end
+  if math.sqrt((S.drone.x / T - bx) ^ 2 + (S.drone.y / T - by) ^ 2) <= S.VISITOR_FIND then
+    S.vpGains({ Victory.onVisitor(v) })
+    Particles.puff(S.particles, bx * T, by * T, 20)
+    S.dialogue = Dialogue.new({ "[excited] A GOLDEN BUTTERFLY! I'VE NEVER SEEN ONE BEFORE!",
+      "[archivist] THEY ONLY COME WHERE THE LAND IS HEALTHY. YOU DID THAT, SPRIG." })
+  end
+end
+
+--- Draw the Rare Visitor (world space).
+function S.drawVisitor()
+  local vis = S.vp and S.vp.visitor
+  if not vis then return end
+  local x, y = (vis.x + (vis.dx or 0)) * T, (vis.y + (vis.dy or 0)) * T
+  local flap = math.abs(math.sin(S.t * 14)) * 3 + 1
+  local g, gl = C("sun", 2), C("sun", 4)
+  love.graphics.setColor(g)
+  love.graphics.rectangle("fill", x - flap - 1, y - 2, flap, 3)
+  love.graphics.rectangle("fill", x + 1, y - 2, flap, 3)
+  love.graphics.setColor(gl)
+  love.graphics.rectangle("fill", x - flap - 1, y - 2, 1, 1); love.graphics.rectangle("fill", x + flap, y - 2, 1, 1)
+  love.graphics.setColor(C("ink", 0))
+  love.graphics.rectangle("fill", x, y - 2, 1, 4)
+  love.graphics.setColor(1, 1, 1, 1)
+end
+
 S.RUIN_NOTICE = 6       -- tiles: Sprig notices a ruin this close
 S.RUIN_ARROW = 14       -- tiles: a ruin's arrow shows only this close (playtest: no clutter)
 
@@ -1114,7 +1186,10 @@ function S.updateVictory(dt)
     if not e.met and math.sqrt((cx - dx) ^ 2 + (cy - dy) ^ 2) <= S.RUIN_NOTICE and not S.dialogue then
       e.met, e.found = true, true
       local name = Ruins.def(e).name
-      if not S.run.seen.ruin then
+      if Ruins.isLandmark(e) then                   -- D92: the level's big project
+        S.dialogue = Dialogue.new({ "[curious] WHAT'S THAT? IT'S HUGE...",
+          "[archivist] THE " .. name .. ". THIS VALLEY'S LANDMARK. RESTORE ALL OF IT, SPRIG: IT MATTERS MORE THAN ANY RUIN." })
+      elseif not S.run.seen.ruin then
         S.run.seen.ruin = true
         S.dialogue = Dialogue.new({
           "[curious] HUH? WHAT'S THIS THING? IT LOOKS LIKE AN OLD BUILDING.",
@@ -1134,7 +1209,9 @@ function S.updateVictory(dt)
     S.app.ctx.sfx("victory", 0.7)
     Particles.puff(S.particles, (ev.e.x + 1.5) * T, (ev.e.y + 1.5) * T, 24)
     S.blooms = S.blooms or {}
-    for oy = 0, 2 do for ox = 0, 2 do S.blooms[#S.blooms + 1] = { x = ev.e.x + ox, y = ev.e.y + oy, t = -0.1 * (ox + oy) } end end
+    for oy = 0, ev.e.size - 1 do
+      for ox = 0, ev.e.size - 1 do S.blooms[#S.blooms + 1] = { x = ev.e.x + ox, y = ev.e.y + oy, t = -0.1 * (ox + oy) } end
+    end
     if ev.kind == "made" then
       S.say("A " .. Factory.itemName(ev.item) .. " IS READY IN THE CORE", 3)
       if not S.run.seen.remedy and S.run.tutorial then
@@ -1142,10 +1219,18 @@ function S.updateVictory(dt)
         S.dialogue = Dialogue.new({ "[excited] OUR FIRST REMEDY!",
           "[directive] PICK THE REMEDY ON THE TOOL BAR (SELECT), FLY TO A BLIGHT HEART AND PRESS A. ITS WHOLE PATCH WILL HEAL." })
       end
+    elseif Ruins.isLandmark(ev.e) and ev.stage == Ruins.restoredAt(ev.e) then   -- D92: a Landmark restored
+      S.vpGains({ Victory.onLandmark(v) })
+      S.dialogue = Dialogue.new(d.memory)
+      S.unlockStory("landmark_" .. ev.e.ruin)
+      Builder.say(S.builder, d.name .. ": " .. (d.perk[ev.stage] or ""))
+    elseif Ruins.isLandmark(ev.e) then
+      S.say(d.stages[ev.stage].name .. ": " .. d.name, 3)
     elseif ev.stage == Ruins.RESTORED then
       S.applyResearch()                            -- (a restored Apothecary adds the Remedy tool)
       local r, n = Ruins.count(f)
       S.vpGains(Victory.onRuin(v, r, n))
+      S.unlockStory("ruin_" .. ev.e.ruin)
       local lines = {}
       for _, l in ipairs(d.memory) do lines[#lines + 1] = l end
       if d.gives and d.gives[2] and d.gives[2].power_pole and S.run.tutorial and not S.run.seen.power then
@@ -1168,8 +1253,15 @@ function S.updateVictory(dt)
   for _, e in pairs(f.entities) do if Machines.isMachine(e) and e.status == "working" then working = working + 1 end end
   local regrown = 0
   for _ in pairs(f.regrow and f.regrow.bloom or {}) do regrown = regrown + 1 end
+  local electric = 0
+  for _, e in pairs(f.entities) do
+    if e.status == "working" and Factory.def(e.type).power then electric = electric + 1 end
+  end
   S.vpGains({ Victory.tickClean(v, dt, working, f.smog), Victory.tickRequests(v, f.delivered or {}),
-              Victory.tickDecor(v, S.decorCount()), Victory.tickGreening(v, regrown) })
+              Victory.tickDecor(v, S.decorCount()), Victory.tickGreening(v, regrown),
+              Victory.tickCleanPower(v, dt, electric, f.coalBurned or 0),
+              Victory.tickPollinators(v, require("src.sim.bees").count(f)) })
+  S.updateVisitor(dt, regrown)
 end
 
 --- Objectives panel (D88): one line, "WIN THE LEVEL" and the points toward the
@@ -1182,6 +1274,7 @@ function S.drawVP(fonts, L)
   local nxt, which = Victory.nextTarget(v)
   local won = Victory.medalFor(v, total) >= 1
   local label = won and ({ "BRONZE!", "SILVER!", "GOLD!" })[Victory.medalFor(v, total)] or "WIN THE LEVEL"
+  if v.cfg.scoreOnly then label = "VICTORY POINTS" end   -- Freeplay: a score, no target (D93)
   local prog = nxt and ("%d/%d"):format(total, nxt) or tostring(total)
   if won and nxt then label = label .. " NEXT: " .. ({ "BRONZE", "SILVER", "GOLD" })[which] end
   local w = math.min(f:getWidth(label) + f:getWidth(prog) + 26, L.viewW - 4)
@@ -1262,12 +1355,20 @@ function S.drawRuinArrows(fonts, L)
   love.graphics.setColor(1, 1, 1, 1)
 end
 
+--- D92: a story scene was seen: add it to the journal (kept in the profile).
+function S.unlockStory(id)
+  if Profile.unlockStory(S.app.ctx.profile, id) then
+    S.app.ctx.saveProfile()
+    S.say("NEW IN THE STORY JOURNAL", 2.5)
+  end
+end
+
 --- D91: paint the building at (x, y) with a dye from the Core ("clean" scrubs it off).
 S.DYE = { red = "red_dye", yellow = "yellow_dye", blue = "blue_dye" }
 function S.paintAt(x, y, colour)
   local f = S.factory
   local e = Factory.at(f, x, y)
-  if not e or e.type == "core" or e.type == "ruin" then return false, "NOTHING TO PAINT" end
+  if not e or e.type == "core" or Factory.def(e.type).ruin then return false, "NOTHING TO PAINT" end
   if colour == "clean" then
     if not e.paint then return false, "NOT PAINTED" end
     e.paint = nil
@@ -1474,6 +1575,10 @@ function S.update(app, dt)
   if S.tuning.open then
     Tuning.update(S.tuning, input, dt)
     if not S.tuning.open then saveTuning(app) end
+    return
+  end
+  if S.journal then                              -- D92: the story journal (pause menu)
+    if require("src.ui.journal").update(S.journal, input, dt) == "close" then S.journal = nil end
     return
   end
   if S.goalsView then                            -- the full Victory Point list (pause menu)
@@ -2226,6 +2331,7 @@ function S.draw(app)
   BuildR.drawItems(S.factory, vl, vt, vr, vb)
   drawProps(view, L)
   BuildR.drawWires(S.factory, view.left - 32, view.top - 32, view.left + L.viewW + 32, view.top + L.viewH + 32)   -- D89
+  S.drawVisitor()                                  -- D92
   ThreatsR.drawShots(S.threats)
   ThreatsR.drawSmog(S.threats.smog, vl, vt, vr, vb)
   ThreatsR.drawHealth(S.factory, vl, vt, vr, vb)
@@ -2290,6 +2396,11 @@ function S.draw(app)
       lights[#lights + 1] = { e.x * 16 + 8, e.y * 16 + 4, Factory.def("lamp").light, warm[1], warm[2] * 0.95, warm[3] * 0.8 }
     end
   end
+  for _, e in ipairs(Ruins.list(S.factory)) do    -- D92: the awakened World Tree glows
+    if e.ruin == "world_tree" and (e.stage or 0) >= 3 then
+      lights[#lights + 1] = { (e.x + 2) * T, (e.y + 1) * T, 70, warm[1], warm[2], warm[3] * 0.8 }
+    end
+  end
   Bugs.lights(S.bugs, lights)
   for _, h in ipairs(S.threats.blight.hearts) do        -- (cured Hearts are gone, D86)
     local m = C("blight", 4)
@@ -2311,7 +2422,7 @@ function S.draw(app)
   drawCoreItems(fonts)
   drawClock(fonts, L)
   local menuOpen = S.pause or S.tuning.open or S.menu or S.panel or S.chest or S.victory or S.fallen or S.dialogue
-    or S.ruinPanel or S.goalsView
+    or S.ruinPanel or S.goalsView or S.journal
   if not menuOpen then
     S.drawCoreArrow(fonts, L)
     S.drawRuinArrows(fonts, L)
@@ -2338,6 +2449,8 @@ function S.draw(app)
     S.drawFramed(L, S.ruinPanel, function(IL) RuinPanel.draw(S.ruinPanel, fonts, IL) end)
   elseif S.goalsView then
     S.drawFramed(L, S.goalsView, function(IL) S.drawGoalsView(fonts, IL) end)
+  elseif S.journal then
+    S.drawFramed(L, S.journal, function(IL) require("src.ui.journal").draw(S.journal, fonts, IL) end)
   elseif S.dialogue then
     Dialogue.draw(S.dialogue, fonts, L, S.drawPortrait)
   elseif S.victory then

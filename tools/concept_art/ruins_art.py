@@ -272,8 +272,93 @@ def apothecary(state):
     return cv
 
 
+LW, LH = 64, 84      # D92: Landmarks are 4x4 (64 px) and tall
+
+
+def ellipse(cv, cx, cy, rx, ry, col):
+    for y in range(int(cy - ry), int(cy + ry) + 1):
+        for x in range(int(cx - rx), int(cx + rx) + 1):
+            if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0:
+                cv.px(x, y, col)
+
+
+def world_tree(state):
+    """World Tree sapling (Level 1's Landmark): a stone ring on a little mound. Ruined,
+    a dead grey stump; cleared, the stump in clean soil; replanted, a young green
+    sapling; awakened, a full little tree hung with glowing lantern-fruit."""
+    cv = Canvas(LW, LH)
+    # the mound and the stone ring
+    ellipse(cv, 32, 68, 31, 15, OUT); ellipse(cv, 32, 68, 30, 14, C("earth", 1))
+    ellipse(cv, 32, 67, 28, 12, C("leaf", 1) if state >= 2 else (C("earth", 2) if state else C("earth", 1)))
+    for k in range(14):
+        a = k * 2 * math.pi / 14
+        x, y = 32 + math.cos(a) * 25, 68 + math.sin(a) * 11
+        cv.rrect(int(x) - 3, int(y) - 2, 6, 5, C("stone", 2 if (k % 3) else 3), OUT, r=1)
+    if state <= 1:                                     # a dead stump with snapped branches
+        bark = C("stone", 1) if state == 0 else C("earth", 1)
+        cv.rect(26, 46, 12, 22, OUT); cv.rect(27, 47, 10, 20, bark); cv.rect(28, 47, 2, 20, lighter(bark))
+        cv.line(27, 50, 18, 40, OUT); cv.line(28, 50, 19, 41, bark)
+        cv.line(36, 48, 44, 38, OUT); cv.line(36, 49, 44, 39, bark)
+        cv.rect(25, 44, 14, 3, OUT)
+    elif state == 2:                                   # a young sapling
+        cv.rect(30, 44, 4, 24, OUT); cv.rect(31, 44, 2, 24, C("earth", 2))
+        for (x, y, r) in ((32, 38, 9), (24, 44, 6), (40, 43, 6)):
+            cv.disc(x, y, r + 1, OUT); cv.disc(x, y, r, C("leaf", 2)); cv.disc(x - 2, y - 2, r - 3, C("leaf", 3))
+        moss(cv, 36, 64)
+    else:                                              # awake: a full tree with lantern-fruit
+        cv.rect(28, 40, 8, 28, OUT); cv.rect(29, 40, 6, 28, C("earth", 2)); cv.rect(30, 40, 2, 28, C("earth", 3))
+        cv.line(29, 52, 20, 44, OUT); cv.line(35, 50, 44, 42, OUT)
+        for (x, y, r) in ((32, 22, 18), (17, 32, 11), (47, 31, 11), (32, 36, 13)):
+            cv.disc(x, y, r + 1, OUT)
+        for (x, y, r) in ((32, 22, 18), (17, 32, 11), (47, 31, 11), (32, 36, 13)):
+            cv.disc(x, y, r, C("leaf", 2)); cv.disc(x - 3, y - 3, r - 5, C("leaf", 3))
+        for (x, y) in ((24, 18), (38, 14), (44, 30), (20, 34), (30, 32), (40, 38), (14, 28)):
+            cv.disc(x, y, 2, C("sun", 3)); cv.px(x, y, WHITE); cv.px(x, y - 3, OUT)
+        flowers(cv, 41)
+        banner(cv, 2, 46)
+    if state == 0:
+        blighted(cv, seed=91, live=True)
+    elif state == 1:
+        blighted(cv, seed=92, live=False)
+    return cv
+
+
+def old_fountain(state):
+    """Old Fountain (Level 2's Landmark): a big stone basin with a tiered spout.
+    Ruined: cracked and dry; cleared: dry but clean; rebuilt: whole, still dry;
+    springing: water fountaining and the basin full."""
+    cv = Canvas(LW, LH)
+    full = state >= 3
+    ellipse(cv, 32, 68, 31, 15, OUT); ellipse(cv, 32, 68, 30, 14, C("stone", 1)); ellipse(cv, 32, 67, 30, 13, C("stone", 3))
+    ellipse(cv, 32, 68, 24, 10, OUT); ellipse(cv, 32, 68, 23, 9, C("water", 2) if full else C("ink", 1))
+    if full:
+        ellipse(cv, 30, 67, 16, 6, C("water", 3))
+        for k in range(3):
+            ellipse(cv, 32 + (k - 1) * 9, 69, 3, 1, C("water", 4))
+    # the tiered spout
+    cv.rect(28, 24, 8, 44, OUT); cv.rect(29, 25, 6, 43, C("stone", 3)); cv.rect(29, 25, 2, 43, C("stone", 4))
+    ellipse(cv, 32, 42, 11, 5, OUT); ellipse(cv, 32, 42, 10, 4, C("stone", 2)); ellipse(cv, 32, 41, 8, 3, C("water", 3) if full else C("ink", 1))
+    ellipse(cv, 32, 26, 6, 3, OUT); ellipse(cv, 32, 26, 5, 2, C("stone", 3))
+    if full:
+        for (dx, dy) in ((-6, -2), (6, -2), (-9, 4), (9, 4), (-11, 10), (11, 10)):
+            cv.px(32 + dx, 22 + dy, C("water", 4))
+        cv.rect(31, 14, 2, 8, C("water", 4)); cv.px(32, 12, WHITE)
+        flowers(cv, 52)
+        banner(cv, 2, 40)
+    if state <= 1:                                     # cracks; the top tier broken off
+        cv.a[18:24, 26:38, 3] = 0
+        cv.line(14, 64, 20, 74, OUT); cv.line(48, 62, 44, 74, OUT)
+        if state == 0:
+            rubble(cv, 53)
+    if state == 0:
+        blighted(cv, seed=93, live=True)
+    elif state == 1:
+        blighted(cv, seed=94, live=False)
+    return cv
+
+
 KINDS = {"water_wheel": water_wheel, "old_greenhouse": old_greenhouse, "observatory": observatory,
-         "pump_house": pump_house, "apothecary": apothecary}
+         "pump_house": pump_house, "apothecary": apothecary, "world_tree": world_tree, "old_fountain": old_fountain}
 
 
 def blighted(cv, seed, live=True):
@@ -343,14 +428,14 @@ def blighted(cv, seed, live=True):
 
 def ruin(kind, state):
     cv = KINDS[kind](state)
-    if state <= 1:
+    if state <= 1 and kind not in ("world_tree", "old_fountain"):   # (Landmarks Blight themselves)
         blighted(cv, seed=len(kind) * 7 + state, live=state == 0)
     return cv
 
 
 if __name__ == "__main__":
-    sheet = Canvas(4 * 52, len(KINDS) * 68, C("leaf", 1))
+    sheet = Canvas(4 * 68, len(KINDS) * 88, C("leaf", 1))
     for j, k in enumerate(KINDS):
         for s in range(4):
-            sheet.blit(ruin(k, s), s * 52 + 2, j * 68 + 2)
+            sheet.blit(ruin(k, s), s * 68 + 2, j * 88 + 2)
     sheet.save("/tmp/claude-0/-home-user-factorylite/178fe337-4456-57e9-91ce-76a610306672/scratchpad/ruins.png", 3)

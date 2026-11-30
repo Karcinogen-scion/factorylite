@@ -39,7 +39,8 @@ function M.new(world, level)
   end
   if level then                                     -- D80: the map's ruins (a restored save brings its own)
     for _, r in ipairs(world.ruins or {}) do
-      local e = M.add(f, "ruin", r.x, r.y, 0)
+      local d = require("data.ruins")[r.kind]
+      local e = M.add(f, (d and d.landmark) and "landmark" or "ruin", r.x, r.y, 0)   -- D92: Landmarks are 4x4
       e.ruin, e.stage, e.got, e.found = r.kind, 0, {}, r.visible or nil
     end
   end

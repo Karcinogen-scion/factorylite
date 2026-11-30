@@ -21,7 +21,14 @@ function M.nextStage(e)
   return d and d.stages[(e.stage or 0) + 1]
 end
 
-function M.restored(e) return (e.stage or 0) >= M.RESTORED end
+--- The stage that restores it: REBUILD (2) for a ruin, the last stage for a Landmark (D92).
+function M.restoredAt(e)
+  local d = DEFS[e.ruin]
+  return d and d.landmark and #d.stages or M.RESTORED
+end
+
+function M.restored(e) return (e.stage or 0) >= M.restoredAt(e) end
+function M.isLandmark(e) local d = DEFS[e.ruin]; return d and d.landmark == true end
 
 --- How many more of `id` the current stage needs.
 function M.need(e, id)
@@ -96,18 +103,20 @@ end
 
 local function list(f)
   local out = {}
-  for _, e in pairs(f.entities) do if e.type == "ruin" then out[#out + 1] = e end end
+  for _, e in pairs(f.entities) do if e.ruin then out[#out + 1] = e end end   -- (D92: Landmarks too)
   table.sort(out, function(a, b) return a.id < b.id end)
   return out
 end
 M.list = list
 
---- Counts: restored ruins, and all ruins on the map.
+--- Counts: restored ruins, and all ruins on the map (not Landmarks).
 function M.count(f)
   local r, n = 0, 0
   for _, e in ipairs(list(f)) do
+    if M.isLandmark(e) then goto continue end
     n = n + 1
     if M.restored(e) then r = r + 1 end
+    ::continue::
   end
   return r, n
 end

@@ -36,11 +36,11 @@ end
 T["Level 2's map has its four ruins, the Pump House near the Core"] = function(t)
   for seed = 1, 6 do
     local w = Gen.generate(L2, seed)
-    t.eq(#w.ruins, 4)
-    t.eq(w.ruins[4].kind, "apothecary")
+    t.eq(#w.ruins, 5)
+    t.eq(w.ruins[4].kind, "apothecary"); t.eq(w.ruins[5].kind, "old_fountain")
     t.eq(w.ruins[1].kind, "pump_house"); t.ok(w.ruins[1].visible)
     for _, r in ipairs(w.ruins) do
-      for y = r.y, r.y + 2 do for x = r.x, r.x + 2 do t.ok(not World.withered(w, x, y), "footprint cleared") end end
+      for y = r.y, r.y + r.size - 1 do for x = r.x, r.x + r.size - 1 do t.ok(not World.withered(w, x, y), "footprint cleared") end end
     end
   end
 end
