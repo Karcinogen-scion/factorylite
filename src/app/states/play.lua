@@ -1109,43 +1109,27 @@ function S.updateVictory(dt)
               Victory.tickDecor(v, S.decorCount()), Victory.tickGreening(v, regrown) })
 end
 
---- Goals panel (D79): the ways to win, not what to do next. Shows four at a time
--- and scrolls through the rest by itself; the pause menu has the full list.
-S.VP_ROWS = 4
+--- Objectives panel (D88): one line, "WIN THE LEVEL" and the points toward the
+-- next medal (Bronze wins). The ways to earn points live in the pause menu's
+-- VICTORY POINTS tab.
 function S.drawVP(fonts, L)
   local v = S.vp
   local f = fonts.text
-  local rows = S.vpRows()
   local total = Victory.total(v)
   local nxt, which = Victory.nextTarget(v)
-  local head = nxt and ("VICTORY %d  %s AT %d"):format(total, ({ "BRONZE", "SILVER", "GOLD" })[which], nxt)
-               or ("VICTORY %d  GOLD!"):format(total)
-  local shown = math.min(#rows, S.VP_ROWS)
-  local first = 0
-  if #rows > shown then first = math.floor(S.t / 4) % (#rows - shown + 1) end   -- a slow scroll
-  local w = f:getWidth(head) + 8
-  for k = 1, shown do
-    local r = rows[first + k]
-    w = math.max(w, f:getWidth(r.label) + f:getWidth(r.prog) + 26)
-  end
-  w = math.min(w, L.viewW - 4)
-  local x, y = 2, 14
-  local h = 13 + shown * 10
+  local won = Victory.medalFor(v, total) >= 1
+  local label = won and ({ "BRONZE!", "SILVER!", "GOLD!" })[Victory.medalFor(v, total)] or "WIN THE LEVEL"
+  local prog = nxt and ("%d/%d"):format(total, nxt) or tostring(total)
+  if won and nxt then label = label .. " NEXT: " .. ({ "BRONZE", "SILVER", "GOLD" })[which] end
+  local w = math.min(f:getWidth(label) + f:getWidth(prog) + 26, L.viewW - 4)
+  local x, y, h = 2, 14, 12
   S.goalsRect = { x + w, y + h }
   U.strip(x, y, w, h, 0.6)
-  U.text(f, head, x + 4, y + 2, C("sun", 3), C("ink", 0))
-  for k = 1, shown do
-    local r = rows[first + k]
-    local ry = y + 13 + (k - 1) * 10
-    local done = r.pts > 0
-    U.rect(x + 3, ry + 1, 6, 6, C("ink", 0))
-    U.rect(x + 4, ry + 2, 4, 4, done and C("leaf", 3) or C("cream", 1))
-    U.text(f, r.label, x + 12, ry, done and C("leaf", 4) or C("cream", 3))
-    U.text(f, r.prog, x + w - 4 - f:getWidth(r.prog), ry, C("cream", 2))
-  end
-  if #rows > shown then                            -- which part of the list this is
-    U.rect(x + w - 2, y + 13 + math.floor(first / #rows * shown * 10), 1, math.floor(shown / #rows * shown * 10), C("sun", 2))
-  end
+  U.rect(x + 3, y + 3, 6, 6, C("ink", 0))
+  U.rect(x + 4, y + 4, 4, 4, won and C("leaf", 3) or C("cream", 1))
+  if won then U.rect(x + 5, y + 5, 2, 2, C("leaf", 0)) end
+  U.text(f, label, x + 12, y + 2, won and C("leaf", 4) or C("cream", 3))
+  U.text(f, prog, x + w - 4 - f:getWidth(prog), y + 2, C("sun", 3))
 end
 
 --- The full list (pause menu → VICTORY POINTS): every way to win, with how it works.
@@ -1721,12 +1705,11 @@ local function drawHotbar(fonts, L)
   end
   U.text(txt, "L", x0 - 10, y0 + 5, C("sun", 3), C("ink", 0))
   U.text(txt, "R", x0 + total + 5, y0 + 5, C("sun", 3), C("ink", 0))
-  -- BUILD | SEL | TOOLS tabs, once there are tools (D63 mock-up A; Select flips them, D65)
+  -- BUILD | TOOLS tabs, once there are tools (D63 mock-up A; Select flips them, D65)
   local tabsEnd = x0 - 2
   if #Builder.toolsAvailable(b) > 0 then
     local tx = x0
     tx = tx + tag(txt, "BUILD", tx, y0 - 15, tools and C("cream", 0) or C("sun", 3)) + 1
-    tx = tx + tag(txt, "SEL", tx, y0 - 15, C("ink", 1), C("sun", 3)) + 1
     tabsEnd = tx + tag(txt, "TOOLS", tx, y0 - 15, tools and C("leaf", 4) or C("cream", 0))
   end
   -- held tag (right side; a row higher if it would run into the tabs)
