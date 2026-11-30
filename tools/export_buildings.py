@@ -52,7 +52,7 @@ def main():
     # Level 2 upgrades: the same machines, a tier up
     add("geared_drill", [S.geared_drill(k * 8 / 9) for k in range(6)])
     add("brick_furnace", [S.brick_furnace(k) for k in range(2)])
-    add("fabricator", [S.fabricator(k) for k in range(4)])
+    add("fabricator", [S.fabricator_big(k) for k in range(4)])          # 3x3 since D84
     add("stone_crusher", [S.crusher(k) for k in range(4)])
     add("seed_library", [S.lab()])
     add("chest", [S.chest()])
@@ -116,6 +116,17 @@ def main():
             at.add("ruin_%s_%d" % (kind, st), RA.ruin(kind, st))
     at.add("heart_0", S.blight_heart(0))
     at.add("heart_1", S.blight_heart(1))
+
+    # small icons for 3x3 buildings (hotbar slots and menus are 16 px): area-averaged
+    from PIL import Image as _I
+    import numpy as _np2
+    for big in ("fabricator",):
+        src = _I.fromarray(S.fabricator_big(0).a, "RGBA").resize((16, 16), _I.LANCZOS)
+        arr = _np2.array(src)
+        arr[..., :3] &= 0xF8                            # 15-bit colour, like everything else
+        arr[..., 3] = _np2.where(arr[..., 3] > 110, 255, 0)
+        ic = Canvas(16, 16); ic.a = arr.astype(_np2.uint8)
+        at.add(big + "_icon", ic)
 
     img, placed = at.build()
     out = os.path.join(ROOT, "assets", "sprites")

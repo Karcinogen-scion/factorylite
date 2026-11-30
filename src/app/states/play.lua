@@ -193,6 +193,24 @@ function S.eventTip(id, texts)
   S.dialogue = Dialogue.new(texts)
 end
 
+--- The first time a machine is set to a 3-ingredient recipe (D84), Sprig wonders how
+-- and the Directive lists the ways to feed it. Once per run, tips on or off.
+function S.assemblyTip(e)
+  local r = e and Machines.recipe(e)
+  if not r or S.run.seen.assembly or S.dialogue then return end
+  local n = 0
+  for _ in pairs(r.inputs or {}) do n = n + 1 end
+  if n < 3 then return end
+  S.run.seen.assembly = true
+  S.dialogue = Dialogue.new({
+    "[curious] THREE INGREDIENTS AT ONCE? HOW DO WE GET THEM ALL IN THERE?",
+    "[directive] A FABRICATOR'S BACK IS THREE TILES WIDE: RUN ONE BELT PER INGREDIENT INTO IT, SIDE BY SIDE.",
+    "[directive] OR RUN ONE MIXED BELT ALONG ITS BACK. IT TAKES WHAT IT NEEDS; THE REST ROLLS ON.",
+    "[directive] MACHINES CAN ALSO SPIT STRAIGHT INTO IT FROM ANY SIDE. A CHEST BEHIND IT WORKS TOO, AND Y LOADS IT FROM THE CORE.",
+    "[happy] SO MANY WAYS! I LIKE HAVING OPTIONS.",
+  })
+end
+
 --- Sprig's portrait (round chibi, D63): one per expression; she bobs while talking.
 S.LEAN = math.rad(14)          -- Sprig's lean at full flying speed
 
@@ -1343,6 +1361,7 @@ function S.update(app, dt)
   end
   if S.panel then                                -- machine panel pauses the game (D33)
     local r = MachinePanel.update(S.panel, input, dt)
+    if r == "close" then S.assemblyTip(S.panel.e) end
     if r == "close" then S.panel = nil
     elseif r == "research" then S.panel = nil; S.openResearch() end
     return

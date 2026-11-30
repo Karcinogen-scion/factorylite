@@ -41,8 +41,9 @@ return {
                     kit = { ["kit:stone_furnace"] = 1, stone = 8, copper_plate = 4 }, desc = "SMELTS TWICE AS FAST." },
   stone_furnace = { name = "STONE FURNACE", size = 2, hp = 16, rotates = true, smog = true, category = "production", selector = true,
                     kit = { stone = 10 }, desc = "SMELTS ORE. BURNS COAL." },   -- stone again (D79)
-  fabricator    = { name = "FABRICATOR", size = 2, hp = 16, rotates = true, smog = true, category = "production",
-                    kit = { iron_plate = 12 }, desc = "CRAFTS PARTS, SEEDS, KITS." },
+  -- D84: 3x3, so its back takes three belts: one per ingredient of a 3-ingredient recipe
+  fabricator    = { name = "FABRICATOR", size = 3, hp = 24, rotates = true, smog = true, category = "production",
+                    kit = { iron_plate = 12 }, desc = "ASSEMBLES SAMPLES, PARTS, KITS." },
   -- D80: old-world ruins (data/ruins.lua): placed by the map, restored in stages, never built or removed
   ruin           = { name = "RUIN", size = 3, walkable = true, ruin = true, desc = "RESTORE IT IN STAGES." },
   stone_crusher = { name = "STONE CRUSHER", size = 2, hp = 16, rotates = true, smog = true, category = "production",

@@ -712,6 +712,39 @@ def fabricator(frame=0):
     return cv
 
 
+def fabricator_big(frame=0):
+    """The Fabricator at 3x3 (D84): the factory's hub, a workshop with a big screen,
+    three intake slots on its back (one per ingredient) and a turning gear."""
+    cv = Canvas(48, 48)
+    body(cv, 0, 1, 48, 47, C("cream", 2), lip=5)
+    # screen
+    cv.rrect(5, 5, 38, 17, C("teal", 0), OUT, r=1)
+    cv.rect(6, 6, 36, 15, C("teal", 1))
+    for k in range(6):
+        cv.px(8 + k, 18 - k, C("teal", 3)); cv.px(9 + k, 18 - k, C("teal", 3))
+    # a little sprout on the screen: it makes Nature Samples
+    cv.rect(33, 12, 1, 6, C("leaf", 3)); cv.px(32, 12, C("leaf", 4)); cv.px(34, 11, C("leaf", 4))
+    cv.rect(31, 17, 5, 3, C("copper", 1)); cv.rect(31, 17, 5, 1, C("copper", 2))
+    # gear emblem, turning
+    g = Canvas(15, 15)
+    g.disc(7, 7, 5, C("sun", 2))
+    a = frame * math.pi / 12
+    for k in range(8):
+        ang = a + k * math.pi / 4
+        g.px(7 + round(math.cos(ang) * 6.5), 7 + round(math.sin(ang) * 6.5), C("sun", 2))
+        g.px(7 + round(math.cos(ang) * 6), 7 + round(math.sin(ang) * 6), C("sun", 2))
+    g.disc(7, 7, 2, C("teal", 1))
+    cv.blit(outline(g), 6, 25)
+    # three tool bays
+    for k, c in enumerate((C("leaf", 3), C("sun", 2), C("copper", 2))):
+        x = 25 + k * 6
+        cv.rrect(x, 26, 5, 10, OUT, OUT, r=1)
+        cv.rect(x + 1, 27, 3, 8, C("ink", 1))
+        cv.rect(x + 1, 33 - (frame + k) % 3, 3, 2, c)
+    moss(cv, 3, 2); moss(cv, 44, 37, flip=True)
+    return cv
+
+
 def solar_panel():
     cv = Canvas(32, 32)
     cv.rrect(0, 1, 32, 31, C("sun", 1), OUT, r=2)

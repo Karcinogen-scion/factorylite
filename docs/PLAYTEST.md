@@ -48,7 +48,19 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: one set of rules (D81)
+## Newest: the 3×3 Fabricator and ways to assemble (D84)
+
+The Fabricator is now 3×3. A 3-ingredient recipe like the Grassland Sample can be fed several ways; try them:
+
+- three belts side by side into its back;
+- **one mixed belt running along its back** (not into it). It picks what it needs and the rest rolls on, for example to the Core;
+- a furnace or crusher spitting straight into its side;
+- a chest behind it;
+- Y to load it from the Core.
+
+Which one did your testers use without being told? Did any feel fiddly?
+
+## One set of rules (D81)
 
 Buildings, recipes and mechanics are now the same in every level and in Freeplay; only research belongs to a level.
 

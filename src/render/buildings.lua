@@ -26,6 +26,8 @@ function M.quad(name) M.load(); return image, quads[name] end
 function M.iconName(id)
   if id == "conveyor" then return "conveyor_1_straight_0" end
   if id == "fast_belt" then return "fastbelt_1_straight_0" end
+  M.load()
+  if quads[id .. "_icon"] then return id .. "_icon" end   -- 3x3 buildings have a small icon
   return id .. "_0"
 end
 

@@ -75,6 +75,25 @@ T["what a level offers grows with its research cap, from the same catalog"] = fu
   t.ok(Catalog.minable({ copper_plate = true })[4])
 end
 
+T["recipes have at most 3 ingredients, and no more than the machine's back is wide (D84)"] = function(t)
+  for machine, list in pairs(R) do
+    if type(list) == "table" and type(list[1]) == "table" and BUILDINGS[machine] then
+      for _, r in ipairs(list) do
+        local n = 0
+        for _ in pairs(r.inputs or {}) do n = n + 1 end
+        t.ok(n <= 3, machine .. " " .. r.id .. ": " .. n .. " ingredients")
+        t.ok(n <= BUILDINGS[machine].size, machine .. " " .. r.id .. ": " .. n .. " ingredients but a "
+             .. BUILDINGS[machine].size .. "-wide back")
+      end
+    end
+  end
+  for id, def in pairs(BUILDINGS) do                 -- kits are made in the (3-wide) Fabricator
+    local n = 0
+    for _ in pairs(def.kit or {}) do n = n + 1 end
+    t.ok(n <= 3, id .. " kit has " .. n .. " ingredients")
+  end
+end
+
 T["every Nature Sample is a seed + a Stone Brick (the pot) + one intermediate (D83)"] = function(t)
   for _, r in ipairs(R.fabricator) do
     if r.output:match("_sample$") then

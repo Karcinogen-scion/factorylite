@@ -177,7 +177,7 @@ Everything is 1×1 or 2×2 today (the Core is 3×3), which feels samey. Proposed
 |---|---|
 | 1×1 | belts, poles, lamps, beehive, wind turbine (tall), flower bed |
 | 2×2 | Burner Drill, Stone Furnace, Pebble Thrower |
-| **3×3** | **Fabricator** (the hub should feel big), **Greenhouse**, Electric Drill, Apothecary |
+| **3×3** | **Fabricator** ✅ (D84: built), **Greenhouse**, Electric Drill, Apothecary |
 | **2×3 / 3×2** | Stone Crusher, Water Wheel (must touch a river), Battery bank |
 | **4×4** | Horticulture Tower base, Landmarks |
 

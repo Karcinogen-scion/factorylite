@@ -117,7 +117,7 @@ T["fabricator: kits from plates become Core kits"] = function(t)
   local f = setup()
   belt(f, 6, 10, 15, 10)
   local fab = Build.place(f, "fabricator", 8, 11, 2)       -- back to the belt, spout south
-  belt(f, 8, 13, 21, 11)                                   -- east along y=13, then up into the Core
+  belt(f, 8, 14, 21, 11)                                   -- (3x3, D84) east along y=14, then up into the Core
   local before = Factory.kitCount(f, "conveyor")
   fab.recipe = "kit_conveyor"
   local src = Factory.at(f, 6, 10)
