@@ -17,9 +17,9 @@ local C = P.C
 
 local M = {}
 
-M.SECTIONS = { { id = "logistics", name = "LOGISTICS" }, { id = "production", name = "PRODUCTION" },
-               { id = "farming", name = "FARMING" }, { id = "defense", name = "DEFENSE" },
-               { id = "power", name = "POWER" }, { id = "decor", name = "DECOR" } }
+M.SECTIONS = { { id = "logistics", name = "Logistics" }, { id = "production", name = "Production" },
+               { id = "farming", name = "Farming" }, { id = "defense", name = "Defense" },
+               { id = "power", name = "Power" }, { id = "decor", name = "Decor" } }
 
 --- opts.fabricator = {current = building id, time = seconds per kit}: recipe-picker mode.
 function M.new(level, unlocked, opts)
@@ -33,7 +33,7 @@ function M.new(level, unlocked, opts)
     for _, r in ipairs(R.fabricator) do
       if r.part and (r.always or m.unlocked[r.id]) then parts[#parts + 1] = r.id; m.isPart[r.id] = r end
     end
-    if #parts > 0 then m.sections[1] = { id = "parts", name = "PARTS", items = parts } end
+    if #parts > 0 then m.sections[1] = { id = "parts", name = "Parts", items = parts } end
   end
   for _, sec in ipairs(M.SECTIONS) do
     local list = {}
@@ -90,14 +90,14 @@ function M.update(m, f, input, dt)
   if input:pressed("rotate") then
     m.yT = 0
     local ok, why = Factory.queueCraft(f, id)
-    say(m, ok and "CRAFTING 1" or why)
+    say(m, ok and "Crafting 1" or why)
     Menu.play(ok and "rotate" or "error")
   elseif m.yT and input:down("rotate") then
     m.yT = m.yT + dt
     if m.yT >= 0.45 and m.yT - dt < 0.45 then
       local queued = 0
       for _ = 1, 4 do if Factory.queueCraft(f, id) then queued = queued + 1 end end
-      say(m, queued > 0 and ("CRAFTING " .. (queued + 1)) or "NEED MORE RESOURCES")
+      say(m, queued > 0 and ("Crafting " .. (queued + 1)) or "Need more resources")
     end
   else
     m.yT = nil
@@ -184,24 +184,24 @@ function M.draw(m, f, fonts, x, y, w, h)
     local r = m.isPart[id]
     local name = require("data.items")[id].name
     U.text(txt, name, x + 7, py + 4, C("ink", 0))
-    local have = ("IN CORE %d"):format(Factory.count(f, id))
+    local have = ("In Core %d"):format(Factory.count(f, id))
     U.text(txt, have, x + w - 7 - txt:getWidth(have), py + 4, C("ink", 0))
     U.text(txt, Line.line(r.inputs, id, 1, r.time), x + 7, py + 13, C("ink", 0))
-    local hint = (id == m.fab.current) and "MAKING THIS NOW  B CLOSE" or "A MAKE THIS  B CLOSE"
+    local hint = (id == m.fab.current) and "Making this now  B close" or "A make this  B close"
     if m.msgT > 0 and m.msg then hint = m.msg end
     U.text(txt, hint, x + 7, py + 22, (m.msgT > 0) and C("sun", 0) or C("leaf", 1))
     return
   end
   local def = BUILDINGS[id]
   U.text(txt, def.name, x + 7, py + 4, C("ink", 0))
-  U.text(txt, ("%dX%d"):format(def.size, def.size), x + 11 + txt:getWidth(def.name), py + 4, C("cream", 0))
+  U.text(txt, ("%dx%d"):format(def.size, def.size), x + 11 + txt:getWidth(def.name), py + 4, C("cream", 0))
   local lineY, hintY = py + 33, py + 43
   if m.fab then
     lineY, hintY = py + 13, py + 22
   else
     U.text(txt, def.desc or "", x + 7, py + 14, C("ink", 2))
-    if def.smog then U.text(txt, "DIRTY: MAKES SMOG", x + 7, py + 23, C("blight", 2))
-    else U.text(txt, "CLEAN: NO SMOG", x + 7, py + 23, C("leaf", 1)) end
+    if def.smog then U.text(txt, "Dirty: makes smog", x + 7, py + 23, C("blight", 2))
+    else U.text(txt, "Clean: no smog", x + 7, py + 23, C("leaf", 1)) end
   end
   -- the recipe as a ratio line (by hand at the Core, or in the Fabricator)
   local craftTime = m.fab and m.fab.time or Factory.CRAFT_TIME
@@ -209,12 +209,12 @@ function M.draw(m, f, fonts, x, y, w, h)
   local enough = true
   for item, need in pairs(def.kit or {}) do if Factory.count(f, item) < need then enough = false end end
   U.text(txt, line, x + 7, lineY, (enough or m.fab) and C("ink", 0) or C("red", 1))
-  local kits = ("KITS %d"):format(Factory.kitCount(f, id))
+  local kits = ("Kits %d"):format(Factory.kitCount(f, id))
   local q = queued(f, id)
   if q > 0 then kits = kits .. (" +%d"):format(q) end
   U.text(txt, kits, x + w - 7 - txt:getWidth(kits), py + 4, C("ink", 0))
-  local hint = "A HAND  Y CRAFT  UP/DOWN SECTION"
-  if m.fab then hint = (id == m.fab.current) and "MAKING THIS NOW  B CLOSE" or "A MAKE THIS  B CLOSE" end
+  local hint = "A hand  Y craft  up/down section"
+  if m.fab then hint = (id == m.fab.current) and "Making this now  B close" or "A make this  B close" end
   if m.msgT > 0 and m.msg then hint = m.msg end
   U.text(txt, hint, x + 7, hintY, (m.msgT > 0) and C("sun", 0) or C("leaf", 1))
 end

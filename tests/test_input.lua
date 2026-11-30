@@ -109,8 +109,8 @@ T["binding a button takes it away from its old action"] = function(t)
   t.eq(orphans[1], "cancel", "B had only one pad binding")
   local i = Input.new(st)
   i:gamepadPressed("b"); t.ok(i:down("fast")); t.ok(not i:down("cancel"))
-  t.eq(Input.label("pad:b"), "B"); t.eq(Input.label("joy:btn:7"), "BUTTON 7")
-  t.eq(Input.label("axis:triggerleft+"), "L2"); t.eq(Input.label("joy:hat:1:u"), "HAT 1 UP")
+  t.eq(Input.label("pad:b"), "B"); t.eq(Input.label("joy:btn:7"), "Button 7")
+  t.eq(Input.label("axis:triggerleft+"), "L2"); t.eq(Input.label("joy:hat:1:u"), "Hat 1 Up")
 end
 
 T["swap_face only changes the default bindings"] = function(t)

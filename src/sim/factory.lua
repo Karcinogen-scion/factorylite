@@ -124,8 +124,8 @@ end
 --- A display name for an item or kit id.
 function M.itemName(id)
   local kit = id:match("^kit:(.+)$")
-  if kit then return BUILDINGS[kit].name .. " KIT" end
-  return ITEMS[id] and ITEMS[id].name or id:upper()
+  if kit then return BUILDINGS[kit].name .. " kit" end
+  return ITEMS[id] and ITEMS[id].name or (id:gsub("_", " "):gsub("(%a)(%w*)", function(a, b) return a:upper() .. b end))
 end
 
 function M.kitCount(f, type) return f.kits[type] or 0 end
@@ -161,9 +161,9 @@ end
 -- Returns ok, reason.
 function M.queueCraft(f, type)
   local def = BUILDINGS[type]
-  if not def or not def.kit then return false, "CAN'T CRAFT" end
+  if not def or not def.kit then return false, "Can't craft" end
   local ok, missing = M.canAfford(f, type)
-  if not ok then return false, "NEED " .. M.itemName(missing) end
+  if not ok then return false, "Need " .. M.itemName(missing) end
   for item, n in pairs(def.kit) do M.takeItem(f, item, n) end
   f.queue[#f.queue + 1] = type
   return true

@@ -11,9 +11,9 @@ local M = {}
 -- Blight and Smoglings tougher. (Medals still follow the difficulty until they become
 -- a Victory Point score.)
 M.DIFFICULTY = {
-  { name = "RELAXED", medal = "BRONZE", lines = { "PEACEFUL:", "NO ATTACKS" }, mode = 1 },
-  { name = "STANDARD", medal = "SILVER", lines = { "CREEPING +", "NIGHT WAVES" }, mode = 3 },
-  { name = "WILD", medal = "GOLD", lines = { "TOUGHER", "SMOGLINGS" }, mode = 3,
+  { name = "Relaxed", medal = "Bronze", lines = { "Peaceful:", "No attacks" }, mode = 1 },
+  { name = "Standard", medal = "Silver", lines = { "Creeping +", "Night waves" }, mode = 3 },
+  { name = "Wild", medal = "Gold", lines = { "Tougher", "Smoglings" }, mode = 3,
     scale = { enemies = 1.5, strength = 1.4, spread = 1.5 } },
 }
 M.DEFAULT_DIFFICULTY = 2
@@ -50,12 +50,12 @@ function M.threatConfig(run, level)
 end
 
 M.LEVELS = {   -- Story Mode ladder (D41: 7 for now). [0] is the tutorial (D79).
-  { name = "FIRST LIGHT", goal = "EARN VICTORY POINTS", module = "data.levels.level01" },
-  { name = "COPPER CREEK", goal = "EARN VICTORY POINTS", module = "data.levels.level02" },
-  { name = "SUNPETAL VALE" }, { name = "MISTY FEN" },
-  { name = "THE RUST FIELDS" }, { name = "HOLLOW MESA" }, { name = "THE FIRST TREE" },
+  { name = "First Light", goal = "Earn Victory Points", module = "data.levels.level01" },
+  { name = "Copper Creek", goal = "Earn Victory Points", module = "data.levels.level02" },
+  { name = "Sunpetal Vale" }, { name = "Misty Fen" },
+  { name = "The Rust Fields" }, { name = "Hollow Mesa" }, { name = "The First Tree" },
 }
-M.LEVELS[0] = { name = "WAKE UP", goal = "LEARN TO FLY AND BUILD", module = "data.levels.level00", tutorial = true }
+M.LEVELS[0] = { name = "Wake Up", goal = "Learn to fly and build", module = "data.levels.level00", tutorial = true }
 
 --- `sandbox`: the Sandbox options (data/levels/sandbox.lua), for a Sandbox run.
 function M.new(level, difficulty, seed, sandbox)
@@ -94,14 +94,14 @@ end
 function M.describe(run)
   local d = M.DIFFICULTY[run.difficulty] or M.DIFFICULTY[1]
   local nights = run.daynight and run.daynight.nights or 0
-  local when = run.won and "WON" or nights > 0 and ("NIGHT " .. nights) or "DAY 1"
-  if run.level == 0 and not run.sandbox then return "TUTORIAL - WAKE UP" end
+  local when = run.won and "Won" or nights > 0 and ("Night " .. nights) or "Day 1"
+  if run.level == 0 and not run.sandbox then return "Tutorial - Wake Up" end
   if run.sandbox then
     local SB = require("data.levels.sandbox")
     local n = SB.choice(SB.clean(run.sandbox), "size")
-    return ("FREEPLAY - %sX%s - %s"):format(n, n, when)
+    return ("Freeplay - %sx%s - %s"):format(n, n, when)
   end
-  return ("LEVEL %d - %s - %s"):format(run.level, d.name, when)
+  return ("Level %d - %s - %s"):format(run.level, d.name, when)
 end
 
 return M

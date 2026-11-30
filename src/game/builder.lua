@@ -58,7 +58,7 @@ function M.holding(b) return M.handType(b) ~= nil or M.handTool(b) ~= nil end
 --- Flip between the BUILD and TOOLS bars (Select, D65). Returns ok, message.
 function M.toggleBar(b)
   if #M.toolsAvailable(b) == 0 then
-    M.say(b, "RESEARCH CULTIVATION FOR TOOLS")
+    M.say(b, "Research Cultivation for tools")
     return false
   end
   b.bar = (b.bar == "build") and "tools" or "build"
@@ -251,7 +251,7 @@ function M.update(b, f, input, dt, tx, ty, flying)
       if e and BUILDINGS[e.type].buildable ~= false then
         M.setHand(b, e.type)
         if BUILDINGS[e.type].rotates then b.rot, b.manualRot = e.rot, true end
-        M.say(b, "COPIED " .. BUILDINGS[e.type].name)
+        M.say(b, "Copied " .. BUILDINGS[e.type].name)
       end
     end
     if not input:down("rotate") then
@@ -310,7 +310,7 @@ function M.update(b, f, input, dt, tx, ty, flying)
   elseif b.stroke and input:down("confirm") then
     local r = Build.strokeTo(f, b.stroke, tx, ty, b.opts)
     ev.placed = ev.placed + r.placed
-    if r.reason == "NO KIT" then M.say(b, "NO KIT") end
+    if r.reason == "No kit" then M.say(b, "No kit") end
     if r.stopped then b.stroke = nil end
   end
   if not input:down("confirm") then b.stroke = nil end

@@ -167,17 +167,24 @@ function S.applyTuning(app)
   S.applySettings(app)
 end
 
+--- Lines from data/dialogue.lua, with {name}-style blanks filled in.
+local LINES = require("data.dialogue")
+function S.lines(id, fill)
+  local out = {}
+  for i, l in ipairs(LINES[id]) do
+    out[i] = fill and l:gsub("{(%w+)}", function(k) return fill[k] or "" end) or l
+  end
+  return out
+end
+
 --- Sprig introduces herself and asks if you'd like guidance.
 function S.askGuidance()
-  S.dialogue = Dialogue.new({
-    "[excited] HI! I'M SPRIG, YOUR SEED-DRONE. THE BLIGHT HAS MADE THIS LAND SICK, BUT TOGETHER WE CAN HELP IT GROW AGAIN.",
-    "[curious] WOULD YOU LIKE ME TO GUIDE YOU? I'LL SHARE TIPS AS WE GO.",
-  }, {
-    choices = { "YES PLEASE", "NO THANKS" },
+  S.dialogue = Dialogue.new(S.lines("ask_guidance"), {
+    choices = { LINES.ask_guidance_yes, LINES.ask_guidance_no },
     onChoice = function(i)
       S.run.tutorial = (i == 1)
       if i == 2 then
-        S.dialogue = Dialogue.new({ "OKAY! IF YOU CHANGE YOUR MIND, TURN MY TIPS ON IN THE PAUSE MENU (START)." })
+        S.dialogue = Dialogue.new(S.lines("guidance_declined"))
       else
         S.tipWait = 0.4
       end
@@ -211,10 +218,7 @@ function S.updateCoalTip(dt)
   S.coalT = stopped and (S.coalT or 0) + dt or 0
   if S.coalT < 3 then return end
   S.run.tipsShown.out_of_coal = true
-  S.dialogue = Dialogue.new({
-    "[worried] OUR MACHINES STOPPED. WE'RE OUT OF COAL!",
-    "[directive] HOLD A ON THE DARK COAL ROCKS FOR A LITTLE. BETTER: PUT A BURNER DRILL ON COAL WITH ITS SPOUT AGAINST THE CORE, OR BELT ITS COAL IN.",
-    "[happy] THEN IT KEEPS ITSELF TOPPED UP. ONE LESS THING TO DO BY HAND!" })
+  S.dialogue = Dialogue.new(S.lines("out_of_coal"))
 end
 
 --- A one-time tip about something that just happened (guidance on).
@@ -233,13 +237,7 @@ function S.assemblyTip(e)
   for _ in pairs(r.inputs or {}) do n = n + 1 end
   if n < 3 then return end
   S.run.seen.assembly = true
-  S.dialogue = Dialogue.new({
-    "[curious] THREE INGREDIENTS AT ONCE? HOW DO WE GET THEM ALL IN THERE?",
-    "[directive] A FABRICATOR'S BACK IS THREE TILES WIDE: RUN ONE BELT PER INGREDIENT INTO IT, SIDE BY SIDE.",
-    "[directive] OR RUN ONE MIXED BELT ALONG ITS BACK. IT TAKES WHAT IT NEEDS; THE REST ROLLS ON.",
-    "[directive] MACHINES CAN ALSO SPIT STRAIGHT INTO IT FROM ANY SIDE. A CHEST BEHIND IT WORKS TOO, AND Y LOADS IT FROM THE CORE.",
-    "[happy] SO MANY WAYS! I LIKE HAVING OPTIONS.",
-  })
+  S.dialogue = Dialogue.new(S.lines("three_ingredients"))
 end
 
 --- Sprig's portrait (round chibi, D63): one per expression; she bobs while talking.
@@ -595,19 +593,19 @@ local function openPause(app)
   S.save(app)                                    -- autosave whenever a menu opens
   app.ctx.sfx("ui_select")
   S.pause = Menu.new({
-    { label = "RESUME", action = function() S.pause = nil end },
-    { label = "VICTORY POINTS", enabled = function() return S.vp ~= nil end,
+    { label = "Resume", action = function() S.pause = nil end },
+    { label = "Victory Points", enabled = function() return S.vp ~= nil end,
       action = function() S.pause = nil; S.goalsView = { scroll = 0, hold = {} } end },
-    { label = "STORY JOURNAL", action = function()                  -- D92
+    { label = "Story journal", action = function()                  -- D92
       S.pause = nil; S.journal = require("src.ui.journal").new(app.ctx.profile) end },
-    { label = "GOALS PANEL", value = function() return app.ctx.settings.goals and "ON" or "OFF" end,
+    { label = "Goals panel", value = function() return app.ctx.settings.goals and "On" or "Off" end,
       action = function() app.ctx.settings.goals = not app.ctx.settings.goals; app.ctx.applySettings() end,
       change = function() app.ctx.settings.goals = not app.ctx.settings.goals; app.ctx.applySettings() end },
-    { label = "SPRIG'S TIPS", value = function() return S.run.tutorial and "ON" or "OFF" end,
+    { label = "Sprig's tips", value = function() return S.run.tutorial and "On" or "Off" end,
       action = function() S.run.tutorial = not S.run.tutorial; S.tipWait = 0.5 end,
       change = function() S.run.tutorial = not S.run.tutorial; S.tipWait = 0.5 end },
-    { label = "SETTINGS", action = function() S.pause = nil; app:switch(require("src.app.states.settings"), S) end },
-    { label = "SAVE & QUIT", action = function() S.save(app); S.world = nil; app:switch(require("src.app.states.title")) end },
+    { label = "Settings", action = function() S.pause = nil; app:switch(require("src.app.states.settings"), S) end },
+    { label = "Save & quit", action = function() S.save(app); S.world = nil; app:switch(require("src.app.states.title")) end },
   })
 end
 
@@ -718,7 +716,7 @@ function S.harvestAt(x, y)
   if not seed then return false end
   Factory.addItem(S.factory, seed, n)
   Particles.fly(S.particles, seed, x * T + 4, y * T + 4, S.drone.x - 4, S.drone.y - 8, 0.35, 6)
-  Builder.say(S.builder, ("+%d PIP SEEDS"):format(n))
+  Builder.say(S.builder, ("+%d Pip Seeds"):format(n))
   S.app.ctx.sfxKey("place", 0.6)
   return true
 end
@@ -743,10 +741,10 @@ function S.interact(tx, ty)
   if e and (Factory.def(e.type).pole or Factory.def(e.type).gen or Factory.def(e.type).store) then
     local net = require("src.sim.power").netOf(S.factory, e)   -- D89: this network's power
     if not net then
-      Builder.say(S.builder, Factory.def(e.type).pole and "NOTHING LINKED YET" or "NOT LINKED: PUT A POWER POLE NEAR")
+      Builder.say(S.builder, Factory.def(e.type).pole and "Nothing linked yet" or "Not linked: put a Power Pole near")
     else
-      local s = ("POWER %.1f MADE / %.1f USED"):format(net.supply or 0, net.demand or 0)
-      if (net.cap or 0) > 0 then s = s .. (" · STORED %d%%"):format(math.floor(net.stored / net.cap * 100 + 0.5)) end
+      local s = ("Power %.1f made / %.1f used"):format(net.supply or 0, net.demand or 0)
+      if (net.cap or 0) > 0 then s = s .. (" · stored %d%%"):format(math.floor(net.stored / net.cap * 100 + 0.5)) end
       Builder.say(S.builder, s)
     end
     return
@@ -765,7 +763,7 @@ function S.interact(tx, ty)
     if o > 0 and S.factory.minable[o] then
       S.mining = { tx = tx, ty = ty, t = 0, item = R.ORE_ITEM[o] }
     elseif o > 0 then
-      Builder.say(S.builder, "LOCKED FOR NOW")
+      Builder.say(S.builder, "Locked for now")
     end
   end
 end
@@ -788,7 +786,7 @@ function S.updateRepair(input, dt, tx, ty)
   if e.hp >= Enemies.maxHp(e) then
     e.hp = nil
     S.repair = nil
-    Builder.say(S.builder, "REPAIRED")
+    Builder.say(S.builder, "Repaired")
     S.app.ctx.sfxBeat("kit", nil, nil, 0.5)
   end
 end
@@ -891,43 +889,40 @@ function S.threatEvent(ev)
     local cx, cy = S.world.core.x + 1, S.world.core.y + 1
     if not run.seen.creep and (ev.x - cx) ^ 2 + (ev.y - cy) ^ 2 < 24 * 24 then
       run.seen.creep = true
-      S.say("YOUR SMOG MAKES THE BLIGHT CREEP", 3.5)
+      S.say("Your smog makes the Blight creep", 3.5)
     end
   elseif ev.kind == "spawn" then
-    S.eventTip("smoglings", {
-      "[worried] UH-OH, SMOGLINGS! THE BLIGHT SENDS THEM AFTER OUR SMOKY MACHINES.",
-      "WHEN ONE GETS CLOSE I LOCK ON. PRESS B TO ZAP IT WITH MY LASER! HEDGES AND PEBBLE THROWERS HELP TOO.",
-    })
+    S.eventTip("smoglings", S.lines("smoglings"))
   elseif ev.kind == "wave" and (ev.of or 1) > 1 then
-    S.say(("WAVE %d OF %d!"):format(ev.n, ev.of), 2.5)
+    S.say(("Wave %d of %d!"):format(ev.n, ev.of), 2.5)
     ctx.sfx("nightfall", 0.6)
   elseif ev.kind == "withering" then
     if S.t - (S.witherWarnT or -99) > 20 then
       S.witherWarnT = S.t
-      S.say("THE BLIGHT IS WITHERING YOUR " .. Factory.def(ev.e.type).name, 3)
+      S.say("The Blight is withering your " .. Factory.def(ev.e.type).name, 3)
     end
   elseif ev.kind == "withered" then
     S.terrain:invalidate(ev.x, ev.y)
   elseif ev.kind == "eaten" then
     Particles.puff(ps, ev.x * 16 + 8, ev.y * 16 + 8, 6)
-    if S.t - (S.eatWarnT or -99) > 20 then S.eatWarnT = S.t; S.say("SMOGLINGS ARE EATING YOUR CROPS!", 2.5) end
+    if S.t - (S.eatWarnT or -99) > 20 then S.eatWarnT = S.t; S.say("Smoglings are eating your crops!", 2.5) end
   elseif ev.kind == "attack" then
-    S.say("A BLIGHT HEART SENDS SMOGLINGS!", 3)
+    S.say("A Blight Heart sends Smoglings!", 3)
     ctx.sfx("error", 0.6)
   elseif ev.kind == "hit" then
     if ev.e.type == "core" and S.t - (S.coreWarnT or -99) > 12 then
       S.coreWarnT = S.t
-      S.say("THE CORE IS UNDER ATTACK!", 2.5)
+      S.say("The Core is under attack!", 2.5)
     elseif ev.e.type ~= "core" and S.t - (S.biteWarnT or -99) > 20 then
       S.biteWarnT = S.t
-      S.say("SMOGLINGS ARE BITING YOUR " .. Factory.def(ev.e.type).name, 2.5)
+      S.say("Smoglings are biting your " .. Factory.def(ev.e.type).name, 2.5)
     end
     ctx.sfxBeat("hit", ev.x, ev.y, 0.7)
   elseif ev.kind == "destroyed" then
     local e = ev.e
     if S.vp then Victory.onBuildingLost(S.vp) end
     Particles.puff(ps, e.x * 16 + e.size * 8, e.y * 16 + e.size * 8, 14)
-    S.say("LOST: " .. Factory.def(e.type).name, 2.5)
+    S.say("Lost: " .. Factory.def(e.type).name, 2.5)
     ctx.sfxBeat("remove", e.x * 16, e.y * 16, 0.9)
   elseif ev.kind == "killed" then
     Particles.puff(ps, ev.x, ev.y, 10, "smog")
@@ -953,15 +948,15 @@ function S.fall()
   S.fallen = {
     t = 0,
     menu = Menu.new({
-      { label = "RETRY FROM THE START", action = function()
+      { label = "Retry from the start", action = function()
           local fresh = Run.new(run.level, run.difficulty, run.seed, run.sandbox)
           S.fallen = nil
           Run.save(app.ctx.fs, fresh)
           S.startRun(app, fresh)
         end },
-      { label = "RELOAD LAST AUTOSAVE", enabled = function() return saved ~= nil end,
+      { label = "Reload last autosave", enabled = function() return saved ~= nil end,
         action = function() S.fallen = nil; S.startRun(app, Run.load(app.ctx.fs)) end },
-      { label = "QUIT TO TITLE", action = function() S.world = nil; app:switch(require("src.app.states.title")) end },
+      { label = "Quit to title", action = function() S.world = nil; app:switch(require("src.app.states.title")) end },
     }),
   }
 end
@@ -1008,17 +1003,17 @@ function S.finishTutorial()
   S.victory = {
     t = 0, tutorial = true,
     menu = Menu.new({
-      { label = "PLAY LEVEL 1", action = function()
+      { label = "Play Level 1", action = function()
           local fresh = Run.new(1, Run.DEFAULT_DIFFICULTY)
           Run.save(app.ctx.fs, fresh)
           S.victory = nil
           S.startRun(app, fresh)
         end },
-      { label = "LEVEL SELECT", action = function()
+      { label = "Level select", action = function()
           Run.clear(app.ctx.fs); S.world = nil
           app:switch(require("src.app.states.levelselect"))
         end },
-      { label = "KEEP FLYING", action = function() S.victory = nil end },
+      { label = "Keep flying", action = function() S.victory = nil end },
     }),
   }
 end
@@ -1074,39 +1069,39 @@ function S.vpRows()
     local pts = v.pts[src] or 0
     local label, prog = Victory.NAMES[src], ""
     if src == "research" then
-      prog = pts > 0 and ("LEVEL " .. pts) or "LATER"
+      prog = pts > 0 and ("Level " .. pts) or "Later"
     elseif src == "ruins" then
       local r, n = Ruins.count(f)
       prog = ("%d/%d"):format(r, n)
     elseif src == "clean" then
-      prog = pts > 0 and "DONE" or ("%d:%02d/5:00"):format(math.floor(v.clean / 60), math.floor(v.clean % 60))
+      prog = pts > 0 and "Done" or ("%d:%02d/5:00"):format(math.floor(v.clean / 60), math.floor(v.clean % 60))
     elseif src == "hold" then
-      prog = pts > 0 and "DONE" or (S.threats.mode <= 1 and "NOT ON RELAXED" or ("%d/%d"):format(v.streak, Victory.HOLD_NIGHTS))
+      prog = pts > 0 and "Done" or (S.threats.mode <= 1 and "Not on Relaxed" or ("%d/%d"):format(v.streak, Victory.HOLD_NIGHTS))
     elseif src == "requests" then
       local got, r = Victory.requestProgress(v, f.delivered or {})
       if r then label = Factory.itemName(r.item); prog = ("%d/%d"):format(got, r.n)
-      else prog = "ALL DONE" end
+      else prog = "All done" end
     elseif src == "greening" then
       local n = 0
       for _ in pairs(S.factory.regrow and S.factory.regrow.bloom or {}) do n = n + 1 end
       local nxt = Victory.nextGreening(v)
-      prog = nxt and ("%d/%d"):format(n, nxt) or "DONE"
+      prog = nxt and ("%d/%d"):format(n, nxt) or "Done"
     elseif src == "decor" then
-      label = "DECORATIONS"
-      prog = pts > 0 and "DONE" or ("%d/%d"):format(S.decorCount(), v.cfg.decorCount or 12)
+      label = "Decorations"
+      prog = pts > 0 and "Done" or ("%d/%d"):format(S.decorCount(), v.cfg.decorCount or 12)
     elseif src == "hearts" then
       prog = tostring(pts)
     elseif src == "cleanpower" then                -- D92
-      prog = pts > 0 and "DONE" or ("%d:%02d/5:00"):format(math.floor(v.cleanPower / 60), math.floor(v.cleanPower % 60))
+      prog = pts > 0 and "Done" or ("%d:%02d/5:00"):format(math.floor(v.cleanPower / 60), math.floor(v.cleanPower % 60))
     elseif src == "pollinators" then
-      prog = pts > 0 and "DONE" or ("%d/%d HIVES"):format(require("src.sim.bees").count(f), Victory.POLLINATED_HIVES)
+      prog = pts > 0 and "Done" or ("%d/%d hives"):format(require("src.sim.bees").count(f), Victory.POLLINATED_HIVES)
     elseif src == "visitor" then
-      prog = pts > 0 and "FOUND" or (v.visitor and "SOMEWHERE..." or "NOT YET")
+      prog = pts > 0 and "Found" or (v.visitor and "Somewhere..." or "Not yet")
     elseif src == "landmark" then
       local lm
       for _, e in ipairs(Ruins.list(f)) do if Ruins.isLandmark(e) then lm = e end end
       label = lm and Ruins.def(lm).name or label
-      prog = pts > 0 and "DONE" or (lm and lm.found and ("%d/3"):format(lm.stage or 0) or "NOT FOUND")
+      prog = pts > 0 and "Done" or (lm and lm.found and ("%d/3"):format(lm.stage or 0) or "Not found")
     end
     rows[#rows + 1] = { src = src, label = label, prog = prog, pts = pts }
     ::continue::
@@ -1128,7 +1123,7 @@ function S.vpGains(list)
   for _, g in pairs(list) do
     if g then
       any = true
-      S.say(("+%d VICTORY POINT%s: %s"):format(g.n, g.n > 1 and "S" or "", g.why), 3.5)
+      S.say(("+%d Victory Point%s: %s"):format(g.n, g.n > 1 and "S" or "", g.why), 3.5)
       S.app.ctx.sfx("research", 0.9)
     end
   end
@@ -1144,7 +1139,7 @@ function S.checkMedal()
   else
     Profile.award(S.app.ctx.profile, S.run.level, m)
     S.app.ctx.saveProfile()
-    S.say(({ "BRONZE", "SILVER", "GOLD" })[m] .. " MEDAL!", 4)
+    S.say(({ "Bronze", "Silver", "Gold" })[m] .. " medal!", 4)
     S.app.ctx.sfx("victory", 0.8)
   end
 end
@@ -1165,7 +1160,7 @@ function S.updateVisitor(dt, regrown)
       if World.inBounds(w, x, y) and World.tile(w, x, y) ~= World.WATER and not World.blight(w, x, y)
          and not World.withered(w, x, y) then
         v.visitor = { x = x + 0.5, y = y + 0.5 }
-        S.say("SOMETHING GOLDEN IS FLUTTERING ABOUT OUT THERE...", 4)
+        S.say("Something golden is fluttering about out there...", 4)
         break
       end
     end
@@ -1183,8 +1178,7 @@ function S.updateVisitor(dt, regrown)
   if math.sqrt((S.drone.x / T - bx) ^ 2 + (S.drone.y / T - by) ^ 2) <= S.VISITOR_FIND then
     S.vpGains({ Victory.onVisitor(v) })
     Particles.puff(S.particles, bx * T, by * T, 20)
-    S.dialogue = Dialogue.new({ "[excited] A GOLDEN BUTTERFLY! I'VE NEVER SEEN ONE BEFORE!",
-      "[archivist] THEY ONLY COME WHERE THE LAND IS HEALTHY. YOU DID THAT, SPRIG." })
+    S.dialogue = Dialogue.new(S.lines("rare_visitor"))
   end
 end
 
@@ -1218,18 +1212,12 @@ function S.updateVictory(dt)
       e.met, e.found = true, true
       local name = Ruins.def(e).name
       if Ruins.isLandmark(e) then                   -- D92: the level's big project
-        S.dialogue = Dialogue.new({ "[curious] WHAT'S THAT? IT'S HUGE...",
-          "[archivist] THE " .. name .. ". THIS VALLEY'S LANDMARK. RESTORE ALL OF IT, SPRIG: IT MATTERS MORE THAN ANY RUIN." })
+        S.dialogue = Dialogue.new(S.lines("landmark_found", { name = name }))
       elseif not S.run.seen.ruin then
         S.run.seen.ruin = true
-        S.dialogue = Dialogue.new({
-          "[curious] HUH? WHAT'S THIS THING? IT LOOKS LIKE AN OLD BUILDING.",
-          "[directive] THIS IS A RUIN. RESTORE THESE TO GAIN A BONUS, UNCOVER THE PAST, AND GAIN A VICTORY POINT.",
-          "[happy] WELL, THAT ANSWERS THAT. PRESS A ON IT TO SEE WHAT IT NEEDS.",
-          "[curious] I WONDER IF THERE ARE MORE OF THESE OUT THERE...",
-        })
+        S.dialogue = Dialogue.new(S.lines("first_ruin"))
       else
-        S.dialogue = Dialogue.new({ "[excited] ANOTHER RUIN! THIS ONE WAS AN " .. name .. "." })
+        S.dialogue = Dialogue.new(S.lines("another_ruin", { name = name }))
       end
     end
   end
@@ -1244,11 +1232,10 @@ function S.updateVictory(dt)
       for ox = 0, ev.e.size - 1 do S.blooms[#S.blooms + 1] = { x = ev.e.x + ox, y = ev.e.y + oy, t = -0.1 * (ox + oy) } end
     end
     if ev.kind == "made" then
-      S.say("A " .. Factory.itemName(ev.item) .. " IS READY IN THE CORE", 3)
+      S.say("A " .. Factory.itemName(ev.item) .. " is ready in the Core", 3)
       if not S.run.seen.remedy and S.run.tutorial then
         S.run.seen.remedy = true
-        S.dialogue = Dialogue.new({ "[excited] OUR FIRST REMEDY!",
-          "[directive] PICK THE REMEDY ON THE TOOL BAR (SELECT), FLY TO A BLIGHT HEART AND PRESS A. ITS WHOLE PATCH WILL HEAL." })
+        S.dialogue = Dialogue.new(S.lines("first_remedy"))
       end
     elseif Ruins.isLandmark(ev.e) and ev.stage == Ruins.restoredAt(ev.e) then   -- D92: a Landmark restored
       S.vpGains({ Victory.onLandmark(v) })
@@ -1266,17 +1253,17 @@ function S.updateVictory(dt)
       for _, l in ipairs(d.memory) do lines[#lines + 1] = l end
       if d.gives and d.gives[2] and d.gives[2].power_pole and S.run.tutorial and not S.run.seen.power then
         S.run.seen.power = true                      -- D89: how power works (tips only)
-        lines[#lines + 1] = "[excited] IT LEFT US SOMETHING! POWER POLES AND AN ELECTRIC DRILL."
-        lines[#lines + 1] = "[directive] POWER ONLY TRAVELS ALONG POWER POLES. A POLE LINKS TO POLES UP TO 6 TILES AWAY AND POWERS WHAT'S WITHIN 2 TILES OF IT."
-        lines[#lines + 1] = "[directive] PUT A POLE NEXT TO THE WHEEL, CHAIN POLES TO IRON, AND PLACE THE ELECTRIC DRILL BY THE LAST ONE. IT BURNS NO COAL."
+        for _, l in ipairs(S.lines("water_wheel_gift")) do lines[#lines + 1] = l end
       end
       S.dialogue = Dialogue.new(lines)
-      Builder.say(S.builder, "RESTORED: " .. d.perk[2])
+      Builder.say(S.builder, "Restored: " .. d.perk[2])
     elseif ev.stage == 3 then
-      S.say("IMPROVED: " .. d.name, 3)
+      S.say("Improved: " .. d.name, 3)
       Builder.say(S.builder, d.perk[3])
     else
-      S.say(d.stages[ev.stage].name .. "ED: " .. d.name, 3)
+      local DONE = { Clear = "Cleared", Rebuild = "Rebuilt", Improve = "Improved", Replant = "Replanted" }
+      local st = d.stages[ev.stage].name
+      S.say((DONE[st] or st) .. ": " .. d.name, 3)
     end
   end
   -- the rest
@@ -1304,10 +1291,10 @@ function S.drawVP(fonts, L)
   local total = Victory.total(v)
   local nxt, which = Victory.nextTarget(v)
   local won = Victory.medalFor(v, total) >= 1
-  local label = won and ({ "BRONZE!", "SILVER!", "GOLD!" })[Victory.medalFor(v, total)] or "WIN THE LEVEL"
-  if v.cfg.scoreOnly then label = "VICTORY POINTS" end   -- Freeplay: a score, no target (D93)
+  local label = won and ({ "Bronze!", "Silver!", "Gold!" })[Victory.medalFor(v, total)] or "Win the level"
+  if v.cfg.scoreOnly then label = "Victory Points" end   -- Freeplay: a score, no target (D93)
   local prog = nxt and ("%d/%d"):format(total, nxt) or tostring(total)
-  if won and nxt then label = label .. " NEXT: " .. ({ "BRONZE", "SILVER", "GOLD" })[which] end
+  if won and nxt then label = label .. " next: " .. ({ "Bronze", "Silver", "Gold" })[which] end
   local w = math.min(f:getWidth(label) + f:getWidth(prog) + 26, L.viewW - 4)
   local x, y, h = 2, 14, 12
   S.goalsRect = { x + w, y + h }
@@ -1335,12 +1322,12 @@ function S.drawGoalsView(fonts, L)
   local w, h = vw - 8, vh - 8
   local x, y = 4, 4
   U.window(x, y, w, h)
-  local title = "VICTORY POINTS"
+  local title = "Victory Points"
   U.rect(x + 8, y - 2, f:getWidth(title) + 10, 11, C("ink", 0))
   U.rect(x + 9, y - 1, f:getWidth(title) + 8, 9, C("sun", 2))
   U.text(f, title, x + 13, y, C("ink", 0))
   local t = v.cfg.target or { 5, 8, 11 }
-  U.text(f, ("%d POINTS. BRONZE %d, SILVER %d, GOLD %d"):format(Victory.total(v), t[1], t[2], t[3]), x + 8, y + 14, C("ink", 0))
+  U.text(f, ("%d points. Bronze %d, Silver %d, Gold %d"):format(Victory.total(v), t[1], t[2], t[3]), x + 8, y + 14, C("ink", 0))
   local rows = S.vpRows()
   local ry = y + 28
   local per = 34
@@ -1357,7 +1344,7 @@ function S.drawGoalsView(fonts, L)
   end
   if g.scroll > 0 then U.text(f, "^", x + w - 12, y + 24, C("sun", 1)) end
   if g.scroll + fits < #rows then U.text(f, "v", x + w - 12, y + h - 12, C("sun", 1)) end
-  U.text(f, "UP/DOWN SCROLL  B CLOSE", x + 8, y + h - 12, C("leaf", 1))
+  U.text(f, "Up/down scroll  B close", x + 8, y + h - 12, C("leaf", 1))
 end
 
 --- Arrows to ruins, only when Sprig is near one that's off screen (no clutter).
@@ -1390,7 +1377,7 @@ end
 function S.unlockStory(id)
   if Profile.unlockStory(S.app.ctx.profile, id) then
     S.app.ctx.saveProfile()
-    S.say("NEW IN THE STORY JOURNAL", 2.5)
+    S.say("New in the story journal", 2.5)
   end
 end
 
@@ -1399,14 +1386,14 @@ S.DYE = { red = "red_dye", yellow = "yellow_dye", blue = "blue_dye" }
 function S.paintAt(x, y, colour)
   local f = S.factory
   local e = Factory.at(f, x, y)
-  if not e or e.type == "core" or Factory.def(e.type).ruin then return false, "NOTHING TO PAINT" end
+  if not e or e.type == "core" or Factory.def(e.type).ruin then return false, "Nothing to paint" end
   if colour == "clean" then
-    if not e.paint then return false, "NOT PAINTED" end
+    if not e.paint then return false, "Not painted" end
     e.paint = nil
   else
     if e.paint == colour then return false end      -- (flying over the rest of a building)
     if not f.creative and not Factory.takeItem(f, S.DYE[colour], 1) then
-      return false, "NO " .. Factory.itemName(S.DYE[colour]) .. ": FABRICATE IT FROM FLOWERS"
+      return false, "No " .. Factory.itemName(S.DYE[colour]) .. ": fabricate it from flowers"
     end
     e.paint = colour
   end
@@ -1418,9 +1405,9 @@ end
 -- grassland in a bloom; withered ground stays withered. One Victory Point a Heart.
 function S.useRemedy(x, y)
   local f = S.factory
-  if Factory.count(f, "remedy") < 1 then return false, "NO REMEDY" end
+  if Factory.count(f, "remedy") < 1 then return false, "No Remedy" end
   local cured, tiles = Blight.cure(S.threats.blight, S.world, x, y)
-  if not cured then return false, "FLY TO A HEART" end
+  if not cured then return false, "Fly to a Heart" end
   Factory.takeItem(f, "remedy", 1)
   S.blooms = S.blooms or {}
   for k, t in ipairs(tiles) do
@@ -1429,7 +1416,7 @@ function S.useRemedy(x, y)
   end
   Particles.puff(S.particles, x * T + 8, y * T + 8, 30)
   S.app.ctx.sfx("victory", 0.9)
-  S.say(#cured > 1 and "HEARTS CURED!" or "A HEART CURED!", 3)
+  S.say(#cured > 1 and "Hearts cured!" or "A Heart cured!", 3)
   if S.vp then S.vpGains({ Victory.onHearts(S.vp, #cured) }) end
   f.version = f.version + 1
   return true
@@ -1440,7 +1427,7 @@ function S.onResearch(id)
   local def = Research.def(id)
   S.applyResearch()
   S.app.ctx.sfx("research", 0.9)
-  S.say("RESEARCH COMPLETE: " .. def.name, 3)
+  S.say("Research complete: " .. def.name, 3)
   if def.endless and S.vp then S.vpGains({ Victory.onEndless(S.vp) }) end   -- any level's Endless Research
   if def.victory and not S.run.won and not S.level.tutorial then S.win() end   -- (Level 0's script ends itself)
 end
@@ -1463,11 +1450,11 @@ function S.win(medal)
     nextName = nextLv and nextLv.name,
     nextReady = nextLv and nextLv.module ~= nil,
     menu = Menu.new({
-      { label = "LEVEL SELECT", action = function()
+      { label = "Level select", action = function()
           Run.clear(app.ctx.fs); S.world = nil
           app:switch(require("src.app.states.levelselect"))
         end },
-      { label = "KEEP BUILDING", action = function() S.victory = nil end },
+      { label = "Keep building", action = function() S.victory = nil end },
     }),
   }
 end
@@ -1500,8 +1487,8 @@ function S.emitAmbient(dt)
   end
 end
 
-local ERRORS = { ["NO KIT"] = true, WATER = true, BLIGHTED = true, OCCUPIED = true, ["WITHERED GROUND"] = true,
-                 ["NEEDS ORE"] = true, ["NEEDS RESEARCH"] = true, ["EDGE OF MAP"] = true }
+local ERRORS = { ["No kit"] = true, Water = true, Blighted = true, Occupied = true, ["Withered ground"] = true,
+                 ["Needs ore"] = true, ["Needs research"] = true, ["Edge of map"] = true }
 
 --- The factory as an ensemble (D52): each layer's presence comes from the
 -- nearest *working* building of its type, by distance from the camera.
@@ -1656,8 +1643,8 @@ function S.update(app, dt)
     app.ctx.sfx("nightfall", 0.9)
     local n, size, waves = Threats.nightfall(S.threats, S.daynight.nights)
     if n > 0 then
-      if (waves or 1) > 1 then S.say(("NIGHT %d: %d WAVES OF SMOGLINGS ARE COMING"):format(S.daynight.nights, waves), 3.5)
-      else S.say(("NIGHT %d: %d SMOGLINGS ARE COMING"):format(S.daynight.nights, n), 3.5) end
+      if (waves or 1) > 1 then S.say(("Night %d: %d waves of Smoglings are coming"):format(S.daynight.nights, waves), 3.5)
+      else S.say(("Night %d: %d Smoglings are coming"):format(S.daynight.nights, n), 3.5) end
     end
   elseif dn == "daybreak" then app.ctx.sfx("daybreak", 0.9) end
   S.sfxT.suck, S.sfxT.spit = S.sfxT.suck - dt, S.sfxT.spit - dt
@@ -1693,7 +1680,7 @@ function S.update(app, dt)
   S.handleEvents(laserEvents)
   if S.laser.target and not hadLock then
     app.ctx.sfx("ui_move", 0.8)
-    if not S.run.seen.laser then S.run.seen.laser = true; S.say("LOCKED ON: B FIRES YOUR LASER", 3.5) end
+    if not S.run.seen.laser then S.run.seen.laser = true; S.say("Locked on: B fires your laser", 3.5) end
   end
   -- A harvests (D65): an empty hand picks ripe plants as you hold A and fly; with a
   -- building in hand, a tap on a ripe plant picks it instead of trying to build there.
@@ -1731,7 +1718,7 @@ function S.update(app, dt)
   -- the factory runs in fixed steps
   local events, kits = Sim.advance(S.factory, dt)
   for _, kit in ipairs(kits) do
-    Builder.say(S.builder, "KIT READY: " .. Factory.def(kit).name)
+    Builder.say(S.builder, "Kit ready: " .. Factory.def(kit).name)
     S.kitNote(app)
   end
   S.handleEvents(events)
@@ -1867,10 +1854,10 @@ local function drawProps(view, L)
 end
 
 --- Bottom HUD: held building tag, hotbar with kit counts, craft queue, messages.
-local TOOL_LABEL = { till = "TILL", water = "WATER", fertilize = "FERTILIZE", salt = "SALT", remedy = "REMEDY ON A HEART" }
+local TOOL_LABEL = { till = "Till", water = "Water", fertilize = "Fertilize", salt = "Salt", remedy = "Remedy on a Heart" }
 -- D91: the Plant and Paint tools show (and use) what Y picked
 local SEED_ITEM = { pip = "pip_seed", sprout = "sprout_seed", grass = "grass_seed" }
-local SEED_NAME = { pip = "PIP SEED", sprout = "SPROUT SEED", grass = "GRASS SEED" }
+local SEED_NAME = { pip = "Pip Seed", sprout = "Sprout Seed", grass = "Grass Seed" }
 
 local function toolIcon(tool, x, y, alpha)
   local c = Builder.toolChoice(S.builder, tool)
@@ -1949,21 +1936,21 @@ local function drawHotbar(fonts, L)
   local tabsEnd = x0 - 2
   if #Builder.toolsAvailable(b) > 0 then
     local tx = x0
-    tx = tx + tag(txt, "BUILD", tx, y0 - 15, tools and C("cream", 0) or C("sun", 3)) + 1
-    tabsEnd = tx + tag(txt, "TOOLS", tx, y0 - 15, tools and C("leaf", 4) or C("cream", 0))
+    tx = tx + tag(txt, "Build", tx, y0 - 15, tools and C("cream", 0) or C("sun", 3)) + 1
+    tabsEnd = tx + tag(txt, "Tools", tx, y0 - 15, tools and C("leaf", 4) or C("cream", 0))
   end
   -- held tag (right side; a row higher if it would run into the tabs)
   local label, fill, ink = nil, C("cream", 3), nil
   local type, tool = Builder.handType(b), Builder.handTool(b)
-  if type then label = ("%s X%d"):format(Factory.def(type).name, Factory.kitCount(f, type))
-  elseif tool == "remedy" then label = ("REMEDY X%d: A ON A HEART"):format(Factory.count(f, "remedy"))
+  if type then label = ("%s x%d"):format(Factory.def(type).name, Factory.kitCount(f, type))
+  elseif tool == "remedy" then label = ("Remedy x%d: A on a Heart"):format(Factory.count(f, "remedy"))
   elseif tool == "plant" then
     local c = Builder.toolChoice(b, "plant") or "pip"
-    label = SEED_NAME[c] .. (#(Builder.toolChoices(b, "plant") or {}) > 1 and " (Y: SEED)" or "") .. ": HOLD A + FLY"
+    label = SEED_NAME[c] .. (#(Builder.toolChoices(b, "plant") or {}) > 1 and " (Y: seed)" or "") .. ": hold A + fly"
   elseif tool == "paint" then
     local c = Builder.toolChoice(b, "paint") or "red"
-    label = (c == "clean" and "SCRUB PAINT" or (c:upper() .. " X" .. Factory.count(f, S.DYE[c]))) .. " (Y: COLOUR)"
-  elseif tool then label = TOOL_LABEL[tool] .. ": HOLD A + FLY"
+    label = (c == "clean" and "Scrub paint" or (c:gsub("^%l", string.upper) .. " x" .. Factory.count(f, S.DYE[c]))) .. " (Y: colour)"
+  elseif tool then label = TOOL_LABEL[tool] .. ": hold A + fly"
   end
   local tagRow = y0 - 15
   if label then
@@ -1978,7 +1965,7 @@ local function drawHotbar(fonts, L)
     U.rect(qx + 1, qy + 1, 38, 9, C("cream", 1))
     local p = f.craftT / Factory.CRAFT_TIME
     U.rect(qx + 2, qy + 8, math.floor(36 * p), 1, C("leaf", 2))
-    U.text(txt, "CRAFT " .. #f.queue, qx + 3, qy + 1, C("ink", 0))
+    U.text(txt, "Craft " .. #f.queue, qx + 3, qy + 1, C("ink", 0))
   end
   -- message toast
   if b.msg then
@@ -2012,12 +1999,12 @@ function S.updateWeather(dt)
   local ev = Weather.update(S.weather, S.factory, dt)
   local blightOn = S.threats.mode >= Blight.CREEPING
   if ev == "storm_soon" then
-    S.say(blightOn and "A STORM IS COMING. THE BLIGHT LOVES STORMS." or "A STORM IS COMING.", 3)
+    S.say(blightOn and "A storm is coming. The Blight loves storms." or "A storm is coming.", 3)
   elseif ev == "storm" then
-    S.say(blightOn and "STORM: THE BLIGHT GROWS TWICE AS FAST" or "STORM", 3)
+    S.say(blightOn and "Storm: the Blight grows twice as fast" or "Storm", 3)
     S.app.ctx.sfx("nightfall", 0.5)
   elseif ev == "rain" then
-    S.say("RAIN: FARMS ARE WATERED", 2.5)
+    S.say("Rain: farms are watered", 2.5)
   end
   if Weather.kind(S.weather) == "storm" then        -- lightning, now and then
     S.flashT = (S.flashT or 6) - dt
@@ -2082,15 +2069,15 @@ local function drawClock(fonts, L)
   local label
   local diff = S.threats.mode
   if name == "night" and diff >= Blight.WAVES and S.threats.wave > 0 then
-    label = ("WAVE %d  %s"):format(S.threats.wave, fmtTime(dn.cfg.night * (1 - p)))
+    label = ("Wave %d  %s"):format(S.threats.wave, fmtTime(dn.cfg.night * (1 - p)))
   elseif name == "night" then
-    label = "NIGHT " .. fmtTime(dn.cfg.night * (1 - p))
+    label = "Night " .. fmtTime(dn.cfg.night * (1 - p))
   elseif name == "day" and S.level.alwaysDay then
-    label = "ALWAYS DAY"
+    label = "Always day"
   elseif name == "day" then
-    label = "NIGHT IN " .. fmtTime(DayNight.untilNight(dn))
+    label = "Night in " .. fmtTime(DayNight.untilNight(dn))
   else
-    label = name:upper()
+    label = (name:gsub("^%l", string.upper))
   end
   local x = L.viewW - 3 - fonts.text:getWidth(label)
   U.text(fonts.text, label, x, 3, name == "night" and C("teal", 3) or C("sun", 3))
@@ -2250,8 +2237,8 @@ local function drawFast(fonts)
     U.text(f, t, x + 4, ty + 2, C("ink", 0))
     x = x + f:getWidth(t) + 10
   end
-  if S.fast then tag(">> FAST", C("sun", 2)) end
-  if S.precise then tag("+ PRECISION", C("teal", 3)) end   -- L2 toggle
+  if S.fast then tag(">> Fast", C("sun", 2)) end
+  if S.precise then tag("+ precision", C("teal", 3)) end   -- L2 toggle
 end
 
 function S.drawPause(fonts, L)
@@ -2259,7 +2246,7 @@ function S.drawPause(fonts, L)
   local mw, mh = 140, S.pause:height() + 10
   local mx, my = math.floor((vw - mw) / 2), math.floor((vh - mh) / 2)
   U.window(mx, my, mw, mh)
-  local title = "PAUSED"
+  local title = "Paused"
   local tw = fonts.text:getWidth(title)
   U.rect(mx + 8, my - 6, tw + 10, 11, C("ink", 0))
   U.rect(mx + 9, my - 5, tw + 8, 9, C("leaf", 2))
@@ -2286,13 +2273,13 @@ function S.drawFallen(fonts, L)
   local w, h = math.min(196, vw - 16), 92
   local x, y = math.floor((vw - w) / 2), math.floor((vh - h) / 2)
   U.window(x, y, w, h)
-  local title = "THE CORE HAS FALLEN"
+  local title = "The Core has fallen"
   local tw = f:getWidth(title)
   U.rect(x + 8, y - 6, tw + 10, 11, C("ink", 0))
   U.rect(x + 9, y - 5, tw + 8, 9, C("blight", 2))
   U.text(f, title, x + 13, y - 4, P.white, C("ink", 0))
-  U.text(f, "THE BLIGHT TOOK THE SEED VAULT.", x + 8, y + 10, C("ink", 0))
-  U.text(f, "THE LEVEL IS LOST.", x + 8, y + 20, C("ink", 2))
+  U.text(f, "The Blight took the Seed Vault.", x + 8, y + 10, C("ink", 0))
+  U.text(f, "The level is lost.", x + 8, y + 20, C("ink", 2))
   if v.t > 1.5 then v.menu:draw(fonts, x + 2, y + h - 38, w - 4) end
 end
 
@@ -2309,21 +2296,21 @@ function S.drawVictory(fonts, L)
   local w, h = math.min(196, vw - 16), 150
   local x, y = math.floor((vw - w) / 2), math.floor((vh - h) / 2)
   U.window(x, y, w, h)
-  local title = v.tutorial and "TUTORIAL COMPLETE" or "LEVEL COMPLETE"
+  local title = v.tutorial and "Tutorial complete" or "Level complete"
   local tw = f:getWidth(title)
   U.rect(x + 8, y - 6, tw + 10, 11, C("ink", 0))
   U.rect(x + 9, y - 5, tw + 8, 9, C("sun", 2))
   U.text(f, title, x + 13, y - 4, C("ink", 0))
   if v.tutorial then
-    U.text(f, "LEVEL 0: WAKE UP", x + 8, y + 9, C("ink", 0))
-    local lines = { "YOU CAN FLY, MINE, CRAFT,", "PLACE MACHINES AND PAINT", "BELTS. THAT'S A FACTORY!",
-                    "", "TIME  " .. fmtClock(S.run.playTime) }
+    U.text(f, "Level 0: Wake Up", x + 8, y + 9, C("ink", 0))
+    local lines = { "You can fly, mine, craft,", "place machines and paint", "belts. That's a factory!",
+                    "", "Time  " .. fmtClock(S.run.playTime) }
     for i, l in ipairs(lines) do U.text(f, l, x + 8, y + 24 + (i - 1) * 11, C("ink", i == 5 and 2 or 1)) end
     if v.t > 2.2 then v.menu:draw(fonts, x + 2, y + h - 40, w - 4) end
     return
   end
   local info = Run.LEVELS[S.run.level]
-  U.text(f, ("LEVEL %d: %s"):format(S.run.level, info.name), x + 8, y + 9, C("ink", 0))
+  U.text(f, ("Level %d: %s"):format(S.run.level, info.name), x + 8, y + 9, C("ink", 0))
   -- medal
   local LS = require("src.app.states.levelselect")
   if LS.medalImage then
@@ -2331,24 +2318,24 @@ function S.drawVictory(fonts, L)
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.draw(img, q, x + 8, y + 22, 0, 2, 2)
   end
-  U.text(f, ({ "BRONZE", "SILVER", "GOLD" })[v.medal] .. " MEDAL", x + 36, y + 24, C("ink", 0))
-  U.text(f, v.newMedal and "NEW!" or "ALREADY EARNED", x + 36, y + 34, v.newMedal and C("leaf", 1) or C("ink", 2))
+  U.text(f, ({ "Bronze", "Silver", "Gold" })[v.medal] .. " medal", x + 36, y + 24, C("ink", 0))
+  U.text(f, v.newMedal and "New!" or "Already earned", x + 36, y + 34, v.newMedal and C("leaf", 1) or C("ink", 2))
   -- stats
   local seeds = 0
   for id in pairs(S.research.done) do seeds = seeds + Research.def(id).cost end
   local sy = y + 54
-  U.text(f, "TIME", x + 8, sy, C("ink", 2)); U.text(f, fmtClock(S.run.playTime), x + 70, sy, C("ink", 0))
-  U.text(f, "NIGHTS", x + 8, sy + 10, C("ink", 2)); U.text(f, tostring(S.daynight.nights or 0), x + 70, sy + 10, C("ink", 0))
+  U.text(f, "Time", x + 8, sy, C("ink", 2)); U.text(f, fmtClock(S.run.playTime), x + 70, sy, C("ink", 0))
+  U.text(f, "Nights", x + 8, sy + 10, C("ink", 2)); U.text(f, tostring(S.daynight.nights or 0), x + 70, sy + 10, C("ink", 0))
   if S.vp then                                     -- D79: the score, and the next medal
     local nxt = Victory.nextTarget(S.vp)
-    U.text(f, "POINTS", x + 8, sy + 20, C("ink", 2))
-    U.text(f, Victory.total(S.vp) .. (nxt and ("  (NEXT MEDAL AT " .. nxt .. ")") or ""), x + 70, sy + 20, C("ink", 0))
+    U.text(f, "Points", x + 8, sy + 20, C("ink", 2))
+    U.text(f, Victory.total(S.vp) .. (nxt and ("  (next medal at " .. nxt .. ")") or ""), x + 70, sy + 20, C("ink", 0))
   else
-    U.text(f, "SEEDS", x + 8, sy + 20, C("ink", 2)); U.text(f, tostring(seeds), x + 70, sy + 20, C("ink", 0))
+    U.text(f, "Seeds", x + 8, sy + 20, C("ink", 2)); U.text(f, tostring(seeds), x + 70, sy + 20, C("ink", 0))
   end
   if v.nextName then
-    U.text(f, (v.nextReady and "UNLOCKED: " or "NEXT: ") .. v.nextName, x + 8, sy + 33, C("leaf", 1))
-    if not v.nextReady then U.text(f, "(COMING SOON)", x + 8, sy + 43, C("ink", 2)) end
+    U.text(f, (v.nextReady and "Unlocked: " or "Next: ") .. v.nextName, x + 8, sy + 33, C("leaf", 1))
+    if not v.nextReady then U.text(f, "(Coming soon)", x + 8, sy + 43, C("ink", 2)) end
   end
   if v.t > 2.2 then v.menu:draw(fonts, x + 2, y + h - 26, w - 4) end
 end
@@ -2505,7 +2492,7 @@ function S.draw(app)
     U.text(f, S.toast.text, tx, ty, P.white, C("ink", 0))
   end
   if S.savedFlash > 0 and not S.menu then
-    U.text(fonts.text, "SAVED", L.viewW - 3 - fonts.text:getWidth("SAVED"), 15 + rbH, C("leaf", 4), C("ink", 0))
+    U.text(fonts.text, "Saved", L.viewW - 3 - fonts.text:getWidth("Saved"), 15 + rbH, C("leaf", 4), C("ink", 0))
   end
   view:endHud()
 end

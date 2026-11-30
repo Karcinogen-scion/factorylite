@@ -180,7 +180,7 @@ function S.draw(app)
 
   -- header: medal totals
   U.strip(0, 0, vw, 15, 0.75)
-  U.text(f, "STORY MODE", 4, 4, C("leaf", 4), C("ink", 0))
+  U.text(f, "Story Mode", 4, 4, C("leaf", 4), C("ink", 0))
   local x = vw - 116
   for m = 1, 3 do
     love.graphics.setColor(1, 1, 1, 1)
@@ -196,7 +196,7 @@ function S.draw(app)
   local wy = vh - 90
   local ww = vw - 12
   U.window(6, wy, ww, 86)
-  local tab = S.level == 0 and "TUTORIAL" or ("LEVEL " .. S.level)
+  local tab = S.level == 0 and "Tutorial" or ("Level " .. S.level)
   U.rect(14, wy - 6, f:getWidth(tab) + 10, 11, C("ink", 0))
   U.rect(15, wy - 5, f:getWidth(tab) + 8, 9, C("leaf", 2))
   U.text(f, tab, 19, wy - 4, P.white, C("ink", 0))
@@ -205,7 +205,7 @@ function S.draw(app)
   local bestMedal = Profile.medal(prof, S.level)
   local bestScore = Profile.score(prof, S.level)
   if S.level > 0 and lv.module then
-    local label = bestMedal > 0 and (bestScore > 0 and (bestScore .. " PTS") or "BEST") or "NO MEDAL YET"
+    local label = bestMedal > 0 and (bestScore > 0 and (bestScore .. " pts") or "Best") or "No medal yet"
     local lx = ww - 2 - f:getWidth(label)
     U.text(f, label, lx, wy + 6, bestMedal > 0 and C("ink", 0) or C("ink", 2))
     if bestMedal > 0 then
@@ -216,21 +216,21 @@ function S.draw(app)
   local unlocked = Profile.unlocked(prof, S.level)
   local status
   local vt = lv.module and S.level > 0 and require(lv.module).victory
-  if not unlocked then status = "LOCKED: BRONZE ON LEVEL " .. (S.level - 1)
-  elseif not lv.module then status = "NOT BUILT YET"
+  if not unlocked then status = "Locked: Bronze on level " .. (S.level - 1)
+  elseif not lv.module then status = "Not built yet"
   elseif vt then                                  -- the medal targets, in points
-    status = ("GOAL: %d POINTS (SILVER %d, GOLD %d)"):format(vt.target[1], vt.target[2], vt.target[3])
-  else status = "GOAL: " .. lv.goal end
+    status = ("Goal: %d points (Silver %d, Gold %d)"):format(vt.target[1], vt.target[2], vt.target[3])
+  else status = "Goal: " .. lv.goal end
   U.text(f, status, 12, wy + 16, unlocked and lv.module and C("leaf", 1) or C("blight", 2))
 
   -- difficulty cards (the tutorial has none: it plays the same every time)
   local cw = math.floor((ww - 10) / 3)
   local best = Profile.medal(prof, S.level)
   if S.level == 0 then
-    U.text(f, "NO THREATS, NO NIGHT. SPRIG SHOWS", 12, wy + 30, C("ink", 1))
-    U.text(f, "YOU HOW TO FLY, MINE, CRAFT AND", 12, wy + 40, C("ink", 1))
-    U.text(f, "BUILD YOUR FIRST LITTLE FACTORY.", 12, wy + 50, C("ink", 1))
-    if best > 0 then U.text(f, "DONE!", ww - 34, wy + 6, C("leaf", 1)) end
+    U.text(f, "No threats, no night. Sprig shows", 12, wy + 30, C("ink", 1))
+    U.text(f, "you how to fly, mine, craft and", 12, wy + 40, C("ink", 1))
+    U.text(f, "build your first little factory.", 12, wy + 50, C("ink", 1))
+    if best > 0 then U.text(f, "Done!", ww - 34, wy + 6, C("leaf", 1)) end
   end
   for i, d in ipairs(S.level == 0 and {} or Run.DIFFICULTY) do
     local cx, cy = 11 + (i - 1) * (cw + 2), wy + 27
@@ -249,13 +249,13 @@ function S.draw(app)
   local by = wy + 69
   local bx = ww - 64
   if S.level > 0 then
-    U.text(f, "SEED: " .. (S.seed and ("%06d"):format(S.seed) or "RANDOM"), 12, by + 3, C("ink", 2))
+    U.text(f, "Seed: " .. (S.seed and ("%06d"):format(S.seed) or "Random"), 12, by + 3, C("ink", 2))
     U.rect(bx - 56, by, 52, 13, C("ink", 0)); U.rect(bx - 55, by + 1, 50, 11, C("cream", 1))
-    U.text(f, "Y SEED", bx - 51, by + 3, C("ink", 0))
+    U.text(f, "Y seed", bx - 51, by + 3, C("ink", 0))
   end
   local startOk = canStart(app)
   U.rect(bx, by, 64, 13, C("ink", 0)); U.rect(bx + 1, by + 1, 62, 11, startOk and C("sun", 2) or C("cream", 0))
-  U.text(f, "A START", bx + 6, by + 3, C("ink", 0))
+  U.text(f, "A start", bx + 6, by + 3, C("ink", 0))
 
   -- overlays
   if S.edit then
@@ -263,20 +263,20 @@ function S.draw(app)
     local w2, h2 = 150, 58
     local x2, y2 = math.floor((vw - w2) / 2), math.floor((vh - h2) / 2)
     U.window(x2, y2, w2, h2)
-    U.text(f, "ENTER SEED", x2 + 6, y2 + 5, C("leaf", 1))
+    U.text(f, "Enter seed", x2 + 6, y2 + 5, C("leaf", 1))
     for i = 1, 6 do
       local dx = x2 + 30 + (i - 1) * 15
       U.rect(dx, y2 + 18, 12, 14, i == e.pos and C("leaf", 4) or C("cream", 2))
       U.text(f, tostring(e.digits[i]), dx + 4, y2 + 22, C("ink", 0))
       if i == e.pos and math.floor(S.t * 3) % 2 == 0 then U.rect(dx, y2 + 33, 12, 1, C("ink", 0)) end
     end
-    U.text(f, "A OK  X RANDOM  B CANCEL", x2 + 6, y2 + 44, C("ink", 2))
+    U.text(f, "A OK  X random  B cancel", x2 + 6, y2 + 44, C("ink", 2))
   elseif S.confirm then
     local w2, h2 = 170, 40
     local x2, y2 = math.floor((vw - w2) / 2), math.floor((vh - h2) / 2)
     U.window(x2, y2, w2, h2)
-    U.text(f, "REPLACE YOUR CURRENT RUN?", x2 + 6, y2 + 7, C("ink", 0))
-    U.text(f, "A YES   B NO", x2 + 6, y2 + 23, C("leaf", 1))
+    U.text(f, "Replace your current run?", x2 + 6, y2 + 7, C("ink", 0))
+    U.text(f, "A yes   B no", x2 + 6, y2 + 23, C("leaf", 1))
   end
   view:endHud()
 end

@@ -12,44 +12,44 @@ local M = {}
 -- `group` puts it under a heading on the setup screen.
 M.OPTIONS = {
   -- a number, not a list (playtest: "test really, really large sizes"): tiles across
-  { group = "WORLD", id = "size", label = "MAP SIZE", number = true, min = 48, max = 1024, step = 16, default = 96 },
-  { group = "WORLD", id = "landscape", label = "LANDSCAPE",
-    choices = { "RANDOM", "MEADOW", "LAKELAND", "FOREST", "RIVER", "ROCKY" }, default = 1 },
-  { group = "WORLD", id = "ore", label = "ORE", choices = { "SCARCE", "NORMAL", "PLENTIFUL" }, default = 2 },
-  { group = "WORLD", id = "water", label = "WATER", choices = { "DRY", "NORMAL", "WET" }, default = 2 },
-  { group = "WORLD", id = "trees", label = "TREES", choices = { "FEW", "NORMAL", "MANY" }, default = 2 },
-  { group = "WORLD", id = "withered", label = "WITHERED GROUND", choices = { "NONE", "SOME", "LOTS" }, default = 2 },
-  { group = "WORLD", id = "blight", label = "BLIGHT PATCHES", choices = { "NONE", "FEW", "MANY" }, default = 2 },
-  { group = "WORLD", id = "ruins", label = "RUINS", choices = { "NONE", "FEW", "MANY" }, default = 2 },     -- D93
-  { group = "WORLD", id = "weather", label = "WEATHER", choices = { "OFF", "ON", "STORMY" }, default = 2 },  -- D93
-  { group = "THREATS", id = "threat", label = "THREATS",
-    choices = { "PEACEFUL", "CREEPING", "NIGHT WAVES" }, default = 1 },
-  { group = "THREATS", id = "spread", label = "BLIGHT SPREAD", choices = { "SLOW", "NORMAL", "FAST" }, default = 2 },
-  { group = "THREATS", id = "enemies", label = "ENEMY COUNT", choices = { "FEWER", "NORMAL", "MORE", "HORDE" }, default = 2 },
-  { group = "THREATS", id = "strength", label = "ENEMY STRENGTH", choices = { "WEAK", "NORMAL", "STRONG" }, default = 2 },
-  { group = "THREATS", id = "day", label = "DAY LENGTH", choices = { "SHORT", "NORMAL", "LONG", "ALWAYS DAY" }, default = 2 },
-  { group = "START", id = "research", label = "RESEARCH", choices = { "RESEARCH IT", "ALL UNLOCKED" }, default = 1 },
-  { group = "START", id = "resources", label = "RESOURCES", choices = { "NORMAL", "GENEROUS", "INFINITE" }, default = 1 },
+  { group = "World", id = "size", label = "Map size", number = true, min = 48, max = 1024, step = 16, default = 96 },
+  { group = "World", id = "landscape", label = "Landscape",
+    choices = { "Random", "Meadow", "Lakeland", "Forest", "River", "Rocky" }, default = 1 },
+  { group = "World", id = "ore", label = "Ore", choices = { "Scarce", "Normal", "Plentiful" }, default = 2 },
+  { group = "World", id = "water", label = "Water", choices = { "Dry", "Normal", "Wet" }, default = 2 },
+  { group = "World", id = "trees", label = "Trees", choices = { "Few", "Normal", "Many" }, default = 2 },
+  { group = "World", id = "withered", label = "Withered ground", choices = { "None", "Some", "Lots" }, default = 2 },
+  { group = "World", id = "blight", label = "Blight patches", choices = { "None", "Few", "Many" }, default = 2 },
+  { group = "World", id = "ruins", label = "Ruins", choices = { "None", "Few", "Many" }, default = 2 },     -- D93
+  { group = "World", id = "weather", label = "Weather", choices = { "Off", "On", "Stormy" }, default = 2 },  -- D93
+  { group = "Threats", id = "threat", label = "Threats",
+    choices = { "Peaceful", "Creeping", "Night waves" }, default = 1 },
+  { group = "Threats", id = "spread", label = "Blight spread", choices = { "Slow", "Normal", "Fast" }, default = 2 },
+  { group = "Threats", id = "enemies", label = "Enemy count", choices = { "Fewer", "Normal", "More", "Horde" }, default = 2 },
+  { group = "Threats", id = "strength", label = "Enemy strength", choices = { "Weak", "Normal", "Strong" }, default = 2 },
+  { group = "Threats", id = "day", label = "Day length", choices = { "Short", "Normal", "Long", "Always day" }, default = 2 },
+  { group = "Start", id = "research", label = "Research", choices = { "Research it", "All unlocked" }, default = 1 },
+  { group = "Start", id = "resources", label = "Resources", choices = { "Normal", "Generous", "Infinite" }, default = 1 },
 }
 
 -- One line of help per option (shown under the list on the setup screen).
 M.HELP = {
-  size = "TILES ACROSS (48-1024). LEVEL 1 IS 64. LEFT/RIGHT, OR Y TO TYPE. OVER 256 IS SLOW TO MAKE.",
-  landscape = "LAKES, FORESTS, A RIVER OR ROCKS. RANDOM PICKS ONE.",
-  ore = "HOW BIG THE ORE PATCHES ARE AND HOW MANY.",
-  water = "HOW MANY LAKES. THERE'S ALWAYS A POND NEAR THE CORE.",
-  trees = "HOW MUCH FOREST AND HOW MANY BUSHES.",
-  withered = "DEAD GROUND YOU REGROW BEFORE YOU BUILD ON IT.",
-  blight = "BLIGHT PATCHES, EACH WITH A HEART, OUT AT THE EDGES.",
-  ruins = "OLD BUILDINGS TO RESTORE. FEW: ONE OF EACH. MANY: TWO OF EACH. THE WORLD TREE IS ALWAYS THERE.",
-  weather = "RAIN, WIND AND STORMS. STORMY: MORE STORMS.",
-  threat = "PEACEFUL, CREEPING BLIGHT, OR CREEPING + NIGHT WAVES.",
-  spread = "HOW FAST THE BLIGHT CREEPS AND HOW SOON IT GETS ANGRY.",
-  enemies = "HOW MANY SMOGLINGS IN EACH ATTACK AND WAVE.",
-  strength = "SMOGLINGS' HEALTH AND HOW HARD THEY BITE.",
-  day = "HOW LONG DAYS AND NIGHTS LAST. ALWAYS DAY: NO NIGHTS.",
-  research = "RESEARCH THE WHOLE TREE, OR START WITH ALL OF IT.",
-  resources = "NORMAL START, A BIG STOCKPILE, OR NEVER RUN OUT.",
+  size = "Tiles across (48-1024). Level 1 is 64. Left/right, or Y to type. Over 256 is slow to make.",
+  landscape = "Lakes, forests, a river or rocks. Random picks one.",
+  ore = "How big the ore patches are and how many.",
+  water = "How many lakes. There's always a pond near the Core.",
+  trees = "How much forest and how many bushes.",
+  withered = "Dead ground you regrow before you build on it.",
+  blight = "Blight patches, each with a Heart, out at the edges.",
+  ruins = "Old buildings to restore. Few: one of each. Many: two of each. The World Tree is always there.",
+  weather = "Rain, wind and storms. Stormy: more storms.",
+  threat = "Peaceful, creeping Blight, or creeping + night waves.",
+  spread = "How fast the Blight creeps and how soon it gets angry.",
+  enemies = "How many Smoglings in each attack and wave.",
+  strength = "Smoglings' health and how hard they bite.",
+  day = "How long days and nights last. Always day: no nights.",
+  research = "Research the whole tree, or start with all of it.",
+  resources = "Normal start, a big stockpile, or never run out.",
 }
 
 M.BY_ID = {}
@@ -170,7 +170,7 @@ function M.level(opts)
 
   return {
     id = "sandbox",
-    name = "FREEPLAY",
+    name = "Freeplay",
     sandbox = true,
     map = map,
     startingKits = {},
@@ -196,8 +196,8 @@ end
 --- One-line summary, e.g. "SANDBOX - MEDIUM - CREEPING".
 function M.describe(opts)
   opts = M.clean(opts)
-  local parts = { "FREEPLAY", M.choice(opts, "size"), M.choice(opts, "threat") }
-  if opts.resources == 3 then parts[#parts + 1] = "INFINITE" end
+  local parts = { "Freeplay", M.choice(opts, "size"), M.choice(opts, "threat") }
+  if opts.resources == 3 then parts[#parts + 1] = "Infinite" end
   return table.concat(parts, " - ")
 end
 

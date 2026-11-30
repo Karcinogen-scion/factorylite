@@ -67,8 +67,8 @@ end
 
 local function prepTile(f, x, y)
   local w = f.world
-  if not World.withered(w, x, y) then return nil, "NOT WITHERED" end
-  if Factory.at(f, x, y) then return nil, "OCCUPIED" end
+  if not World.withered(w, x, y) then return nil, "Not withered" end
+  if Factory.at(f, x, y) then return nil, "Occupied" end
   local r = reg(f)
   local i = idx(w, x, y)
   r.prep[i] = r.prep[i] or { wet = false, fert = false }
@@ -79,8 +79,8 @@ end
 function M.water(f, x, y, take)
   local p, why = prepTile(f, x, y)
   if not p then return false, why end
-  if p.wet then return false, "ALREADY WET" end
-  if not take(M.WATER) then return false, "NO WATER" end
+  if p.wet then return false, "Already wet" end
+  if not take(M.WATER) then return false, "No water" end
   p.wet = true
   return true
 end
@@ -89,10 +89,10 @@ end
 function M.fertilize(f, x, y, take)
   local p, why = prepTile(f, x, y)
   if not p then return false, why end
-  if p.fert then return false, "ALREADY FERTILIZED" end
+  if p.fert then return false, "Already fertilized" end
   local ok
   if take then ok = take(M.MINERALS) else ok = Factory.takeItem(f, "minerals", M.MINERALS) end
-  if not ok then return false, "NO MINERALS" end
+  if not ok then return false, "No Minerals" end
   p.fert = true
   return true
 end
@@ -110,11 +110,11 @@ end
 function M.plant(f, x, y, events)
   local w = f.world
   local i = World.inBounds(w, x, y) and idx(w, x, y)
-  if not i or not World.withered(w, x, y) then return false, "NOT WITHERED" end
+  if not i or not World.withered(w, x, y) then return false, "Not withered" end
   local p = reg(f).prep[i]
-  if not (p and p.wet) then return false, "WATER IT FIRST" end
-  if not p.fert then return false, "FERTILIZE IT FIRST" end
-  if not Factory.takeItem(f, "grass_seed", 1) then return false, "NO GRASS SEEDS" end
+  if not (p and p.wet) then return false, "Water it first" end
+  if not p.fert then return false, "Fertilize it first" end
+  if not Factory.takeItem(f, "grass_seed", 1) then return false, "No Grass Seeds" end
   grow(f, x, y, events)
   local done = {}
   done[i] = true
@@ -169,11 +169,11 @@ end
 -- on grass it makes a firebreak the Blight can't cross.
 function M.salt(f, x, y)
   local w = f.world
-  if not World.inBounds(w, x, y) then return false, "EDGE OF MAP" end
-  if World.tile(w, x, y) == World.WATER then return false, "WATER" end
-  if World.withered(w, x, y) then return false, "ALREADY WITHERED" end
-  if Factory.at(f, x, y) then return false, "OCCUPIED" end
-  if not Factory.takeItem(f, "salt", M.SALT) then return false, "NO SALT" end
+  if not World.inBounds(w, x, y) then return false, "Edge of map" end
+  if World.tile(w, x, y) == World.WATER then return false, "Water" end
+  if World.withered(w, x, y) then return false, "Already withered" end
+  if Factory.at(f, x, y) then return false, "Occupied" end
+  if not Factory.takeItem(f, "salt", M.SALT) then return false, "No Salt" end
   local Farm = require("src.sim.farm")
   if Farm.tile(f, x, y) then Farm.clear(f, x, y) end
   World.setWithered(w, x, y, true)

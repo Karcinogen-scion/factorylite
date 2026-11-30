@@ -225,29 +225,29 @@ end
 
 --- Short label for a code, for menus ("A", "L2", "BUTTON 7", "HAT 1 UP"...).
 local PAD_NAMES = {
-  a = "A", b = "B", x = "X", y = "Y", dpup = "D-PAD UP", dpdown = "D-PAD DOWN", dpleft = "D-PAD LEFT",
-  dpright = "D-PAD RIGHT", leftshoulder = "L1", rightshoulder = "R1", back = "SELECT", start = "START",
-  guide = "HOME", leftstick = "L3", rightstick = "R3",
+  a = "A", b = "B", x = "X", y = "Y", dpup = "D-pad up", dpdown = "D-pad down", dpleft = "D-pad left",
+  dpright = "D-pad right", leftshoulder = "L1", rightshoulder = "R1", back = "Select", start = "Start",
+  guide = "Home", leftstick = "L3", rightstick = "R3",
 }
 local AXIS_NAMES = {
-  ["triggerleft+"] = "L2", ["triggerright+"] = "R2", ["leftx-"] = "STICK LEFT", ["leftx+"] = "STICK RIGHT",
-  ["lefty-"] = "STICK UP", ["lefty+"] = "STICK DOWN", ["rightx-"] = "R-STICK LEFT", ["rightx+"] = "R-STICK RIGHT",
-  ["righty-"] = "R-STICK UP", ["righty+"] = "R-STICK DOWN",
+  ["triggerleft+"] = "L2", ["triggerright+"] = "R2", ["leftx-"] = "Stick left", ["leftx+"] = "Stick right",
+  ["lefty-"] = "Stick up", ["lefty+"] = "Stick down", ["rightx-"] = "R-stick left", ["rightx+"] = "R-stick right",
+  ["righty-"] = "R-stick up", ["righty+"] = "R-stick down",
 }
-local HAT_NAMES = { u = "UP", d = "DOWN", l = "LEFT", r = "RIGHT" }
+local HAT_NAMES = { u = "Up", d = "Down", l = "Left", r = "Right" }
 function M.label(code)
   if not code then return "-" end
   local kind, rest = code:match("^(%a+):(.+)$")
   if kind == "pad" then return PAD_NAMES[rest] or rest:upper() end
-  if kind == "axis" then return AXIS_NAMES[rest] or ("AXIS " .. rest:upper()) end
-  if kind == "key" then return "KEY " .. rest:upper() end
+  if kind == "axis" then return AXIS_NAMES[rest] or ("Axis " .. rest:upper()) end
+  if kind == "key" then return "Key " .. rest:upper() end
   if kind == "joy" then
     local n = rest:match("^btn:(%d+)$")
-    if n then return "BUTTON " .. n end
+    if n then return "Button " .. n end
     local a, s = rest:match("^axis:(%d+)([+-])$")
-    if a then return "AXIS " .. a .. s end
+    if a then return "Axis " .. a .. s end
     local h, d = rest:match("^hat:(%d+):(%a)$")
-    if h then return "HAT " .. h .. " " .. (HAT_NAMES[d] or d) end
+    if h then return "Hat " .. h .. " " .. (HAT_NAMES[d] or d) end
   end
   return code:upper()
 end

@@ -115,7 +115,7 @@ T["a furnace placed facing away gets the Directive's hint"] = function(t)
   step(2)
   t.eq(stepId(sc), "place_furnace")
   local hint = table.concat(said[#said], " ")
-  t.ok(#said > n and hint:find("B REMOVES"), "hint: " .. hint)
+  t.ok(#said > n and hint:find("B removes"), "hint: " .. hint)
 end
 
 return T

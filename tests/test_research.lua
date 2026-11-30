@@ -56,7 +56,7 @@ T["Level 1 tree: eight techs to research; Level 2 techs stay hidden"] = function
   t.eq(Research.state(r, "victory_1"), "locked", "Victory needs Cultivation (D63), not the side techs")
   t.eq(Research.state(r, "long_suction"), "capped")
   local ok, why = Research.enqueue(r, "long_suction")
-  t.eq(ok, false); t.eq(why, "LEVEL 2")
+  t.eq(ok, false); t.eq(why, "Level 2")
   local vis = table.concat(Research.visible(r), ",")
   t.eq(vis, "bramble_hedge,cultivation,drone_tuneup,harvesting,irrigation,lamps,pebble_thrower,pip_seed,victory_1",
        "Level 2 techs don't show")
@@ -70,7 +70,7 @@ T["queueing a tech queues its missing prerequisites first"] = oldCosts(function(
   t.eq(Research.queuePos(r, "victory_1"), 4, "after Cultivation, which it needs")
   t.eq(Research.seedsNeeded(r), 5 + 10 + 5 + 60)
   local ok, why = Research.enqueue(r, "victory_1")
-  t.eq(ok, false); t.eq(why, "ALREADY QUEUED")
+  t.eq(ok, false); t.eq(why, "Already queued")
 end)
 
 T["un-queueing a tech also drops what depends on it"] = function(t)
@@ -161,7 +161,7 @@ T["a stackable tech is one node: queue it up to three times, each level costs do
   end
   t.ok(Research.enqueue(r, "drill_speed")); t.ok(Research.enqueue(r, "drill_speed")); t.ok(Research.enqueue(r, "drill_speed"))
   local ok, why = Research.enqueue(r, "drill_speed")
-  t.eq(ok, false); t.eq(why, "ALL LEVELS QUEUED")
+  t.eq(ok, false); t.eq(why, "All levels queued")
   t.eq(Research.seedsNeeded(r), 20 + 40 + 80)
   for _ = 1, 20 do Research.startSeed(r); Research.finishSeed(r) end
   t.eq(Research.level(r, "drill_speed"), 1); t.eq(Research.state(r, "drill_speed"), "queued", "two more to go")

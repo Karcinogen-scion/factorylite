@@ -17,24 +17,24 @@ M.CLEAN_MACHINES = 10   -- ...while at least this many machines work
 M.HOLD_NIGHTS = 3       -- nights in a row without losing a building
 
 M.NAMES = {
-  research = "ENDLESS RESEARCH", ruins = "RUINS", clean = "CLEAN FACTORY",
-  hold = "HOLD THE LINE", requests = "REQUESTS", decor = "DECORATIONS", greening = "GREENING",
-  hearts = "CURE HEARTS", cleanpower = "CLEAN POWER", pollinators = "POLLINATORS", visitor = "A RARE VISITOR",
-  landmark = "LANDMARK",
+  research = "Endless Research", ruins = "Ruins", clean = "Clean Factory",
+  hold = "Hold the Line", requests = "Requests", decor = "Decorations", greening = "Greening",
+  hearts = "Cure Hearts", cleanpower = "Clean Power", pollinators = "Pollinators", visitor = "A Rare Visitor",
+  landmark = "Landmark",
 }
 M.HELP = {
-  research = "ONCE EVERYTHING IS RESEARCHED: 1 POINT A LEVEL, EACH LEVEL COSTS MORE.",
-  ruins = "1 POINT PER RUIN RESTORED, +1 FOR RESTORING THEM ALL.",
-  clean = "2 POINTS: NO SMOG FOR 5 MINUTES WHILE 10 MACHINES WORK.",
-  hold = "1 POINT: 3 NIGHTS IN A ROW WITHOUT LOSING A BUILDING.",
-  requests = "1 POINT EACH: BELT WHAT THE ARCHIVIST ASKS FOR INTO THE CORE.",
-  decor = "1 POINT: DECORATE. LAMPS, FLOWER BEDS, BENCHES, STATUES, FOUNTAINS AND PAINT ALL COUNT.",
-  greening = "1 POINT EACH AT 50, 150 AND 300 TILES OF WITHERED GROUND REGROWN.",
-  hearts = "1 POINT PER HEART: BREW A REMEDY IN A RESTORED APOTHECARY, CARRY IT TO A HEART.",
-  cleanpower = "1 POINT: BURN NO COAL FOR 5 MINUTES WHILE 6 ELECTRIC MACHINES WORK.",
-  pollinators = "1 POINT: 3 BEEHIVES, EACH WITH A FLOWER BED AND 8 FARM TILES WITHIN 3 TILES.",
-  visitor = "1 POINT: DECORATE OR REGROW THE LAND, AND SOMETHING RARE COMES TO VISIT. FIND IT.",
-  landmark = "2 POINTS: RESTORE THE LEVEL'S LANDMARK, ALL THREE STAGES.",
+  research = "Once everything is researched: 1 point a level, each level costs more.",
+  ruins = "1 point per ruin restored, +1 for restoring them all.",
+  clean = "2 points: no smog for 5 minutes while 10 machines work.",
+  hold = "1 point: 3 nights in a row without losing a building.",
+  requests = "1 point each: belt what the Archivist asks for into the Core.",
+  decor = "1 point: decorate. Lamps, Flower Beds, benches, statues, fountains and paint all count.",
+  greening = "1 point each at 50, 150 and 300 tiles of withered ground regrown.",
+  hearts = "1 point per Heart: brew a Remedy in a restored Apothecary, carry it to a Heart.",
+  cleanpower = "1 point: burn no coal for 5 minutes while 6 electric machines work.",
+  pollinators = "1 point: 3 Beehives, each with a Flower Bed and 8 farm tiles within 3 tiles.",
+  visitor = "1 point: decorate or regrow the land, and something rare comes to visit. Find it.",
+  landmark = "2 points: restore the level's Landmark, all three stages.",
 }
 M.CLEAN_POWER_TIME = 300   -- s without burning coal...
 M.CLEAN_POWER_MACHINES = 6 -- ...while at least this many electric machines work
@@ -97,17 +97,17 @@ local function gain(v, source, n, why)
 end
 
 --- Blight Hearts cured with a Remedy (D86): one point each.
-function M.onHearts(v, n) if n and n > 0 then return gain(v, "hearts", n, n > 1 and "HEARTS CURED" or "A HEART CURED") end end
+function M.onHearts(v, n) if n and n > 0 then return gain(v, "hearts", n, n > 1 and "Hearts cured" or "A Heart cured") end end
 
 --- Endless Research: one point per level researched.
-function M.onEndless(v) return gain(v, "research", 1, "ENDLESS RESEARCH") end
+function M.onEndless(v) return gain(v, "research", 1, "Endless Research") end
 
 --- A ruin was restored (`restored` of `total` now).
 function M.onRuin(v, restored, total)
-  local out = { gain(v, "ruins", 1, "RUIN RESTORED") }
+  local out = { gain(v, "ruins", 1, "Ruin restored") }
   if restored >= total and total > 0 and not v.allRuins then
     v.allRuins = true
-    out[#out + 1] = gain(v, "ruins", 1, "EVERY RUIN RESTORED")
+    out[#out + 1] = gain(v, "ruins", 1, "Every ruin restored")
   end
   return out
 end
@@ -121,7 +121,7 @@ function M.tickClean(v, dt, working, smog)
     v.clean = 0
   end
   v.lastSmog = smog
-  if v.clean >= M.CLEAN_TIME then return gain(v, "clean", 2, "A CLEAN FACTORY") end
+  if v.clean >= M.CLEAN_TIME then return gain(v, "clean", 2, "A Clean Factory") end
   return nil
 end
 
@@ -132,7 +132,7 @@ function M.onDaybreak(v)
   if not M.has(v, "hold") or (v.pts.hold or 0) > 0 then return nil end
   if v.lost then v.streak = 0 else v.streak = v.streak + 1 end
   v.lost = false
-  if v.streak >= M.HOLD_NIGHTS then return gain(v, "hold", 1, "HELD THE LINE") end
+  if v.streak >= M.HOLD_NIGHTS then return gain(v, "hold", 1, "Held the line") end
   return nil
 end
 
@@ -165,7 +165,7 @@ function M.tickRequests(v, delivered)
   if (delivered[r.item] or 0) - v.reqBase >= r.n then
     v.req, v.reqBase = v.req + 1, nil
     v.reqItem, v.reqN = nil, nil
-    return gain(v, "requests", 1, "A REQUEST DONE")
+    return gain(v, "requests", 1, "A request done")
   end
   return nil
 end
@@ -177,7 +177,7 @@ function M.requestProgress(v, delivered)
 end
 
 --- A Landmark restored (D92): two points.
-function M.onLandmark(v) return gain(v, "landmark", 2, "THE LANDMARK LIVES") end
+function M.onLandmark(v) return gain(v, "landmark", 2, "The Landmark lives") end
 
 --- Clean Power (D92): call every tick with the electric machines working and the
 -- coal burned so far (a running total).
@@ -189,14 +189,14 @@ function M.tickCleanPower(v, dt, electric, coalBurned)
     v.cleanPower = 0
   end
   v.lastCoal = coalBurned
-  if v.cleanPower >= M.CLEAN_POWER_TIME then return gain(v, "cleanpower", 1, "CLEAN POWER") end
+  if v.cleanPower >= M.CLEAN_POWER_TIME then return gain(v, "cleanpower", 1, "Clean Power") end
   return nil
 end
 
 --- Pollinators (D92): `hives` = Beehives with a Flower Bed and enough farm tiles near.
 function M.tickPollinators(v, hives)
   if not M.has(v, "pollinators") or (v.pts.pollinators or 0) > 0 then return nil end
-  if hives >= M.POLLINATED_HIVES then return gain(v, "pollinators", 1, "THE BEES ARE BUSY") end
+  if hives >= M.POLLINATED_HIVES then return gain(v, "pollinators", 1, "The bees are busy") end
   return nil
 end
 
@@ -205,14 +205,14 @@ function M.visitorDue(v, decor, regrown)
   if not M.has(v, "visitor") or (v.pts.visitor or 0) > 0 or v.visitor then return false end
   return decor >= (v.cfg.decorCount or 20) or regrown >= M.VISITOR_REGROWN
 end
-function M.onVisitor(v) v.visitor = nil; return gain(v, "visitor", 1, "A RARE VISITOR") end
+function M.onVisitor(v) v.visitor = nil; return gain(v, "visitor", 1, "A Rare Visitor") end
 
 --- Greening: `regrown` = tiles of withered ground grown back so far.
 function M.tickGreening(v, regrown)
   if not M.has(v, "greening") then return nil end
   local tiers = v.cfg.greening or M.GREENING
   local got = v.pts.greening or 0
-  if tiers[got + 1] and regrown >= tiers[got + 1] then return gain(v, "greening", 1, "THE LAND GROWS BACK") end
+  if tiers[got + 1] and regrown >= tiers[got + 1] then return gain(v, "greening", 1, "The land grows back") end
   return nil
 end
 
@@ -225,7 +225,7 @@ end
 --- Decorations: how many decorations stand now.
 function M.tickDecor(v, count)
   if not M.has(v, "decor") or (v.pts.decor or 0) > 0 then return nil end
-  if count >= (v.cfg.decorCount or 12) then return gain(v, "decor", 1, "A LOVELY FACTORY") end
+  if count >= (v.cfg.decorCount or 12) then return gain(v, "decor", 1, "A lovely factory") end
   return nil
 end
 

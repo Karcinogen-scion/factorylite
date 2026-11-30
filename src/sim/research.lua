@@ -122,13 +122,13 @@ end
 --- Queue `id`, queueing any missing prerequisites first. Returns ok, reason.
 function M.enqueue(r, id)
   local t = TECH[id]
-  if not t then return false, "UNKNOWN" end
-  if r.done[id] then return false, "ALREADY RESEARCHED" end
-  if M.capped(r, id) then return false, "LEVEL " .. t.level end
-  if t.victory and r.noVictory then return false, "NO VICTORY IN FREEPLAY" end
+  if not t then return false, "Unknown" end
+  if r.done[id] then return false, "Already researched" end
+  if M.capped(r, id) then return false, "Level " .. t.level end
+  if t.victory and r.noVictory then return false, "No victory in Freeplay" end
   if t.levels then                                -- stackable: queue the next level, up to the last
-    if M.level(r, id) + queuedCount(r, id) >= t.levels then return false, "ALL LEVELS QUEUED" end
-  elseif M.queuePos(r, id) then return false, "ALREADY QUEUED" end
+    if M.level(r, id) + queuedCount(r, id) >= t.levels then return false, "All levels queued" end
+  elseif M.queuePos(r, id) then return false, "Already queued" end
   for _, n in ipairs(t.needs or {}) do
     if not r.done[n] and not M.queuePos(r, n) then
       local ok, why = M.enqueue(r, n)

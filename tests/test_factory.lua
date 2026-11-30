@@ -199,12 +199,12 @@ T["a Fabricator can make defense kits once they're researched (playtest bug)"] =
   local panel = MachinePanel.new(fab, f, level)
   local names = {}
   for _, sec in ipairs(panel.picker.sections) do names[#names + 1] = sec.name end
-  t.eq(table.concat(names, ","), "PARTS,LOGISTICS,PRODUCTION,FARMING,DECOR", "defense hidden before research")
+  t.eq(table.concat(names, ","), "Parts,Logistics,Production,Farming,Decor", "defense hidden before research")
   f.unlocked.bramble_hedge = true
   panel = MachinePanel.new(fab, f, level)
   names = {}
   for _, sec in ipairs(panel.picker.sections) do names[#names + 1] = sec.name end
-  t.eq(table.concat(names, ","), "PARTS,LOGISTICS,PRODUCTION,FARMING,DEFENSE,DECOR")
+  t.eq(table.concat(names, ","), "Parts,Logistics,Production,Farming,Defense,Decor")
   -- pick the hedge kit like a player would: DOWN to Defense, A
   local held, prev = {}, {}
   local inp = { tap = nil }
@@ -220,7 +220,7 @@ T["a Fabricator can make defense kits once they're researched (playtest bug)"] =
   chest.store.pip_seed = 4
   for _ = 1, 60 * 6 do Sim.advance(f, 1 / 60) end
   t.ok(Factory.kitCount(f, "bramble_hedge") >= 1 or (fab.outbuf["kit:bramble_hedge"] or 0) >= 1, "it made a hedge kit")
-  t.eq(Line.line({ iron_plate = 2 }, "pip_seed", 1, 4), "2 PLATE → 1 SEED · 4 S", "ratio line format")
+  t.eq(Line.line({ iron_plate = 2 }, "pip_seed", 1, 4), "2 Plate → 1 Seed · 4 s", "ratio line format")
 end
 
 T["from nothing but coal: hand-mined ore, a hand-crafted furnace loaded by hand makes the first plates (D64)"] = function(t)

@@ -44,8 +44,8 @@ function M.update(m, input, dt)
   end
   if input:pressed("rotate") and (Ruins.nextStage(m.e) or M.making(m.e)) then
     local n = Ruins.giveFromCore(m.f, m.e)
-    if n > 0 then m.msg = ("GAVE %d FROM THE CORE"):format(n); Menu.play("kit"); return "gave" end
-    m.msg = "THE CORE HAS NONE OF THESE"
+    if n > 0 then m.msg = ("Gave %d from the Core"):format(n); Menu.play("kit"); return "gave" end
+    m.msg = "The Core has none of these"
     Menu.play("ui_back")
   end
   return nil
@@ -78,25 +78,25 @@ local function rows(m, txt, width)
   end
   local RS = Ruins.restoredAt(e)                   -- (a Landmark's is its last stage, D92)
   if Ruins.restored(e) then
-    head((stage >= 3 and not Ruins.isLandmark(e)) and "IMPROVED" or "RESTORED")
+    head((stage >= 3 and not Ruins.isLandmark(e)) and "Improved" or "Restored")
     para(d.perk[stage] or "", C("teal", 1))
   end
   if mk then                                       -- the Apothecary's brew (D86)
     gap()
     local t = mk.time[stage] or mk.time[RS]
-    head(("BREWING: 1 %s EVERY %dS"):format(Factory.itemName(mk.item), t))
+    head(("Brewing: 1 %s every %ds"):format(Factory.itemName(mk.item), t))
     out[#out + 1] = { kind = "bar", p = math.min(1, (e.brewT or 0) / t), id = mk.item }
     needs(mk.inputs, e.inbuf or {})
   end
   if st then
     if Ruins.restored(e) then gap() end
-    if st.name == "IMPROVE" then head("TO IMPROVE (OPTIONAL)") else head("TO " .. st.name) end
+    if st.name == "Improve" then head("To improve (optional)") else head("To " .. st.name) end
     needs(st.needs, e.got or {})
     local next = stage + 1 >= RS and d.perk[stage + 1] or d.perk[RS]
     if stage + 1 < RS then
-      gap(); head("ONCE RESTORED"); para(d.perk[RS] or "", C("teal", 1))
+      gap(); head("Once restored"); para(d.perk[RS] or "", C("teal", 1))
     elseif next then
-      para("THEN: " .. next, C("teal", 1))
+      para("Then: " .. next, C("teal", 1))
     end
   end
   return out
@@ -145,7 +145,7 @@ function M.draw(m, fonts, L)
       U.text(txt, Factory.itemName(r.id), x + 20, ry, C("ink", 0))
       local s = ("%d/%d"):format(r.got, r.want)
       U.text(txt, s, x + w - 52 - txt:getWidth(s), ry, r.got >= r.want and C("leaf", 1) or C("ink", 0))
-      local core = "CORE " .. Factory.count(m.f, r.id)
+      local core = "Core " .. Factory.count(m.f, r.id)
       U.text(mini, core, x + w - 8 - mini:getWidth(core), ry + 1, C("ink", 2))
     elseif r.kind == "bar" then
       Icons.item(r.id, x + 8, ry)
@@ -157,7 +157,7 @@ function M.draw(m, fonts, L)
   if m.scroll > 0 then U.text(txt, "^", x + w - 12, y + 9, C("sun", 0)) end           -- more above / below
   if m.scroll < m.maxScroll then U.text(txt, "v", x + w - 12, y + h - 13, C("sun", 0)) end
   local canGive = Ruins.nextStage(e) or M.making(e)
-  local hint = m.msg or (canGive and "Y GIVE FROM CORE  B CLOSE" or "B CLOSE")
+  local hint = m.msg or (canGive and "Y give from Core  B close" or "B close")
   U.text(txt, hint, x + 8, y + h - 13, m.msg and C("sun", 0) or C("leaf", 1))
 end
 

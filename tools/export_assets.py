@@ -56,9 +56,10 @@ def image_font(glyph_map, order, height, out_path):
     """Build a LÖVE ImageFont strip: separator column before every glyph."""
     glyphs = []
     for ch in order:
-        rows = glyph_map.get(ch.upper(), glyph_map.get(ch))
+        rows = glyph_map.get(ch, glyph_map.get(ch.upper()))
         if ch == " ":
             rows = ["..."] * height
+        rows = list(rows) + ["." * len(rows[0])] * (height - len(rows))   # (capitals: no descender rows)
         glyphs.append(rows)
     width = 1 + sum(len(g[0]) + 1 for g in glyphs)
     img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
@@ -83,7 +84,7 @@ def export_fonts():
     big_chars = [c for c in pix.FONT.keys()]
     lower = [c.lower() for c in big_chars if c.isalpha()]
     order5 = " " + "".join(big_chars) + "".join(lower)
-    image_font(pix.FONT, order5, 7, os.path.join(ROOT, "assets", "fonts", "font5x7.png"))
+    image_font(pix.FONT, order5, 9, os.path.join(ROOT, "assets", "fonts", "font5x7.png"))   # 7 + 2 descender rows
     order3 = " " + "".join(pix.MINI.keys())
     mini = {k: v for k, v in pix.MINI.items()}
     # MINI glyphs have ragged widths ('.' is 1 wide); normalise each glyph's rows

@@ -34,14 +34,14 @@ local T = {}
 T["placement rules and reasons"] = function(t)
   local f = setup()
   t.ok(Build.check(f, "conveyor", 1, 1))
-  local ok, why = Build.check(f, "conveyor", 15, 15); t.eq(why, "WATER")
-  ok, why = Build.check(f, "conveyor", 9, 9); t.eq(why, "OCCUPIED", "the Core is in the way")
-  ok, why = Build.check(f, "conveyor", 18, 1); t.eq(why, "BLIGHTED")
-  ok, why = Build.check(f, "burner_drill", 5, 5); t.eq(why, "NEEDS ORE")
+  local ok, why = Build.check(f, "conveyor", 15, 15); t.eq(why, "Water")
+  ok, why = Build.check(f, "conveyor", 9, 9); t.eq(why, "Occupied", "the Core is in the way")
+  ok, why = Build.check(f, "conveyor", 18, 1); t.eq(why, "Blighted")
+  ok, why = Build.check(f, "burner_drill", 5, 5); t.eq(why, "Needs ore")
   t.ok(Build.check(f, "burner_drill", 2, 2), "drill on iron")
-  ok, why = Build.check(f, "fabricator", 4, 4); t.eq(why, "NO KIT")
-  ok, why = Build.check(f, "bramble_hedge", 4, 4); t.eq(why, "NEEDS RESEARCH")
-  ok, why = Build.check(f, "conveyor", 20, 3); t.eq(why, "EDGE OF MAP")
+  ok, why = Build.check(f, "fabricator", 4, 4); t.eq(why, "No kit")
+  ok, why = Build.check(f, "bramble_hedge", 4, 4); t.eq(why, "Needs research")
+  ok, why = Build.check(f, "conveyor", 20, 3); t.eq(why, "Edge of map")
 end
 
 T["placing uses a kit; deconstructing gives it back; the Core stays"] = function(t)
@@ -49,7 +49,7 @@ T["placing uses a kit; deconstructing gives it back; the Core stays"] = function
   local e = Build.place(f, "burner_drill", 2, 2, 1)
   t.ok(e); t.eq(Factory.kitCount(f, "burner_drill"), 0)
   t.eq(Factory.at(f, 3, 3).id, e.id, "2x2 footprint")
-  local ok, why = Build.check(f, "burner_drill", 2, 2); t.eq(why, "OCCUPIED")
+  local ok, why = Build.check(f, "burner_drill", 2, 2); t.eq(why, "Occupied")
   t.ok(Build.deconstruct(f, e)); t.eq(Factory.kitCount(f, "burner_drill"), 1)
   t.eq(Factory.at(f, 3, 3), nil)
   t.ok(not Build.deconstruct(f, f.core), "can't remove the Core")
@@ -58,14 +58,14 @@ end
 T["resources are never spent at placement"] = function(t)
   local f = setup({ conveyor = 0 }, { iron_plate = 50 })
   local e, why = Build.place(f, "conveyor", 1, 1, 1)
-  t.eq(e, nil); t.eq(why, "NO KIT"); t.eq(Factory.count(f, "iron_plate"), 50)
+  t.eq(e, nil); t.eq(why, "No kit"); t.eq(Factory.count(f, "iron_plate"), 50)
 end
 
 T["hand-craft queue: pays when ordered, one beat (0.67 s) per kit, refundable"] = function(t)
   local f = setup({}, { iron_plate = 10 })
   t.ok(Factory.queueCraft(f, "conveyor")); t.ok(Factory.queueCraft(f, "conveyor"))
   t.eq(Factory.count(f, "iron_plate"), 8, "paid on order")
-  local ok, why = Factory.queueCraft(f, "fabricator"); t.eq(why, "NEED IRON PLATE")
+  local ok, why = Factory.queueCraft(f, "fabricator"); t.eq(why, "Need Iron Plate")
   local beat = Factory.CRAFT_TIME
   t.near(beat, 2 / 3, 1e-9, "one beat of the music")
   Factory.update(f, beat - 0.05); t.eq(Factory.kitCount(f, "conveyor"), 0)
@@ -168,7 +168,7 @@ T["builder: hold B and move to erase a path; Select flips to the tool bar once t
   t.eq(Factory.at(f, 1, 3), nil); t.eq(Factory.at(f, 4, 3), nil)
   t.ok(Factory.at(f, 5, 3), "stopped where B was let go")
   -- Select with no tools researched: a hint, and the bar stays
-  t.eq(Builder.toggleBar(b), false); t.eq(b.bar, "build"); t.eq(b.msg, "RESEARCH CULTIVATION FOR TOOLS")
+  t.eq(Builder.toggleBar(b), false); t.eq(b.bar, "build"); t.eq(b.msg, "Research Cultivation for tools")
   -- with tools: Select flips, L1/R1 picks a tool, A paints it along the path
   local used = {}
   b.opts.tools = { till = true, water = true }

@@ -103,8 +103,8 @@ T["the story journal: every entry has a title and lines; speakers come from the 
     t.ok(e.title and #e.lines > 0, e.id); t.ok(not ids[e.id], "unique"); ids[e.id] = true
   end
   t.ok(ids.level_1 and ids.landmark_world_tree and ids.ruin_apothecary)
-  t.eq(Journal.speaker("[archivist] HELLO"), "ARCHIVIST")
-  t.eq(Journal.speaker("[excited] HI!"), "SPRIG")
+  t.eq(Journal.speaker("[archivist] Hello"), "Archivist")
+  t.eq(Journal.speaker("[excited] Hi!"), "Sprig")
   local Profile = require("src.app.profile")
   local p = Profile.new()
   t.ok(Profile.unlockStory(p, "level_1")); t.ok(not Profile.unlockStory(p, "level_1")); t.ok(Profile.storySeen(p, "level_1"))

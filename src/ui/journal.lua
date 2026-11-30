@@ -10,15 +10,15 @@ local C = P.C
 
 local M = {}
 
-local SPEAKER = { directive = "DIRECTIVE", archivist = "ARCHIVIST" }
+local SPEAKER = { directive = "Directive", archivist = "Archivist" }
 
 function M.new(profile) return { p = profile, sel = 1, scroll = 0, reading = nil, hold = {} } end
 
 --- "[archivist] TEXT" -> "ARCHIVIST", "TEXT" (any other tag is Sprig's mood).
 function M.speaker(line)
   local tag, rest = line:match("^%[(%a+)%]%s*(.*)$")
-  if not tag then return "SPRIG", line end
-  return SPEAKER[tag] or "SPRIG", rest
+  if not tag then return "Sprig", line end
+  return SPEAKER[tag] or "Sprig", rest
 end
 
 --- Returns "close" when done.
@@ -57,7 +57,7 @@ function M.draw(m, fonts, L)
   local w, h = math.min(220, vw - 10), vh - 30
   local x, y = math.floor((vw - w) / 2), 18
   U.window(x, y, w, h)
-  local title = m.reading and m.reading.title or "STORY JOURNAL"
+  local title = m.reading and m.reading.title or "Story journal"
   U.rect(x + 8, y - 6, txt:getWidth(title) + 10, 11, C("ink", 0))
   U.rect(x + 9, y - 5, txt:getWidth(title) + 8, 9, C("teal", 2))
   U.text(txt, title, x + 13, y - 4, P.white, C("ink", 0))
@@ -75,11 +75,11 @@ function M.draw(m, fonts, L)
       local l = lines[m.scroll + i]
       if not l then break end
       local ly = y + 8 + (i - 1) * 10
-      if l.who then U.text(txt, l.who, x + 8, ly, l.who == "ARCHIVIST" and C("teal", 1) or (l.who == "DIRECTIVE" and C("red", 1) or C("leaf", 1)))
+      if l.who then U.text(txt, l.who, x + 8, ly, l.who == "Archivist" and C("teal", 1) or (l.who == "Directive" and C("red", 1) or C("leaf", 1)))
       elseif l.text then U.text(txt, l.text, x + 8, ly, C("ink", 0)) end
     end
     if m.scroll < m.maxScroll then U.text(txt, "v", x + w - 12, y + h - 13, C("sun", 0)) end
-    U.text(txt, "B BACK", x + 8, y + h - 13, C("leaf", 1))
+    U.text(txt, "B back", x + 8, y + h - 13, C("leaf", 1))
   else
     local first = math.max(0, math.min(m.sel - math.ceil(rows / 2), #STORY - rows))
     for i = 1, math.min(rows, #STORY) do
@@ -90,7 +90,7 @@ function M.draw(m, fonts, L)
       if k == m.sel then U.rect(x + 4, ly - 1, w - 8, 10, C("sun", 3)) end
       U.text(txt, seen and e.title or "???", x + 8, ly, seen and C("ink", 0) or C("ink", 2))
     end
-    U.text(txt, "A READ  B CLOSE", x + 8, y + h - 13, C("leaf", 1))
+    U.text(txt, "A read  B close", x + 8, y + h - 13, C("leaf", 1))
   end
 end
 

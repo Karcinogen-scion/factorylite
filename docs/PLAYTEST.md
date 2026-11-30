@@ -48,7 +48,15 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: Landmarks, the last point sources, the story journal, Freeplay (D92, D93)
+## Newest: playtest fixes (D94)
+
+- Text is in **normal capitalization** now, with real lower-case letters. Is it easy to read on the device?
+- Level 0's objectives clear when done. Level 1's tips start at what's new.
+- If you run out of coal with tips on, Sprig suggests automating it.
+- **Big Freeplay maps** should fly smoothly now (try 512 and 1024).
+- Want to reword dialogue? See `docs/EDITING_DIALOGUE.md`.
+
+## Landmarks, the last point sources, the story journal, Freeplay (D92, D93)
 
 - **Landmarks** (2 points): Level 1's **World Tree sapling** and Level 2's **Old Fountain** are big 4×4 projects far out, three stages each. They tell the story when finished.
 - **Beehive** (DECOR/FARMING tab): next to a blooming Flower Bed it makes nearby crops grow 25% faster. **Pollinators** point: 3 such hives each with 8 farm tiles near.

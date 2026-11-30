@@ -215,8 +215,8 @@ end
 local function drawPerf()
   local lines = {
     ("FPS %d"):format(love.timer.getFPS()),
-    ("UPDATE %.1f MS (WORST %.1f)"):format(perf.upd, perf.worst),
-    ("DRAW %.1f MS"):format(perf.drw),
+    ("Update %.1f ms (worst %.1f)"):format(perf.upd, perf.worst),
+    ("Draw %.1f ms"):format(perf.drw),
     ("LUA %d KB"):format(collectgarbage("count")),
   }
   local f = ctx.fonts.text
@@ -358,7 +358,7 @@ end
 -- of showing LÖVE's error screen forever.
 if os.getenv("FL_SCRIPT") or os.getenv("FL_SCREENSHOT") then
   function love.errorhandler(msg)
-    io.stderr:write("ERROR: " .. tostring(msg) .. "\n" .. debug.traceback("", 2) .. "\n")
+    io.stderr:write("Error: " .. tostring(msg) .. "\n" .. debug.traceback("", 2) .. "\n")
     io.stderr:flush()
     os.exit(3)
   end

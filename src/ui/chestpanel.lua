@@ -16,8 +16,8 @@ function M.new(e, f) return { e = e, f = f, sel = 1, hold = {} } end
 
 local function itemName(id)
   local kit = id:match("^kit:(.+)$")
-  if kit then return BUILDINGS[kit].name .. " KIT" end
-  return ITEMS[id] and ITEMS[id].name or id:upper()
+  if kit then return BUILDINGS[kit].name .. " kit" end
+  return ITEMS[id] and ITEMS[id].name or (id:gsub("_", " "):gsub("(%a)(%w*)", function(a, b) return a:upper() .. b end))
 end
 
 --- Stacks in the chest, sorted by name.
@@ -55,12 +55,12 @@ function M.update(m, input, dt)
     end
     if input:pressed("confirm") then
       local n = M.takeOut(m.f, m.e, list[m.sel])
-      m.msg = ("%d SENT TO THE CORE"):format(n)
+      m.msg = ("%d sent to the Core"):format(n)
       Menu.play("ui_select")
     elseif input:pressed("rotate") then
       local n = 0
       for _, id in ipairs(list) do n = n + M.takeOut(m.f, m.e, id) end
-      m.msg = ("ALL %d SENT TO THE CORE"):format(n)
+      m.msg = ("All %d sent to the Core"):format(n)
       Menu.play("kit")
     end
   elseif input:pressed("confirm") then
@@ -77,7 +77,7 @@ function M.draw(m, fonts, L)
   local w, h = math.min(196, vw - 16), 46 + rows * 11
   local x, y = math.floor((vw - w) / 2), math.floor((vh - h) / 2)
   U.window(x, y, w, h)
-  local title = "CHEST"
+  local title = "Chest"
   U.rect(x + 8, y - 6, txt:getWidth(title) + 10, 11, C("ink", 0))
   U.rect(x + 9, y - 5, txt:getWidth(title) + 8, 9, C("leaf", 2))
   U.text(txt, title, x + 13, y - 4, P.white, C("ink", 0))
@@ -87,7 +87,7 @@ function M.draw(m, fonts, L)
   U.text(txt, cap, x + w - 8 - txt:getWidth(cap), y + 6, C("ink", 2))
   m.rects = {}
   local ry = y + 18
-  if #list == 0 then U.text(txt, "EMPTY", x + 8, ry, C("ink", 2)) end
+  if #list == 0 then U.text(txt, "Empty", x + 8, ry, C("ink", 2)) end
   for i = 1, math.min(#list, 8) do
     local id = list[i]
     local on = i == m.sel
@@ -99,7 +99,7 @@ function M.draw(m, fonts, L)
     m.rects[i] = { x + 3, ry - 2, w - 6, 11 }
     ry = ry + 11
   end
-  local hint = m.msg or (#list > 0 and "A TO CORE  Y ALL  B CLOSE" or "B CLOSE")
+  local hint = m.msg or (#list > 0 and "A to Core  Y all  B close" or "B close")
   U.text(txt, hint, x + 8, y + h - 13, m.msg and C("sun", 0) or C("leaf", 1))
 end
 

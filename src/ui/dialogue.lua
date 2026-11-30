@@ -126,7 +126,7 @@ function M.draw(d, fonts, L, portrait)
   end
   portrait(bx + 5, by + 6, d.shown < full and not directive, d.t, page.face)
   -- name tag
-  local name = directive and "DIRECTIVE" or (archivist and "ARCHIVIST" or "SPRIG")
+  local name = directive and "Directive" or (archivist and "Archivist" or "Sprig")
   U.rect(bx + 8, by - 6, f:getWidth(name) + 10, 11, C("ink", 0))
   U.rect(bx + 9, by - 5, f:getWidth(name) + 8, 9, directive and C("red", 1) or (archivist and C("teal", 1) or C("leaf", 2)))
   U.text(f, name, bx + 13, by - 4, P.white, C("ink", 0))

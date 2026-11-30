@@ -42,9 +42,9 @@ end
 
 T["run description"] = function(t)
   local r = Run.new(1, 2, 123)
-  t.eq(Run.describe(r), "LEVEL 1 - STANDARD - DAY 1")
+  t.eq(Run.describe(r), "Level 1 - Standard - Day 1")
   r.daynight = { t = 0, nights = 2 }
-  t.eq(Run.describe(r), "LEVEL 1 - STANDARD - NIGHT 2")
+  t.eq(Run.describe(r), "Level 1 - Standard - Night 2")
 end
 
 T["difficulties (D79): Relaxed is peaceful, Standard and Wild have night waves; Wild is tougher"] = function(t)

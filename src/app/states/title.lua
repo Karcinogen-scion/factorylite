@@ -39,14 +39,14 @@ function S.enter(app)
   S.run = Run.load(ctx.fs)
   S.menu = Menu.new({
     {
-      label = "CONTINUE",
-      sub = function() return S.run and Run.describe(S.run) or "NO RUN IN PROGRESS" end,
+      label = "Continue",
+      sub = function() return S.run and Run.describe(S.run) or "No run in progress" end,
       enabled = function() return S.run ~= nil end,
       action = function() startPlay(app, { run = S.run }) end,
     },
-    { label = "STORY MODE", action = function() app:switch(require("src.app.states.levelselect")) end },
-    { label = "FREEPLAY", action = function() app:switch(require("src.app.states.sandbox")) end },
-    { label = "SETTINGS", action = function() app:switch(require("src.app.states.settings"), S) end },
+    { label = "Story Mode", action = function() app:switch(require("src.app.states.levelselect")) end },
+    { label = "Freeplay", action = function() app:switch(require("src.app.states.sandbox")) end },
+    { label = "Settings", action = function() app:switch(require("src.app.states.settings"), S) end },
   })
   if not S.run then S.menu.sel = 2 end
 end
@@ -87,7 +87,7 @@ function S.draw(app)
   love.graphics.draw(S.logo, lx, ly)
   love.graphics.draw(S.leaf, lx - 9, ly - 4)
   love.graphics.draw(S.leaf, lx + lw + 1 + S.leaf:getWidth(), ly - 4, 0, -1, 1)
-  local tag = "GROW THE FACTORY, HEAL THE WORLD"
+  local tag = "Grow the factory, heal the world"
   U.text(fonts.text, tag, math.floor((vw - fonts.text:getWidth(tag)) / 2), ly + lh + 6, C("cream", 3), C("ink", 0))
   -- Sprig hovering
   local bob = math.floor(math.sin(S.t * 2 * math.pi * 1.1) + 0.5)
@@ -101,7 +101,7 @@ function S.draw(app)
   if false then                                   -- medals become a Victory Point score (D79)
     local medal = (S.run.difficulty or 1) - 1
     love.graphics.setColor(1, 1, 1, 1)
-    love.graphics.draw(S.medals, S.medalQuads[medal], mx + 13 + fonts.text:getWidth("CONTINUE") + 4, my + 3)
+    love.graphics.draw(S.medals, S.medalQuads[medal], mx + 13 + fonts.text:getWidth("Continue") + 4, my + 3)
   end
   U.text(fonts.text, "V0.1", vw - 4 - fonts.text:getWidth("V0.1"), vh - 10, C("cream", 2), C("ink", 0))
   view:endHud()

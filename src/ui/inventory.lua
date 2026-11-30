@@ -54,10 +54,10 @@ function M.draw(f, research, fonts, x, y, w, h)
   local txt = fonts.text
   local yy = y + 2
   -- raw materials
-  header(fonts, "RAW MATERIALS", x + 4, yy, w - 4)
+  header(fonts, "Raw materials", x + 4, yy, w - 4)
   yy = yy + 12
   local items = ordered(ITEM_ORDER, f.items)
-  if #items == 0 then U.text(txt, "NOTHING YET", x + 6, yy, C("ink", 2)); yy = yy + 13
+  if #items == 0 then U.text(txt, "Nothing yet", x + 6, yy, C("ink", 2)); yy = yy + 13
   else
     yy = yy + grid(fonts, items, x + 6, yy, w - 10, function(id, cx, cy) Icons.item(id, cx + 1, cy + 1) end,
                    function(id) return Factory.count(f, id) end)
@@ -65,15 +65,15 @@ function M.draw(f, research, fonts, x, y, w, h)
   -- water in the Core's pipes (what the Water tool uses, D63)
   local net = require("src.sim.water").coreNet(f)
   if net then
-    U.text(txt, ("WATER IN THE CORE'S PIPES  %d / %d"):format(math.floor(net.amount), net.cap), x + 6, yy, C("water", 2))
+    U.text(txt, ("Water in the Core's pipes  %d / %d"):format(math.floor(net.amount), net.cap), x + 6, yy, C("water", 2))
     yy = yy + 11
   end
   -- building kits
   yy = yy + 4
-  header(fonts, "BUILDING KITS", x + 4, yy, w - 4)
+  header(fonts, "Building kits", x + 4, yy, w - 4)
   yy = yy + 12
   local kits = ordered(KIT_ORDER, f.kits)
-  if #kits == 0 then U.text(txt, "NO KITS", x + 6, yy, C("ink", 2)); yy = yy + 13
+  if #kits == 0 then U.text(txt, "No kits", x + 6, yy, C("ink", 2)); yy = yy + 13
   else
     yy = yy + grid(fonts, kits, x + 6, yy, w - 10, function(id, cx, cy)
       local img, q = BuildR.quad(BuildR.iconName(id))
@@ -86,16 +86,16 @@ function M.draw(f, research, fonts, x, y, w, h)
     end, function(id) return Factory.kitCount(f, id) end)
   end
   if #f.queue > 0 then
-    U.text(txt, ("CRAFTING %d: %s"):format(#f.queue, BUILDINGS[f.queue[1]].name), x + 6, yy + 1, C("sun", 0))
+    U.text(txt, ("Crafting %d: %s"):format(#f.queue, BUILDINGS[f.queue[1]].name), x + 6, yy + 1, C("sun", 0))
     yy = yy + 12
   end
   -- research progress
   yy = yy + 4
-  header(fonts, "RESEARCH", x + 4, yy, w - 4)
+  header(fonts, "Research", x + 4, yy, w - 4)
   yy = yy + 12
   local cur = Research.current(research)
   if not cur then
-    U.text(txt, "NOTHING QUEUED (L1: RESEARCH TAB)", x + 6, yy, C("ink", 2))
+    U.text(txt, "Nothing queued (L1: Research tab)", x + 6, yy, C("ink", 2))
     return
   end
   local def = Research.def(cur)
@@ -108,8 +108,8 @@ function M.draw(f, research, fonts, x, y, w, h)
   U.rect(bx + 1, yy + 11, math.floor((bw - 2) * Research.fraction(research, cur)), 4, C("leaf", 3))
   if #research.queue > 1 then
     local nx = x + 26
-    U.text(txt, "NEXT:", nx, yy + 20, C("ink", 2))
-    nx = nx + txt:getWidth("NEXT:") + 4
+    U.text(txt, "Next:", nx, yy + 20, C("ink", 2))
+    nx = nx + txt:getWidth("Next:") + 4
     for i = 2, math.min(#research.queue, 5) do
       require("src.ui.research").icon(research.queue[i], nx, yy + 16)
       nx = nx + 18

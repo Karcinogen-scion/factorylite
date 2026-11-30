@@ -25,14 +25,14 @@ function S.enter(app, returnTo)
   S.back = back
   S.menu = Menu.new({
     {
-      label = "SCREEN ROTATION",
-      value = function() return st.rotation .. " DEG" end,
+      label = "Screen rotation",
+      value = function() return st.rotation .. " deg" end,
       change = function(dir) st.rotation = cycle(ROTATIONS, st.rotation, dir); ctx.applySettings() end,
       action = function() st.rotation = cycle(ROTATIONS, st.rotation, 1); ctx.applySettings() end,
     },
     {
-      label = "PIXEL SCALE",
-      value = function() return st.scale and (st.scale .. "X") or ("AUTO " .. ctx.layout.scale .. "X") end,
+      label = "Pixel scale",
+      value = function() return st.scale and (st.scale .. "X") or ("Auto " .. ctx.layout.scale .. "X") end,
       change = function(dir)
         local scales = ctx.availableScales()
         local opts = { "auto" }
@@ -44,14 +44,14 @@ function S.enter(app, returnTo)
       end,
     },
     {
-      label = "SWAP A/B AND X/Y",
-      value = function() return st.swap_face and "ON" or "OFF" end,
+      label = "Swap A/B and X/Y",
+      value = function() return st.swap_face and "On" or "Off" end,
       change = function() st.swap_face = not st.swap_face; ctx.applySettings() end,
       action = function() st.swap_face = not st.swap_face; ctx.applySettings() end,
     },
     {
-      label = "BUILD RANGE",
-      value = function() return st.buildRangeScreen and "SCREEN" or (st.buildRange .. " TILES") end,
+      label = "Build range",
+      value = function() return st.buildRangeScreen and "Screen" or (st.buildRange .. " tiles") end,
       change = function(dir)
         if st.buildRangeScreen then
           if dir < 0 then st.buildRangeScreen = false; st.buildRange = RANGE_MAX end
@@ -64,28 +64,28 @@ function S.enter(app, returnTo)
       end,
     },
     {
-      label = "MUSIC VOLUME",
+      label = "Music volume",
       value = function() return tostring(st.musicVolume) end,
       change = function(dir) st.musicVolume = math.max(0, math.min(10, st.musicVolume + dir)); ctx.applySettings() end,
     },
     {
-      label = "SOUND VOLUME",
+      label = "Sound volume",
       value = function() return tostring(st.sfxVolume) end,
       change = function(dir) st.sfxVolume = math.max(0, math.min(10, st.sfxVolume + dir)); ctx.applySettings() end,
     },
     {
-      label = "GOALS PANEL",
-      value = function() return st.goals and "ON" or "OFF" end,
+      label = "Goals panel",
+      value = function() return st.goals and "On" or "Off" end,
       change = function() st.goals = not st.goals; ctx.applySettings() end,
       action = function() st.goals = not st.goals; ctx.applySettings() end,
     },
     {
-      label = "MENU MARGIN",
+      label = "Menu margin",
       value = function() return (st.menuMargin or 8) .. "%" end,
       change = function(dir) st.menuMargin = math.max(0, math.min(15, (st.menuMargin or 8) + dir)); ctx.applySettings() end,
     },
     {
-      label = "RESET FLIGHT TUNING",
+      label = "Reset flight tuning",
       action = function()
         st.tuning = { drone = {}, camera = {} }
         ctx.applySettings()
@@ -93,9 +93,9 @@ function S.enter(app, returnTo)
         S.flash = 1.2
       end,
     },
-    { label = "CONTROLS", action = function() app:switch(require("src.app.states.controls"), S) end },
-    { label = "INPUT TEST", action = function() app:switch(require("src.app.states.devtest"), S) end },
-    { label = "BACK", action = back },
+    { label = "Controls", action = function() app:switch(require("src.app.states.controls"), S) end },
+    { label = "Input test", action = function() app:switch(require("src.app.states.devtest"), S) end },
+    { label = "Back", action = back },
   })
   S.flash = 0
 end
@@ -120,17 +120,17 @@ function S.draw(app)
   local mx, my = math.floor((vw - mw) / 2), math.floor((vh - mh) / 2) + 4
   U.window(mx, my, mw, mh)
   -- title tab
-  local title = "SETTINGS"
+  local title = "Settings"
   local tw = fonts.text:getWidth(title)
   U.rect(mx + 8, my - 6, tw + 10, 11, C("ink", 0))
   U.rect(mx + 9, my - 5, tw + 8, 9, C("leaf", 2))
   U.text(fonts.text, title, mx + 13, my - 4, P.white, C("ink", 0))
   S.menu:draw(fonts, mx + 2, my + 7, mw - 4)
-  local hint = S.flash > 0 and "FLIGHT TUNING RESET" or "L/R CHANGE  B BACK"
+  local hint = S.flash > 0 and "Flight tuning reset" or "L/R change  B back"
   U.text(fonts.text, hint, math.floor((vw - fonts.text:getWidth(hint)) / 2), my + mh + 6,
          S.flash > 0 and C("leaf", 4) or C("cream", 2))
   -- an arrow showing which way is "up", to make the rotation setting obvious
-  U.text(fonts.text, "UP", 4, 4, C("sun", 3))
+  U.text(fonts.text, "Up", 4, 4, C("sun", 3))
   view:endHud()
 end
 

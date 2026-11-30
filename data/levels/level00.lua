@@ -33,43 +33,43 @@ local function feedingCore(G)
 end
 
 local steps = {
-  { id = "fly", goal = "FLY AROUND (D-PAD)",
-    say = { "[excited] HELLO? IS THIS THING ON? OH! HI! I'M SPRIG, A LITTLE SEED-DRONE.",
-            "[curious] I JUST WOKE UP. LET'S SEE IF MY PROPELLERS STILL WORK...",
-            "[directive] MOVE: D-PAD. FAST FLIGHT ON AND OFF: R2." },
+  { id = "fly", goal = "Fly around (D-pad)",
+    say = { "[excited] Hello? Is this thing on? Oh! Hi! I'm Sprig, a little seed-drone.",
+            "[curious] I just woke up. Let's see if my propellers still work...",
+            "[directive] Move: D-pad. Fast flight on and off: R2." },
     check = function(G) return G.flown() >= 220 end,
-    done = { "[excited] WHEEE! I REMEMBER HOW TO FLY!" } },
+    done = { "[excited] Wheee! I remember how to fly!" } },
 
-  { id = "stone", goal = "MINE 10 STONE (HOLD A ON A BOULDER)",
-    say = { "[curious] THE BIG GLASS DOME IS OUR CORE. AND THOSE TAN BOULDERS... I BET WE COULD BUILD SOMETHING WITH THEM.",
-            "[directive] HOLD A ON A BOULDER TO MINE IT. WHAT YOU MINE GOES STRAIGHT INTO THE CORE. THE TOP BAR SHOWS WHAT'S IN THE CORE." },
+  { id = "stone", goal = "Mine 10 stone (hold A on a boulder)",
+    say = { "[curious] The big glass dome is our Core. And those tan boulders... I bet we could build something with them.",
+            "[directive] Hold A on a boulder to mine it. What you mine goes straight into the Core. The top bar shows what's in the Core." },
     markers = { { kind = "point", x = 4, y = 4 }, { kind = "point", x = 6, y = 5 }, { kind = "point", x = 3, y = 7 } },
     check = function(G) return G.mined("stone") >= 10 end },
 
-  { id = "craft_furnace", goal = "CRAFT A STONE FURNACE (X, THEN Y)",
-    say = { "[excited] TEN STONES! THAT'S ENOUGH FOR A FURNACE.",
-            "[directive] PRESS X TO OPEN THE MENU. ON THE CRAFT TAB, PICK THE STONE FURNACE AND PRESS Y TO CRAFT IT." },
+  { id = "craft_furnace", goal = "Craft a Stone Furnace (X, then Y)",
+    say = { "[excited] Ten stones! That's enough for a furnace.",
+            "[directive] Press X to open the menu. On the Craft tab, pick the Stone Furnace and press Y to craft it." },
     check = function(G) return G.owned("stone_furnace") >= 1 end,
-    done = { "[happy] TA-DA! A FURNACE KIT." } },
+    done = { "[happy] Ta-da! A furnace kit." } },
 
-  { id = "place_furnace", goal = "PLACE THE FURNACE, SPOUT INTO THE CORE",
-    say = { "[directive] KITS WAIT IN THE HOTBAR AT THE BOTTOM. PICK ONE WITH L1 AND R1, THEN PRESS A TO PLACE IT. Y TURNS IT.",
-            "[directive] THE GOLD SPOUT IS WHERE A MACHINE'S ITEMS COME OUT. PUT THE FURNACE ON THE OUTLINE WITH ITS SPOUT AGAINST THE CORE." },
+  { id = "place_furnace", goal = "Place the furnace, spout into the Core",
+    say = { "[directive] Kits wait in the hotbar at the bottom. Pick one with L1 and R1, then press A to place it. Y turns it.",
+            "[directive] The gold spout is where a machine's items come out. Put the furnace on the outline with its spout against the Core." },
     markers = { { kind = "ghost", building = "stone_furnace", x = FURNACE.x, y = FURNACE.y, rot = FURNACE.rot } },
     check = function(G)
       local e = furnace(G)
       return e ~= nil and G.spoutIntoCore(e)
     end },
 
-  { id = "iron", goal = "MINE 20 IRON ORE (HOLD A)",
-    say = { "[happy] NOW IT NEEDS SOMETHING TO SMELT. SEE THE PALE BLUE ROCKS TO THE EAST? THAT'S IRON!",
-            "[directive] MINE 20 IRON ORE." },
+  { id = "iron", goal = "Mine 20 iron ore (hold A)",
+    say = { "[happy] Now it needs something to smelt. See the pale blue rocks to the east? That's iron!",
+            "[directive] Mine 20 iron ore." },
     markers = { { kind = "point", x = 17, y = 6 }, { kind = "point", x = 15, y = 9 } },
     check = function(G) return G.mined("iron_ore") >= 20 end },
 
-  { id = "load", goal = "LOAD THE FURNACE (A ON IT, THEN Y)",
-    say = { "[directive] PRESS A ON THE FURNACE. PICK IRON PLATE, THEN PRESS Y TO LOAD IT WITH ORE FROM THE CORE.",
-            "[directive] FURNACES BURN COAL FROM THE CORE. WE HAVE A LITTLE." },
+  { id = "load", goal = "Load the furnace (A on it, then Y)",
+    say = { "[directive] Press A on the furnace. Pick iron plate, then press Y to load it with ore from the Core.",
+            "[directive] Furnaces burn coal from the Core. We have a little." },
     markers = { { kind = "point", x = FURNACE.x + 1, y = FURNACE.y } },
     check = function(G)
       local e = furnace(G)
@@ -77,84 +77,84 @@ local steps = {
         and e.recipe == "iron_plate" and ((e.inbuf and (e.inbuf.iron_ore or 0) > 0) or e.status == "working")
     end },
 
-  { id = "plates", goal = "MAKE 16 IRON PLATES",
-    say = { "[directive] THE FURNACE SPITS EACH PLATE STRAIGHT INTO THE CORE. LOAD IT AGAIN WHEN IT RUNS OUT." },
+  { id = "plates", goal = "Make 16 iron plates",
+    say = { "[directive] The furnace spits each plate straight into the Core. Load it again when it runs out." },
     check = function(G) return G.core("iron_plate") >= 16 end },
 
-  { id = "craft_drill", goal = "CRAFT A BURNER DRILL AND 6 CONVEYOR BELTS",
-    say = { "[excited] SIXTEEN PLATES! ENOUGH FOR A BURNER DRILL AND SOME CONVEYOR BELTS.",
-            "[directive] OPEN CRAFT (X). A BURNER DRILL COSTS 8 PLATES, A CONVEYOR BELT 1. CRAFT A DRILL AND 6 BELTS." },
+  { id = "craft_drill", goal = "Craft a Burner Drill and 6 conveyor belts",
+    say = { "[excited] Sixteen plates! Enough for a Burner Drill and some conveyor belts.",
+            "[directive] Open craft (X). A Burner Drill costs 8 plates, a conveyor belt 1. Craft a drill and 6 belts." },
     check = function(G) return G.owned("burner_drill") >= 1 and G.owned("conveyor") >= 6 end },
 
-  { id = "place_drill", goal = "PLACE THE DRILL ON THE IRON",
-    say = { "[directive] A DRILL MINES THE ORE UNDER IT AND SPITS IT OUT OF ITS SPOUT. PUT IT ON THE OUTLINE, SPOUT TOWARD THE FURNACE." },
+  { id = "place_drill", goal = "Place the drill on the iron",
+    say = { "[directive] A drill mines the ore under it and spits it out of its spout. Put it on the outline, spout toward the furnace." },
     markers = { { kind = "ghost", building = "burner_drill", x = DRILL.x, y = DRILL.y, rot = DRILL.rot } },
     check = function(G)
       local e = drill(G)
       return e ~= nil and G.onOre(e)
     end },
 
-  { id = "belt", goal = "PAINT A BELT FROM THE DRILL TO THE FURNACE'S BACK",
-    say = { "[curious] HOW DO WE GET THE ORE FROM THE DRILL TO THE FURNACE?",
-            "[directive] CONVEYOR BELTS CARRY ITEMS. PICK THE CONVEYOR, THEN HOLD A AND FLY: YOU PAINT A BELT BEHIND YOU.",
-            "[directive] BELTS FACE THE WAY YOU FLY AND TURN CORNERS BY THEMSELVES. A NEW MACHINE NEXT TO A BELT TURNS ITS BACK TO IT ON ITS OWN.",
-            "[directive] MACHINES PULL ITEMS IN AT THEIR BACK AND PUSH THEM OUT OF THEIR SPOUT. SO THE BELT MUST END AT THE FURNACE'S BACK." },
+  { id = "belt", goal = "Paint a belt from the drill to the furnace's back",
+    say = { "[curious] How do we get the ore from the drill to the furnace?",
+            "[directive] Conveyor belts carry items. Pick the conveyor, then hold A and fly: you paint a belt behind you.",
+            "[directive] Belts face the way you fly and turn corners by themselves. A new machine next to a belt turns its back to it on its own.",
+            "[directive] Machines pull items in at their back and push them out of their spout. So the belt must end at the furnace's back." },
     markers = { { kind = "path", tiles = BELT, rot = 3 } },
     check = function(G) return G.sucked("stone_furnace") >= 1 end,
-    done = { "[excited] LOOK! THE ORE IS RIDING TO THE FURNACE ALL BY ITSELF!" } },
+    done = { "[excited] Look! The ore is riding to the furnace all by itself!" } },
 
-  { id = "automate", goal = "LET IT MAKE 10 PLATES ON ITS OWN",
-    say = { "[directive] THIS IS AUTOMATION: EVERY MACHINE YOU ADD DOES A JOB YOU USED TO DO BY HAND." },
+  { id = "automate", goal = "Let it make 10 plates on its own",
+    say = { "[directive] This is automation: every machine you add does a job you used to do by hand." },
     check = function(G, st)
       st.base = st.base or G.core("iron_plate")
       return G.core("iron_plate") >= st.base + 10
     end,
-    done = { "[directive] TWO MORE TOOLS: B REMOVES A BUILDING AND GIVES ITS KIT BACK. L2 TURNS ON A PRECISION CURSOR FOR CAREFUL BUILDING." } },
+    done = { "[directive] Two more tools: B removes a building and gives its kit back. L2 turns on a precision cursor for careful building." } },
 
   -- the last lesson: research (playtest: Level 0 ends by researching its one node, Victory)
-  { id = "greenhouse", goal = "PLACE 3 GREENHOUSES, SPOUTS INTO THE CORE",
-    say = { "[happy] PLATES, ALL BY THEMSELVES! NOW... I'M A SEED-DRONE. LET'S GROW SOMETHING.",
-            "[directive] A GREENHOUSE GROWS PIP SEEDS. EACH COSTS 6 PLATES AND 4 STONE. THE FURNACE KEEPS MAKING PLATES; MINE MORE STONE.",
-            "[directive] CRAFT THREE AND PLACE THEM ON THE OUTLINES AROUND THE CORE, SPOUTS AGAINST IT." },
+  { id = "greenhouse", goal = "Place 3 Greenhouses, spouts into the Core",
+    say = { "[happy] Plates, all by themselves! Now... I'm a seed-drone. Let's grow something.",
+            "[directive] A Greenhouse grows Pip Seeds. Each costs 6 plates and 4 stone. The furnace keeps making plates; mine more stone.",
+            "[directive] Craft three and place them on the outlines around the Core, spouts against it." },
     markers = { { kind = "ghost", building = "greenhouse", x = GREENHOUSES[1].x, y = GREENHOUSES[1].y, rot = GREENHOUSES[1].rot },
                 { kind = "ghost", building = "greenhouse", x = GREENHOUSES[2].x, y = GREENHOUSES[2].y, rot = GREENHOUSES[2].rot },
                 { kind = "ghost", building = "greenhouse", x = GREENHOUSES[3].x, y = GREENHOUSES[3].y, rot = GREENHOUSES[3].rot } },
     check = function(G) return feedingCore(G) >= 3 end },
 
-  { id = "seeds", goal = "SET THE GREENHOUSES TO PIP SEED (A ON EACH)",
-    say = { "[directive] PRESS A ON EACH GREENHOUSE AND PICK PIP SEED. THEY GROW THEM BY THEMSELVES AND SEND THEM INTO THE CORE." },
+  { id = "seeds", goal = "Set the Greenhouses to Pip Seed (A on each)",
+    say = { "[directive] Press A on each Greenhouse and pick Pip Seed. They grow them by themselves and send them into the Core." },
     check = function(G)
       local n = 0
       for _, e in ipairs(greenhouses(G)) do if e.recipe == "pip_seed" then n = n + 1 end end
       return n >= 3
     end },
 
-  { id = "queue", goal = "QUEUE VICTORY (X, THEN THE RESEARCH TAB)",
-    say = { "[curious] WHAT ARE ALL THESE SEEDS FOR?",
-            "[directive] RESEARCH. THE CORE STUDIES THINGS TO LEARN NEW ONES.",
-            "[directive] PRESS X, THEN L1 OR R1 TO THE RESEARCH TAB. PICK VICTORY AND PRESS A TO QUEUE IT." },
+  { id = "queue", goal = "Queue victory (X, then the Research tab)",
+    say = { "[curious] What are all these seeds for?",
+            "[directive] Research. The Core studies things to learn new ones.",
+            "[directive] Press X, then L1 or R1 to the Research tab. Pick victory and press A to queue it." },
     check = function(G) return G.queued("victory_0") end },
 
-  { id = "research", goal = "RESEARCH VICTORY (30 PIP SEEDS)",
-    say = { "[directive] THE CORE SPENDS ONE PIP SEED A SECOND ON WHAT YOU QUEUED, AS FAST AS THEY ARRIVE. VICTORY NEEDS 30.",
-            "[directive] THE BAR AT THE TOP RIGHT SHOWS HOW FAR ALONG IT IS." },
+  { id = "research", goal = "Research victory (30 Pip Seeds)",
+    say = { "[directive] The Core spends one Pip Seed a second on what you queued, as fast as they arrive. Victory needs 30.",
+            "[directive] The bar at the top right shows how far along it is." },
     check = function(G) return G.researched("victory_0") end,
-    done = { "[excited] WE DID IT! I THINK I'M READY. LET'S GO WAKE THE WORLD!" } },
+    done = { "[excited] We did it! I think I'm ready. Let's go wake the world!" } },
 }
 
 -- One-off reactions to what the player does (each says its piece once).
 local reactions = {
   { id = "first_stone", step = "stone",
     when = function(G) return G.mined("stone") >= 1 end,
-    say = { "[happy] OOF, HEAVY! NINE MORE." } },
+    say = { "[happy] Oof, heavy! Nine more." } },
   { id = "wrong_spout", step = "place_furnace",
     when = function(G, st, dt)
       local e = furnace(G)
       if e and not G.spoutIntoCore(e) then st.t = (st.t or 0) + dt else st.t = 0 end
       return st.t > 1.2
     end,
-    say = { "[worried] HMM, ITS SPOUT ISN'T POINTING AT THE CORE.",
-            "[directive] B REMOVES A BUILDING AND GIVES ITS KIT BACK. PICK IT UP, PRESS Y TO TURN IT, AND TRY AGAIN." } },
+    say = { "[worried] Hmm, its spout isn't pointing at the Core.",
+            "[directive] B removes a building and gives its kit back. Pick it up, press Y to turn it, and try again." } },
   -- playtest: Y with the cursor on a building turns it, so the furnace can end up
   -- facing away from the Core after it was placed right
   { id = "turned_away", steps = { "iron", "load", "plates", "craft_drill", "place_drill", "belt", "automate" },
@@ -163,11 +163,11 @@ local reactions = {
       if e and not G.spoutIntoCore(e) then st.t = (st.t or 0) + dt else st.t = 0 end
       return st.t > 1.0
     end,
-    say = { "[worried] UH OH, THE FURNACE TURNED AWAY FROM THE CORE! ITS PLATES WON'T GET IN.",
-            "[directive] Y TURNS WHATEVER IS UNDER THE CURSOR. PRESS Y ON THE FURNACE UNTIL ITS GOLD SPOUT TOUCHES THE CORE AGAIN." } },
+    say = { "[worried] Uh oh, the furnace turned away from the Core! Its plates won't get in.",
+            "[directive] Y turns whatever is under the cursor. Press Y on the furnace until its Gold spout touches the Core again." } },
   { id = "first_plate", step = "plates",
     when = function(G) return G.core("iron_plate") >= 1 end,
-    say = { "[worried] THAT SURE WAS TEDIOUS. MAYBE I CAN USE A DRILL AND CONVEYOR BELTS TO AUTOMATE IT." } },
+    say = { "[worried] That sure was tedious. Maybe I can use a drill and conveyor belts to automate it." } },
   { id = "out_of_ore", step = "plates",
     when = function(G, st, dt)
       local e = furnace(G)
@@ -175,8 +175,8 @@ local reactions = {
       if empty then st.t = (st.t or 0) + dt else st.t = 0 end
       return st.t > 2.5
     end,
-    say = { "[curious] THE FURNACE IS EMPTY.",
-            "[directive] MINE MORE IRON ORE IF THE CORE HAS NONE, THEN PRESS A ON THE FURNACE AND Y TO LOAD IT." } },
+    say = { "[curious] The furnace is empty.",
+            "[directive] Mine more iron ore if the Core has none, then press A on the furnace and Y to load it." } },
   { id = "greenhouse_spout", step = "greenhouse",
     when = function(G, st, dt)
       local wrong = false
@@ -184,20 +184,20 @@ local reactions = {
       if wrong then st.t = (st.t or 0) + dt else st.t = 0 end
       return st.t > 1.2
     end,
-    say = { "[directive] ITS SPOUT ISN'T AGAINST THE CORE. B PICKS IT UP; Y TURNS IT." } },
+    say = { "[directive] Its spout isn't against the Core. B picks it up; Y turns it." } },
   { id = "not_on_ore", step = "place_drill",
     when = function(G)
       local e = drill(G)
       return e ~= nil and not G.onOre(e)
     end,
-    say = { "[directive] A DRILL ONLY WORKS ON ORE. B PICKS IT UP AGAIN." } },
+    say = { "[directive] A drill only works on ore. B picks it up again." } },
   { id = "belt_wrong_end", step = "belt",
     when = function(G, st, dt)
       if G.owned("conveyor") > 0 and G.placedCount("conveyor") >= 4 then st.t = (st.t or 0) + dt end
       return (st.t or 0) > 14
     end,
-    say = { "[worried] THE ORE ISN'T GETTING IN...",
-            "[directive] THE BELT HAS TO END AT THE FURNACE'S BACK, THE SIDE OPPOSITE ITS SPOUT, POINTING INTO IT." } },
+    say = { "[worried] The ore isn't getting in...",
+            "[directive] The belt has to end at the furnace's back, the side opposite its spout, pointing into it." } },
 }
 
 local goals = {}
@@ -205,11 +205,11 @@ for _, s in ipairs(steps) do goals[#goals + 1] = { id = s.id, text = s.goal, che
 
 return {
   id = 0,
-  name = "WAKE UP",
+  name = "Wake Up",
   tutorial = true,
   map = {
     layout = {
-      "TT..T...........T.........T.",
+      "Tt..t...........t.........t.",
       "..........,,...............T",
       ".T.......b..,.......,,......",
       ".....r............b...,.....",

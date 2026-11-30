@@ -80,7 +80,7 @@ local function openSeedEditor()
   local digits = {}
   local str = ("%06d"):format(S.seed or love.math.random(0, 999999))
   for i = 1, 6 do digits[i] = tonumber(str:sub(i, i)) end
-  S.edit = { digits = digits, pos = 1, title = "ENTER SEED", what = "seed" }
+  S.edit = { digits = digits, pos = 1, title = "Enter seed", what = "seed" }
 end
 
 -- type a number option (the map size) digit by digit
@@ -187,8 +187,8 @@ function S.draw(app)
   end
 
   U.strip(0, 0, vw, 15, 0.75)
-  U.text(f, "FREEPLAY", 4, 4, C("leaf", 4), C("ink", 0))
-  local hint = "FREE PLAY"
+  U.text(f, "Freeplay", 4, 4, C("leaf", 4), C("ink", 0))
+  local hint = "Free play"
   U.text(f, hint, vw - 4 - f:getWidth(hint), 4, C("cream", 2), C("ink", 0))
 
   -- the options list
@@ -213,7 +213,7 @@ function S.draw(app)
     else
       local label, value, dim
       if row.kind == "seed" then
-        label, value = "SEED", S.seed and ("%06d"):format(S.seed) or "RANDOM"
+        label, value = "Seed", S.seed and ("%06d"):format(S.seed) or "Random"
       else
         label, value = row.opt.label, SB.choice(S.opts, row.opt.id)
         if row.opt.number then value = value .. " X " .. value end
@@ -238,7 +238,7 @@ function S.draw(app)
   local hy = ly + lh + 3
   U.window(lx, hy, lw, helpH)
   local row = S.rows[S.sel]
-  local help = row.kind == "seed" and "SAME SEED + SAME OPTIONS = SAME MAP. LEFT/RIGHT OR Y TO TYPE ONE."
+  local help = row.kind == "seed" and "Same seed + same options = same map. Left/right or Y to type one."
                or SB.HELP[row.opt.id] or ""
   local _, lines = f:getWrap(help, lw - 12)
   for k, line in ipairs(lines) do
@@ -248,10 +248,10 @@ function S.draw(app)
 
   -- footer buttons
   local by = vh - 17
-  U.text(f, "L1/R1 SECTION  B BACK", 8, by + 3, C("cream", 2), C("ink", 0))
+  U.text(f, "L1/R1 section  B back", 8, by + 3, C("cream", 2), C("ink", 0))
   local bx = vw - 70
   U.rect(bx, by, 64, 13, C("ink", 0)); U.rect(bx + 1, by + 1, 62, 11, C("sun", 2))
-  U.text(f, "A START", bx + 6, by + 3, C("ink", 0))
+  U.text(f, "A start", bx + 6, by + 3, C("ink", 0))
 
   -- overlays
   if S.edit then
@@ -267,22 +267,22 @@ function S.draw(app)
       U.text(f, tostring(e.digits[i]), dx + 4, y2 + 22, C("ink", 0))
       if i == e.pos and math.floor(S.t * 3) % 2 == 0 then U.rect(dx, y2 + 33, 12, 1, C("ink", 0)) end
     end
-    U.text(f, e.what == "seed" and "A OK  X RANDOM  B CANCEL" or "A OK  X DEFAULT  B CANCEL", x2 + 6, y2 + 44, C("ink", 2))
+    U.text(f, e.what == "seed" and "A OK  X random  B cancel" or "A OK  X default  B cancel", x2 + 6, y2 + 44, C("ink", 2))
   elseif S.loading then
     local w2, h2 = 170, 34
     local x2, y2 = math.floor((vw - w2) / 2), math.floor((vh - h2) / 2)
     U.window(x2, y2, w2, h2)
-    local msg = "GROWING THE WORLD..."
+    local msg = "Growing the world..."
     U.text(f, msg, x2 + math.floor((w2 - f:getWidth(msg)) / 2), y2 + 8, C("ink", 0))
     local sz = SB.choice(S.opts, "size")
-    local sub = sz .. " X " .. sz .. " TILES"
+    local sub = sz .. " X " .. sz .. " tiles"
     U.text(f, sub, x2 + math.floor((w2 - f:getWidth(sub)) / 2), y2 + 19, C("leaf", 1))
   elseif S.confirm then
     local w2, h2 = 170, 40
     local x2, y2 = math.floor((vw - w2) / 2), math.floor((vh - h2) / 2)
     U.window(x2, y2, w2, h2)
-    U.text(f, "REPLACE YOUR CURRENT RUN?", x2 + 6, y2 + 7, C("ink", 0))
-    U.text(f, "A YES   B NO", x2 + 6, y2 + 23, C("leaf", 1))
+    U.text(f, "Replace your current run?", x2 + 6, y2 + 7, C("ink", 0))
+    U.text(f, "A yes   B no", x2 + 6, y2 + 23, C("leaf", 1))
   end
   view:endHud()
 end

@@ -98,18 +98,18 @@ function M.update(m, input, dt)
   local r, id = m.r, m.sel
   if input:pressed("confirm") then
     local ok, why = Research.enqueue(r, id)
-    if ok then say(m, "QUEUED"); Menu.play("ui_select")
+    if ok then say(m, "Queued"); Menu.play("ui_select")
     else say(m, why); Menu.play("error") end
   elseif input:pressed("menu") then
-    if Research.dequeue(r, id) then say(m, "UN-QUEUED"); Menu.play("ui_back")
-    else say(m, "NOT QUEUED"); Menu.play("error") end
+    if Research.dequeue(r, id) then say(m, "Un-queued"); Menu.play("ui_back")
+    else say(m, "Not queued"); Menu.play("error") end
   end
   return nil
 end
 
 local function ordinal(n)
-  local s = ({ "ST", "ND", "RD" })[n] or "TH"
-  if n % 100 >= 11 and n % 100 <= 13 then s = "TH" end
+  local s = ({ "St", "Nd", "Rd" })[n] or "Th"
+  if n % 100 >= 11 and n % 100 <= 13 then s = "Th" end
   return n .. s
 end
 
@@ -188,7 +188,7 @@ local function drawNode(m, fonts, id, x, y)
     U.rect(x - math.floor(bw / 2) + 1, y0 + s + 3, math.floor((bw - 2) * frac), 1, C("leaf", 4))
   end
   if st == "capped" then                                   -- "LV 2" tag
-    local tag = "LV " .. def.level
+    local tag = "Lv " .. def.level
     local tw = fonts.text:getWidth(tag)
     U.rect(x - math.floor(tw / 2) - 3, y0 + s + 2, tw + 6, 11, C("ink", 0))
     U.rect(x - math.floor(tw / 2) - 2, y0 + s + 3, tw + 4, 9, C("blight", 2))
@@ -210,7 +210,7 @@ function M.draw(m, fonts, L)
   U.strip(0, 0, vw, 18, 0.85)
   U.rect(0, 18, vw, 1, C("sun", 1))
   -- D80/D81: research is spent in the Core: show what it holds of the current tech's item
-  local head = "IN CORE"
+  local head = "In Core"
   U.text(txt, head, 4, 6, C("leaf", 4), C("ink", 0))
   local want = Research.wantsSeed(m.r)
   if not want then                                 -- nothing queued: the item the next tech would take
@@ -230,7 +230,7 @@ function M.draw(m, fonts, L)
     M.icon(r.queue[i], qx, 1)
   end
   if #r.queue > 3 then U.text(txt, "+" .. (#r.queue - 3), qx - 12, 6, C("cream", 3)) end
-  local ql = #r.queue > 0 and "QUEUE" or "QUEUE EMPTY"
+  local ql = #r.queue > 0 and "Queue" or "Queue empty"
   U.text(txt, ql, qx - 4 - txt:getWidth(ql) - (#r.queue > 3 and 12 or 0), 6, C("sun", 3), C("ink", 0))
 
   -- tree panel
@@ -305,14 +305,14 @@ function M.draw(m, fonts, L)
   local cost = Research.cost(r, id)                 -- a stackable tech's next level doubles
   if def.levels then                                -- "LEVEL 2 OF 3"
     local lv = Research.level(r, id)
-    local s = st == "done" and ("ALL %d LEVELS"):format(def.levels) or ("LEVEL %d OF %d"):format(lv + 1, def.levels)
+    local s = st == "done" and ("All %d levels"):format(def.levels) or ("Level %d of %d"):format(lv + 1, def.levels)
     U.text(txt, s, ix + iw - 6 - txt:getWidth(s), iy + 18, C("sun", 0))
     if st == "done" then cost = Research.costAt(id, def.levels) end
   end
   local timeText, timeX
   if def.cost > 0 then
     Icons.item(def.seed or "pip_seed", ix + 6, ly)
-    local costText = cost .. ((def.seed or ""):match("_sample$") and " SAMPLES" or " SEEDS")
+    local costText = cost .. ((def.seed or ""):match("_sample$") and " samples" or " seeds")
     U.text(txt, costText, ix + 17, ly, C("ink", 2))
     local left = cost - (r.progress[id] or 0)
     if st ~= "done" and st ~= "capped" then
@@ -321,15 +321,15 @@ function M.draw(m, fonts, L)
     end
   end
   local status, scol
-  if st == "done" then status, scol = "RESEARCHED", C("leaf", 1)
+  if st == "done" then status, scol = "Researched", C("leaf", 1)
   elseif st == "queued" then
     local q = Research.queuePos(r, id)
-    status, scol = q == 1 and "RESEARCHING" or ("QUEUED: " .. ordinal(q)), C("sun", 0)
-  elseif st == "capped" then status, scol = "LEVEL " .. def.level, C("blight", 2)
-  elseif st == "locked" then status, scol = "NEEDS " .. Research.def(def.needs[1]).name, C("ink", 2)
-  elseif def.cost == 0 then status, scol = "KNOWN", C("leaf", 1)
-  else status, scol = "AVAILABLE", C("leaf", 1) end
-  if st == "done" and def.cost == 0 then status = "KNOWN" end
+    status, scol = q == 1 and "Researching" or ("Queued: " .. ordinal(q)), C("sun", 0)
+  elseif st == "capped" then status, scol = "Level " .. def.level, C("blight", 2)
+  elseif st == "locked" then status, scol = "Needs " .. Research.def(def.needs[1]).name, C("ink", 2)
+  elseif def.cost == 0 then status, scol = "Known", C("leaf", 1)
+  else status, scol = "Available", C("leaf", 1) end
+  if st == "done" and def.cost == 0 then status = "Known" end
   local sx = ix + iw - 6 - txt:getWidth(status)
   U.text(txt, status, sx, ly, scol)
   if timeText and timeX + txt:getWidth(timeText) + 4 <= sx then U.text(txt, timeText, timeX, ly, C("ink", 2)) end   -- if it fits
@@ -346,15 +346,15 @@ function M.draw(m, fonts, L)
   if bly + 10 <= iy + ih then
     local left
     if m.msgT > 0 and m.msg then left = m.msg
-    elseif st == "queued" then left = "X UNQUEUE"
-    elseif st == "available" then left = "A QUEUE"
-    elseif st == "locked" then left = "A QUEUE ALL" end
+    elseif st == "queued" then left = "X unqueue"
+    elseif st == "available" then left = "A queue"
+    elseif st == "locked" then left = "A queue all" end
     if left then
       local w = txt:getWidth(left) + 8
       U.rect(ix + 6, bly, w, 11, C("ink", 0)); U.rect(ix + 7, bly + 1, w - 2, 9, C("sun", 4))
       U.text(txt, left, ix + 10, bly + 2, C("ink", 0))
     end
-    local back = "B BACK"
+    local back = "B back"
     local w = txt:getWidth(back) + 8
     U.rect(ix + iw - 6 - w, bly, w, 11, C("ink", 0)); U.rect(ix + iw - 5 - w, bly + 1, w - 2, 9, C("sun", 2))
     U.text(txt, back, ix + iw - 2 - w, bly + 2, C("ink", 0))

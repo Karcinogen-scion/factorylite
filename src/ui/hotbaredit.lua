@@ -22,7 +22,7 @@ local M = {}
 M.COLS = 8
 M.BUILD, M.TOOLS, M.GRID = 1, 2, 3        -- row kinds
 
-local TOOL_NAME = { till = "TILL", water = "WATER", plant = "PLANT", paint = "PAINT" }
+local TOOL_NAME = { till = "Till", water = "Water", plant = "Plant", paint = "Paint" }
 
 function M.new(level, unlocked, b, f)
   local list = {}
@@ -73,8 +73,8 @@ end
 local function say(m, text) m.msg, m.msgT = text, 1.6 end
 
 local function nameOf(kind, id)
-  if not id then return "EMPTY" end
-  if kind == M.TOOLS then return TOOL_NAME[id] or id:upper() end
+  if not id then return "Empty" end
+  if kind == M.TOOLS then return TOOL_NAME[id] or (id:gsub("^%l", string.upper)) end
   return BUILDINGS[id].name
 end
 
@@ -88,10 +88,10 @@ local function drop(m)
   local b, h = m.b, m.held
   local kind, _, slot = under(m)
   if h.kind == M.TOOLS then
-    if kind ~= M.TOOLS then say(m, "TOOLS GO ON THE TOOL BAR"); Menu.play("error"); return end
+    if kind ~= M.TOOLS then say(m, "Tools go on the tool bar"); Menu.play("error"); return end
     b.toolbar[slot], b.toolbar[h.from] = b.toolbar[h.from], b.toolbar[slot]
   else
-    if kind ~= M.BUILD then say(m, "BUILDINGS GO ON THE BUILD BAR"); Menu.play("error"); return end
+    if kind ~= M.BUILD then say(m, "Buildings go on the build bar"); Menu.play("error"); return end
     if h.from then                                   -- slot to slot: swap
       b.hotbar[slot], b.hotbar[h.from] = b.hotbar[h.from], b.hotbar[slot]
     else                                             -- from the grid
@@ -101,7 +101,7 @@ local function drop(m)
       b.hotbar[slot] = h.id
     end
   end
-  say(m, nameOf(h.kind, h.id) .. " ON SLOT " .. slot)
+  say(m, nameOf(h.kind, h.id) .. " on slot " .. slot)
   m.held = nil
   tidy(b)
   Menu.play("kit")
@@ -130,7 +130,7 @@ function M.update(m, input, dt)
   local kind, id, slot = under(m)
   if input:pressed("confirm") then
     if m.held then return drop(m) and nil end
-    if not id then say(m, "NOTHING HERE"); Menu.play("error"); return nil end
+    if not id then say(m, "Nothing here"); Menu.play("error"); return nil end
     m.held = { kind = kind == M.GRID and M.BUILD or kind, id = id, from = kind ~= M.GRID and slot or nil }
     if kind == M.GRID then m.row = 1 end            -- straight up to the build bar
     Menu.play("ui_select")
@@ -138,7 +138,7 @@ function M.update(m, input, dt)
     if kind == M.BUILD and id then
       m.b.hotbar[slot] = false
       tidy(m.b)
-      say(m, "SLOT " .. slot .. " CLEARED")
+      say(m, "Slot " .. slot .. " cleared")
       Menu.play("ui_back")
     end
   end
@@ -192,10 +192,10 @@ function M.draw(m, fonts, x, y, w, h)
     end
     yy = yy + SW + 6
   end
-  bar(M.BUILD, "BUILD BAR", b.hotbar)
-  if hasTools(m) then bar(M.TOOLS, "TOOL BAR", b.toolbar) end
+  bar(M.BUILD, "Build bar", b.hotbar)
+  if hasTools(m) then bar(M.TOOLS, "Tool bar", b.toolbar) end
   -- the kits you have (scrolls a row at a time to keep the cursor in view)
-  header(fonts, "YOUR KITS", x + 5, yy, w - 6)
+  header(fonts, "Your kits", x + 5, yy, w - 6)
   yy = yy + 11
   local gx = x + 6
   local gw = math.floor((w - 12) / M.COLS)
@@ -207,7 +207,7 @@ function M.draw(m, fonts, x, y, w, h)
     if r > m.gridTop + rowsFit - 1 then m.gridTop = r - rowsFit + 1 end
   end
   m.gridTop = math.max(0, math.min(m.gridTop, gridRows - rowsFit))
-  if #m.list == 0 then U.text(txt, "NO KITS YET: CRAFT SOME (CRAFT TAB)", x + 6, yy + 2, C("ink", 2)) end
+  if #m.list == 0 then U.text(txt, "No kits yet: craft some (Craft tab)", x + 6, yy + 2, C("ink", 2)) end
   for i, id in ipairs(m.list) do
     local r = math.floor((i - 1) / M.COLS) - m.gridTop
     if r >= 0 and r < rowsFit then
@@ -228,12 +228,12 @@ function M.draw(m, fonts, x, y, w, h)
   local kind, id = under(m)
   local name, line2
   if m.held then
-    name = nameOf(m.held.kind, m.held.id) .. " PICKED UP"
-    line2 = "A DROP   B PUT BACK"
+    name = nameOf(m.held.kind, m.held.id) .. " picked up"
+    line2 = "A drop   B put back"
   else
     name = nameOf(kind, id)
     if kind ~= M.TOOLS and id then name = name .. "  X" .. Factory.kitCount(f, id) end
-    line2 = (kind == M.BUILD and id) and "A PICK UP   Y CLEAR SLOT" or (id and "A PICK UP" or "")
+    line2 = (kind == M.BUILD and id) and "A pick up   Y clear slot" or (id and "A pick up" or "")
   end
   if m.msgT > 0 and m.msg then name = m.msg end
   U.text(txt, name, x + 6, y + h - 24, (m.held or m.msgT > 0) and C("sun", 0) or C("ink", 0))

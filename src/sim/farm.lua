@@ -58,21 +58,21 @@ end
 --- Ground buildings can stand on (D63): grass or sand, not farmland or water.
 function M.buildable(f, x, y)
   local t = World.tile(f.world, x, y)
-  if t == World.WATER then return false, "WATER" end
-  if M.tile(f, x, y) then return false, "FARMLAND" end
+  if t == World.WATER then return false, "Water" end
+  if M.tile(f, x, y) then return false, "Farmland" end
   return true
 end
 
 --- Grass or sand -> farmland.
 function M.till(f, x, y)
   local w = f.world
-  if not World.inBounds(w, x, y) then return false, "EDGE OF MAP" end
-  if M.tile(f, x, y) then return false, "ALREADY TILLED" end
-  if World.tile(w, x, y) == World.WATER then return false, "WATER" end
-  if World.blight(w, x, y) then return false, "BLIGHTED" end
-  if World.withered(w, x, y) then return false, "WITHERED GROUND" end
-  if World.ore(w, x, y) > 0 then return false, "ORE" end
-  if Factory.at(f, x, y) then return false, "OCCUPIED" end
+  if not World.inBounds(w, x, y) then return false, "Edge of map" end
+  if M.tile(f, x, y) then return false, "Already tilled" end
+  if World.tile(w, x, y) == World.WATER then return false, "Water" end
+  if World.blight(w, x, y) then return false, "Blighted" end
+  if World.withered(w, x, y) then return false, "Withered ground" end
+  if World.ore(w, x, y) > 0 then return false, "Ore" end
+  if Factory.at(f, x, y) then return false, "Occupied" end
   f.farm.tiles[idx(w, x, y)] = { wet = false, crop = nil }
   f.version = f.version + 1
   f.touched = f.touched or {}; f.touched[#f.touched + 1] = idx(w, x, y)   -- (trees make way)
@@ -82,9 +82,9 @@ end
 --- Wet a farmland tile using `take(amount) -> bool` (the water source).
 function M.water(f, x, y, take)
   local t = M.tile(f, x, y)
-  if not t then return false, "TILL IT FIRST" end
-  if t.wet then return false, "ALREADY WET" end
-  if not take(M.WATER_PER_TILE) then return false, "NO WATER" end
+  if not t then return false, "Till it first" end
+  if t.wet then return false, "Already wet" end
+  if not take(M.WATER_PER_TILE) then return false, "No water" end
   t.wet = true
   return true
 end
@@ -92,9 +92,9 @@ end
 --- Fertilize a farmland tile with Minerals from the Core (Level 2).
 function M.fertilize(f, x, y)
   local t = M.tile(f, x, y)
-  if not t then return false, "TILL IT FIRST" end
-  if t.fert then return false, "ALREADY FERTILIZED" end
-  if not Factory.takeItem(f, "minerals", M.MINERALS_PER_TILE) then return false, "NO MINERALS" end
+  if not t then return false, "Till it first" end
+  if t.fert then return false, "Already fertilized" end
+  if not Factory.takeItem(f, "minerals", M.MINERALS_PER_TILE) then return false, "No Minerals" end
   t.fert = true
   return true
 end
@@ -102,11 +102,11 @@ end
 --- Plant `crop` ("pip", "sprout") from the Core's seeds.
 function M.plant(f, x, y, crop)
   local t = M.tile(f, x, y)
-  if not t then return false, "TILL IT FIRST" end
-  if t.crop then return false, "ALREADY PLANTED" end
+  if not t then return false, "Till it first" end
+  if t.crop then return false, "Already planted" end
   local def = M.CROPS[crop or "pip"]
-  if def.fert and not t.fert then return false, "FERTILIZE IT FIRST" end
-  if not Factory.takeItem(f, def.seed, 1) then return false, "NO SEEDS" end
+  if def.fert and not t.fert then return false, "Fertilize it first" end
+  if not Factory.takeItem(f, def.seed, 1) then return false, "No seeds" end
   t.crop = { id = crop or "pip", t = 0 }
   return true
 end

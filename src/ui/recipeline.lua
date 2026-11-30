@@ -1,22 +1,22 @@
---- Recipe lines for ratio planning (D63): "2 PLATE → 1 SEED · 4 S".
+--- Recipe lines for ratio planning (D63): "2 Plate → 1 Seed · 4 s".
 
 local BUILDINGS = require("data.buildings")
 
 local M = {}
 
-local SHORT = { iron_ore = "IRON ORE", iron_plate = "PLATE", coal = "COAL", stone = "STONE",
-                pip_seed = "SEED", copper_ore = "COPPER ORE", copper_plate = "COPPER",
-                sprout_seed = "SPROUT", grass_seed = "GRASS SEED", salt_rock = "SALT ROCK" }
+local SHORT = { iron_ore = "Iron ore", iron_plate = "Plate", coal = "Coal", stone = "Stone",
+                pip_seed = "Seed", copper_ore = "Copper ore", copper_plate = "Copper",
+                sprout_seed = "Sprout", grass_seed = "Grass Seed", salt_rock = "Salt rock" }
 
 function M.name(id)
   local kit = id:match("^kit:(.+)$")
-  if kit then return BUILDINGS[kit].name .. " KIT" end
-  return SHORT[id] or id:upper():gsub("_", " ")
+  if kit then return BUILDINGS[kit].name .. " kit" end
+  return SHORT[id] or (id:gsub("_", " "):gsub("(%a)(%w*)", function(a, b) return a:upper() .. b end))
 end
 
 local function fmtTime(t)
-  if t == math.floor(t) then return ("%d S"):format(t) end
-  return ("%.1f S"):format(t)
+  if t == math.floor(t) then return ("%d s"):format(t) end
+  return ("%.1f s"):format(t)
 end
 
 --- inputs: item -> count (may be empty); output item, its count, seconds.

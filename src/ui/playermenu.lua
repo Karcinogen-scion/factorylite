@@ -14,7 +14,7 @@ local C = P.C
 
 local M = {}
 
-M.TABS = { "ITEMS", "CRAFT", "HOTBAR", "RESEARCH" }
+M.TABS = { "Items", "Craft", "Hotbar", "Research" }
 M.INVENTORY, M.CRAFTING, M.HOTBAR, M.RESEARCH = 1, 2, 3, 4
 M.TOP = 16                     -- height of the tab bar
 

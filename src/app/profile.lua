@@ -7,7 +7,7 @@ local M = {}
 
 M.LEVEL_COUNT = 7     -- for now (D41)
 M.NONE, M.BRONZE, M.SILVER, M.GOLD = 0, 1, 2, 3
-M.NAMES = { [0] = "NONE", "BRONZE", "SILVER", "GOLD" }
+M.NAMES = { [0] = "None", "Bronze", "Silver", "Gold" }
 
 function M.new()
   return { medals = {}, version = 1 }

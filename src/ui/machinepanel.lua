@@ -22,17 +22,17 @@ local C = P.C
 local M = {}
 
 local STATUS = {
-  working = { "WORKING", "leaf" }, starved = { "WAITING FOR INPUT", "sun" },
-  blocked = { "OUTPUT BLOCKED", "red" }, nofuel = { "NO COAL IN THE CORE", "red" },
-  nopower = { "NO POWER: LINK IT WITH POWER POLES", "red" },
-  noore = { "NO ORE UNDER IT", "red" }, idle = { "IDLE", "stone" },
-  noresearch = { "NO RESEARCH QUEUED", "sun" },
-  norecipe = { "PICK WHAT TO MAKE", "sun" },
+  working = { "Working", "leaf" }, starved = { "Waiting for input", "sun" },
+  blocked = { "Output blocked", "red" }, nofuel = { "No coal in the Core", "red" },
+  nopower = { "No power: link it with Power Poles", "red" },
+  noore = { "No ore under it", "red" }, idle = { "Idle", "stone" },
+  noresearch = { "No research queued", "sun" },
+  norecipe = { "Pick what to make", "sun" },
 }
 
 local function itemName(id)
   local kit = id:match("^kit:(.+)$")
-  if kit then return BUILDINGS[kit].name .. " KIT" end
+  if kit then return BUILDINGS[kit].name .. " kit" end
   return ITEMS[id] and ITEMS[id].name or id
 end
 
@@ -79,7 +79,7 @@ function M.update(m, input, dt)
     if input:pressed("confirm") then
       local id = m.choices[m.sel]
       if Machines.setRecipe(m.f, e, id) then
-        m.msg, m.msgT = id == "none" and "STOPPED" or ("MAKING " .. itemName(id)), 1.6
+        m.msg, m.msgT = id == "none" and "Stopped" or ("Making " .. itemName(id)), 1.6
         Menu.play("kit")
       end
       return nil
@@ -89,25 +89,25 @@ function M.update(m, input, dt)
   if (input:pressed("prev") or input:pressed("next")) and m.f.unlocked and m.f.unlocked.long_suction
      and Machines.handLoadable(e) then
     e.reach = (e.reach or 1) == 1 and 2 or 1
-    m.msg, m.msgT = ("REACH %d: %s"):format(e.reach, e.reach == 2 and "TWO BELTS DEEP" or "THE BELT TOUCHING IT"), 1.6
+    m.msg, m.msgT = ("Reach %d: %s"):format(e.reach, e.reach == 2 and "Two belts deep" or "The belt touching it"), 1.6
     require("src.ui.menu").play("rotate")
     return nil
   end
   -- hand-loading (D64)
   if input:pressed("rotate") and m.choices and not Machines.recipe(e) then
-    m.msg, m.msgT = "PICK WHAT TO MAKE FIRST", 1.6
+    m.msg, m.msgT = "Pick what to make first", 1.6
     require("src.ui.menu").play("error")
     return nil
   end
   if input:pressed("rotate") and Machines.handLoadable(e) then
     local n = Machines.loadFromCore(m.f, e)
-    m.msg, m.msgT = n > 0 and ("LOADED %d FROM THE CORE"):format(n) or "NOTHING TO LOAD IN THE CORE", 1.6
+    m.msg, m.msgT = n > 0 and ("Loaded %d from the Core"):format(n) or "Nothing to load in the Core", 1.6
     require("src.ui.menu").play(n > 0 and "kit" or "error")
     return nil
   end
   if input:pressed("menu") then
     local n = Machines.takeOutput(m.f, e)
-    m.msg, m.msgT = n > 0 and ("%d SENT TO THE CORE"):format(n) or "NOTHING TO TAKE OUT", 1.6
+    m.msg, m.msgT = n > 0 and ("%d sent to the Core"):format(n) or "Nothing to take out", 1.6
     require("src.ui.menu").play(n > 0 and "ui_select" or "error")
     return nil
   end
@@ -137,18 +137,18 @@ local function drawFabricator(m, f, fonts, L)
   local vw, vh = L.viewW, L.viewH
   local x, y, w, h = 0, 6, vw, vh - 6
   U.window(x, y, w, h)
-  header(txt, "FABRICATOR", x, y)
+  header(txt, "Fabricator", x, y)
   local st = STATUS[e.status] or STATUS.idle
   U.text(txt, st[1], x + w - 6 - txt:getWidth(st[1]), y + 6, C(st[2], 1))
   local r = Machines.recipe(e)
   if r then
-    U.text(txt, "MAKING " .. itemName(r.output), x + 6, y + 6, C("ink", 0))
+    U.text(txt, "Making " .. itemName(r.output), x + 6, y + 6, C("ink", 0))
     U.rect(x + 6, y + 16, w - 12, 4, C("ink", 0))
     U.rect(x + 7, y + 17, math.floor((w - 14) * math.min(1, e.progress / r.time)), 2, C("leaf", 3))
   end
-  local hint = (m.msgT or 0) > 0 and m.msg or "Y LOAD FROM CORE  X TAKE OUT"
+  local hint = (m.msgT or 0) > 0 and m.msg or "Y load from Core  X take out"
   if (m.msgT or 0) <= 0 and f.unlocked and f.unlocked.long_suction then
-    hint = ("Y LOAD  X TAKE OUT  L1/R1 REACH %d"):format(e.reach or 1)
+    hint = ("Y load  X take out  L1/R1 reach %d"):format(e.reach or 1)
   end
   U.text(txt, hint, x + 6, y + 22, (m.msgT or 0) > 0 and C("sun", 0) or C("leaf", 1))
   Crafting.draw(m.picker, f, fonts, x, y + 32, w, h - 32)
@@ -171,13 +171,13 @@ function M.draw(m, f, fonts, L)
   local st = STATUS[e.status] or STATUS.idle
   U.text(txt, st[1], x + 8, y + 8, C(st[2], st[2] == "stone" and 1 or 1))
   if f.unlocked and f.unlocked.long_suction and Machines.handLoadable(e) then   -- Long Suction (D36)
-    local s = ("REACH %d L1/R1"):format(e.reach or 1)
+    local s = ("Reach %d L1/R1"):format(e.reach or 1)
     U.text(txt, s, x + w - 8 - txt:getWidth(s), y + 8, C("teal", 1))
   end
 
   local ry = y + 22
   if m.choices then                               -- what it makes: a short list
-    U.text(txt, "MAKES:", x + 8, ry, C("ink", 2))
+    U.text(txt, "Makes:", x + 8, ry, C("ink", 2))
     for i, id in ipairs(m.choices) do
       local rowY = ry + 10 + (i - 1) * 11
       local on = i == m.sel
@@ -185,7 +185,7 @@ function M.draw(m, f, fonts, L)
       if on then
         U.rect(x + 6, rowY - 2, w - 12, 11, C("sun", 3))
       end
-      local label = id == "none" and "NOTHING" or itemName(id)
+      local label = id == "none" and "Nothing" or itemName(id)
       if id ~= "none" then Icons.item(id, x + 10, rowY) end
       U.text(txt, label, x + 21, rowY, C("ink", 0))
       if current then U.text(txt, "<", x + w - 14, rowY, C("leaf", 1)) end
@@ -193,33 +193,33 @@ function M.draw(m, f, fonts, L)
     ry = ry + listH + 4
   end
   if not Machines.recipe(e) and m.choices then
-    U.text(txt, "UP/DOWN, THEN A TO PICK", x + 8, ry, C("sun", 0))
+    U.text(txt, "Up/down, then A to pick", x + 8, ry, C("sun", 0))
   elseif Machines.isDrill(e) then
     -- ore quality (D69): how much of it is on ore, and how rich
     local item, rate, n, rich = Machines.drillRate(f, e.x, e.y, e.size)
     if item then
-      local q = rich >= 2 and "VERY RICH" or (rich > 1 and "RICH" or "PLAIN")
+      local q = rich >= 2 and "Very rich" or (rich > 1 and "Rich" or "Plain")
       if Factory.def(e.type).power then             -- D89: how much of its power it's getting
-        U.text(txt, ("ON %d OF 4, %s · POWER %d%%"):format(n, q, math.floor((e.powerRatio or 0) * 100 + 0.5)),
+        U.text(txt, ("On %d of 4, %s · power %d%%"):format(n, q, math.floor((e.powerRatio or 0) * 100 + 0.5)),
                x + 8, ry, (e.powerRatio or 0) >= 1 and C("ink", 2) or C("red", 1))
       else
-        U.text(txt, ("ON %d OF 4 TILES, %s ORE"):format(n, q), x + 8, ry, C("ink", 2))
+        U.text(txt, ("On %d of 4 tiles, %s ore"):format(n, q), x + 8, ry, C("ink", 2))
       end
       local line = Line.line({}, item, 1, R.burner_drill.mine.time / rate)
       U.text(txt, ("%s  (%d%%)"):format(line, math.floor(rate * 100 + 0.5)), x + 8, ry + 11,
              rate >= 1 and C("leaf", 1) or C("ink", 0))
     else
-      U.text(txt, "NO ORE UNDER IT", x + 8, ry, C("red", 1))
+      U.text(txt, "No ore under it", x + 8, ry, C("red", 1))
     end
   elseif e.type == "harvester" then
-    U.text(txt, "PICKS RIPE PLANTS WITHIN 2 TILES,", x + 8, ry, C("ink", 0))
-    U.text(txt, "REPLANTS ONE SEED, SPITS THE REST.", x + 8, ry + 10, C("ink", 2))
-    U.text(txt, "1 RIPE PLANT → 2 SEED · 1 S", x + 8, ry + 21, C("ink", 0))
+    U.text(txt, "Picks ripe plants within 2 tiles,", x + 8, ry, C("ink", 0))
+    U.text(txt, "Replants one seed, spits the rest.", x + 8, ry + 10, C("ink", 2))
+    U.text(txt, "1 ripe plant → 2 seed · 1 s", x + 8, ry + 21, C("ink", 0))
   elseif e.type == "bloom_sprinkler" then
-    U.text(txt, "WATERS AND FERTILIZES WITHIN 3", x + 8, ry, C("ink", 0))
-    U.text(txt, "TILES: WITHERED GROUND, SPROUTS.", x + 8, ry + 10, C("ink", 2))
+    U.text(txt, "Waters and fertilizes within 3", x + 8, ry, C("ink", 0))
+    U.text(txt, "Tiles: withered ground, sprouts.", x + 8, ry + 10, C("ink", 2))
     Icons.item("minerals", x + 8, ry + 21)
-    U.text(txt, ("MINERALS %d/%d"):format(e.inbuf.minerals or 0, Machines.BLOOM_CAP), x + 19, ry + 21, C("ink", 0))
+    U.text(txt, ("Minerals %d/%d"):format(e.inbuf.minerals or 0, Machines.BLOOM_CAP), x + 19, ry + 21, C("ink", 0))
   elseif e.type == "lamp" or e.type == "pebble_thrower" then
     U.text(txt, BUILDINGS[e.type].desc or "", x + 8, ry, C("ink", 2))
 
@@ -230,13 +230,13 @@ function M.draw(m, f, fonts, L)
     U.text(txt, ("FUEL %ds  CORE COAL %d"):format(math.max(0, math.floor(e.fuel)), Factory.count(f, "coal")),
            x + 20, y + h - 30, C("ink", 2))
   end
-  local hint = m.choices and "A PICK  B CLOSE" or "B CLOSE"
+  local hint = m.choices and "A pick  B close" or "B close"
   local hand = {}
-  if Machines.handLoadable(e) then hand[#hand + 1] = "Y LOAD" end
+  if Machines.handLoadable(e) then hand[#hand + 1] = "Y load" end
   if next(e.outbuf) then
     local any = false
     for _, n in pairs(e.outbuf) do if n > 0 then any = true end end
-    if any then hand[#hand + 1] = "X TAKE OUT" end
+    if any then hand[#hand + 1] = "X take out" end
   end
   if #hand > 0 then hint = table.concat(hand, "  ") .. "  " .. hint end
   if (m.msgT or 0) > 0 then hint = m.msg end

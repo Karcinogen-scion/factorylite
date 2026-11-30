@@ -29,30 +29,30 @@ end
 function M.check(f, type, x, y, opts)
   opts = opts or {}
   local def = BUILDINGS[type]
-  if not def or def.buildable == false then return false, "CAN'T BUILD" end
+  if not def or def.buildable == false then return false, "Can't build" end
   -- (a kit you were given, like the Old Water Wheel's poles, D89, can be placed anyway:
   -- research gates crafting kits, not using them)
   if def.locked and not (opts.unlocked and opts.unlocked[type]) and (f.kits[type] or 0) < 1 then
-    return false, "NEEDS RESEARCH"
+    return false, "Needs research"
   end
   local w = f.world
   local hasOre = false
   for ty = y, y + def.size - 1 do
     for tx = x, x + def.size - 1 do
-      if not World.inBounds(w, tx, ty) then return false, "EDGE OF MAP" end
-      if World.tile(w, tx, ty) == World.WATER then return false, "WATER" end
-      if f.farm and Farm.tile(f, tx, ty) then return false, "FARMLAND" end      -- buildings: grass or sand only (D63)
-      if World.blight(w, tx, ty) and not def.onBlightEdge then return false, "BLIGHTED" end
-      if World.withered(w, tx, ty) and not def.onBlightEdge then return false, "WITHERED GROUND" end
+      if not World.inBounds(w, tx, ty) then return false, "Edge of map" end
+      if World.tile(w, tx, ty) == World.WATER then return false, "Water" end
+      if f.farm and Farm.tile(f, tx, ty) then return false, "Farmland" end      -- buildings: grass or sand only (D63)
+      if World.blight(w, tx, ty) and not def.onBlightEdge then return false, "Blighted" end
+      if World.withered(w, tx, ty) and not def.onBlightEdge then return false, "Withered ground" end
       local here = Factory.at(f, tx, ty)
-      if here and not (def.upgrades and opts.over == here) then return false, "OCCUPIED" end
+      if here and not (def.upgrades and opts.over == here) then return false, "Occupied" end
       local o = World.ore(w, tx, ty)
       if o > 0 and (not opts.minable or opts.minable[o]) then hasOre = true end
     end
   end
-  if def.needsOre and not hasOre then return false, "NEEDS ORE" end
-  if def.needsShore and not Water.shore(f, x, y) then return false, "NEEDS WATER NEXT TO IT" end
-  if not opts.ignoreKit and Factory.kitCount(f, type) < 1 then return false, "NO KIT" end
+  if def.needsOre and not hasOre then return false, "Needs ore" end
+  if def.needsShore and not Water.shore(f, x, y) then return false, "Needs water next to it" end
+  if not opts.ignoreKit and Factory.kitCount(f, type) < 1 then return false, "No kit" end
   return true
 end
 
@@ -194,7 +194,7 @@ local function paintTile(f, stroke, tx, ty, rot, opts, result)
     end
     local placed, why = M.place(f, type, tx, ty, rot, opts)     -- (a Fast Belt over a belt upgrades it)
     if placed then Factory.setRot(f, placed, rot) end
-    if not placed then result.reason = why; return why ~= "NO KIT" end
+    if not placed then result.reason = why; return why ~= "No kit" end
     result.placed = result.placed + 1
     return true
   end
@@ -203,7 +203,7 @@ local function paintTile(f, stroke, tx, ty, rot, opts, result)
   local r = stroke.rot or M.autoFacing(f, type, x, y) or M.FALLBACK_ROT
   local placed, why = M.place(f, type, x, y, r, opts)
   if placed then result.placed = result.placed + 1 else result.reason = why end
-  return why ~= "NO KIT"
+  return why ~= "No kit"
 end
 
 --- Feed the stroke the tile the drone is now over. Belts face the direction you

@@ -78,7 +78,7 @@ T["hotbar tab: tools only rearrange on the tool bar"] = function(t)
   HotbarEdit.update(m, input({ confirm = true }), 0.016)
   m.row = 1                               -- a building slot refuses it
   HotbarEdit.update(m, input({ confirm = true }), 0.016)
-  t.ok(m.held, "still held"); t.eq(m.msg, "TOOLS GO ON THE TOOL BAR")
+  t.ok(m.held, "still held"); t.eq(m.msg, "Tools go on the tool bar")
   m.row, m.col = 2, 3
   HotbarEdit.update(m, input({ confirm = true }), 0.016)
   t.eq(b.toolbar[3], "till"); t.eq(b.toolbar[1], "plant")

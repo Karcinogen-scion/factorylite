@@ -109,7 +109,7 @@ end
 T["ruins: stages from the Core and by belt; a restored water wheel gives poles and a drill"] = function(t)
   local f = setup()
   local e = ruinAt(f, "water_wheel")
-  t.eq(Ruins.nextStage(e).name, "CLEAR")
+  t.eq(Ruins.nextStage(e).name, "Clear")
   Factory.addItem(f, "stone", 25)
   t.eq(Ruins.giveFromCore(f, e), 20)
   t.eq(e.stage, 1); t.eq(Factory.count(f, "stone"), 5)
