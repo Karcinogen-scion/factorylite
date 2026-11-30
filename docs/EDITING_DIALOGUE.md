@@ -64,10 +64,7 @@ one, delete it and its comma.
 5. Optional: `luajit tests/run.lua` checks every file still loads (the same check
    the build runs).
 
-## Tips for clearer lines
+## How to write it
 
-- One idea per box. If a box explains two controls, split it into two lines.
-- Put the button first when it's an instruction: "Press A on the furnace" reads
-  faster than "The furnace opens when you press A".
-- The Directive explains rules; Sprig reacts. Keeping those roles apart makes it
-  easier to tell an instruction from chatter.
+Follow the [dialogue style guide](DIALOGUE_STYLE.md): what each voice says, how the
+Directive teaches, what to leave out, and how goals are worded.
