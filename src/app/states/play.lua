@@ -96,19 +96,36 @@ local function loadImages()
 end
 
 --- Static scenery (trees, bushes), drawn y-sorted together with buildings.
+-- Playtest (big Freeplay maps stuttered): kept in a grid of PROP_CELL-tile cells so a
+-- frame only looks at the trees near the view, and indexed by tile so building
+-- somewhere only checks the trees on those tiles (S.decorAt).
+S.PROP_CELL = 16
 local function buildProps(world, cleared)
   local props = {}
+  local grid, at = {}, {}
+  local gw = math.ceil(world.w / S.PROP_CELL)
+  local function index(i, p) at[i] = at[i] or {}; at[i][#at[i] + 1] = p end
   for _, d in ipairs(world.decor) do
-    if cleared and cleared[d.x .. "," .. d.y] then
+    local key = d.x .. "," .. d.y
+    if cleared and cleared[key] then
       -- built over: the tree or bush is gone (playtest: they hid what's behind them)
-    elseif d.kind == "tree" then
-      props[#props + 1] = { y = (d.y + 1) * T, kind = "tree", quad = S.quads["tree_" .. d.v],
-                            x = d.x * T - 9, py = d.y * T - 22 }
     else
-      props[#props + 1] = { y = (d.y + 1) * T, kind = "bush", quad = S.quads["bush_" .. d.v],
-                            x = d.x * T, py = d.y * T + 3 }
+      local p
+      if d.kind == "tree" then
+        p = { y = (d.y + 1) * T, kind = "tree", quad = S.quads["tree_" .. d.v], x = d.x * T - 9, py = d.y * T - 22 }
+        if d.y > 0 then index((d.y - 1) * world.w + d.x + 1, p) end   -- its canopy fills the tile above
+      else
+        p = { y = (d.y + 1) * T, kind = "bush", quad = S.quads["bush_" .. d.v], x = d.x * T, py = d.y * T + 3 }
+      end
+      p.key = key
+      props[#props + 1] = p
+      index(d.y * world.w + d.x + 1, p)
+      local c = math.floor(d.y / S.PROP_CELL) * gw + math.floor(d.x / S.PROP_CELL)
+      grid[c] = grid[c] or {}
+      grid[c][#grid[c] + 1] = p
     end
   end
+  S.propGrid, S.decorAt, S.propGW = grid, at, gw
   return props
 end
 
@@ -116,20 +133,15 @@ end
 -- trunk's tile; its canopy fills the tile above). Checked when the layout changes;
 -- the cleared spots are saved with the factory.
 function S.clearDecor()
-  local f, w = S.factory, S.world
-  if f.decorVersion == f.version then return end
-  f.decorVersion = f.version
+  local f = S.factory
+  if not f.touched or #f.touched == 0 then return end
   f.cleared = f.cleared or {}
-  local changed = false
-  for _, d in ipairs(w.decor) do
-    local key = d.x .. "," .. d.y
-    if not f.cleared[key] then
-      local hit = Factory.at(f, d.x, d.y) or Farm.tile(f, d.x, d.y)
-      if d.kind == "tree" then hit = hit or Factory.at(f, d.x, d.y - 1) or Farm.tile(f, d.x, d.y - 1) end
-      if hit then f.cleared[key] = true; changed = true end
+  for _, i in ipairs(f.touched) do                 -- only the tiles built on or tilled since last time
+    for _, p in ipairs(S.decorAt[i] or {}) do
+      if not p.gone then p.gone = true; f.cleared[p.key] = true end
     end
   end
-  if changed then S.props = buildProps(w, f.cleared) end
+  f.touched = {}
 end
 
 --- Apply settings that affect play: build range and saved flight tuning.
@@ -185,6 +197,24 @@ function S.updateTips(dt)
   if S.tipWait > 0 then return end
   S.run.tipsShown[main.id] = true
   S.dialogue = Dialogue.new(main.tip)
+end
+
+--- Playtest: out of coal. When machines stop for coal for a few seconds and the
+-- Core has none, Sprig notices and the Directive suggests automating it (tips on,
+-- once a run; not in the scripted tutorial).
+function S.updateCoalTip(dt)
+  if not S.run.tutorial or S.script or S.run.tipsShown.out_of_coal or S.dialogue then return end
+  local stopped = false
+  if Factory.count(S.factory, "coal") == 0 then
+    for _, e in pairs(S.factory.entities) do if e.status == "nofuel" then stopped = true; break end end
+  end
+  S.coalT = stopped and (S.coalT or 0) + dt or 0
+  if S.coalT < 3 then return end
+  S.run.tipsShown.out_of_coal = true
+  S.dialogue = Dialogue.new({
+    "[worried] OUR MACHINES STOPPED. WE'RE OUT OF COAL!",
+    "[directive] HOLD A ON THE DARK COAL ROCKS FOR A LITTLE. BETTER: PUT A BURNER DRILL ON COAL WITH ITS SPOUT AGAINST THE CORE, OR BELT ITS COAL IN.",
+    "[happy] THEN IT KEEPS ITSELF TOPPED UP. ONE LESS THING TO DO BY HAND!" })
 end
 
 --- A one-time tip about something that just happened (guidance on).
@@ -1713,9 +1743,10 @@ function S.update(app, dt)
     S.blooms = keep
   end
   Bugs.update(S.bugs, S.factory, dt, S.camera.x, S.camera.y, DayNight.darkness(S.daynight))
-  if S.script then S.updateScript(dt) else Goals.update(S.goals, dt, goalChecks()) end
+  if S.script then S.updateScript(dt); Goals.tick(S.goals, dt) else Goals.update(S.goals, dt, goalChecks()) end
   if S.vp then S.updateVictory(dt) end
   S.updateTips(dt)
+  S.updateCoalTip(dt)
   S.saveTimer = S.saveTimer - dt
   if S.saveTimer <= 0 then S.saveTimer = AUTOSAVE_EVERY; S.save(app) end
 end
@@ -1804,8 +1835,13 @@ local function drawProps(view, L)
   local right, bottom = view.left + L.viewW + 48, view.top + L.viewH + 64
   local ink = C("ink", 0)
   local list = {}
-  for _, p in ipairs(S.props) do
-    if p.x < right and p.x + 48 > left and p.py < bottom and p.py + 48 > top then list[#list + 1] = p end
+  local C0, gw = S.PROP_CELL * T, S.propGW
+  for cy = math.max(0, math.floor((top - 48) / C0)), math.floor((bottom + 48) / C0) do
+    for cx = math.max(0, math.floor((left - 48) / C0)), math.min(gw - 1, math.floor((right + 48) / C0)) do
+      for _, p in ipairs(S.propGrid[cy * gw + cx] or {}) do
+        if not p.gone and p.x < right and p.x + 48 > left and p.py < bottom and p.py + 48 > top then list[#list + 1] = p end
+      end
+    end
   end
   BuildR.props(S.factory, S.t, left, top, right, bottom, list)
   ThreatsR.props(S.threats, S.t, left, top, right, bottom, list, S.waveSoon())
@@ -2324,6 +2360,7 @@ function S.draw(app)
 
   view:beginWorld()
   S.terrain:draw(view.left - 1, view.top - 1, L.viewW + 2, L.viewH + 2)
+  S.terrain:prefetch(view.left, view.top, L.viewW, L.viewH)   -- bake the next chunks a little at a time
   Fx.drawWater(S.t, view.left - 1, view.top - 1, L.viewW + 2, L.viewH + 2)
   local vl, vt, vr, vb = view.left - 16, view.top - 16, view.left + L.viewW + 16, view.top + L.viewH + 16
   BuildR.drawFarm(S.factory, vl, vt, vr, vb)

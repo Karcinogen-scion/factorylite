@@ -74,17 +74,10 @@ return {
   -- D80: there's no goal list any more (the Goals panel shows the ways to earn Victory
   -- Points). These goals only drive Sprig's tips, in order, for the new research chain.
   goals = {
-    { id = "mine", text = "MINE 10 STONE", check = "handMined", arg = { "stone", 10 },
-      tip = { "[curious] WE START WITH NOTHING BUT A LITTLE COAL. HOLD A ON TAN BOULDERS FOR STONE, PALE BLUE ROCKS FOR IRON." } },
-    { id = "furnace", text = "BUILD A STONE FURNACE", check = "hasBuilding", arg = "stone_furnace",
-      tip = { "TEN STONE MAKE A FURNACE (X, THEN Y). SPOUT AGAINST THE CORE, THEN A ON IT TO PICK WHAT IT MAKES." } },
-    { id = "drill", text = "PUT A BURNER DRILL ON IRON", check = "working", arg = "burner_drill",
-      tip = { "[worried] DOING IT ALL BY HAND IS SLOW... 8 PLATES MAKE A BURNER DRILL. PUT IT ON IRON ORE.",
-              "HOLD A AND FLY TO PAINT A BELT FROM ITS SPOUT TO THE FURNACE'S BACK." } },
+    -- (playtest: mining, furnaces, drills, belts and Greenhouses are Level 0's lessons;
+    -- Level 1's guide starts at what's new)
     { id = "coal", text = "BELT COAL INTO THE CORE", check = "coreGot", arg = "coal",
       tip = { "EVERY BURNER NEEDS COAL. PUT A DRILL ON THE DARK COAL ROCKS AND BELT IT INTO THE CORE." } },
-    { id = "greenhouse", text = "GROW PIP SEEDS", check = "working", arg = "greenhouse",
-      tip = { "[excited] NOW FOR SEEDS! BUILD A GREENHOUSE, PRESS A ON IT AND PICK PIP SEED." } },
     { id = "crusher", text = "BUILD A STONE CRUSHER", check = "hasBuilding", arg = "stone_crusher",
       tip = { "RESEARCH NEEDS GRASSLAND SAMPLES: A PIP SEED, SOME DIRT AND A STONE BRICK, PUT TOGETHER IN A FABRICATOR.",
               "A STONE CRUSHER GRINDS STONE INTO DIRT. A FURNACE SET TO STONE BRICK BAKES BRICKS." } },
@@ -94,8 +87,8 @@ return {
     { id = "cultivation", text = "RESEARCH CULTIVATION", check = "researched", arg = "cultivation",
       tip = { "QUEUE CULTIVATION IN THE RESEARCH TAB. IT TEACHES US TO FARM: ONE PIP PLANT GROWS INTO THREE SEEDS!" } },
     { id = "points", text = "EARN A VICTORY POINT", check = "vp", arg = 1,
-      tip = { "[happy] THE PANEL AT THE TOP LEFT LISTS EVERY WAY TO EARN VICTORY POINTS. PICK THE ONES YOU LIKE!",
-              "[curious] START ON THE PAUSE MENU SHOWS THEM ALL, WITH HOW EACH ONE WORKS." } },
+      tip = { "[happy] THE PANEL AT THE TOP LEFT COUNTS OUR VICTORY POINTS. ENOUGH OF THEM WINS THE LEVEL.",
+              "[curious] PAUSE (START), THEN VICTORY POINTS, TO SEE EVERY WAY TO EARN THEM AND HOW EACH ONE WORKS." } },
     { id = "night", text = "SEE YOUR FIRST NIGHT", check = "night" },
   },
 }

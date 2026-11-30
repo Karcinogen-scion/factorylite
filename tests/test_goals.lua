@@ -57,4 +57,14 @@ T["difficulties (D79): Relaxed is peaceful, Standard and Wild have night waves; 
   t.eq(Run.threatConfig(Run.new(2, 2), require("data.levels.level02")), base, "Standard is the one shared tuning (D81)")
 end
 
+T["a scripted level's finished goal leaves the panel (playtest: Level 0's stuck objectives)"] = function(t)
+  local Goals = require("src.game.goals")
+  local g = Goals.new({ { id = "a", text = "A", check = "script" }, { id = "b", text = "B", check = "script" } }, nil, 1)
+  Goals.complete(g, "a")
+  t.eq(Goals.visible(g)[1].def.id, "a", "ticked, lingering")
+  for _ = 1, 120 do Goals.tick(g, 1 / 60) end
+  local v = Goals.visible(g)
+  t.eq(#v, 1); t.eq(v[1].def.id, "b", "the next step shows")
+end
+
 return T

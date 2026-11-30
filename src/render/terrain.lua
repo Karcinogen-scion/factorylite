@@ -33,7 +33,7 @@ end
 
 function Terrain.new(world)
   loadAtlas()
-  local self = setmetatable({}, Terrain)
+  local self = setmetatable({ pending = {} }, Terrain)
   self.world = world
   self.chunks = {}
   self.used = {}                   -- chunk key -> frame it was last drawn
@@ -50,7 +50,17 @@ local function variant(x, y, n, salt)
   return bit.band(Rng.hash(x * 3 + (salt or 0), y), 0x7FFFFFFF) % n
 end
 
+--- Bake a whole chunk now (or finish one that's half baked).
 function Terrain:bake(cx, cy)
+  local key = cy * self.cw + cx
+  local from = (self.pending and self.pending[key]) or 0
+  self:bakeRows(cx, cy, from, CH)
+end
+
+--- Bake rows [r0, r1) of a chunk (playtest: big Freeplay maps stuttered as each new
+-- chunk baked in one frame; chunks near the view are now baked a few rows a frame
+-- ahead of time, Terrain:prefetch). Row 0 clears the canvas and lays the grass.
+function Terrain:bakeRows(cx, cy, r0, r1)
   local w = self.world
   local key = cy * self.cw + cx
   local canvas = self.chunks[key]
@@ -64,6 +74,7 @@ function Terrain:bake(cx, cy)
       canvas = self.chunks[old]
       self.chunks[old], self.used[old] = nil, nil
       if self.dirty then self.dirty[old] = nil end
+      if self.pending then self.pending[old] = nil end
       self.chunks[key] = canvas
     end
   end
@@ -74,14 +85,18 @@ function Terrain:bake(cx, cy)
     self.count = self.count + 1
   end
   self.used[key] = self.used[key] or self.frame
+  self.pending = self.pending or {}
   love.graphics.push("all")
   love.graphics.setCanvas(canvas)
   love.graphics.origin()
-  love.graphics.clear(0, 0, 0, 0)
   love.graphics.setColor(1, 1, 1, 1)
-  -- seamless grass base, offset so it lines up across chunks
-  self.baseQuad:setViewport(cx * CPX, cy * CPX, CPX, CPX)
-  love.graphics.draw(grassBase, self.baseQuad, 0, 0)
+  if r0 == 0 then
+    love.graphics.clear(0, 0, 0, 0)
+    -- seamless grass base, offset so it lines up across chunks
+    self.baseQuad:setViewport(cx * CPX, cy * CPX, CPX, CPX)
+    love.graphics.draw(grassBase, self.baseQuad, 0, 0)
+    if self.dirty then self.dirty[key] = nil end      -- (an edit from now on re-dirties it)
+  end
 
   local q = atlasQuads
   local isWater = function(x, y) return World.tile(w, x, y) == World.WATER end
@@ -94,7 +109,7 @@ function Terrain:bake(cx, cy)
   end
   local isDead = function(x, y) return World.blight(w, x, y) or World.withered(w, x, y) end
 
-  for ty = cy * CH, math.min(w.h, (cy + 1) * CH) - 1 do
+  for ty = cy * CH + r0, math.min(w.h, cy * CH + r1) - 1 do
     for tx = cx * CH, math.min(w.w, (cx + 1) * CH) - 1 do
       local px, py = (tx - cx * CH) * T, (ty - cy * CH) * T
       local t = World.tile(w, tx, ty)
@@ -162,8 +177,38 @@ function Terrain:bake(cx, cy)
     end
   end
   love.graphics.pop()
-  self.dirty = self.dirty or {}
-  self.dirty[cy * self.cw + cx] = nil
+  if r1 >= CH then self.pending[key] = nil else self.pending[key] = r1 end
+end
+
+Terrain.PREFETCH_ROWS = 2      -- rows (of 32 tiles) baked ahead per frame: enough for fast flight
+
+--- Is chunk `key` ready to draw?
+function Terrain:ready(key)
+  return self.chunks[key] and not (self.dirty and self.dirty[key]) and not (self.pending and self.pending[key])
+end
+
+--- Bake a few rows of the nearest unready chunk around the view (one ring out), so
+-- flying into it doesn't stall a frame. Call once a frame after Terrain:draw.
+function Terrain:prefetch(left, top, width, height)
+  local c0x, c0y = math.floor(left / CPX) - 1, math.floor(top / CPX) - 1
+  local c1x, c1y = math.floor((left + width) / CPX) + 1, math.floor((top + height) / CPX) + 1
+  local mx, my = (left + width / 2) / CPX, (top + height / 2) / CPX
+  local best, bd
+  for cy = math.max(0, c0y), math.min(self.ch - 1, c1y) do
+    for cx = math.max(0, c0x), math.min(self.cw - 1, c1x) do
+      local key = cy * self.cw + cx
+      if not self:ready(key) then
+        local d = (cx + 0.5 - mx) ^ 2 + (cy + 0.5 - my) ^ 2
+        if not bd or d < bd then best, bd = key, d end
+      end
+    end
+  end
+  if not best then return end
+  local cx, cy = best % self.cw, math.floor(best / self.cw)
+  local from = (self.pending and self.pending[best]) or 0
+  if self.dirty and self.dirty[best] then from = 0 end
+  self.used[best] = self.frame                     -- (don't let the cache throw it away straight off)
+  self:bakeRows(cx, cy, from, math.min(CH, from + Terrain.PREFETCH_ROWS))
 end
 
 --- Mark the chunk containing tile (tx, ty) (and neighbours' edges) for re-baking.
@@ -188,7 +233,10 @@ function Terrain:draw(left, top, width, height)
     for cx = c0x, c1x do
       local key = cy * self.cw + cx
       self.used[key] = self.frame
-      if not self.chunks[key] or (self.dirty and self.dirty[key]) then self:bake(cx, cy) end
+      if not self:ready(key) then
+        if self.dirty and self.dirty[key] then self.pending[key] = nil end
+        self:bake(cx, cy)
+      end
       love.graphics.draw(self.chunks[key], cx * CPX, cy * CPX)
     end
   end

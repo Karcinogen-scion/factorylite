@@ -6,7 +6,7 @@
 -- A script (in the level file):
 --   steps = { { id, goal = "TEXT FOR THE GOALS PANEL", say = { texts }, check = fn(G, st),
 --               markers = { ... } }, ... }
---   reactions = { { id, step = stepId (optional), when = fn(G, st, dt), say = { texts } }, ... }
+--   reactions = { { id, step = stepId or steps = { ids } (optional), when = fn(G, st, dt), say = { texts } }, ... }
 -- `say` texts use the dialogue tags ("[curious] ...", "[directive] ...").
 -- `st` is a scratch table per step / reaction (cleared when a step starts).
 -- Dialogue is queued: the play state opens the next one whenever none is showing.
@@ -54,7 +54,9 @@ function M.update(sc, G, dt)
   if sc.finished then return nil, false end
   local step = steps[sc.step]
   for _, r in ipairs(sc.def.reactions or {}) do
-    if not sc.fired[r.id] and (not r.step or r.step == step.id) then
+    local inStep = (not r.step and not r.steps) or r.step == step.id
+    for _, id in ipairs(r.steps or {}) do if id == step.id then inStep = true end end
+    if not sc.fired[r.id] and inStep then
       sc.rst[r.id] = sc.rst[r.id] or {}
       if r.when(G, sc.rst[r.id], dt) then
         sc.fired[r.id] = true

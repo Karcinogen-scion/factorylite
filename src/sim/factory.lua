@@ -71,8 +71,13 @@ function M.add(f, type, x, y, rot)
   if type == "chest" then e.store = {} end
   if def.selector then e.recipe = "none" end      -- furnaces and Greenhouses start on Nothing (D70)
   f.entities[e.id] = e
+  f.touched = f.touched or {}                       -- tiles built on since the play state last looked (trees clear)
   for ty = y, y + def.size - 1 do
-    for tx = x, x + def.size - 1 do f.occ[World.index(f.world, tx, ty)] = e.id end
+    for tx = x, x + def.size - 1 do
+      local i = World.index(f.world, tx, ty)
+      f.occ[i] = e.id
+      f.touched[#f.touched + 1] = i
+    end
   end
   return e
 end

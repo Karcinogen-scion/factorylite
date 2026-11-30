@@ -34,6 +34,8 @@ function M.new(world, mode, cfg, seed, saved)
     local n = world.w * world.h
     if saved.blightMask then                        -- D68: the whole map (it shrinks too now)
       world.blightMap = World.unpackMask(saved.blightMask, n)
+      world.smogCover = nil                         -- (the smog grid recounts the Blight)
+      world.blightVersion = (world.blightVersion or 0) + 1
       world.witheredMap = World.unpackMask(saved.witheredMask or "", n)
     end
     for _, idx in ipairs(saved.added or {}) do
@@ -129,6 +131,9 @@ function M.decay(b, world, dt, events)
   b.decayT = (b.decayT or 0) + dt
   if b.decayT < M.DECAY_EVERY then return 0 end
   b.decayT = b.decayT - M.DECAY_EVERY
+  -- nothing cut off last time, and the Blight hasn't changed since: skip the whole-map
+  -- scan (playtest: big maps stuttered once a second)
+  if b.decayClean and b.decayClean == (world.blightVersion or 0) and b.decayHearts == #b.hearts then return 0 end
   local W, H, blight = world.w, world.h, world.blightMap
   local live = M.connected(b, world)
   local done, died = {}, 0
@@ -165,6 +170,7 @@ function M.decay(b, world, dt, events)
       died = died + 1
     end
   end
+  if died == 0 then b.decayClean, b.decayHearts = world.blightVersion or 0, #b.hearts else b.decayClean = nil end
   return died
 end
 

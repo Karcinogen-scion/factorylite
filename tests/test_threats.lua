@@ -317,4 +317,28 @@ T["Level 2: prepared withered ground is the Blight's favourite food (D68)"] = fu
   t.ok(World.blight(w, 5, 20), "it crossed where the ground was prepared")
   t.eq(World.blight(w, 5, 12), false, "but not through plain withered ground")
 end
+T["perf: the smog grid's Blight counts stay right without recounting the map; dying back still works"] = function(t)
+  local Smog = require("src.sim.smog")
+  local w = World.new(40, 24)
+  w.core = { x = 30, y = 10 }
+  for y = 0, 23 do for x = 0, 4 do World.setBlight(w, x, y, true) end end
+  local s = Smog.new(w)
+  Smog.step(s, w)                                   -- counts once
+  World.setBlight(w, 5, 3, true); World.setBlight(w, 0, 0, false); World.setWithered(w, 1, 1, true)
+  World.setBlight(w, 5, 3, true)                    -- (no change: no double count)
+  local cached = {}
+  for i, n in ipairs(s.cover.blight) do cached[i] = n end
+  w.smogCover = nil
+  Smog.step(s, w)                                   -- forced full recount
+  for i, n in ipairs(s.cover.blight) do t.eq(cached[i], n, "cell " .. i) end
+  -- decay: nothing cut off, so later checks skip; cutting a patch off makes it die back
+  local b = Blight.new(w, 2, {}, 1)
+  w.hearts = { { x = 2, y = 12 } }
+  b = Blight.new(w, 2, {}, 1)
+  t.eq(Blight.decay(b, w, 1.0, {}), 0)
+  t.eq(Blight.decay(b, w, 1.0, {}), 0, "skipped: nothing changed")
+  World.setBlight(w, 20, 20, true)                  -- a lone tile, cut off from the Heart
+  t.eq(Blight.decay(b, w, 1.0, {}), 1, "it dies back")
+end
+
 return T

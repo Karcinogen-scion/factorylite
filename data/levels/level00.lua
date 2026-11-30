@@ -73,7 +73,8 @@ local steps = {
     markers = { { kind = "point", x = FURNACE.x + 1, y = FURNACE.y } },
     check = function(G)
       local e = furnace(G)
-      return e ~= nil and e.recipe == "iron_plate" and ((e.inbuf and (e.inbuf.iron_ore or 0) > 0) or e.status == "working")
+      return e ~= nil and G.spoutIntoCore(e)        -- (playtest: still pointing into the Core)
+        and e.recipe == "iron_plate" and ((e.inbuf and (e.inbuf.iron_ore or 0) > 0) or e.status == "working")
     end },
 
   { id = "plates", goal = "MAKE 16 IRON PLATES",
@@ -154,6 +155,16 @@ local reactions = {
     end,
     say = { "[worried] HMM, ITS SPOUT ISN'T POINTING AT THE CORE.",
             "[directive] B REMOVES A BUILDING AND GIVES ITS KIT BACK. PICK IT UP, PRESS Y TO TURN IT, AND TRY AGAIN." } },
+  -- playtest: Y with the cursor on a building turns it, so the furnace can end up
+  -- facing away from the Core after it was placed right
+  { id = "turned_away", steps = { "iron", "load", "plates", "craft_drill", "place_drill", "belt", "automate" },
+    when = function(G, st, dt)
+      local e = furnace(G)
+      if e and not G.spoutIntoCore(e) then st.t = (st.t or 0) + dt else st.t = 0 end
+      return st.t > 1.0
+    end,
+    say = { "[worried] UH OH, THE FURNACE TURNED AWAY FROM THE CORE! ITS PLATES WON'T GET IN.",
+            "[directive] Y TURNS WHATEVER IS UNDER THE CURSOR. PRESS Y ON THE FURNACE UNTIL ITS GOLD SPOUT TOUCHES THE CORE AGAIN." } },
   { id = "first_plate", step = "plates",
     when = function(G) return G.core("iron_plate") >= 1 end,
     say = { "[worried] THAT SURE WAS TEDIOUS. MAYBE I CAN USE A DRILL AND CONVEYOR BELTS TO AUTOMATE IT." } },

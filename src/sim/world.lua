@@ -57,10 +57,25 @@ function M.blight(w, x, y)
   if not M.inBounds(w, x, y) then return false end
   return w.blightMap[idx(w, x, y)]
 end
+-- (playtest: big maps stuttered once a second. Changes to the Blight bump
+-- w.blightVersion, so whole-map checks can skip when nothing changed, and keep
+-- the smog grid's per-cell Blight counts, w.smogCover, up to date.)
+local function blightChanged(w, x, y, now)
+  w.blightVersion = (w.blightVersion or 0) + 1
+  local c = w.smogCover
+  if c then
+    local i = math.floor(y / c.cell) * c.cw + math.floor(x / c.cell) + 1
+    c.blight[i] = c.blight[i] + (now and 1 or -1)
+  end
+end
+
 function M.setBlight(w, x, y, b)
   if M.inBounds(w, x, y) then
-    w.blightMap[idx(w, x, y)] = b
-    if b and w.witheredMap then w.witheredMap[idx(w, x, y)] = false end
+    local i = idx(w, x, y)
+    local old = w.blightMap[i] and true or false
+    w.blightMap[i] = b
+    if b and w.witheredMap then w.witheredMap[i] = false end
+    if old ~= (b and true or false) then blightChanged(w, x, y, b and true or false) end
   end
 end
 
@@ -73,7 +88,10 @@ end
 function M.setWithered(w, x, y, v)
   if M.inBounds(w, x, y) and w.witheredMap then
     w.witheredMap[idx(w, x, y)] = v
-    if v then w.blightMap[idx(w, x, y)] = false end
+    if v and w.blightMap[idx(w, x, y)] then
+      w.blightMap[idx(w, x, y)] = false
+      blightChanged(w, x, y, false)
+    end
   end
 end
 

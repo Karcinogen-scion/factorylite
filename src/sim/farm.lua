@@ -75,6 +75,7 @@ function M.till(f, x, y)
   if Factory.at(f, x, y) then return false, "OCCUPIED" end
   f.farm.tiles[idx(w, x, y)] = { wet = false, crop = nil }
   f.version = f.version + 1
+  f.touched = f.touched or {}; f.touched[#f.touched + 1] = idx(w, x, y)   -- (trees make way)
   return true
 end
 

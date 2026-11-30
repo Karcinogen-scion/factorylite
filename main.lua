@@ -127,6 +127,7 @@ end
 --   FL_DIFF=1..3        play: difficulty when started directly (FL_STATE=play)
 --   FL_SANDBOX=k=v,...  play: a Sandbox run with these options (data/levels/sandbox.lua ids)
 --   FL_STEP=n           play, Level 0: start the tutorial script at step n
+--   FL_PROFILE=path     write per-frame update/draw ms to path, and a profile to path.prof
 --   FL_WEATHER=kind     play: jump to the first spell of clear/breezy/rain/storm
 --   FL_RUINS=...        play: "kind=stage" sets ruin stages, "item:n" gives items, "+kind" opens its panel
 --   FL_NOHUD=1          play: hide the hotbar and Goals panel (clean frames for mockups)
@@ -191,6 +192,11 @@ end
 
 -- Performance overlay (Select + Y, for playtests): FPS, update/draw time, memory.
 local perf = { on = false, upd = 0, drw = 0, worst = 0, worstT = 0 }
+-- dev: FL_PROFILE=path writes each frame's update/draw ms to path, and a LuaJIT
+-- sampling profile (by function) to path.prof
+local profPath = os.getenv("FL_PROFILE")
+local profFrames = {}
+if profPath then require("jit.p").start("Fi1", profPath .. ".prof") end
 
 function love.update(dt)
   dt = math.min(dt, 1 / 20)   -- avoid huge steps after a stall or suspend
@@ -199,6 +205,7 @@ function love.update(dt)
   local t0 = love.timer.getTime()
   app:update(dt)
   local u = (love.timer.getTime() - t0) * 1000
+  if profPath then profFrames[#profFrames + 1] = { u, 0 } end
   perf.upd = perf.upd * 0.9 + u * 0.1
   perf.worstT = perf.worstT - dt
   if u > perf.worst or perf.worstT <= 0 then perf.worst, perf.worstT = u, 3 end
@@ -231,6 +238,7 @@ function love.draw()
   love.graphics.clear(P.C("ink", 0))   -- border colour for leftover pixels
   ctx.view:present()
   perf.drw = perf.drw * 0.9 + (love.timer.getTime() - t0) * 1000 * 0.1
+  if profPath and profFrames[#profFrames] then profFrames[#profFrames][2] = (love.timer.getTime() - t0) * 1000 end
   if perf.on then drawPerf() end
 
   frameCount = frameCount + 1
@@ -270,6 +278,12 @@ function love.visible(visible)
 end
 
 function love.quit()
+  if profPath then
+    require("jit.p").stop()
+    local f = io.open(profPath, "w")
+    for i, fr in ipairs(profFrames) do f:write(("%d %.2f %.2f\n"):format(i, fr[1], fr[2])) end
+    f:close()
+  end
   app:event("suspend")
   return false
 end

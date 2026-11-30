@@ -20,14 +20,21 @@ function M.complete(g, id)
   g.ticked[id] = M.LINGER
 end
 
---- Evaluate unfinished goals. `checks[name](arg)` returns true when met.
--- Returns the ids completed this call.
-function M.update(g, dt, checks)
-  local newly = {}
+--- Count down ticked goals so they leave the panel (scripted levels tick their own
+-- goals with M.complete but still need this every frame: playtest, Level 0's
+-- finished objectives stayed on screen).
+function M.tick(g, dt)
   for id, t in pairs(g.ticked) do
     g.ticked[id] = t - dt
     if g.ticked[id] <= 0 then g.ticked[id] = nil end
   end
+end
+
+--- Evaluate unfinished goals. `checks[name](arg)` returns true when met.
+-- Returns the ids completed this call.
+function M.update(g, dt, checks)
+  local newly = {}
+  M.tick(g, dt)
   local shown = 0
   for _, def in ipairs(g.defs) do
     if not g.done[def.id] then
@@ -48,7 +55,7 @@ end
 function M.visible(g)
   local out = {}
   for _, def in ipairs(g.defs) do
-    if g.ticked[def.id] then out[#out + 1] = { def = def, done = true } end
+    if g.ticked[def.id] and #out < g.max then out[#out + 1] = { def = def, done = true } end
   end
   for _, def in ipairs(g.defs) do
     if #out >= g.max then break end
