@@ -53,3 +53,9 @@ make concept
 **Desktop keys:** arrows = D-pad, X = A, Z = B, S = X, A = Y, Q/W = L1/R1, 1/2 = L2/R2, Enter = Start, Right Shift = Select.
 
 **RG Rotate:** every push builds a debug-signed APK in GitHub Actions (the `sprout-and-sprocket-apk` artifact on the run's page), ready to sideload. See [docs/TECH.md](docs/TECH.md) §10.
+
+## Credits
+
+- Sequenced music samples: **MuseScore General** SoundFont by S. Christian Collins (MIT; parts CC0/PD),
+  based on Fluid (R3) by Frank Wen (MIT).
+- Recorded music loops: **Fluid (R3) GM** SoundFont by Frank Wen (MIT).

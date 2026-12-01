@@ -1520,6 +1520,9 @@ function S.musicMix()
     end
     if d then mix[L.id] = Music.presence(d) end
   end
+  if os.getenv("FL_MUSICMIX") then                 -- dev: force layers on (recording the audio)
+    for id, v in os.getenv("FL_MUSICMIX"):gmatch("(%w+)=([%d%.]+)") do mix[id] = tonumber(v) end
+  end
   return mix
 end
 

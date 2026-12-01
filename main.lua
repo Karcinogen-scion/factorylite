@@ -103,7 +103,9 @@ ctx.sfxAt = ctx.sfxBeat
 --- Swap the soundtrack (new variants for a new run seed, D54).
 function ctx.setMusic(seed)
   if ctx.music then Music.stop(ctx.music) end
-  ctx.music = Music.new(seed)
+  ctx.musicSeed = seed
+  -- Settings → Music engine (prototype, D99); dev: FL_MUSIC_ENGINE=seq|loops
+  ctx.music = Music.new(seed, os.getenv("FL_MUSIC_ENGINE") or ctx.settings.musicEngine)
   Music.start(ctx.music)
 end
 function ctx.updateMusic(dt, mix, night, minor)
@@ -132,6 +134,8 @@ end
 --   FL_RUINS=...        play: "kind=stage" sets ruin stages, "item:n" gives items, "+kind" opens its panel
 --   FL_NOHUD=1          play: hide the hotbar and Goals panel (clean frames for mockups)
 --   FL_DEMO_DEFENSE=1   with FL_DEMO: also a hedge wall and a stocked Pebble Thrower
+--   FL_MUSICMIX=id=v,.. play: force these music layers' presence (0..1), e.g. "marimba=1,farm=1"
+--   FL_QUIT_AFTER=s     quit after this many real seconds (for recording the audio)
 local screenshotPath = os.getenv("FL_SCREENSHOT")
 local script, scriptT, captureDir = nil, 0, os.getenv("FL_CAPTURE")
 if os.getenv("FL_SCRIPT") then
@@ -181,6 +185,7 @@ function love.load()
   ctx.input = Input.new(ctx.settings)
   Menu.sound = function(name) ctx.sfx(name) end
   ctx.setMusic(0)
+  ctx.startT = love.timer.getTime()
   local hold = os.getenv("FL_HOLD")
   if hold then
     for action in hold:gmatch("[^,]+") do ctx.input:_press("debug:" .. action, action) end
@@ -198,7 +203,9 @@ local profPath = os.getenv("FL_PROFILE")
 local profFrames = {}
 if profPath then require("jit.p").start("Fi1", profPath .. ".prof") end
 
+local quitAfter = tonumber(os.getenv("FL_QUIT_AFTER") or "")
 function love.update(dt)
+  if quitAfter and love.timer.getTime() >= quitAfter + (ctx.startT or 0) then love.event.quit() end
   dt = math.min(dt, 1 / 20)   -- avoid huge steps after a stall or suspend
   if script then dt = 1 / 60; applyScript(dt) end
   if ctx.input:down("select") and ctx.input:pressed("rotate") then perf.on = not perf.on end

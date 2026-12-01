@@ -147,6 +147,34 @@ You said not to worry about it; I'll measure on the build.
 5. Stingers: preview, then in.
 6. Docs, tests, build for a playtest.
 
+## Sequenced music (prototype, your request)
+
+Instead of recorded loops, the game plays the notes itself from a small bank of recorded notes
+(the way GBA and SNES games did it). Built for three layers so you can compare on the Rotate:
+**Settings → Music engine: Recorded / Sequenced.** Sequenced switches the Fabricator (marimba / celesta),
+Farm (strings / slow strings) and Drill (drums) layers; the rest stay recorded.
+
+- **Samples:** `assets/music/samples/<instrument>_<note>.ogg`, one recorded note every 3 semitones (mono,
+  32 kHz), from **MuseScore General** (MIT; far less synthetic than the FluidR3 bank the loops use).
+  The game pitches the nearest one. 40 notes, 784 KB, for what takes about 6 MB as recorded loops.
+- **Notes:** `assets/music/seq.lua`, 40 KB: every note of every variant, day and night, each with its
+  minor-key pitch. Made by `tools/music/sampler.py` from the same composer code as the loops.
+- **In the game** (`src/audio/seq.lua`): the clock is the recorded cello's playing position (smoothed),
+  so both kinds stay together. Every sample starts with 40 ms of silence, so a note is started a frame
+  early and seeked to sound exactly on time. A note ends with a soft release (0.15–0.45 s by
+  instrument); a small reverb adds the room. A new note takes its minor pitch once the music is half
+  way to minor (no blur of both thirds). At most 22 notes sound at once: LÖVE plays only **64 sounds at
+  once**, music and effects together.
+- **Measured:** recording the game's own output headless, sequenced drums land within about 5 ms of the
+  beat on average (the recorded loop measures the same with this crude check). A test drives it with
+  uneven frames (5–40 ms) and every note starts once, none past its attack.
+- **Previews:** `progress/music/prototype_ensemble.mp3` (the game recorded, then sequenced, same run);
+  `progress/music/prototype_solos.mp3` (each layer alone: recorded day, sequenced day, recorded night,
+  sequenced night; loudness matched).
+
+If you like it, the plan is to convert every layer: about 2–3 MB of music instead of 23 MB, and the
+remaining steps (weather, Smoglings, stingers) are just more notes.
+
 ## Sound effects inside the music (D55)
 
 Eighth notes are 222 ms, so a 16th is 111 ms.
