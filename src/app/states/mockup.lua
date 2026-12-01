@@ -229,7 +229,88 @@ MOCKUPS.chest_putin = function(f, mini, vw, vh)
   hint(f, "Left/right amount  A put in", x, y, w, h)
 end
 
+-- The real menus, on a small made-up factory (FL_MOCKUP=real_<name>, FL_TAB=n) ---------
+local REAL = {}
+local function realFactory()
+  local World = require("src.sim.world")
+  local Factory = require("src.sim.factory")
+  local Build = require("src.sim.build")
+  local w = World.new(30, 20)
+  w.core = { x = 20, y = 8 }
+  w.richBands = { 1000, 2000 }
+  for y = 2, 5 do for x = 2, 5 do World.setOre(w, x, y, World.IRON) end end
+  local kits = { stone_furnace = 2, fabricator = 1, chest = 2, burner_drill = 1, pebble_thrower = 1 }
+  local f = Factory.new(w, { startingKits = kits, startingItems = { coal = 44, iron_ore = 120, iron_plate = 96, stone = 310 } })
+  f.unlocked = { long_suction = true, pebble_thrower = true }
+  return f, Build
+end
+REAL.furnace = function()
+  local f, Build = realFactory()
+  local e = Build.place(f, "stone_furnace", 10, 10, 1); require("src.sim.machines").init(e)
+  require("src.sim.machines").setRecipe(f, e, "iron_plate")
+  e.inbuf.iron_ore, e.outbuf.iron_plate, e.progress, e.status, e.fuel = 7, 3, 1.0, "working", 4
+  return require("src.ui.machinepanel").new(e, f, require("data.levels.level01")), f, "machine"
+end
+REAL.newfurnace = function()
+  local f, Build = realFactory()
+  local e = Build.place(f, "stone_furnace", 10, 10, 1); require("src.sim.machines").init(e)
+  return require("src.ui.machinepanel").new(e, f, require("data.levels.level01")), f, "machine"
+end
+REAL.drill = function()
+  local f, Build = realFactory()
+  local e = Build.place(f, "burner_drill", 2, 2, 1); require("src.sim.machines").init(e)
+  e.outbuf.iron_ore, e.progress, e.status = 2, 1.5, "working"
+  return require("src.ui.machinepanel").new(e, f, require("data.levels.level01")), f, "machine"
+end
+REAL.fabricator = function()
+  local f, Build = realFactory()
+  local e = Build.place(f, "fabricator", 10, 10, 1)
+  e.progress, e.status = 0.8, "working"
+  return require("src.ui.machinepanel").new(e, f, require("data.levels.level01")), f, "machine"
+end
+REAL.thrower = function()
+  local f, Build = realFactory()
+  local e = Build.place(f, "pebble_thrower", 10, 10, 1); require("src.sim.machines").init(e)
+  e.inbuf.stone, e.status = 4, "idle"
+  return require("src.ui.machinepanel").new(e, f, require("data.levels.level01")), f, "machine"
+end
+REAL.chest = function()
+  local f, Build = realFactory()
+  local e = Build.place(f, "chest", 10, 10, 0)
+  e.store = { stone = 22, iron_plate = 12, coal = 6 }
+  return require("src.ui.chestpanel").new(e, f), f, "chest"
+end
+
+local real
 function S.draw(app)
+  local which = os.getenv("FL_MOCKUP") or "a_overview"
+  local kind = which:match("^real_(.+)$")
+  if kind and REAL[kind] then
+    local view, fonts, L = app.ctx.view, app.ctx.fonts, app.ctx.layout
+    if not real then
+      local m, f, t = REAL[kind]()
+      real = { m = m, f = f, t = t }
+      m.tab = tonumber(os.getenv("FL_TAB") or "1") or 1
+      if os.getenv("FL_SEL") then (m.load or m.list or {}).sel = tonumber(os.getenv("FL_SEL")) end
+    end
+    view:beginHud()
+    local vw, vh = L.viewW, L.viewH
+    U.rect(0, 0, vw, vh, C("leaf", 1))
+    for yy = 0, vh, 8 do for xx = (yy / 8) % 2 * 4, vw, 8 do U.rect(xx, yy, 1, 1, C("leaf", 2)) end end
+    local mg = math.floor(math.min(vw, vh) * 0.08 + 0.5)
+    love.graphics.push()
+    love.graphics.translate(mg, mg)
+    local IL = { viewW = vw - 2 * mg, viewH = vh - 2 * mg }
+    if real.t == "chest" then require("src.ui.chestpanel").draw(real.m, fonts, IL)
+    else require("src.ui.machinepanel").draw(real.m, real.f, fonts, IL) end
+    love.graphics.pop()
+    view:endHud()
+    return
+  end
+  S.drawMockup(app)
+end
+
+function S.drawMockup(app)
   local view, fonts, L = app.ctx.view, app.ctx.fonts, app.ctx.layout
   view:beginHud()
   local vw, vh = L.viewW, L.viewH

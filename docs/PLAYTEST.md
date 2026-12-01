@@ -22,7 +22,7 @@ It's a debug build, so Android may warn that it's from an unknown developer. Tha
 | L2 | **Toggle** the precision cursor (drone stops, D-pad moves the cursor). Breaks the laser lock |
 | R2 | **Toggle fast flight** (FAST shows top-left) |
 | Select | **Flip the hotbar between BUILD and TOOLS** (once Cultivation is researched) |
-| Start | Pause menu: Resume · Sprig's tips · Settings · Save & Quit |
+| Start | Pause menu: Resume · Story journal · Sprig's tips · Settings · Save & Quit |
 | Select + Y | Performance overlay (FPS, update/draw time) |
 | Select + Start | Flight tuning menu |
 | Select + L1 / R1 | Skip time −/+30 s (debug) |
@@ -48,7 +48,21 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: the story (D103)
+## Newest: playtest #7 fixes and the building menus (D107, D108)
+
+- **Building menus have tabs** (L1/R1), like the player menu. **Overview** shows what a machine makes and how fast ("every 1.6 s · 37 a minute"), its progress, what's inside and its fuel. **Load** lets you choose how many to put in (left/right: 1, 5, Fill; A) and take the output out. **Recipe** lists each choice with its time. Y still fills and X still takes out from any tab.
+- **Chests** have **Contents** and **Put in** tabs: put things in from the Core (1, 10, 50 or All). Any machine pulls what it needs from a chest touching its back, so **a chest behind a Pebble Thrower keeps it stocked**.
+- **Requests** are on the player menu's new **Victory** tab: accept one with A, then only what you belt into the Core from then on counts (a bar at the top right shows it). Victory Points moved there from the pause menu.
+- **To win, restore the level's Landmark** as well as reaching Bronze.
+- **Waves:** Standard is 3 waves a night of 4 Smoglings, +2 every second night. Wild is 3 waves, +3 Smoglings a wave every night. Hedges are tougher and regrow by day.
+- Stone drills mine at full speed; rain comes less often and falls slower; Level 1's map is bigger and its places further apart.
+- Level 0's lines wait a moment after each step, and the fast-flight step wants some real fast flying.
+- The melody and the machines' parts **rest for a phrase now and then**, so the song breathes.
+- Coming next: Level 1 splits in two, with a new farming and decorating Level 2 (the Old Windmill).
+
+What to look at: is "every X s · N a minute" what you expected? Does Load's 1 / 5 / Fill feel right, and do you still use Y? Does the chest behind a turret do the job?
+
+## The story (D103)
 
 - **Level 1 and 2 openings** are new: the Archivist is colder and doesn't answer everything.
 - **Journal pages:** restoring a ruin or a Landmark shows a page from someone who was there, on paper, with its

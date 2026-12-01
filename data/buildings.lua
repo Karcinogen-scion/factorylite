@@ -65,7 +65,7 @@ return {
                      category = "defense", locked = true, onBlightEdge = true,
                      kit = { pip_seed = 2 }, desc = "A thorny wall. Grown from seeds." },
   pebble_thrower = { name = "Pebble Thrower", size = 2, hp = 20, rotates = true, category = "defense", locked = true,
-                     onBlightEdge = true, kit = { iron_plate = 8, pip_seed = 4 }, desc = "Turret. Belt it Stone or plates." },
+                     onBlightEdge = true, kit = { iron_plate = 8, pip_seed = 4 }, desc = "Turret. Stone or plates from behind." },
 
   -- agriculture (D63, docs/AGRICULTURE.md)
   greenhouse     = { name = "Greenhouse", size = 3, hp = 20, rotates = true, category = "farming", selector = true,

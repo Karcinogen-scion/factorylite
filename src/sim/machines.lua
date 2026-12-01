@@ -265,6 +265,30 @@ local function harvest(f, e, dt, events)
   events[#events + 1] = { kind = "harvest", e = e, x = best[1], y = best[2], item = seed }
 end
 
+--- How fast `e` works right now, as a multiple of its recipe's time (the sim and
+-- the building menu share this, so the menu's "every X s" is the truth).
+function M.speed(f, e)
+  local def = BUILDINGS[e.type]
+  local speed = (e.type == "greenhouse") and 1 / (1 + (f.dark or 0)) or 1   -- greenhouses: half speed in the dark
+  if def.power then speed = speed * (e.powerRatio or 0) end                 -- a short network runs slower
+  if e.type == "stone_furnace" then speed = speed * (e.tier or 1) * (f.furnaceMul or 1) end  -- Brick x2, upgrades
+  return speed
+end
+
+--- One cycle of `e`: seconds of work at speed 1, what it makes, how many, and what
+-- it takes. nil if it makes nothing (no recipe, no ore, or not a crafting machine).
+function M.cycle(f, e)
+  if isDrill(e) then
+    local item, rate = drillOre(f, e)
+    if not item then return nil end
+    local time = R.burner_drill.mine.time / math.max(rate, 0.01)       -- ore quality sets the pace (D69)
+    return time / ((e.tier or 1) * (f.drillMul or 1)), item, 1, nil     -- Geared Drill x2, Drill Speed upgrades
+  end
+  local r = M.recipe(e)
+  if not r then return nil end
+  return r.time, r.output, r.outputN or 1, r.inputs
+end
+
 local function updateOne(f, e, dt, events)
   init(e)
   -- 1. vacuum intake from the back
@@ -290,20 +314,9 @@ local function updateOne(f, e, dt, events)
   elseif total(e.outbuf) >= M.OUT_CAP then
     e.status = e.type == "flower_bed" and "idle" or "blocked"   -- a full Flower Bed just waits (D91)
   else
-    local r = M.recipe(e)
-    local time, output, inputs
+    local time, output, outN, inputs = M.cycle(f, e)
     e.wantsPower = nil
-    if not r and not isDrill(e) then
-      e.status = "norecipe"                        -- a furnace or Greenhouse set to Nothing
-    elseif isDrill(e) then
-      local rate
-      output, rate = drillOre(f, e)
-      time = R.burner_drill.mine.time / math.max(rate, 0.01)   -- ore quality sets the pace (D69)
-      time = time / ((e.tier or 1) * (f.drillMul or 1))         -- Geared Drill x2, Drill Speed upgrades
-      if not output then e.status = "noore" end
-    else
-      output, time, inputs = r.output, r.time, r.inputs
-    end
+    if not output then e.status = isDrill(e) and "noore" or "norecipe" end   -- (a furnace or Greenhouse set to Nothing)
     if output then
       local ready = e.progress > 0
       if not ready and inputs then
@@ -324,15 +337,11 @@ local function updateOne(f, e, dt, events)
         if e.progress == 0 and inputs then
           for id, n in pairs(inputs) do e.inbuf[id] = e.inbuf[id] - n end
         end
-        -- greenhouses run on sunlight: half speed in the dark
-        local speed = (e.type == "greenhouse") and 1 / (1 + (f.dark or 0)) or 1
-        if def.power then speed = speed * e.powerRatio end    -- a short network runs slower
-        if e.type == "stone_furnace" then speed = speed * (e.tier or 1) * (f.furnaceMul or 1) end  -- Brick x2, upgrades
-        e.progress = e.progress + dt * speed
+        e.progress = e.progress + dt * M.speed(f, e)
         e.status = "working"
         if e.progress >= time then
           e.progress = 0
-          e.outbuf[output] = (e.outbuf[output] or 0) + (r and r.outputN or 1)
+          e.outbuf[output] = (e.outbuf[output] or 0) + outN
           events[#events + 1] = { kind = "craft", e = e, item = output }
         end
       end
@@ -368,21 +377,33 @@ function M.handLoadable(e)
   return out
 end
 
+--- How many more `id` fit in `e` (0 if it doesn't take it).
+function M.room(e, id)
+  local caps = M.handLoadable(e)
+  if not caps or not caps[id] then return 0 end
+  if e.type == "pebble_thrower" then return math.max(0, M.AMMO_CAP - total(e.inbuf)) end   -- one shared magazine
+  return math.max(0, caps[id] - (e.inbuf[id] or 0))
+end
+
+--- Put up to `n` `id` from the Core into `e` (nil: as many as fit). Returns how many moved.
+function M.loadItem(f, e, id, n)
+  local k = math.max(0, math.min(n or math.huge, M.room(e, id), Factory.count(f, id)))
+  if k > 0 then
+    Factory.takeItem(f, id, k)
+    e.inbuf[id] = (e.inbuf[id] or 0) + k
+  end
+  return k
+end
+
 --- Move inputs from the Core into `e`, as many as it holds. Returns how many moved.
 function M.loadFromCore(f, e)
   local caps = M.handLoadable(e)
   if not caps then return 0 end
+  local ids = {}
+  for id in pairs(caps) do ids[#ids + 1] = id end
+  table.sort(ids)                                  -- (a stable order for the shared magazine)
   local moved = 0
-  for id, cap in pairs(caps) do
-    local room = cap - (e.inbuf[id] or 0)
-    if e.type == "pebble_thrower" then room = M.AMMO_CAP - total(e.inbuf) end
-    local n = math.max(0, math.min(room, Factory.count(f, id)))
-    if n > 0 then
-      Factory.takeItem(f, id, n)
-      e.inbuf[id] = (e.inbuf[id] or 0) + n
-      moved = moved + n
-    end
-  end
+  for _, id in ipairs(ids) do moved = moved + M.loadItem(f, e, id) end
   return moved
 end
 

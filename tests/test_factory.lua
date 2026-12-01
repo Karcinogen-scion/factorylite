@@ -214,6 +214,9 @@ T["a Fabricator can make defense kits once they're researched (playtest bug)"] =
     held[a] = true; MachinePanel.update(panel, inp, 1 / 60); prev = { [a] = true }
     held[a] = nil; MachinePanel.update(panel, inp, 1 / 60); prev = {}
   end
+  t.eq(MachinePanel.tabName(panel), "Overview", "opens on the Overview (playtest #7 tabs)")
+  press("prev")                                                    -- L1 wraps round to the Recipe tab
+  t.eq(MachinePanel.tabName(panel), "Recipe")
   press("down"); press("down"); press("down"); press("confirm")   -- Logistics → Production → Farming → Defense
   t.eq(fab.recipe, "kit_bramble_hedge")
   local chest = Build.place(f, "chest", 9, 10, 0)

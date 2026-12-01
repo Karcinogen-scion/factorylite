@@ -26,7 +26,7 @@ Decision numbers like **(D29)** point to [DECISIONS.md](DECISIONS.md).
 | **L2** | **Toggle the precision cursor**: the drone stops and the D-pad moves a cursor within build range (a PRECISION tag shows top-left). **Also breaks laser lock-on.** | — |
 | **R2** | **Toggle fast flight** (×1.7; a FAST tag shows top-left, D65) | — |
 | **Select** | **Flip the hotbar** between BUILD and TOOLS (Till, Water, Plant, Paint, Remedy, …; D65, D91) | Debug modifier (Select + another button) |
-| **Start** | **Pause menu**: Resume · Victory Points · Story journal · Goals panel · Sprig's tips · Settings · Save & quit | — |
+| **Start** | **Pause menu**: Resume · Story journal · Goals panel · Sprig's tips · Settings · Save & quit | — |
 
 In menus: D-pad navigates, A confirms, B goes back, L1/R1 switch tabs, and X/Y are context actions shown in a hint bar.
 
@@ -76,10 +76,11 @@ In menus: D-pad navigates, A confirms, B goes back, L1/R1 switch tabs, and X/Y a
 
 | Menu | Open with | Contents |
 |------|-----------|----------|
-| **Building panel** | A on a building (Y loads it from the Core, X takes its output to the Core, D64) | Recipe picker, input/output buffers, status, **Reach** (once Long Suction is researched, D36), spout direction |
+| **Building menu** | A on a machine (L1/R1 tabs, D108) | **Overview**: what it makes, how fast ("every 1.6 s · 37 a minute"), progress, what's inside, fuel or power. **Load**: up/down an item, left/right 1 / 5 / Fill, A puts it in from the Core; the output row takes it out; **Reach** once Long Suction is researched (D36). **Recipe**: the choices with their times, or the Fabricator's grid. On any tab Y fills it from the Core and X takes the output out (D64) |
+| **Chest** | A on a chest (L1/R1 tabs, D108) | **Contents**: A sends a stack to the Core, Y sends all. **Put in**: from the Core, left/right 1 / 10 / 50 / All, A. A machine pulls from a chest touching its back |
 | **Player menu** | X (opens on the last tab used; L1/R1 or tap to switch) | **Items**: raw materials, buildings and research progress. **Craft**: Logistics, Production, Farming and Defense rows (UP/DOWN section, LEFT/RIGHT item, A craft one, hold A for 5; D107). **Hotbar**: arrange the build and tool bars (A pick up / drop, Y clear a slot, B put back; D67). **Research**: the tech tree; the Core spends Nature Samples on the queue (D80). **Victory**: the Archivist's Request (A accepts) and every way to earn points (D107). D62 |
 | **Research** | X → Research tab | Tech tree you can pan around, the queue, samples waiting in the Core, and "LV N" teasers beyond the level cap. A queues, X un-queues. (`concept/mockup_research.png`) |
-| **Pause** | Start | Resume, **Victory Points** (every way to earn them, with progress), **Story journal** (scenes and journal pages, D92, D103), Goals panel on/off, Sprig's tips on/off, Settings, Save & quit |
+| **Pause** | Start | Resume, **Story journal** (scenes and journal pages, D92, D103), Goals panel on/off, Sprig's tips on/off, Settings, Save & quit |
 | **Settings** | Start-up screen or pause | Screen rotation (0/90/180/270°, D49), pixel scale, swap A/B and X/Y, build range (3–12 tiles or Screen), music and sound volume, **menu margin** (0–15% of the screen kept clear around menus, D65), reset flight tuning, **Controls** (rebind any action to any button; rows can be tapped, D60), input test |
 | **Start-up** | Launch | Continue (shows level and medal), Story Mode, Freeplay, Settings (`concept/mockup_startup.png`) |
 | **Level select** | Story Mode | The tutorial and the levels, with best medal and score; difficulty (Relaxed, Standard, Wild); seed (Y to enter one); A to start (`concept/mockup_level_select.png`) |
