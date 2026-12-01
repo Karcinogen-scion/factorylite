@@ -1,6 +1,6 @@
-# Concept: The Overhaul (agreed direction, D79)
+# Concept: The Overhaul
 
-> Status: **the direction is agreed** (see D79 in DECISIONS.md). Numbers marked *(first guess)* get tuned in playtesting. Items under "Still open" at the end need your answer before they're built. Nothing here is in the game yet.
+> Status: **built.** The overhaul agreed in D79 is in the game (D79–D98): Level 0, Level 1, Level 2 and Freeplay all play the new way. This page describes the game **as it is now**; the decision behind each part is linked as (Dnn) in [DECISIONS.md](DECISIONS.md). Ideas from the original plan that weren't built are listed at the end. Numbers are first guesses to tune in playtesting.
 
 ![The valley, late game](concept/vision_valley_late_labels.png)
 
@@ -16,205 +16,170 @@
 
 ## 1. The fantasy
 
-**You are a little seed-drone, and the factory you build becomes the garden.** Most factory games end with a planet paved over. Ours ends with a valley that's greener *because* of the factory: turbines on the hill, a water wheel by the river, vines on the towers, bees in the flower beds, lanterns at dusk.
+**You are a little seed-drone, and the factory you build becomes the garden.** Most factory games end with a planet paved over. Ours ends with a valley that's greener *because* of the factory: turbines on the hill, a water wheel by the river, flower beds and beehives, lanterns at dusk.
 
-**It's a sandbox. There's no single way to win.** Every level is won by collecting **Victory Points**, and there are many ways to earn them: research, restoring ruins, a clean factory, beauty, healing the Blight, defending, exploring. Players pick the routes they enjoy.
+**There's no single way to win.** Every level is won by collecting **Victory Points**, and there are many ways to earn them: research, restoring ruins and a Landmark, a clean factory, beauty, healing the land, defending, exploring. Players pick the routes they enjoy.
 
 ## 2. Pillars
 
-The existing pillars stay (built for the pocket, smooth as a drone, readable at 3.5", dirty to clean, learn by running further, earn your automation). Added:
+The original pillars stay (built for the pocket, smooth as a drone, readable at 3.5", dirty to clean, learn by running further, earn your automation). Added:
 
 1. **Many ways to win.** No route is required; each Victory Point source asks for a different kind of play.
-2. **Everything gives something back.** Clean buildings add flowers, shade, water and light. A tidy factory looks lovely.
-3. **Power comes from the world.** Wind, water and sun, each with a rhythm (day and night, gusts, weather).
+2. **Everything gives something back.** Clean buildings, flowers, bees and paint make the factory lovely, and that earns points too.
+3. **Power comes from the world.** Water and wind, with weather changing the wind.
 4. **Growing is building.** Seeds, crops, flowers and bees are real production chains.
 5. **Restore, don't conquer.** Ruins are rebuilt, Hearts are cured, and each restored place tells a bit of the story.
+6. **One set of rules.** Buildings, recipes and mechanics are the same in every level and in Freeplay; only research, maps, story and Victory Point targets belong to a level (D81).
 
 ## 3. Game modes and difficulty
 
-- **Story Mode** (was Campaign): the level ladder, with Level 0 as an optional tutorial at the start.
-- **Freeplay** (was Sandbox): the long-term heart of the game. It takes the same Victory Points, ruins and Hearts on a customizable map.
-- **Difficulty is renamed and re-defaulted.** Playtesting showed today's Gold (Creeping + Night Waves) is the intended experience, so it becomes the default. Names *(first guess, see Still open)*:
-
-| New name | Is today's | What happens |
-|---|---|---|
-| **Relaxed** | Bronze / Peaceful | Hearts sleep; no attacks |
-| **Standard** (default) | Gold | Creeping, plus night waves that grow every night |
-| **Wild** | (new) | Standard, harder: more and stronger Smoglings, faster Blight |
-
-- **Medals are no longer tied to difficulty.** They are a **Victory Point score** (§4).
+- **Story Mode:** the level ladder. **Level 0** is an optional tutorial at the start.
+- **Freeplay:** the long-term heart of the game. A customizable map with every Level 1–2 system, scored with Victory Points (D93).
+- **Difficulty** (D79): **Relaxed** (peaceful: Hearts sleep, no attacks), **Standard** (the default: creeping Blight and night waves), **Wild** (Standard with more and stronger Smoglings and faster Blight).
+- **Medals are a Victory Point score**, not a difficulty.
 
 ## 4. Victory Points
 
-- Each level has a **target**. Reaching it **wins the level** (level-complete card, then keep building).
-- Points are **never taken away** once earned.
-- **Medals come from your score** on that level, which encourages playing on and restoring more. *(First guess, Level 1:)* Bronze 5, Silver 8, Gold 11. Level select shows your best score.
-- No single source can reach Bronze alone, so the routes have to mix.
+- **Bronze wins the level** (level-complete card, then keep building); Silver and Gold are higher scores. Points are **never taken away**.
+  - **Level 1:** Bronze 5, Silver 8, Gold 11.
+  - **Level 2:** Bronze 6, Silver 10, Gold 14.
+  - **Freeplay:** a score with no target and no medals (D93).
+- The level select shows your best medal and score.
+- **The Objectives panel** (top left, toggled in the pause menu) is one line: **Win the level** and your points toward the next medal (D88). The pause menu's **Victory Points** page lists every way to earn them, with progress.
 
 ### Ways to earn them
 
-| Source | Points | How *(first guess where marked)* |
-|---|---|---|
-| **Endless Research** | 1 each | After everything available is researched, a repeatable node appears. Each repeat costs about 1.5× the last |
-| **Restore a ruin** | 1 each, +1 for all | See §6 |
-| **Clean factory** | 2 | No smog for 5 minutes while at least 10 machines are working *(first guess)*. (A plain "zero smog" snapshot would reward an empty base) |
-| **Decorations** | 1 | 20 decorations placed *(first guess)*; painted buildings count |
-| **Cure a Heart** | 1 each | With a Remedy (§7). Its Blight turns to grassland; withered ground stays withered |
-| **Greening** | 1 per tier | Regrow 50 / 150 / 300 withered tiles *(first guess)* |
-| **Hold the Line** | 1 | Survive 3 nights in a row without losing a building (not on Relaxed) |
-| **Archivist's Requests** | 1 each | Small delivery jobs ("send 40 Copper Wire"). The next one appears after each is done |
-| **Clean Power** | 1 | Every powered machine runs on wind, water or sun |
-| **Pollinators** | 1 | Beehives and flowers beside every farm |
-| **A Rare Visitor** | 1 | Healed land attracts a rare creature (a golden butterfly, a deer). Find it |
-| **Landmark** | 2 | Each level's special place (a World Tree sapling, an old fountain) restored as a big final project. It carries the story |
-
-Which sources exist depends on the level: Level 1 won't have power, so no Clean Power there.
+| Source | Points | How | Levels |
+|---|---|---|---|
+| **Endless Research** | 1 each | Once a level's tree is done, a repeatable node appears; each repeat costs 1.5× the last | 1, 2, Freeplay |
+| **Ruins** | 1 each, +1 for all | Restore a ruin (§6) | 1, 2, Freeplay |
+| **Landmark** | 2 | Restore the level's Landmark, all three stages (§7) | 1, 2, Freeplay |
+| **Clean Factory** | 2 | No smog for 5 minutes while 10 machines work | 1, 2, Freeplay |
+| **Hold the Line** | 1 | 3 nights in a row without losing a building (not on Relaxed) | 1, 2, Freeplay |
+| **Archivist's Requests** | 1 each | Belt what the Archivist asks for into the Core; the next one follows. Freeplay's never end, each a little bigger (D93) | 1, 2, Freeplay |
+| **Decorations** | 1 | Reach the level's decoration value (Level 1: 20, Level 2: 25, Freeplay: 25); see §12 | 1, 2, Freeplay |
+| **Pollinators** | 1 | 3 Beehives, each near a blooming Flower Bed and 8 farm tiles (D92) | 1, 2, Freeplay |
+| **A Rare Visitor** | 1 | Once decorations reach the target or 50 tiles are regrown, a golden butterfly appears out in the land. Find it (D92) | 1, 2, Freeplay |
+| **Greening** | 1 per tier | Regrow 50, 150 and 300 tiles of withered ground | 2, Freeplay |
+| **Cure Hearts** | 1 each | Cure a Blight Heart with a Remedy (§8) | 2, Freeplay |
+| **Clean Power** | 1 | Burn no Coal for 5 minutes while 6 electric machines work (D92) | 2, Freeplay |
 
 ## 5. Research: Nature Samples
 
-- The **Seed Library goes**. The **Greenhouse stays** and still grows seeds.
-- **Seeds + intermediates → a Nature Sample**, made **only in a Fabricator**. Samples are belted to the Core, and **the Core spends one per second** on the current research. A tech costing 180 takes 180 s, taking one Sample at a time and pausing when they run out.
-- Each Sample has a **themed name**, and its recipe follows one rule (D83):
+- **Research is spent in the Core**, one Nature Sample per second, on whatever is queued (D80). The Seed Library is gone.
+- **Nature Samples** are made **only in a Fabricator** and belted to the Core. Every sample follows one rule (D83):
   1. **the new need the level introduces** (its seed);
   2. **a Stone Brick**, the pot the plant goes in;
   3. **an intermediate the level introduces**, which is where most of the rising complexity comes from.
 
 | Sample | Level | Made from |
 |---|---|---|
-| **Grassland Sample** | 1 | Pip Seed + Stone Brick + Dirt ✅ |
-| **Riverbank Sample** | 2 | Sprout Seed + Stone Brick + Minerals ✅ |
-| **Meadow, Woodland, Wetland, Orchard, Highland…** | later | that level's seed + Stone Brick + that level's intermediate |
+| **Grassland Sample** | 1 | Pip Seed + Stone Brick + Dirt |
+| **Riverbank Sample** | 2 | Sprout Seed + Stone Brick + Minerals |
+| *Meadow, Woodland, Wetland, Orchard, Highland…* | later | that level's seed + Stone Brick + that level's intermediate |
 
-- **Intermediates are Fabricator-only**, so the factory carries the research and the Fabricator earns its place. **Kits stay hand-craftable**, so every manual step is still possible.
+- **Intermediates are Fabricator-only** (or made by a furnace or crusher). **Buildings stay hand-craftable**, so every manual step is still possible.
+- **Crafting rule** (D84): at most 3 ingredients; a machine's back is at least as wide as its ingredient count, and there are several ways to feed a 3-ingredient recipe.
 
-### Intermediates *(first-guess ladder)*
-
-| Level | New intermediates | From |
-|---|---|---|
-| 1 | Stone Brick, Iron Rod | stone (furnace); iron plate |
-| 2 | Gear, Copper Wire, Pipe Fitting, Minerals, Salt | iron; copper; iron + copper; crusher |
-| later | Glass, Circuit, Motor, Turbine Blade, Planks, Rope, Honey, Wax, Dye, Compost, … | |
+| Level | Intermediates |
+|---|---|
+| 1 | Stone Brick (furnace, from Stone), Dirt (Stone Crusher) |
+| 2 | Gear (Fabricator), Minerals and Salt (Stone Crusher), Copper Plate (furnace) |
 
 ## 6. Ruins
 
-- **One ruin is visible near the Core from the start.** The first time you fly near it, the Directive explains it (§9) and mentions there may be more.
-- **The others are hidden** around the map and are found by flying near them.
-- **Restoring takes stages**, each asking for a list of materials, mostly **intermediates**. A ruin accepts deliveries like the Core, by belt or from Sprig.
-  1. **Clear:** cheap.
-  2. **Rebuild:** intermediates.
-  3. **Improve:** optional, for a bigger reward.
-- **A restored ruin** works again, gives a bonus, reveals a **story memory**, and is worth **1 Victory Point** (+1 for restoring every ruin on the map).
-- **Arrows:** a ruin's arrow shows **only when Sprig is near it** (about 24 tiles *(first guess)*), so the screen stays clear. (The Core arrow stays as it is.)
+- **One ruin is visible near the Core from the start**; the rest are hidden and found by flying near them. A ruin's arrow shows only within 14 tiles.
+- **Stages:** Clear (cheap), Rebuild (intermediates; this restores it), Improve (optional, a bigger reward). Deliveries come by belt, from a machine's front, or from the Core (A on the ruin, then Y).
+- **A restored ruin** works again, gives a bonus, reveals a **story memory** (kept in the Story Journal), and is worth a Victory Point. While ruined they look Blighted (D87).
 
-| Ruin *(ideas)* | Restored | Improved |
+| Ruin | Where | Restored | Improved |
+|---|---|---|---|
+| **Old Water Wheel** | Level 1 (visible), Level 2 | Makes 6 power; gives **4 Power Poles and an Electric Drill** (D89) | 12 power |
+| **Old Greenhouse** | Level 1 | A Pip Seed into the Core every 12 s | every 6 s |
+| **Old Observatory** | Levels 1 and 2 | The Core researches twice as fast | three times |
+| **Old Pump House** | Level 2 (visible) | Keeps farmland within 6 tiles watered | within 9 |
+| **Old Apothecary** | Level 2 | **Brews Remedies** (§8) | twice as fast |
+
+Freeplay places one or two of each (its RUINS option), with the Water Wheel visible.
+
+## 7. Landmarks
+
+Each level's big final project (D92): a 4×4 ruin with three stages, all needed, worth **2 Victory Points**, and the next part of the story.
+
+| Landmark | Level | Stages |
 |---|---|---|
-| **Old Mill / Water Wheel House** (Level 1) | **Your first clean power** (§8) | more power |
-| Pump House | joins a water network | waters crops nearby |
-| Signal Tower | shows ore and ruins on the map | |
-| Old Greenhouse | grows seeds by itself | grows Sprout Seeds too |
-| Tram Station | a tram to a far ore field | faster tram |
-| Observatory | faster research | |
-| **Apothecary** | **makes Remedies** (§7) | makes them faster |
+| **World Tree Sapling** | 1 (and Freeplay) | Clear (Stone); Replant (Dirt, Stone Bricks, Iron Plates); Awaken (Grassland Samples, Red and Blue Flowers). Glows at night |
+| **Old Fountain** | 2 | Clear (Stone); Rebuild (Stone Bricks, Copper Plates, Salt); Spring (Riverbank Samples, Minerals, Blue Flowers) |
 
-## 7. Curing a Heart: the Remedy
+## 8. Curing a Heart: the Remedy
 
-- **A Remedy can only be made in a special restored ruin** (the Apothecary, or another name).
-- It needs **a lot of intermediates**, so the player has to design a way to get them to that ruin, wherever it is on the map.
-- **Sprig carries** the Remedy to a Heart. The Heart is cured with a big bloom: its Blight turns to grassland, withered ground stays, and you earn **1 Victory Point**.
+- **Only a restored Old Apothecary makes Remedies** (D86): give it 10 Salt, 10 Minerals and 5 Riverbank Samples and it brews one every 40 s (20 s improved), into the Core.
+- With the **Remedy tool**, press A on or next to a **Blight Heart**: its whole patch turns back into grassland (withered ground stays withered), and each Heart cured is a Victory Point.
 
-## 8. Power, and weather
+## 9. Power and weather
 
-- **Level 1:** restoring the Old Mill / Water Wheel House gives the **first clean power**. A first electric machine (an Electric Furnace) runs on it without smoke.
-- **Level 2:** wind turbines, poles and batteries become research. Going smoke-free becomes a real route to points (Clean factory, Clean Power).
-- **Power has rhythms.** Wind gusts (the same breeze that sways the trees), water is steady but only on rivers, and solar works by day only.
-- **Weather:**
-  - **Breezy days:** more wind power, and the trees sway harder.
-  - **Rainy days:** crops water themselves, the river runs faster, solar dims.
+- **Power only travels along Power Poles** (D89): a pole links to poles within 6 tiles and powers what's within 2 tiles of it.
+- **Level 1:** restoring the Old Water Wheel gives 4 Power Poles and an Electric Drill, all the electricity Level 1 has.
+- **Level 2 research:** Electricity (Power Poles, Electric Drill), then Wind Power (Wind Turbines, Batteries).
+- **Electric machines** use power instead of Coal and make no smog. A network short of power runs its machines slower; Batteries store what's spare.
+- **Weather** (D90), in every level but the tutorial: clear, breezy, rain and storms, a minute or few each.
+  - **Wind** drives Wind Turbines and bends the trees.
+  - **Rain** waters farms and withered ground you've started preparing.
+  - **Storms** make the Blight grow twice as fast, with a 20-second warning.
 
-## 9. Sprig and the Directive
+## 10. Sprig, the Directive and the Archivist
 
-Sprig keeps her bubbly personality, but a **pre-programmed Directive** sometimes overrides her for a moment to explain something. Her portrait changes to a **warning triangle with an exclamation mark** while it speaks. Example, the first time you fly near a ruin:
+- **Sprig** is a friendly AI who knows she's a robot. We play as her, so she speaks in the first person.
+- **The Directive** is the robotic part of her: built-in know-how she calls on like a skill. Its portrait is a warning triangle. It teaches rules and controls; Sprig reacts.
+- **The Archivist**, the Seed Vault's AI, tells the story from Level 1 on.
+- How dialogue is written: [DIALOGUE_STYLE.md](DIALOGUE_STYLE.md). How to edit it: [EDITING_DIALOGUE.md](EDITING_DIALOGUE.md).
+- **Story Journal** (pause menu): every scene you've seen, to read again (D92).
 
-> **Sprig:** Huh? What's this thing? It looks like an old building.
-> **Directive ⚠:** This is a ruin. Restore these to gain a bonus, uncover the past, and gain a Victory Point.
-> **Sprig:** Well, that answers that.
+## 11. Level 0: the tutorial
 
-The Directive teaches rules and mechanics; Sprig reacts, jokes and wonders.
+- **Fully scripted, on a hand-made map, the same every time**, offered on the Story Mode level select (D80). No story, no threats, no night, no weather.
+- **Lessons**, each triggered by what the player does:
+  1. fly, then fast flight;
+  2. mine Stone, craft and place a Stone Furnace into the Core;
+  3. mine Iron Ore and smelt it;
+  4. craft a Burner Drill and Conveyor Belts, and automate Iron Plates;
+  5. remove a building, and precision building;
+  6. three Greenhouses growing Pip Seeds;
+  7. research **Victory** with 30 Pip Seeds, which ends the tutorial.
+- **Ghost outlines** show where things go. Reactions catch mistakes (a furnace facing away, an empty furnace, running out of Coal).
 
-## 10. Level 0: the tutorial
+## 12. Flowers, dye and decorations
 
-- **Fully scripted, on a hand-made map; it plays out the same way every time.** It's offered on the Story Mode level select; experienced players can skip straight to Level 1.
-- **Menus are taught by dialogue** (opening crafting, the hotbar). **Everything else is triggered by what the player does.** For example, after smelting the first iron plate by hand:
-  > **Sprig:** That sure was tedious. Maybe I can use the drill and conveyor belts to automate it.
-- **The lessons, in order:**
-  1. Fly; fast flight.
-  2. Mine by hand.
-  3. Craft and place a furnace (its spout and facing).
-  4. Load it; take plates.
-  5. A Burner Drill on ore.
-  6. **Painting belts:** hold A and fly; they turn corners and face the way you fly.
-  7. Drill → belt → furnace. **Machines take items in at the back and spit them out the spout.**
-  8. Furnace → Core.
-  9. Removing things; precision mode.
-- **Ghost outlines** on the map show where to put things during the lessons.
-- **The story** stays out of Level 0. It starts in Level 1 with a short opening scene; after that it comes from restored ruins, the Landmark and short Sprig/Archivist moments.
+- **Flower Bed** (1×1): grows Red, Yellow or Blue Flowers. The Fabricator turns a flower into 2 Dye of its colour (D91).
+- **Paint tool:** Y picks the colour; painting a building costs 1 Dye.
+- **Stone decorations:** Fence, Stone Path, Bench, Statue, Fountain. **Beehives** speed up crops near a blooming Flower Bed (D92).
+- **Decoration value**, the same everywhere: Lamp, Flower Bed, Beehive and Bench 1; Statue 2; Fountain 3; Fence and Stone Path ¼. A painted building adds 1 (a painted belt, fence or path ¼).
 
-## 11. Goals panel: back
+## 13. Building sizes
 
-The **Goals panel returns in the top left, toggled on and off like before**. Playtesters forgot what they were doing. It shows the current goal and the **Victory Points tally** (see Still open).
+Buildings can be any rectangle, and a non-square one turns on its side when it faces east or west (D98).
 
-## 12. Flowers and dye
-
-- **Flowers** grow for fun.
-- **Their light job:** the Fabricator turns them into **Dye**, and a **Paint tool** recolours buildings and belts.
-- **Pollinators** and the **Decorations** points (painted buildings count) give them a reason to be there.
-
-## 13. Buildings: more sizes
-
-Everything is 1×1 or 2×2 today (the Core is 3×3), which feels samey. Proposed:
-
-| Size | Buildings *(first guess)* |
+| Size | Buildings |
 |---|---|
-| 1×1 | belts, poles, lamps, beehive, wind turbine (tall), flower bed |
-| 2×2 | Burner Drill, Stone Furnace, Pebble Thrower |
-| **3×3** | **Fabricator** ✅ (D84: built), **Greenhouse**, Electric Drill, Apothecary |
-| **2×3 / 3×2** | Stone Crusher, Water Wheel (must touch a river), Battery bank |
-| **4×4** | Horticulture Tower base, Landmarks |
-
-Non-square buildings need **rotation support in the engine** (agreed, worth it).
+| 1×1 | Conveyor Belts, Power Poles, Lamps, Beehive, Flower Bed, Fence, Stone Path, Bench, Statue, Chest |
+| 2×2 | Burner Drill, Stone Furnace, Pebble Thrower, Harvester, Wind Turbine (tall), Fountain |
+| 3×3 | Fabricator, Greenhouse, Electric Drill, the Core, ruins |
+| 2×3 | Stone Crusher, Battery |
+| 4×4 | Landmarks |
 
 ## 14. Smaller agreed changes
 
-- **Stone Furnace is made of stone again.**
-- **Lamps give light for free** (no coal, no smog). Their kit costs a little more to compensate (*first guess:* 4 iron plates + 2 stone, was 3 iron plates). Burning all the coal and causing a blackout isn't the play we want.
-- **Renames:** Campaign → **Story Mode**, Sandbox → **Freeplay**.
+- The Stone Furnace is made of Stone; Lamps light for free (D79).
+- Campaign is now **Story Mode**; Sandbox is now **Freeplay**.
+- One **Plant tool** (Y picks the seed) instead of three seed tools (D91).
+- **No "Kit":** a crafted building is called by its name (D96).
+- **Normal capitalization**, with things in the game capitalized: Conveyor Belt, Iron Ore (D94, D95).
 
-## 15. Suggested build order (once you say go)
+## 15. From the original plan, not built
 
-1. **Quick wins (small and independent):**
-   - the Goals panel back;
-   - lamps free;
-   - the Stone Furnace from stone;
-   - renaming the modes and difficulties, with the new default.
-2. **Foundations:**
-   - non-square buildings;
-   - Victory Points and point-based medals;
-   - the Directive in dialogue;
-   - ruin arrows that show only nearby.
-3. **Research rework:**
-   - Nature Samples, intermediates and research at the Core;
-   - the Seed Library removed.
-4. **Ruins:**
-   - delivery, stages, memories and rewards;
-   - the Level 1 power ruin and the Electric Furnace.
-5. **Rebuild Levels 1 and 2** around all of this, and **Freeplay** with Victory Points.
-6. **Level 0**, scripted, once the systems it teaches are final.
-7. **Then:** Hearts and Remedies, power and weather, flowers and dye, decorations, and the other Victory Point sources.
+Kept as ideas for later levels:
 
-## Still open
-
-1. **Difficulty names:** Relaxed / Standard / Wild, or your own? Is a harder "Wild" wanted, or just two settings?
-2. **Medal scores:** is Bronze 5 / Silver 8 / Gold 11 the right feel for Level 1, and should the level be won at Bronze?
-3. **Goals panel:** with many ways to win, what should it list? A suggested next step plus the points tally? Or the points sources with ticks?
-4. **Remedy ruin's name:** Apothecary, Herbalist's Hut, Old Infirmary?
-5. **Freeplay:** the same Victory Point target per map size, or no target at all?
+- **Intermediates:** Iron Rod, Copper Wire (removed in D83), Pipe Fitting; later ones like Glass, Circuit, Motor, Planks, Rope, Honey, Wax, Compost.
+- **Ruins:** Signal Tower (shows ore and ruins on the map), Tram Station (a tram to a far ore field).
+- **Power:** solar (daytime only, so Batteries matter at night); rain making rivers faster.
+- **Buildings:** the Electric Furnace (the Water Wheel gives an Electric Drill instead); a Horticulture Tower (4×4); a 2×3 Water Wheel that must touch a river.

@@ -1,66 +1,67 @@
 # Roadmap
 
-We build **one campaign level at a time** (D27):
+We build **one level at a time** (D27):
 
 ```
-Build level → you playtest on the RG Rotate → refine until it feels good & polished → next level
+Build → you playtest on the RG Rotate → refine until it feels good and polished → next
 ```
 
-The first playtest build arrives **when Level 1 is complete**, not before, since moving files onto the Rotate is tedious. Between playtests I'll send screenshots and short GIFs from the desktop build so you can follow along and steer without sideloading anything. No dates: this is a personal project you'll tinker with forever (D15).
+Every push builds an APK (GitHub Actions, `sprout-and-sprocket-apk`). No dates: this is a personal project you'll tinker with forever (D15).
 
 ---
 
-## Level 1, "First Light" ([spec](levels/LEVEL_01.md))
+## Where we are
 
-Level 1 contains most of the game's foundations, so it's the biggest step. I'll work through these internal stages (not separate playtests), with screenshots or GIFs as they land. The **Shell** (menus, saving, settings) comes right after the World, so everything after it is built inside the real game flow.
+**The overhaul is built** ([CONCEPT.md](CONCEPT.md), D79–D98). Everything below plays the new way: Victory Points, Nature Samples researched in the Core, ruins and Landmarks, one set of rules for every level.
 
-| Stage | What gets built |
-|-------|-----------------|
-| **1. Foundation** ✅ | LÖVE project, CI producing the APK + .love, resolution manager (3x default, D34), input layer (Nintendo layout), headless test runner |
-| **2. Flight** ✅ | Drone flight model, soft snap, camera look-ahead, sub-pixel scrolling, precision cursor. All tunables exposed in a debug menu |
-| **3. World** ✅ | Seeded generator with Level 1 guarantees, terrain baker, ore, water, Blight patches, trees; **day/night cycle** and night lighting |
-| **4. Shell** ✅ | Start-up screen, level select with medals and seeds, save / autosave / Continue, settings (build range, scale), Goals panel |
-| **5. Building** ✅ | Kits in the Core, build menu with kit counts and **hand-craft queue (1 s/kit)**, hotbar, placement, paint, rotate, pipette, deconstruct → kit, build-range ring |
-| **6. Factory** ✅ | Transport-line belts, junctions, burner drill, stone furnace, Fabricator (Pip Seeds + kits), **vacuum suction with strong particles**, spout output, **fuel from the Core**, hand-mining, status badges |
-| **7. Research** ✅ | Seed Library, research menu, Level 1 tree (Hedges, Pebble Thrower, Drone Tune-up), **Victory → level complete** |
-| **8. Threats** ✅ | Smog, Creeping Blight (Silver), Blight Heart + **Night Waves** (Gold), Smoglings, **drone laser lock-on**, Bramble Hedge, Pebble Thrower |
-| **9. Polish** ✅ | Tuning to the spec's pacing (~15 min, one full night), SFX placeholders, performance check |
+| Part | State |
+|---|---|
+| **Foundations** (engine, flight, world generation, menus and saving, building, factory, threats) | Built in Level 1's stages 1–9; refined over six playtests |
+| **Level 0, "Wake Up"** ([spec](levels/LEVEL_00.md)) | Scripted tutorial; dialogue rewritten by you (D94–D96) |
+| **Level 1, "First Light"** ([spec](levels/LEVEL_01.md)) | Rebuilt for the overhaul (D80); Old Water Wheel, Old Greenhouse, Old Observatory, World Tree Sapling |
+| **Level 2, "Copper Creek"** ([spec](levels/LEVEL_02.md)) | Rebuilt (D85); copper, regrowth, power, the Apothecary and Remedies, Old Fountain |
+| **Freeplay** | Every Level 1–2 system on a custom map, scored with Victory Points (D93) |
+| **Systems added in the overhaul** | Power (D89), weather (D90), flowers, dye and decorations (D91), Beehives, Landmarks, Story Journal (D92), non-square buildings (D98) |
+| **Writing** | Normal capitalization; dialogue style guide; Levels 0–2 in the new style (D94–D97) |
 
-➡️ **Playtest build #1** (APK). Then we refine Level 1 together until it feels good and polished.
+## Next
 
-**After playtest #1 (D61):** HUD research bar, iron-ore furnace kit and readable stone, Sprig's guidance, inventory, down-right build cursor, lamps, hidden locked items, a longer soundtrack with a night arrangement and 5 variants. Underground belts and splitters are saved for a later level (I3).
+1. **Playtest the whole overhaul** on the Rotate. What to look for: [PLAYTEST.md](PLAYTEST.md) (newest notes first).
+2. **Refine** from what you find: balance (Victory Point targets, costs, timings), readability, controls.
+3. **Design Level 3** together, before building it (§ below).
 
-**Agriculture (D63, [AGRICULTURE.md](AGRICULTURE.md)):** Greenhouse, farming with tools on a second hotbar, water pumps and pipes (and underground pipes), Irrigator, Harvester, seed-paid defenses, Blight creeping under buildings, chests you can open, ambient bugs, Sprig's portraits. Next playtest: pacing of the new seed economy.
+## Levels 3–7 (to design together)
 
-## Level 2, "Copper Creek" ([spec](levels/LEVEL_02.md), approved: D70)
+The old plan gave Level 3 to electricity and Level 4 to healing the Blight; both arrived early, in Level 2. Each new level now brings, by the overhaul's pattern:
 
-Growth: a cramped start ringed by withered ground → Underground Belts and Splitters across the creek to copper → gears → Fertilizer (two ingredients) and Long Suction → Sprout Seeds → the Stone Crusher, Grass Seeds and **regrowing withered ground** → room to scale → higher-tier buildings and stackable upgrades → research at volume → Victory. Costs scale fast.
-Salt kills Blight that comes too close. **Steps 2 and 3 are built** (D73 world, D74 content): ready for its first playtest. Build order: **(1)** the general rules in Level 1 first (machine selectors, drill ore quality D69, Hearts and withered ground D68), then a playtest; **(2)** Level 2's world; **(3)** Level 2's content in stages.
+- a **new need** (its seed) and a **new intermediate**, which make its **Nature Sample**;
+- new ruins with their bonuses and memories, and a **Landmark** that carries the story;
+- new research, and its own Endless Research and Victory Point target.
 
-## Levels 3–7 (tentative, each designed when we reach it)
+**The finale stays "Awaken the World Tree".** The level count can change to fit (D41).
 
-| Level | Likely focus |
-|-------|--------------|
-| 3 | Electricity: generator, poles, electric drill, **solar + batteries vs. night** |
-| 4 | Fluids & bio: pumps, greenhouses, lifewater, **healing the Blight** |
-| 5 | Clean replacements (kiln, bio-filter), smog control, stronger defenses |
-| 6 | Sun tier, **Reach 3**, advanced chains; rail if it's needed here (D12) |
-| 7 | The finale: **"Awaken The World Tree"** |
+Ideas not yet used, to draw from:
+- **solar power** and night;
+- fluids and bio (lifewater);
+- clean replacements (kiln, bio-filter);
+- **Reach 3**;
+- rail (D12);
+- the Signal Tower and Tram Station ruins;
+- Glass, Circuit, Motor;
+- a Horticulture Tower.
 
-The level count can change to fit the progression (D41).
+## Freeplay
 
-## Sandbox (timing open)
-
-**Built early (D77)** so new content can be tested without replaying the campaign: a setup screen with world, threat and start options, an open map with every ore, research-it or all-unlocked, and normal, generous or infinite resources. Still to come: continents with their World Trees (O12) as the long-term goal, and each new level's content joining it.
+Built (D77, D93). Each new level's content joins it. Still open: a fixed set of continents with a World Tree each, or an endless world (O12).
 
 ## Later / someday
 
-Rail (when a level needs it), blueprints (O5), music & SFX (O2), story depth (O4), final name (O1), Linux CFW handhelds (D1).
+Inventory and hotbar management (parked by you), blueprints (O5), story depth (O4), final name (O1), Linux CFW handhelds (D1).
 
 ---
 
 ## What I need from you at each playtest
 
 1. Install the APK on the Rotate.
-2. Play the level (Bronze first; Silver and Gold if you're curious).
+2. Play (Level 0 if it changed, then Level 1 and 2, or Freeplay).
 3. Tell me what felt good, what felt clunky, what was unreadable, and what you wanted to do but couldn't.
