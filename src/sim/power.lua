@@ -40,8 +40,8 @@ end
 
 -- Does the square of `reach` around pole p touch entity e's footprint?
 local function touches(p, reach, e)
-  return e.x <= p.x + reach and e.x + e.size - 1 >= p.x - reach
-     and e.y <= p.y + reach and e.y + e.size - 1 >= p.y - reach
+  return e.x <= p.x + reach and e.x + e.w - 1 >= p.x - reach
+     and e.y <= p.y + reach and e.y + e.h - 1 >= p.y - reach
 end
 
 --- Rebuild the networks: f.power = { nets = { {poles, parts}... } }, and e.net on each.

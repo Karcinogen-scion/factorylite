@@ -118,7 +118,7 @@ end
 function M.update(s, f, dt)
   for _, e in pairs(f.entities) do
     if e.emitted and e.emitted > 0 then
-      M.emit(s, e.x + e.size / 2, e.y + e.size / 2, e.emitted)
+      M.emit(s, e.x + e.w / 2, e.y + e.h / 2, e.emitted)
       e.emitted = 0
     end
   end

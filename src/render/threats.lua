@@ -96,8 +96,8 @@ end
 function M.drawHealth(f, left, top, right, bottom)
   for _, e in pairs(f.entities) do
     if e.hp and e.hp < Enemies.maxHp(e) then
-      local px, py, s = e.x * 16, e.y * 16, e.size * 16
-      if px + s > left and px < right and py + s > top and py < bottom then
+      local px, py, s, sh = e.x * 16, e.y * 16, e.w * 16, e.h * 16
+      if px + s > left and px < right and py + sh > top and py < bottom then
         local w = math.min(s - 4, 24)
         local x = px + math.floor((s - w) / 2)
         U.rect(x, py - 5, w, 3, C("ink", 0))

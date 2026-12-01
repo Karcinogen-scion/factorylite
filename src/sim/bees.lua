@@ -14,8 +14,8 @@ M.FARM_TILES = 8
 M.EVERY = 2.0              -- s between re-checks (and straight away when something changes)
 
 local function near(a, b, r)                     -- Chebyshev distance between footprints
-  local dx = math.max(0, a.x - (b.x + b.size - 1), b.x - (a.x + a.size - 1))
-  local dy = math.max(0, a.y - (b.y + b.size - 1), b.y - (a.y + a.size - 1))
+  local dx = math.max(0, a.x - (b.x + b.w - 1), b.x - (a.x + a.w - 1))
+  local dy = math.max(0, a.y - (b.y + b.h - 1), b.y - (a.y + a.h - 1))
   return math.max(dx, dy) <= r
 end
 

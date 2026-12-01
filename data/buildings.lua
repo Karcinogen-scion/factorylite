@@ -1,6 +1,8 @@
 --- Buildings (GDD §11). Every building is placed from a *kit* (D32); `kit` is the
 -- recipe to craft one (by hand at the Core, 1 s each, D44, or in a Fabricator).
---   size      footprint in tiles (square)
+--   size      footprint in tiles (square); w, h for a non-square one (D98), as it stands
+--             facing north: it turns on its side when it faces east or west
+--   turns     no facing, but Y can still turn it on its side (a non-square Battery)
 --   rotates   has a facing: machines' front spout / a belt's direction (D46)
 --   paint     can be painted in a line by holding A while flying
 --   needsOre  must sit on at least one ore tile (drills)
@@ -53,7 +55,7 @@ return {
   ruin           = { name = "Ruin", size = 3, walkable = true, ruin = true, desc = "Restore it in stages." },
   -- D92: a level's Landmark: a big 4x4 ruin (data/ruins.lua, landmark = true)
   landmark       = { name = "Landmark", size = 4, walkable = true, ruin = true, desc = "Restore it in stages." },
-  stone_crusher = { name = "Stone Crusher", size = 2, hp = 16, rotates = true, smog = true, category = "production",
+  stone_crusher = { name = "Stone Crusher", size = 3, w = 2, h = 3, hp = 16, rotates = true, smog = true, category = "production",
                     selector = true, kit = { stone = 10, iron_plate = 6 },
                     desc = "Grinds Stone into Dirt (and more)." },   -- Level 1 since D80 (Level 2: D70)
   -- D79: lamps light for free (burning coal caused blackouts), so the kit costs a little more
@@ -65,7 +67,7 @@ return {
                      onBlightEdge = true, kit = { iron_plate = 8, pip_seed = 4 }, desc = "Turret. Belt it Stone or plates." },
 
   -- agriculture (D63, docs/AGRICULTURE.md)
-  greenhouse     = { name = "Greenhouse", size = 2, hp = 16, rotates = true, category = "farming", selector = true,
+  greenhouse     = { name = "Greenhouse", size = 3, hp = 20, rotates = true, category = "farming", selector = true,
                      kit = { iron_plate = 6, stone = 4 }, desc = "Grows Pip Seeds in the sun." },
   water_pump     = { name = "Water Pump", size = 1, hp = 8, category = "farming", locked = true, needsShore = true,
                      kit = { iron_plate = 4 }, desc = "Next to water: fills its Pipes." },
@@ -89,7 +91,7 @@ return {
   power_pole     = { name = "Power Pole", size = 1, hp = 6, category = "power", locked = true,
                      pole = { wire = 6, reach = 2 },
                      kit = { iron_plate = 2, copper_plate = 1 }, desc = "Links poles 6 tiles away. Powers 2 tiles around." },
-  electric_drill = { name = "Electric Drill", size = 2, hp = 16, rotates = true, needsOre = true, category = "power",
+  electric_drill = { name = "Electric Drill", size = 3, hp = 20, rotates = true, needsOre = true, category = "power",
                      locked = true, power = 2,
                      kit = { iron_plate = 8, gear = 4, copper_plate = 4 }, desc = "Mines ore. Uses 2 power, no Coal." },
   wind_turbine   = { name = "Wind Turbine", size = 2, hp = 14, category = "power", locked = true, gen = 3,
@@ -111,6 +113,6 @@ return {
                      kit = { stone_brick = 6 }, desc = "A little Sprig, carved in stone." },
   fountain       = { name = "Fountain", size = 2, hp = 16, category = "decor", decor = 3,
                      kit = { stone_brick = 10, iron_plate = 4 }, desc = "Splashes." },
-  battery        = { name = "Battery", size = 2, hp = 14, category = "power", locked = true, store = 600,
+  battery        = { name = "Battery", size = 3, w = 2, h = 3, turns = true, hp = 14, category = "power", locked = true, store = 900,
                      kit = { copper_plate = 8, salt = 10, stone_brick = 4 }, desc = "Stores spare power." },
 }

@@ -48,7 +48,7 @@ function M.new(s)
     return false
   end
   G.onOre = function(e)
-    local _, rate = Machines.drillRate(s.factory, e.x, e.y, Factory.def(e.type).size)
+    local _, rate = Machines.drillRate(s.factory, e.x, e.y, e.w, e.h)
     return rate > 0
   end
   return G

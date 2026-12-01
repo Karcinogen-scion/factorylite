@@ -14,7 +14,8 @@ local DRILL = { x = 16, y = 8, rot = 3 }      -- 2x2 on the iron, spout west
 local BELT = { { 15, 8 }, { 14, 8 }, { 13, 8 }, { 12, 8 }, { 11, 8 } }   -- to the furnace's back
 -- three 2x2 Greenhouses around the Core, spouts into it (D81: no special speed in
 -- Level 0, so three of them grow the 30 seeds for Victory in about 2.5 minutes)
-local GREENHOUSES = { { x = 6, y = 11, rot = 0 }, { x = 8, y = 11, rot = 0 }, { x = 4, y = 8, rot = 1 } }
+-- (D98: Greenhouses are 3x3: two below the Core, one to its west)
+local GREENHOUSES = { { x = 5, y = 11, rot = 0 }, { x = 8, y = 11, rot = 0 }, { x = 3, y = 8, rot = 1 } }
 
 local function furnace(G)
   for _, e in ipairs(G.placed("stone_furnace")) do return e end

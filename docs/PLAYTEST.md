@@ -48,7 +48,14 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: playtest fixes (D94)
+## Newest: non-square buildings (D98)
+
+- New sizes: **Greenhouse** and **Electric Drill** are 3×3; **Stone Crusher** and **Battery** are 2×3.
+- Press **Y** while holding a Stone Crusher or Battery to turn it on its side; Y on a placed one turns it if there's room.
+- Old saves: a building that no longer fits goes back to your Hotbar.
+- Do the bigger Greenhouses make Level 0 feel cramped? Is turning a 2×3 building on its side easy to read?
+
+## Playtest fixes (D94)
 
 - Text is in **normal capitalization** now, with real lower-case letters. Is it easy to read on the device?
 - Level 0's objectives clear when done. Level 1's tips start at what's new.

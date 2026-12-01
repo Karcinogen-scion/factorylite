@@ -60,10 +60,27 @@ function M.at(f, x, y)
   return id and f.entities[id] or nil
 end
 
+--- A building's footprint in tiles for a rotation: w, h (D98). A non-square one
+-- (data `w` x `h`, as it stands facing north) turns on its side for east and west.
+function M.dims(type, rot)
+  local def = BUILDINGS[type]
+  local w, h = def.w or def.size, def.h or def.size
+  if (rot or 0) % 2 == 1 then return h, w end
+  return w, h
+end
+
+--- Is a building of this type non-square?
+function M.oblong(type)
+  local def = BUILDINGS[type]
+  return def.w ~= nil and def.w ~= def.h
+end
+
 --- Add an entity without any checks (used by placement and by loading saves).
+-- e.w, e.h: its footprint now; e.size: the longer side (for things that only need a rough size).
 function M.add(f, type, x, y, rot)
   local def = BUILDINGS[type]
-  local e = { id = f.nextId, type = def.placesAs or type, x = x, y = y, rot = rot or 0, size = def.size }
+  local w, h = M.dims(type, rot)
+  local e = { id = f.nextId, type = def.placesAs or type, x = x, y = y, rot = rot or 0, w = w, h = h, size = math.max(w, h) }
   if def.placesAs then e.kitType, e.tier = type, def.tier end   -- a tier-2 building (Level 2)
   f.nextId = f.nextId + 1
   f.version = f.version + 1
@@ -72,8 +89,8 @@ function M.add(f, type, x, y, rot)
   if def.selector then e.recipe = "none" end      -- furnaces and Greenhouses start on Nothing (D70)
   f.entities[e.id] = e
   f.touched = f.touched or {}                       -- tiles built on since the play state last looked (trees clear)
-  for ty = y, y + def.size - 1 do
-    for tx = x, x + def.size - 1 do
+  for ty = y, y + h - 1 do
+    for tx = x, x + w - 1 do
       local i = World.index(f.world, tx, ty)
       f.occ[i] = e.id
       f.touched[#f.touched + 1] = i
@@ -82,15 +99,37 @@ function M.add(f, type, x, y, rot)
   return e
 end
 
---- Change a building's rotation (belts re-order when they turn).
+--- Change a building's rotation (belts re-order when they turn). A non-square
+-- building turns on its side, so its footprint changes: it only turns if the new
+-- footprint is free (same top-left corner). Returns true if it turned.
 function M.setRot(f, e, rot)
-  if e.rot ~= rot then e.rot = rot; f.version = f.version + 1 end
+  if e.rot == rot then return true end
+  local w, h = M.dims(e.kitType or e.type, rot)
+  if w ~= e.w then
+    for ty = e.y, e.y + h - 1 do
+      for tx = e.x, e.x + w - 1 do
+        if not World.inBounds(f.world, tx, ty) then return false end
+        local o = M.at(f, tx, ty)
+        if o and o ~= e then return false end
+      end
+    end
+    for ty = e.y, e.y + e.h - 1 do
+      for tx = e.x, e.x + e.w - 1 do f.occ[World.index(f.world, tx, ty)] = nil end
+    end
+    e.w, e.h = w, h
+    for ty = e.y, e.y + h - 1 do
+      for tx = e.x, e.x + w - 1 do f.occ[World.index(f.world, tx, ty)] = e.id end
+    end
+  end
+  e.rot = rot
+  f.version = f.version + 1
+  return true
 end
 
 function M.removeEntity(f, e)
   f.version = f.version + 1
-  for ty = e.y, e.y + e.size - 1 do
-    for tx = e.x, e.x + e.size - 1 do f.occ[World.index(f.world, tx, ty)] = nil end
+  for ty = e.y, e.y + (e.h or e.size) - 1 do
+    for tx = e.x, e.x + (e.w or e.size) - 1 do f.occ[World.index(f.world, tx, ty)] = nil end
   end
   f.entities[e.id] = nil
 end
@@ -225,7 +264,18 @@ end
 function M.restore(world, data)
   local f = M.new(world, nil)
   for _, r in ipairs(data.entities or {}) do
-    if BUILDINGS[r[1]] then
+    -- (D98: a building whose size changed and no longer fits goes back to the Hotbar)
+    local fits = BUILDINGS[r[1]] ~= nil
+    if fits then
+      local w, h = M.dims(r[1], r[4])
+      for ty = r[3], r[3] + h - 1 do
+        for tx = r[2], r[2] + w - 1 do
+          if not World.inBounds(world, tx, ty) or M.at(f, tx, ty) then fits = false end
+        end
+      end
+      if not fits then f.refunded = f.refunded or {}; f.refunded[r[1]] = (f.refunded[r[1]] or 0) + 1 end
+    end
+    if fits then
       local e = M.add(f, r[1], r[2], r[3], r[4])
       local st = r[5] or {}
       for k, v in pairs(st) do e[k] = v end
@@ -238,6 +288,7 @@ function M.restore(world, data)
   for k, v in pairs(data.kits or {}) do                -- (a building that no longer exists drops out, D81)
     if BUILDINGS[k] then f.kits[k] = v end
   end
+  for k, n in pairs(f.refunded or {}) do f.kits[k] = (f.kits[k] or 0) + n end
   for i, v in ipairs(data.queue or {}) do f.queue[i] = v end
   f.craftT = data.craftT or 0
   f.smog = data.smog or 0

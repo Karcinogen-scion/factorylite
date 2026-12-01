@@ -704,10 +704,10 @@ local DIRS = Factory.DIRS
 
 --- Pixel point at the middle of a machine's edge on `side` (0..3).
 local function edgePoint(e, side)
-  local s = e.size * 8
-  local cx, cy = e.x * 16 + s, e.y * 16 + s
+  local hw, hh = e.w * 8, e.h * 8
+  local cx, cy = e.x * 16 + hw, e.y * 16 + hh
   local d = DIRS[side + 1]
-  return cx + d[1] * s, cy + d[2] * s
+  return cx + d[1] * hw, cy + d[2] * hh
 end
 
 --- A on a ripe plant picks it: its seeds go to the Core (D65: A interacts; no Harvest tool).
@@ -780,8 +780,8 @@ function S.updateRepair(input, dt, tx, ty)
   end
   e.hp = e.hp + REPAIR_RATE * dt
   if math.random() < 0.4 then
-    Particles.stream(S.particles, S.drone.x + math.random(-3, 3), S.drone.y, e.x * 16 + e.size * 8 + math.random(-6, 6),
-                     e.y * 16 + e.size * 8 + math.random(-6, 6))
+    Particles.stream(S.particles, S.drone.x + math.random(-3, 3), S.drone.y, e.x * 16 + e.w * 8 + math.random(-6, 6),
+                     e.y * 16 + e.h * 8 + math.random(-6, 6))
   end
   if e.hp >= Enemies.maxHp(e) then
     e.hp = nil
@@ -921,7 +921,7 @@ function S.threatEvent(ev)
   elseif ev.kind == "destroyed" then
     local e = ev.e
     if S.vp then Victory.onBuildingLost(S.vp) end
-    Particles.puff(ps, e.x * 16 + e.size * 8, e.y * 16 + e.size * 8, 14)
+    Particles.puff(ps, e.x * 16 + e.w * 8, e.y * 16 + e.h * 8, 14)
     S.say("Lost: " .. Factory.def(e.type).name, 2.5)
     ctx.sfxBeat("remove", e.x * 16, e.y * 16, 0.9)
   elseif ev.kind == "killed" then
@@ -1030,9 +1030,9 @@ function S.drawMarkers()
       if not placedHere then
         local pulse = 0.5 + 0.5 * math.sin(t * 4)
         BuildR.drawGhost(S.factory, { type = m.building, x = m.x, y = m.y, rot = m.rot, ok = true }, t)
-        local s = Factory.def(m.building).size * T
+        local mw, mh = Factory.dims(m.building, m.rot)
         love.graphics.setColor(C("sun", 3)[1], C("sun", 3)[2], C("sun", 3)[3], 0.4 + 0.5 * pulse)
-        love.graphics.rectangle("line", m.x * T - 1.5, m.y * T - 1.5, s + 3, s + 3)
+        love.graphics.rectangle("line", m.x * T - 1.5, m.y * T - 1.5, mw * T + 3, mh * T + 3)
       end
     elseif m.kind == "point" then
       local bob = math.floor(math.sin(t * 5) * 2 + 0.5)
@@ -1208,7 +1208,7 @@ function S.updateVictory(dt)
   -- ruins: noticing them, and stages finished
   local dx, dy = S.drone.x / T, S.drone.y / T
   for _, e in ipairs(Ruins.list(f)) do
-    local cx, cy = e.x + e.size / 2, e.y + e.size / 2
+    local cx, cy = e.x + e.w / 2, e.y + e.h / 2
     if not e.met and math.sqrt((cx - dx) ^ 2 + (cy - dy) ^ 2) <= S.RUIN_NOTICE and not S.dialogue then
       e.met, e.found = true, true
       local name = Ruins.def(e).name
@@ -1229,8 +1229,8 @@ function S.updateVictory(dt)
     S.app.ctx.sfx("victory", 0.7)
     Particles.puff(S.particles, (ev.e.x + 1.5) * T, (ev.e.y + 1.5) * T, 24)
     S.blooms = S.blooms or {}
-    for oy = 0, ev.e.size - 1 do
-      for ox = 0, ev.e.size - 1 do S.blooms[#S.blooms + 1] = { x = ev.e.x + ox, y = ev.e.y + oy, t = -0.1 * (ox + oy) } end
+    for oy = 0, ev.e.h - 1 do
+      for ox = 0, ev.e.w - 1 do S.blooms[#S.blooms + 1] = { x = ev.e.x + ox, y = ev.e.y + oy, t = -0.1 * (ox + oy) } end
     end
     if ev.kind == "made" then
       S.say("A " .. Factory.itemName(ev.item) .. " is ready in the Core", 3)
@@ -1353,7 +1353,7 @@ function S.drawRuinArrows(fonts, L)
   local hw, hh = L.viewW / 2, L.viewH / 2
   for _, e in ipairs(Ruins.list(S.factory)) do
     if (e.stage or 0) < 3 then
-      local cx, cy = (e.x + e.size / 2) * T, (e.y + e.size / 2) * T
+      local cx, cy = (e.x + e.w / 2) * T, (e.y + e.h / 2) * T
       local dist = math.sqrt((cx - S.drone.x) ^ 2 + (cy - S.drone.y) ^ 2) / T
       local dx, dy = cx - S.camera.x, cy - S.camera.y
       if dist <= S.RUIN_ARROW and (math.abs(dx) > hw or math.abs(dy) > hh) then
@@ -1502,7 +1502,7 @@ function S.musicMix()
     elseif e.type == "conveyor" then active = #e.items > 0
     else active = e.status == "working" end
     if active then
-      local d = math.sqrt((e.x + e.size / 2 - cx) ^ 2 + (e.y + e.size / 2 - cy) ^ 2)
+      local d = math.sqrt((e.x + e.w / 2 - cx) ^ 2 + (e.y + e.h / 2 - cy) ^ 2)
       if not nearest[e.type] or d < nearest[e.type] then nearest[e.type] = d end
     end
   end
@@ -2398,9 +2398,8 @@ function S.draw(app)
   if S.builder.erase and not S.laser.target then
     local e = Factory.at(S.factory, tx, ty)
     if e and e.type ~= "core" then
-      local px, py, sz = e.x * T, e.y * T, e.size * T
       love.graphics.setColor(C("red", 2))
-      love.graphics.rectangle("line", px + 0.5, py + 0.5, sz - 1, sz - 1)
+      love.graphics.rectangle("line", e.x * T + 0.5, e.y * T + 0.5, e.w * T - 1, e.h * T - 1)
     end
   end
   local pulse = (math.floor(S.t * 4) % 2 == 0) and P.white or C("cream", 2)

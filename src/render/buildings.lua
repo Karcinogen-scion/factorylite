@@ -70,9 +70,10 @@ function M.spriteName(f, e, t, working)
   if e.type == "wind_turbine" then                 -- D89: turns with the wind
     return "wind_turbine_" .. math.floor(t * 8 * (f.wind or 1)) % (FRAMES.wind_turbine or 1)
   end
-  if e.type == "battery" then                      -- lit cells show its charge
+  if e.type == "battery" then                      -- lit cells show its charge (4 cells, D98)
     local cap = Factory.def("battery").store
-    return "battery_" .. math.min(3, math.floor((e.charge or 0) / cap * 3 + 0.5))
+    local lit = math.min(4, math.floor((e.charge or 0) / cap * 4 + 0.5))
+    return (e.rot % 2 == 1 and "battery_v_" or "battery_") .. lit
   end
   if e.ruin then return ("ruin_%s_%d"):format(e.ruin, math.min(3, e.stage or 0)) end   -- ruins and Landmarks
   if e.type == "pipe" then                         -- joins pipes and the buildings it feeds
@@ -94,6 +95,7 @@ function M.spriteName(f, e, t, working)
   local frame = 0
   if e.type == "core" then frame = math.floor(t * 2) % n
   elseif working then frame = math.floor(t * 10 * (e.tier or 1)) % n end
+  if Factory.oblong(kind) and e.rot % 2 == 1 then return ("%s_v_%d"):format(kind, frame) end   -- (D98: on its side)
   return ("%s_%d"):format(kind, frame)
 end
 
@@ -103,9 +105,9 @@ local function rect(x, y, w, h, col)
 end
 
 --- Front spout (gold) and back intake grille (dark) on a machine (D46).
-function M.drawFacing(x, y, size, rot, alpha, reach)
-  local s = size * 16
-  local cx, cy = x + s / 2, y + s / 2
+function M.drawFacing(x, y, size, rot, alpha, reach, h)
+  local sw, sh = size * 16, (h or size) * 16           -- (D98: w, h for a non-square building)
+  local cx, cy = x + sw / 2, y + sh / 2
   local ink, gold, light = C("ink", 0), C("sun", 2), C("sun", 4)
   local a = alpha or 1
   local function col(c) return { c[1], c[2], c[3], a } end
@@ -113,8 +115,8 @@ function M.drawFacing(x, y, size, rot, alpha, reach)
   -- the old 6 x 3 one was hard to read)
   local fx, fy, fw, fh
   if rot == 0 then fx, fy, fw, fh = cx - 4, y - 1, 8, 5
-  elseif rot == 1 then fx, fy, fw, fh = x + s - 4, cy - 4, 5, 8
-  elseif rot == 2 then fx, fy, fw, fh = cx - 4, y + s - 4, 8, 5
+  elseif rot == 1 then fx, fy, fw, fh = x + sw - 4, cy - 4, 5, 8
+  elseif rot == 2 then fx, fy, fw, fh = cx - 4, y + sh - 4, 8, 5
   else fx, fy, fw, fh = x - 1, cy - 4, 5, 8 end
   rect(fx, fy, fw, fh, col(ink))
   rect(fx + 1, fy + 1, fw - 2, fh - 2, col(gold))
@@ -128,8 +130,8 @@ function M.drawFacing(x, y, size, rot, alpha, reach)
   local back = (rot + 2) % 4
   local gx, gy, gw, gh
   if back == 0 then gx, gy, gw, gh = cx - 6, y, 12, 3
-  elseif back == 1 then gx, gy, gw, gh = x + s - 3, cy - 6, 3, 12
-  elseif back == 2 then gx, gy, gw, gh = cx - 6, y + s - 3, 12, 3
+  elseif back == 1 then gx, gy, gw, gh = x + sw - 3, cy - 6, 3, 12
+  elseif back == 2 then gx, gy, gw, gh = cx - 6, y + sh - 3, 12, 3
   else gx, gy, gw, gh = x, cy - 6, 3, 12 end
   rect(gx, gy, gw, gh, col(ink))
   local slot = col(C("stone", 2))
@@ -266,13 +268,13 @@ function M.props(f, t, left, top, right, bottom, out)
   local ink = C("ink", 0)
   for _, e in pairs(f.entities) do
     if not FLAT[e.type] then
-      local px, py, s = e.x * 16, e.y * 16, e.size * 16
-      if px + s > left and px < right and py + s > top and py < bottom then
+      local px, py, sw, sh = e.x * 16, e.y * 16, e.w * 16, e.h * 16
+      if px + sw > left and px < right and py + sh > top and py < bottom then
         local name = M.spriteName(f, e, t, e.status == "working")
         local _, _, _, qh = quads[name]:getViewport()
-        local oy = math.max(0, qh - s)               -- tall sprites (ruins) rise above their footprint
+        local oy = math.max(0, qh - sh)              -- tall sprites (ruins) rise above their footprint
         out[#out + 1] = {
-          y = py + s,
+          y = py + sh,
           draw = function()
             love.graphics.setColor(ink[1], ink[2], ink[3], 0.35)
             love.graphics.draw(image, quads[name], px + 2, py + 2 - oy)
@@ -280,7 +282,7 @@ function M.props(f, t, left, top, right, bottom, out)
             else love.graphics.setColor(1, 1, 1, 1) end
             love.graphics.draw(image, quads[name], px, py - oy)
             if e.paint then M.drawPaint(e, name, px, py - oy) end
-            if Factory.def(e.type).rotates then M.drawFacing(px, py, e.size, e.rot, nil, e.reach) end
+            if Factory.def(e.type).rotates then M.drawFacing(px, py, e.w, e.rot, nil, e.reach, e.h) end
           end,
         }
       end
@@ -325,9 +327,9 @@ function M.drawBadges(f, t, left, top, right, bottom)
   for _, e in pairs(f.entities) do
     local st = e.status
     if st and st ~= "working" and st ~= "idle" then
-      local px, py, s = e.x * 16, e.y * 16, e.size * 16
-      if px + s > left and px < right and py + s > top and py < bottom then
-        local bx, by = px + s - 10, py - 3
+      local px, py, sw, sh = e.x * 16, e.y * 16, e.w * 16, e.h * 16
+      if px + sw > left and px < right and py + sh > top and py < bottom then
+        local bx, by = px + sw - 10, py - 3
         local bg = (st == "nofuel" or st == "nopower" or st == "blocked" or st == "noore") and C("red", 1) or C("cream", 2)
         rect(bx, by, 11, 11, C("ink", 0))
         rect(bx + 1, by + 1, 9, 9, blink and bg or C("ink", 1))
@@ -374,15 +376,16 @@ end
 
 --- While a machine is in hand: arrows show where it spits out (gold, in front)
 -- and where it takes in (cream, behind), before it's put down (playtest #2).
-function M.drawFacingArrows(x, y, size, rot, t)
-  local s = size * 16
-  local cx, cy = x + s / 2, y + s / 2
+function M.drawFacingArrows(x, y, size, rot, t, h)
+  local sw, sh = size * 16, (h or size) * 16
+  local cx, cy = x + sw / 2, y + sh / 2
+  local half = (rot % 2 == 0) and sh / 2 or sw / 2  -- (D98: along the facing)
   local nudge = math.floor(t * 4) % 2              -- a little step outwards
   local d = DIRS[rot]
-  local out = s / 2 + 7 + nudge                     -- tip, out in front of the spout
+  local out = half + 7 + nudge                      -- tip, out in front of the spout
   chevron(math.floor(cx + d[1] * out), math.floor(cy + d[2] * out), rot, C("sun", 2), 1)
   local b = DIRS[(rot + 2) % 4]
-  local inn = s / 2 + 2 - nudge                     -- behind, pointing in: the way things flow
+  local inn = half + 2 - nudge                      -- behind, pointing in: the way things flow
   chevron(math.floor(cx + b[1] * inn), math.floor(cy + b[2] * inn), rot, C("cream", 3), 0.9)
 end
 
@@ -398,9 +401,12 @@ function M.drawGhost(f, g, t)
     name = ("fastbelt_%d_straight_%d"):format(g.rot, math.floor(t * 24) % 8)
   elseif g.type == "pipe_ug" or g.type == "belt_ug" or g.type == "splitter" then
     name = ("%s_r%d"):format(g.type, g.rot or 1)
+  elseif Factory.oblong(g.type) and (g.rot or 0) % 2 == 1 then
+    name = g.type .. "_v_0"                       -- (D98: on its side)
   else
     name = g.type .. "_0"
   end
+  local gw, gh = Factory.dims(g.type, g.rot)
   local px, py = g.x * 16, g.y * 16
   if def.pole then                                 -- D89: what it powers, and the poles it links to
     local r = def.pole.reach
@@ -420,17 +426,16 @@ function M.drawGhost(f, g, t)
     end
   end
   local _, _, _, qh = quads[name]:getViewport()
-  local rise = math.max(0, qh - def.size * 16)     -- tall sprites stand on their footprint
+  local rise = math.max(0, qh - gh * 16)           -- tall sprites stand on their footprint
   if g.ok then love.graphics.setColor(0.6, 1, 0.9, 0.62) else love.graphics.setColor(1, 0.45, 0.45, 0.62) end
   love.graphics.draw(image, quads[name], px, py - rise)
   if def.rotates and g.type ~= "conveyor" then
-    M.drawFacing(px, py, def.size, g.rot, 0.8)
-    if not FLAT[g.type] then M.drawFacingArrows(px, py, def.size, g.rot, t) end
+    M.drawFacing(px, py, gw, g.rot, 0.8, nil, gh)
+    if not FLAT[g.type] then M.drawFacingArrows(px, py, gw, g.rot, t, gh) end
   end
   -- outline the footprint
-  local s = def.size * 16
   love.graphics.setColor(g.ok and C("teal", 3) or C("red", 2))
-  love.graphics.rectangle("line", px + 0.5, py + 0.5, s - 1, s - 1)
+  love.graphics.rectangle("line", px + 0.5, py + 0.5, gw * 16 - 1, gh * 16 - 1)
 end
 
 return M

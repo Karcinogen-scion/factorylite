@@ -170,26 +170,26 @@ function M.setHand(b, type)
   resetRot(b)
 end
 
---- The rotation a placement would use at (x, y): manual, else auto-facing, else default.
-function M.placeRot(b, f, type, x, y)
+--- The rotation a placement would use with the cursor on (tx, ty): manual, else
+-- auto-facing, else default.
+function M.placeRot(b, f, type, tx, ty)
   if b.manualRot and b.rot then return b.rot end
-  return Build.autoFacing(f, type, x, y) or Build.DEFAULT_ROT[type] or (BUILDINGS[type].rotates and Build.FALLBACK_ROT or 0)
+  local x, y = Build.origin(type, tx, ty, 0)
+  return Build.autoFacing(f, type, x, y, tx, ty) or Build.DEFAULT_ROT[type] or (BUILDINGS[type].rotates and Build.FALLBACK_ROT or 0)
 end
 
 --- Preview of what A would do at tile (tx, ty).
 function M.ghost(b, f, tx, ty)
   local type = M.handType(b)
   if not type then return nil end
-  local x, y = Build.origin(type, tx, ty)
-  local opts = b.opts
+  local x, y = Build.origin(type, tx, ty, 0)
   local over = Build.upgradeTarget(f, type, x, y)     -- an upgrade on top of the tier below (Level 2)
-  if over then
-    opts = {}
-    for k, v in pairs(b.opts) do opts[k] = v end
-    opts.over = over
-  end
+  local rot = over and over.rot or M.placeRot(b, f, type, tx, ty)
+  x, y = Build.origin(type, tx, ty, rot)               -- (D98: a non-square footprint follows the facing)
+  local opts = {}
+  for k, v in pairs(b.opts) do opts[k] = v end
+  opts.over, opts.rot = over, rot
   local ok, why = Build.check(f, type, x, y, opts)
-  local rot = over and over.rot or M.placeRot(b, f, type, x, y)
   -- painting over an existing belt with a belt is allowed (it re-orients)
   local e = Factory.at(f, tx, ty)
   if not ok and Build.isBelt(type) and e and Factory.kind(e) == type then ok, why = true, nil end
@@ -257,7 +257,7 @@ function M.update(b, f, input, dt, tx, ty, flying)
     if not input:down("rotate") then
       if not b.yDone then
         local type = M.handType(b)
-        if type and BUILDINGS[type].rotates then
+        if type and (BUILDINGS[type].rotates or BUILDINGS[type].turns) then
           local g = M.ghost(b, f, tx, ty)
           b.rot = ((g and g.rot) or b.rot or 0) + 1
           b.rot = b.rot % 4
@@ -268,7 +268,7 @@ function M.update(b, f, input, dt, tx, ty, flying)
           ev.toolChoice = true
         elseif not type then
           local e = Factory.at(f, tx, ty)
-          if e and BUILDINGS[e.type].rotates then Factory.setRot(f, e, (e.rot + 1) % 4); ev.rotated = true end
+          if e and Build.turn(f, e) then ev.rotated = true end
         end
       end
       b.yT = nil

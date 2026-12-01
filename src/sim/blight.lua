@@ -293,8 +293,8 @@ function M.update(b, world, f, smog, events)
   for _, e in ipairs(Factory.list(f)) do
     if e.type ~= "core" and e.type ~= "bramble_hedge" then
       local on = false
-      for ty = e.y, e.y + e.size - 1 do
-        for tx = e.x, e.x + e.size - 1 do if World.blight(world, tx, ty) then on = true end end
+      for ty = e.y, e.y + e.h - 1 do
+        for tx = e.x, e.x + e.w - 1 do if World.blight(world, tx, ty) then on = true end end
       end
       if on then
         local Enemies = require("src.sim.enemies")

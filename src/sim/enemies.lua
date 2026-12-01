@@ -141,8 +141,8 @@ function M.buildFlow(f)
   local WATER = World.WATER
   for _, e in ipairs(targets(f)) do
     ids[e.id] = true
-    for ty = e.y, e.y + e.size - 1 do
-      for tx = e.x, e.x + e.size - 1 do
+    for ty = e.y, e.y + e.h - 1 do
+      for tx = e.x, e.x + e.w - 1 do
         local i = ty * w.w + tx + 1
         dist[i] = 0
         push(hd, hi, 0, i)
@@ -268,7 +268,7 @@ local function updateTurret(en, f, e, dt, events)
   e.shots = e.shots or 0
   e.cool = math.max(0, (e.cool or 0) - dt)
   e.firingT = math.max(0, (e.firingT or 0) - dt)
-  local cx, cy = e.x * T + e.size * 8, e.y * T + e.size * 8 - 1
+  local cx, cy = e.x * T + e.w * 8, e.y * T + e.h * 8 - 1
   local target = nearestEnemy(en, cx, cy, M.TURRET.range)
   if not target then return end
   e.aim = math.atan2(target.y - cy, target.x - cx)

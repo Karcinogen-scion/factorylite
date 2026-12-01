@@ -89,11 +89,11 @@ end
 
 --- Tiles just behind (back edge) or in front (front edge) of a machine.
 function M.edgeTiles(e, side)
-  local s, out = e.size, {}
-  for i = 0, s - 1 do
+  local w, h, out = e.w or e.size, e.h or e.size, {}
+  for i = 0, ((side % 2 == 0) and w or h) - 1 do
     if side == 0 then out[#out + 1] = { e.x + i, e.y - 1 }
-    elseif side == 1 then out[#out + 1] = { e.x + s, e.y + i }
-    elseif side == 2 then out[#out + 1] = { e.x + i, e.y + s }
+    elseif side == 1 then out[#out + 1] = { e.x + w, e.y + i }
+    elseif side == 2 then out[#out + 1] = { e.x + i, e.y + h }
     else out[#out + 1] = { e.x - 1, e.y + i } end
   end
   return out
@@ -119,9 +119,10 @@ end
 -- common minable ore under it; each of its tiles with that ore counts by its
 -- richness (x1, x1.5, x2), so 4 plain tiles = 1.0, 3 = 0.75 ... 4 very rich = 2.0.
 -- Returns item (or nil), speed, tiles of that ore, average richness.
-function M.drillRate(f, x, y, size)
+function M.drillRate(f, x, y, size, h)
+  h = h or size                                      -- (w, h for a non-square drill, D98)
   local counts, rich, best, bestN = {}, {}, nil, 0
-  for ty = y, y + size - 1 do
+  for ty = y, y + h - 1 do
     for tx = x, x + size - 1 do
       local o = World.ore(f.world, tx, ty)
       if o > 0 and (not f.minable or f.minable[o]) then
@@ -132,11 +133,11 @@ function M.drillRate(f, x, y, size)
     end
   end
   if not best then return nil, 0, 0, 1 end
-  return R.ORE_ITEM[best], rich[best] / (size * size), bestN, rich[best] / bestN
+  return R.ORE_ITEM[best], rich[best] / (size * h), bestN, rich[best] / bestN
 end
 
 local function drillOre(f, e)
-  local item, rate = M.drillRate(f, e.x, e.y, e.size)
+  local item, rate = M.drillRate(f, e.x, e.y, e.w, e.h)
   e.rate = rate
   return item, rate
 end
@@ -243,10 +244,10 @@ local function harvest(f, e, dt, events)
   if e.progress < M.HARVEST_EVERY then return end
   e.progress = 0
   local r = M.HARVEST_RANGE
-  local cx, cy = e.x + e.size / 2, e.y + e.size / 2
+  local cx, cy = e.x + e.w / 2, e.y + e.h / 2
   local best, bd
-  for y = e.y - r, e.y + e.size - 1 + r do
-    for x = e.x - r, e.x + e.size - 1 + r do
+  for y = e.y - r, e.y + e.h - 1 + r do
+    for x = e.x - r, e.x + e.w - 1 + r do
       local t = Farm.tile(f, x, y)
       if t and Farm.ripe(t.crop) then
         local d = (x + 0.5 - cx) ^ 2 + (y + 0.5 - cy) ^ 2

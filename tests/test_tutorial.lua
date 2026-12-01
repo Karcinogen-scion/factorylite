@@ -89,7 +89,7 @@ T["Level 0 plays through from flying to automation"] = function(t)
   for _ = 1, 3 do t.ok(Factory.queueCraft(f, "greenhouse")) end
   step(3.0)
   local ghs = {}
-  for i, g in ipairs({ { 6, 11, 0 }, { 8, 11, 0 }, { 4, 8, 1 } }) do
+  for i, g in ipairs({ { 5, 11, 0 }, { 8, 11, 0 }, { 3, 8, 1 } }) do
     ghs[i] = Build.place(f, "greenhouse", g[1], g[2], g[3])
     t.ok(ghs[i], "greenhouse " .. i .. " fits on its outline")
   end

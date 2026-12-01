@@ -196,14 +196,14 @@ function M.draw(m, f, fonts, L)
     U.text(txt, "Up/down, then A to pick", x + 8, ry, C("sun", 0))
   elseif Machines.isDrill(e) then
     -- ore quality (D69): how much of it is on ore, and how rich
-    local item, rate, n, rich = Machines.drillRate(f, e.x, e.y, e.size)
+    local item, rate, n, rich = Machines.drillRate(f, e.x, e.y, e.w, e.h)
     if item then
       local q = rich >= 2 and "Very rich" or (rich > 1 and "Rich" or "Plain")
       if Factory.def(e.type).power then             -- D89: how much of its power it's getting
-        U.text(txt, ("On %d of 4, %s · power %d%%"):format(n, q, math.floor((e.powerRatio or 0) * 100 + 0.5)),
+        U.text(txt, ("On %d of %d, %s · power %d%%"):format(n, e.w * e.h, q, math.floor((e.powerRatio or 0) * 100 + 0.5)),
                x + 8, ry, (e.powerRatio or 0) >= 1 and C("ink", 2) or C("red", 1))
       else
-        U.text(txt, ("On %d of 4 tiles, %s ore"):format(n, q), x + 8, ry, C("ink", 2))
+        U.text(txt, ("On %d of %d tiles, %s ore"):format(n, e.w * e.h, q), x + 8, ry, C("ink", 2))
       end
       local line = Line.line({}, item, 1, R.burner_drill.mine.time / rate)
       U.text(txt, ("%s  (%d%%)"):format(line, math.floor(rate * 100 + 0.5)), x + 8, ry + 11,

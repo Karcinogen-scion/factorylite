@@ -194,7 +194,7 @@ function M.draw(m, f, fonts, x, y, w, h)
   end
   local def = BUILDINGS[id]
   U.text(txt, def.name, x + 7, py + 4, C("ink", 0))
-  U.text(txt, ("%dx%d"):format(def.size, def.size), x + 11 + txt:getWidth(def.name), py + 4, C("cream", 0))
+  U.text(txt, ("%dx%d"):format(def.w or def.size, def.h or def.size), x + 11 + txt:getWidth(def.name), py + 4, C("cream", 0))
   local lineY, hintY = py + 33, py + 43
   if m.fab then
     lineY, hintY = py + 13, py + 22

@@ -455,6 +455,94 @@ def seed_greenhouse(frame=0):
     return cv
 
 
+def greenhouse_big(frame=0):
+    """Greenhouse, 3x3 (D98): a long glasshouse with three rows of Pip plants."""
+    cv = Canvas(48, 48)
+    body(cv, 1, 20, 46, 27, C("cream", 2), lip=4)
+    cv.rrect(3, 2, 42, 30, C("teal", 2), OUT, r=8)                      # glass dome
+    cv.rect(6, 5, 36, 1, C("teal", 3))
+    for x in (11, 18, 24, 30, 37):
+        cv.rect(x, 3, 1, 28, C("sun", 2))                               # brass ribs
+    cv.rect(4, 15, 40, 1, C("sun", 2))
+    for row, py in enumerate((22, 28, 34)):                              # three rows of plants
+        for k, px in enumerate(range(7, 44, 6)):
+            y = py - (k + row) % 2
+            cv.rect(px, y, 1, 4, C("leaf", 1))
+            cv.px(px - 1, y, C("leaf", 3)); cv.px(px + 1, y - 1, C("leaf", 4)); cv.px(px, y - 1, C("leaf", 3))
+    cv.rect(7, 8, 4, 3, WHITE if frame == 0 else C("teal", 3))           # glint
+    cv.px(34 + frame, 8, WHITE)
+    moss(cv, 41, 43)
+    return cv
+
+
+def electric_drill_big(frame=0):
+    """Electric Drill, 3x3 (D98): a clean cream drill with a big bit, copper coils, a bolt."""
+    cv = Canvas(48, 48)
+    body(cv, 0, 1, 48, 47, C("cream", 2), lip=5)
+    cv.disc(24, 21, 14, OUT); cv.disc(24, 21, 13, C("stone", 0)); cv.disc(24, 22, 10, C("ink", 1))
+    a = frame * math.pi / 8
+    for k in range(3):
+        ang = a + k * 2 * math.pi / 3
+        ex, ey = 24 + math.cos(ang) * 11, 21 + math.sin(ang) * 11
+        cv.line(24, 21, ex, ey, C("sun", 2)); cv.line(24, 22, ex, ey + 1, C("sun", 1))
+    cv.disc(24, 21, 3, C("sun", 3)); cv.px(23, 20, C("sun", 4))
+    for y in (5, 9, 13):
+        cv.rect(3, y, 6, 2, C("copper", 2)); cv.rect(3, y, 6, 1, C("copper", 3))
+        cv.rect(39, y, 6, 2, C("copper", 2)); cv.rect(39, y, 6, 1, C("copper", 3))
+    for x, y in ((41, 33), (40, 34), (39, 35), (40, 35), (41, 35), (40, 36), (39, 37)):
+        cv.px(x, y, C("sun", 3))
+    cv.rect(40, 4, 3, 3, C("teal", 2))
+    moss(cv, 4, 38)
+    return cv
+
+
+def crusher_oblong(frame=0, vertical=True):
+    """Stone Crusher, 2x3 (D98): the hopper and two grinding wheels laid out along the
+    long side. vertical: 32x48 (2 wide, 3 deep); else 48x32."""
+    W, H = (32, 48) if vertical else (48, 32)
+    cv = Canvas(W, H)
+    body(cv, 0, 2, W, H - 2, C("stone", 1), lip=4)
+    cv.rect(2, 6, W - 4, 1, C("stone", 0))
+    hx, hy = (7, 0) if vertical else (4, 0)
+    cv.rrect(hx, hy, 18, 9, C("stone", 2), OUT, r=1)
+    cv.rect(hx + 2, hy + 2, 14, 5, C("ink", 1))
+    for (x, y) in ((2, 4), (5, 3), (8, 5), (11, 3)):
+        cv.px(hx + x, y, C("earth", 3)); cv.px(hx + x + 1, y, C("earth", 2))
+    wheels = ((16, 18), (16, 32)) if vertical else ((28, 15), (40, 15))
+    for i, (cx, cy) in enumerate(wheels):
+        cv.disc(cx, cy, 6, OUT); cv.disc(cx, cy, 5, C("stone", 3)); cv.disc(cx, cy, 2, C("stone", 1))
+        turn = (frame * 0.4) * (1 if i == 0 else -1)
+        for k in range(6):
+            ang = turn + k * math.pi / 3
+            cv.px(int(round(cx + math.cos(ang) * 5)), int(round(cy + math.sin(ang) * 5)), OUT)
+        cv.px(cx, cy, C("sun", 3))
+    bits = ((15, 42), (17, 43), (16, 44)) if vertical else ((33, 26), (35, 27), (34, 28))
+    for (x, y) in bits:
+        cv.px(x, y, C("leaf", 3))
+    return cv
+
+
+def battery_oblong(level=0, vertical=True):
+    """Battery bank, 2x3 (D98): four cells; `level` 0..4 of them lit. vertical: 32x48."""
+    W, H = (32, 48) if vertical else (48, 32)
+    cv = Canvas(W, H)
+    body(cv, 1, 1, W - 2, H - 1, C("cream", 2), lip=4)
+    if vertical:
+        cells = [(5, 5 + k * 9, 22, 7) for k in range(4)]                 # bars stacked
+    else:
+        cells = [(5 + k * 10, 5, 7, 20) for k in range(4)]                # cells side by side
+    for k, (x, y, w, h) in enumerate(cells):
+        cv.rrect(x, y, w, h, OUT, OUT, r=1)
+        cv.rect(x + 1, y + 1, w - 2, h - 2, C("ink", 1))
+        if k < level:
+            cv.rect(x + 1, y + 1, w - 2, h - 2, C("leaf", 3))
+            if vertical: cv.rect(x + 1, y + 1, w - 2, 1, C("leaf", 4))
+            else: cv.rect(x + 1, y + 1, 1, h - 2, C("leaf", 4))
+    cv.rect(4, H - 7, W - 8, 2, C("cream", 3))                         # a band of salt
+    moss(cv, W - 5, 2, flip=True)
+    return cv
+
+
 def water_pump(frame=0):
     cv = Canvas(T, T)
     body(cv, 1, 6, 14, 9, C("stone", 2), lip=2)

@@ -17,10 +17,11 @@ M.DEFAULT_ROT = { conveyor = 1, fast_belt = 1 }     -- belts start pointing east
 M.FALLBACK_ROT = 2                   -- machines: spout faces south unless auto-faced
 
 --- Footprint origin (top-left) for a building centred on the cursor tile.
--- 2x2: the cursor is the top-left tile; 3x3: the centre.
-function M.origin(type, cx, cy)
-  local o = math.floor((BUILDINGS[type].size - 1) / 2)
-  return cx - o, cy - o
+-- 2x2: the cursor is the top-left tile; 3x3: the centre. Non-square (D98): the
+-- footprint for `rot`, centred the same way on each axis.
+function M.origin(type, cx, cy, rot)
+  local w, h = Factory.dims(type, rot)
+  return cx - math.floor((w - 1) / 2), cy - math.floor((h - 1) / 2)
 end
 
 --- Can `type` go at (x, y)? Returns ok, reason (a short message for the player).
@@ -37,8 +38,9 @@ function M.check(f, type, x, y, opts)
   end
   local w = f.world
   local hasOre = false
-  for ty = y, y + def.size - 1 do
-    for tx = x, x + def.size - 1 do
+  local fw, fh = Factory.dims(type, opts.rot)        -- (D98: the footprint for this rotation)
+  for ty = y, y + fh - 1 do
+    for tx = x, x + fw - 1 do
       if not World.inBounds(w, tx, ty) then return false, "Edge of map" end
       if World.tile(w, tx, ty) == World.WATER then return false, "Water" end
       if f.farm and Farm.tile(f, tx, ty) then return false, "Farmland" end      -- buildings: grass or sand only (D63)
@@ -77,6 +79,8 @@ function M.place(f, type, x, y, rot, opts)
     for k, v in pairs(opts or {}) do o[k] = v end
     o.over = old
   end
+  if o == opts then o = {}; for k, v in pairs(opts or {}) do o[k] = v end end
+  o.rot = rot
   local ok, why = M.check(f, type, x, y, o)
   if not ok then return nil, why end
   f.kits[type] = f.kits[type] - 1
@@ -107,26 +111,38 @@ function M.deconstruct(f, e)
 end
 
 --- Machines auto-face with their back to an adjacent belt (D46). Returns rot or nil.
-function M.autoFacing(f, type, x, y)
+-- (x, y) is the footprint origin; for a non-square building (D98) pass the cursor
+-- tile as `cx, cy` too: each facing is tried with its own footprint around it.
+function M.autoFacing(f, type, x, y, cx, cy)
   local def = BUILDINGS[type]
   if type == "pipe_ug" then return M.undergroundFacing(f, x, y) end
   if type == "belt_ug" then return M.beltUndergroundFacing(f, x, y) end
   if not def.rotates or isBelt(type) then return nil end
-  local s = def.size
-  -- for each side, the tiles just outside the footprint
-  local sides = {
-    [0] = function(i) return x + i, y - 1 end,       -- north
-    [1] = function(i) return x + s, y + i end,       -- east
-    [2] = function(i) return x + i, y + s end,       -- south
-    [3] = function(i) return x - 1, y + i end,       -- west
-  }
   for side = 0, 3 do
-    for i = 0, s - 1 do
-      local e = Factory.at(f, sides[side](i))
-      if e and e.type == "conveyor" then return (side + 2) % 4 end   -- back to the belt
+    local rot = (side + 2) % 4                       -- back to a belt on this side
+    local ox, oy = x, y
+    if cx and Factory.oblong(type) then ox, oy = M.origin(type, cx, cy, rot) end
+    local w, h = Factory.dims(type, rot)
+    local n = (side % 2 == 0) and w or h
+    for i = 0, n - 1 do
+      local tx, ty
+      if side == 0 then tx, ty = ox + i, oy - 1
+      elseif side == 1 then tx, ty = ox + w, oy + i
+      elseif side == 2 then tx, ty = ox + i, oy + h
+      else tx, ty = ox - 1, oy + i end
+      local e = Factory.at(f, tx, ty)
+      if e and e.type == "conveyor" then return rot end
     end
   end
   return nil
+end
+
+--- Turn a placed building a quarter turn (Y on it). A non-square one only turns if
+-- it fits on its side (D98). Returns true if it turned.
+function M.turn(f, e)
+  local def = BUILDINGS[e.kitType or e.type]
+  if not (def.rotates or def.turns) then return false end
+  return Factory.setRot(f, e, (e.rot + 1) % 4)
 end
 
 --- Underground pipes face their partner if one is waiting in a line within range
@@ -199,8 +215,10 @@ local function paintTile(f, stroke, tx, ty, rot, opts, result)
     return true
   end
   -- any other building: one per new tile where it fits
-  local x, y = M.origin(type, tx, ty)
-  local r = stroke.rot or M.autoFacing(f, type, x, y) or M.FALLBACK_ROT
+  local x0, y0 = M.origin(type, tx, ty, 0)
+  local r = stroke.rot or M.autoFacing(f, type, x0, y0, tx, ty)
+            or (BUILDINGS[type].rotates and M.FALLBACK_ROT or 0)
+  local x, y = M.origin(type, tx, ty, r)
   local placed, why = M.place(f, type, x, y, r, opts)
   if placed then result.placed = result.placed + 1 else result.reason = why end
   return why ~= "None left"

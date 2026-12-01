@@ -53,7 +53,10 @@ def main():
     add("geared_drill", [S.geared_drill(k * 8 / 9) for k in range(6)])
     add("brick_furnace", [S.brick_furnace(k) for k in range(2)])
     add("fabricator", [S.fabricator_big(k) for k in range(4)])          # 3x3 since D84
-    add("stone_crusher", [S.crusher(k) for k in range(4)])
+    # D98: non-square buildings: as they stand facing north, and on their side ("_v_")
+    add("stone_crusher", [S.crusher_oblong(k, True) for k in range(4)])
+    for k in range(4):
+        at.add("stone_crusher_v_%d" % k, S.crusher_oblong(k, False))
     add("seed_library", [S.lab()])
     add("chest", [S.chest()])
     add("junction", [S.junction()])
@@ -61,7 +64,7 @@ def main():
     add("bramble_hedge", [S.hedge(())])
     add("lamp", [S.lamp(False), S.lamp(True)])
     # agriculture (D63)
-    add("greenhouse", [S.seed_greenhouse(k) for k in range(2)])
+    add("greenhouse", [S.greenhouse_big(k) for k in range(2)])          # 3x3 since D98
     add("water_pump", [S.water_pump(k) for k in range(2)])
     add("irrigator", [S.irrigator(k) for k in range(2)])
     add("bloom_sprinkler", [S.bloom_sprinkler(k) for k in range(2)])
@@ -97,10 +100,12 @@ def main():
         at.add("pip_plant_%d" % k, TM.pip_plant(k))
     add("pebble_thrower", [S.turret(-0.6)])
     # D89: power
-    add("electric_drill", [S.electric_drill(k * 8 / 9) for k in range(6)])
+    add("electric_drill", [S.electric_drill_big(k * 8 / 9) for k in range(6)])   # 3x3 since D98
     add("wind_turbine", [S.wind_turbine_tall(k) for k in range(6)])
     add("power_pole", [S.power_pole_tall()])
-    add("battery", [S.battery_level(k) for k in range(4)])
+    add("battery", [S.battery_oblong(k, True) for k in range(5)])       # 2x3 since D98: 4 cells
+    for k in range(5):
+        at.add("battery_v_%d" % k, S.battery_oblong(k, False))
     # D91: flowers and stone decorations
     add("flower_bed", [S.flower_bed(None, 0)])
     for col in ("red", "yellow", "blue"):
@@ -149,6 +154,8 @@ def main():
         out = _I.new("RGBA", (16, 16)); out.paste(im, ((16 - nw) // 2, (16 - nh) // 2))
         return out
     for big, cv in (("fabricator", S.fabricator_big(0)), ("wind_turbine", S.wind_turbine_tall(0)),
+                    ("greenhouse", S.greenhouse_big(0)), ("electric_drill", S.electric_drill_big(0)),
+                    ("stone_crusher", S.crusher_oblong(0, True)), ("battery", S.battery_oblong(4, True)),
                     ("power_pole", S.power_pole_tall()), ("statue", S.statue())):
         src = fit16(cv) if cv.w != cv.h else _I.fromarray(cv.a, "RGBA").resize((16, 16), _I.LANCZOS)
         arr = _np2.array(src)
