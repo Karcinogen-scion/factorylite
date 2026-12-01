@@ -57,7 +57,7 @@ return {
       { name = "Improve", needs = { riverbank_sample = 30, minerals = 60 } },
     },
     makes = { item = "remedy", inputs = { salt = 10, minerals = 10, riverbank_sample = 5 }, time = { [2] = 40, [3] = 20 } },
-    perk = { [2] = "Brews Remedies. Carry one to a Blight Heart to cure it.",
+    perk = { [2] = "Brews Remedies. Carry one to a Blight Heart to kill it.",
              [3] = "Brews Remedies twice as fast." },
   },
   -- D92: Landmarks, each level's big final project (4x4). All three stages are

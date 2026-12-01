@@ -87,7 +87,7 @@ T["a Remedy cures a Heart's whole patch (and any Heart in it); a cure survives a
   t.ok(not World.blight(w2, 2, 5), "cured ground stays cured")
 end
 
-T["Victory: a point per Heart cured"] = function(t)
+T["Victory: a point per Heart killed"] = function(t)
   local v = Victory.new(L2.victory)
   local g = Victory.onHearts(v, 2)
   t.eq(g.n, 2); t.eq(v.pts.hearts, 2)

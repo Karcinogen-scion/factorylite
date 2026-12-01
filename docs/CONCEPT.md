@@ -28,7 +28,7 @@ The original pillars stay (built for the pocket, smooth as a drone, readable at 
 2. **Everything gives something back.** Clean buildings, flowers, bees and paint make the factory lovely, and that earns points too.
 3. **Power comes from the world.** Water and wind, with weather changing the wind.
 4. **Growing is building.** Seeds, crops, flowers and bees are real production chains.
-5. **Restore, don't conquer.** Ruins are rebuilt, Hearts are cured, and each restored place tells a bit of the story.
+5. **Restore, don't conquer.** Ruins are rebuilt and each restored place tells a bit of the story. (Hearts are killed for now; the story turns that around later, D104.)
 6. **One set of rules.** Buildings, recipes and mechanics are the same in every level and in Freeplay; only research, maps, story and Victory Point targets belong to a level (D81).
 
 ## 3. Game modes and difficulty
@@ -61,7 +61,7 @@ The original pillars stay (built for the pocket, smooth as a drone, readable at 
 | **Pollinators** | 1 | 3 Beehives, each near a blooming Flower Bed and 8 farm tiles (D92) | 1, 2, Freeplay |
 | **A Rare Visitor** | 1 | Once decorations reach the target or 50 tiles are regrown, a golden butterfly appears out in the land. Find it (D92) | 1, 2, Freeplay |
 | **Greening** | 1 per tier | Regrow 50, 150 and 300 tiles of withered ground | 2, Freeplay |
-| **Cure Hearts** | 1 each | Cure a Blight Heart with a Remedy (§8) | 2, Freeplay |
+| **Kill Hearts** | 1 each | Kill a Blight Heart with a Remedy (§8, D104) | 2, Freeplay |
 | **Clean Power** | 1 | Burn no Coal for 5 minutes while 6 electric machines work (D92) | 2, Freeplay |
 
 ## 5. Research: Nature Samples
@@ -111,10 +111,10 @@ Each level's big final project (D92): a 4×4 ruin with three stages, all needed,
 | **World Tree Sapling** | 1 (and Freeplay) | Clear (Stone); Replant (Dirt, Stone Bricks, Iron Plates); Awaken (Grassland Samples, Red and Blue Flowers). Glows at night |
 | **Old Fountain** | 2 | Clear (Stone); Rebuild (Stone Bricks, Copper Plates, Salt); Spring (Riverbank Samples, Minerals, Blue Flowers) |
 
-## 8. Curing a Heart: the Remedy
+## 8. Killing a Heart: the Remedy (D86, D104)
 
 - **Only a restored Old Apothecary makes Remedies** (D86): give it 10 Salt, 10 Minerals and 5 Riverbank Samples and it brews one every 40 s (20 s improved), into the Core.
-- With the **Remedy tool**, press A on or next to a **Blight Heart**: its whole patch turns back into grassland (withered ground stays withered), and each Heart cured is a Victory Point.
+- With the **Remedy tool**, press A on or next to a **Blight Heart**: its whole patch turns back into grassland (withered ground stays withered), and each Heart killed is a Victory Point.
 
 ## 9. Power and weather
 

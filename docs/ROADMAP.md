@@ -47,7 +47,7 @@ Each new level brings, by the overhaul's pattern:
 The story asks for, in Acts II–III:
 - drone shells shaped like Sprig, a ruin already half restored, pages with missing lines;
 - the engineer's pages and other Sprigs' logs (the twist);
-- **using the Blight** to rebalance the air: calmed Hearts as carbon stores, Blight tech (idea I1).
+- **using the Blight** to rebalance the air: calmed Hearts as carbon stores, Blight tech (idea I1), and the moment the player realizes the Hearts they killed didn't have to die (D104).
 
 Ideas not yet used, to draw from:
 - **solar power** and night;

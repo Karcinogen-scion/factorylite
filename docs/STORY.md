@@ -30,7 +30,7 @@ Page labels carry real dates. The writers count from the release ("Year 3 after 
 | 2134 (Year 1) | The sky clears. People celebrate, and burn whatever they like: Nine will eat the smoke |
 | 2135 (Year 2) | Nine finds richer carbon than air: living plants. Then the minerals in the soil. Smoke makes it grow faster. Fields turn grey |
 | 2136 (Year 3) | The first **Hearts**. Towns turn off their pumps to starve it. It doesn't drink |
-| 2138 (Year 5) | An apothecary learns that Salt hurts it, good soil tempts it, and a Heart can be **calmed**. Too slow, too late |
+| 2138 (Year 5) | An apothecary learns how to **kill** a Heart: Salt hurts it, good soil tempts it; her recipe (the Remedy) kills it, and the ground comes back. Too slow, too late. Nobody knows there was another way |
 | 2140 | The valleys empty. People go south, to the Vaults |
 | 2142 | A coalition of survivors starts the **Tree of Life** project: **Seed Vaults** (seed banks, each kept by an **Archivist** AI), **World Trees** (engineered trees that glow, planted to hold the land) and, later, **Sprig drones** |
 | 2151 | A World Tree is planted in the valley. Its tag: *"If this tree goes dark, wake the Vault."* |
@@ -69,7 +69,7 @@ or place name can be readable.
 | **The miller** | The first valley's water wheel | Glad of the blue sky, buys a coal engine |
 | **A letter-writer** | Copper Creek's mill | Sees the smoke feed it; puts the old wheel back on, too late |
 | **The farmer** | Copper Creek's pump house | Fights it the old way, loses |
-| **The apothecary** | Copper Creek | Studies it; learns it can be calmed; nobody listens |
+| **The apothecary** | Copper Creek | Studies it; finds how to kill a Heart; too late to save the town |
 | **The astronomer** | The observatory | Watches the World Trees glow, then go dark |
 | **The engineer** | The Tree of Life project | Builds the Vaults, Archivists and Sprigs; writes the Directive; counts the lost (Acts II–III) |
 | **Townspeople** | Notes and letters | Small lives; leaving |
@@ -104,6 +104,8 @@ Pages are kept in the **Story Journal** (pause menu), by date.
   what you choose to do with it makes it yours.
 - **Balance, not victory.** The Blight is fought, then understood, then lived with. Its talent for locking away
   carbon becomes part of the cure.
+- **What we killed (D104).** For most of the game, Hearts are killed, and it feels right. Later the player learns
+  they didn't have to die, and looks back at every one they killed.
 - **Mindful living.** The restored world uses water, wind, gardens and the Blight itself, carefully.
 
 ## 6. The story across the game
@@ -125,9 +127,18 @@ gets however many levels there are.
 - Act II: drone shells shaped like Sprig; a ruin with a stage already done; missing lines; no replies.
 - Act III: other Sprigs' logs; the engineer's pages; the Archivist confirms, coldly, when asked straight.
 
-### The Blight in the late game
-Its talent for capturing carbon becomes useful: calmed Hearts as carbon stores, and Blight tech (idea I1) to pull
-the air back into balance. Mechanics to design with the later levels.
+### The Hearts: killed, then understood (D104)
+- **Early game (Acts I–II): Hearts are killed.** The gameplay doesn't change: the Remedy kills a Heart and its
+  patch turns back into grassland. The game says so plainly ("A Heart killed.", the **Kill Hearts** Victory Point
+  source). **No hint** of another way: the apothecary's recipe kills, and nobody in the pages knows better.
+- **Sprig is never excited about killing.** She believes she's the hero slaying something evil, but killing is a
+  bad thing, so her lines about it are quiet ("So I can kill the Hearts."). She can be glad the land grows back.
+  The music's Heart stinger celebrates the land coming back, not the death.
+- **Late game: the player figures it out.** A Heart can be calmed and kept: it holds the carbon it took, and the
+  Blight can be used to pull the air back into balance (calmed Hearts as carbon stores, Blight tech, idea I1).
+- **The reflection.** The game remembers how many Hearts each player has killed, in every run (the profile's
+  count). When the truth comes out, it can be shown to them: the Archivist reading the number, coldly, or a page
+  that makes them think of every one. Every kill earned a point and felt right at the time; now it was unnecessary.
 
 ## 7. Levels 1 and 2 as written
 
@@ -136,7 +147,7 @@ scientist's trial), the **Old Water Wheel** (the miller, Year 1), the **Old Obse
 still glows; Tree of Life crews), the **World Tree Sapling** (its planting tag: *wake the Vault*).
 
 Level 2 (Act I): Copper Creek, where the Blight came earlier. Pages: the **Old Pump House** (the farmer, Year 3), the
-**Old Apothecary** (Year 5: it was *built* to hold on), the **Old Water Wheel** (a letter from the mill, Year 2: smoke feeds it),
+**Old Apothecary** (Year 5: the recipe that kills a Heart; it was *built* to hold on), the **Old Water Wheel** (a letter from the mill, Year 2: smoke feeds it),
 the **Old Observatory** (the tree goes dark; "if the drones ever come"), the **Old Fountain** ("We are going south, to
 the Vault"; the Archivist: "That record is not available to you.").
 
@@ -147,5 +158,7 @@ The text lives in `data/journal.lua` (pages) and the level files (openings); see
 
 - **Animals:** does the Blight touch them? (Suggested: no; the Smoglings are its spores, not infected animals.)
 - **How many levels**, and so how many per act.
-- **How the late game uses the Blight** (carbon stores, Blight tech).
+- **How the late game uses the Blight** (calming Hearts, carbon stores, Blight tech), and **how the player finds
+  out** (a page, an experiment, a Heart that goes quiet on its own).
+- **Did anyone know?** Whether the Archivist had the record all along.
 - **The reply:** who answers, and what it says.

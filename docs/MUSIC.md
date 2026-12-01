@@ -80,7 +80,7 @@ A smaller one doesn't play over a bigger one still sounding.
 | A ruin's stage (Clear, Rebuild, Improve) | A rising harp arpeggio, a glockenspiel note on top |
 | A Landmark's stage | A French horn call over strings and a timpani note |
 | A Landmark restored | Brass fanfare, timpani roll, cymbal, strings, glockenspiel |
-| A Heart cured | Rising strings and glockenspiel, **always major** |
+| A Heart killed | Rising strings and glockenspiel, **always major**: it celebrates the land coming back, not the death (D104) |
 | Bronze / Silver / Gold | Trumpet fanfares over brass, each bigger; Gold with timpani roll and cymbal |
 
 With the music turned off, these moments play the old sound effects instead.

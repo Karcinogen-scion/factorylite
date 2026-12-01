@@ -82,8 +82,9 @@ world (O12).
   Regrow it with water, Minerals and Grass Seeds (Level 2).
 - **Cut off from its Heart,** Blight dies back into withered ground.
 - **Smog feeds the Hearts.** Coal burners make smog; grass, trees and Greenhouses absorb it.
-- **Curing a Heart (D86):** a restored Old Apothecary brews a **Remedy**; with the Remedy tool, A on a Heart turns its
-  whole patch back into grassland. Each Heart cured is a Victory Point.
+- **Killing a Heart (D86, D104):** a restored Old Apothecary brews a **Remedy**; with the Remedy tool, A on a Heart
+  kills it and turns its whole patch back into grassland. Each Heart killed is a Victory Point. Later in the story,
+  the player learns it didn't have to die ([STORY.md](STORY.md)).
 - **Smoglings:** the only creature for now. They come from Hearts at night and bite buildings.
 - **Defense:** Bramble Hedges (walls), the Pebble Thrower (fires Stone or Iron Plates), and **Sprig's laser**: within
   3 tiles it locks onto the nearest creature, and **B** fires. Sprig can't be hurt (D30).
@@ -123,7 +124,7 @@ world (O12).
 - **Research (D80):** **Nature Samples** made in a Fabricator and belted into the Core; the Core spends one a second
   on what's queued (X → Research). Each level's sample = its seed + a Stone Brick + its new intermediate (D83).
 - **Victory Points** ([CONCEPT.md](CONCEPT.md) §4): Endless Research, ruins, Landmarks, a clean factory, holding the
-  line, the Archivist's Requests, decorations, pollinators, a rare visitor, greening, cured Hearts, clean power.
+  line, the Archivist's Requests, decorations, pollinators, a rare visitor, greening, Hearts killed, clean power.
 
 ## 11. Buildings
 

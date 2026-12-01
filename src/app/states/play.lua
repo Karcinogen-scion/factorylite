@@ -429,7 +429,7 @@ function S.startRun(app, run)
     elseif tool == "fertilize" then                 -- Minerals from the Core (Level 2)
       if withered then return Regrow.fertilize(f, x, y) end
       return Farm.fertilize(f, x, y)
-    elseif tool == "remedy" then                    -- D86: cure a Blight Heart
+    elseif tool == "remedy" then                    -- D86: kill a Blight Heart (D104)
       return S.useRemedy(x, y)
     elseif tool == "salt" then                      -- kill Blight / make a firebreak
       local ok, why = Regrow.salt(f, x, y)
@@ -1432,7 +1432,9 @@ function S.useRemedy(x, y)
   end
   Particles.puff(S.particles, x * T + 8, y * T + 8, 30)
   S.app.ctx.stinger("heart", "victory", 0.9)
-  S.say(#cured > 1 and "Hearts cured!" or "A Heart cured!", 3)
+  S.say(#cured > 1 and "Hearts killed." or "A Heart killed.", 3)    -- D104: no celebrating a death
+  Profile.addHeartsKilled(S.app.ctx.profile, #cured)              -- remembered, for later in the story
+  S.app.ctx.saveProfile()
   if S.vp then S.vpGains({ Victory.onHearts(S.vp, #cured) }) end
   f.version = f.version + 1
   return true

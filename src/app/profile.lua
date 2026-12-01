@@ -43,6 +43,11 @@ function M.unlockStory(p, id)
   return true
 end
 
+--- D104: every Blight Heart this player has killed, in every run. The story will
+-- come back to it, once killing them turns out not to have been the only way.
+function M.heartsKilled(p) return p.heartsKilled or 0 end
+function M.addHeartsKilled(p, n) p.heartsKilled = M.heartsKilled(p) + (n or 0) end
+
 --- Best Victory Point score on a level (D79: medals are a score), 0 if none.
 function M.score(p, level)
   return (p.scores or {})[level] or 0

@@ -14,6 +14,10 @@ skill. When the Directive speaks, it's Sprig looking something up inside herself
 **We play as Sprig**, so the game is told from her point of view: her lines are in
 the first person.
 
+**She's never excited about killing** (D104). Killing a Heart is a bad thing, even while she believes she's the
+hero: *"So I can kill the Hearts."*, with no exclamation mark and no excited or happy face. She can be glad the
+land grows back.
+
 **She doesn't know the story** (D103, [STORY.md](STORY.md)): not the history, not the other Sprigs, not that
 the Directive is what makes her love growing things. Write her as unaware: warm, curious, a step behind the
 player.

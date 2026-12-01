@@ -40,9 +40,9 @@ return {
     "[directive] Bramble Hedges and Pebble Throwers help defend.",
   },
   first_remedy = {
-    "[excited] My first Remedy!",
+    "[curious] A Remedy. The Apothecary's recipe.",                 -- D104: never excited about killing
     "[directive] Press Select for the Tool Bar and choose the Remedy.",
-    "[directive] Fly to a Blight Heart and press A to cure it. Curing a Heart heals all the Blight around it.",
+    "[directive] Fly to a Blight Heart and press A to kill it. Killing a Heart turns the Blight around it back into grassland.",
   },
   water_wheel_gift = {                       -- added after the Old Water Wheel's journal page
     "[excited] It left me something! Power Poles and an Electric Drill.",

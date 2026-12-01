@@ -13,7 +13,7 @@ earns land back from the Blight, and switches to water and wind.
   Archivist answers with the next target instead.
 - **Journal pages:** the **Old Pump House** (21 April 2136, Year 3: turning the pumps off to starve it; "It doesn't
   drink"), the **Old Water Wheel** (3 November 2135, Year 2: the smoke feeds it), the **Old Apothecary** (9 February
-  2138, Year 5: Salt hurts it; a Heart can be calmed; "it was built to hold on"), the **Old Observatory**
+  2138, Year 5: the recipe that kills a Heart; "it was built to hold on to carbon and never let go"), the **Old Observatory**
   (3 November 2161: the tree has gone dark; "If the drones ever come, I hope someone tells them what they are."), the
   **Old Fountain** (14 May 2140: "We are going south, to the Vault." The Archivist: "That record is not available to
   you.").
@@ -21,7 +21,7 @@ earns land back from the Blight, and switches to water and wind.
 ## Winning
 - **Victory Points:** Bronze 6, Silver 10, Gold 14.
 - **Sources:** Endless Research; ruins; the Old Fountain Landmark (2); **greening** (50, 150, 300 tiles regrown);
-  **cured Hearts** (D86); a clean factory; **clean power** (D92); Hold the Line; the Archivist's Requests (60 Copper
+  **Hearts killed** (D86, D104); a clean factory; **clean power** (D92); Hold the Line; the Archivist's Requests (60 Copper
   Plates, 60 Minerals, 40 Sprout Seeds, 20 Riverbank Samples, 20 Grass Seeds); decorations (value 25); pollinators; a
   rare visitor.
 

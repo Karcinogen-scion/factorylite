@@ -71,13 +71,13 @@ M.pages = {
       "[worried] The smoke made it worse? Then I should be careful with my Coal.",
     },
   },
-  calmed = {
+  recipe = {             -- D104: early on, Hearts are killed; nobody knows another way
     date = "2138-02-09", title = "9 February 2138 · Old Apothecary",
     lines = {
       "[directive] Document scanned. Name unreadable. A recipe is written in the margin.",
-      "[page:9 February 2138] Year 5. Salt hurts it. Good soil tempts it. Feed a Heart something it can't eat, and it goes quiet.",
-      "[page:9 February 2138] It was built to hold on to carbon and never let go. Now it holds on to everything. Nobody wants it calmed. They want it dead.",
-      "[excited] So a Remedy can calm the Hearts!",
+      "[page:9 February 2138] Year 5. Salt hurts it. Good soil tempts it. Feed a Heart this, and it dies, and the ground around it comes back.",
+      "[page:9 February 2138] It was built to hold on to carbon and never let go. Now it holds on to everything. Kill the Hearts, and it lets go.",
+      "[worried] So I can kill the Hearts.",
       "[curious] ...Built? Who would build something like that?",
       "[archivist] Brew the Remedy, Sprig.",
     },
@@ -105,12 +105,12 @@ M.pages = {
 
 M.levels = {
   [1] = { old_greenhouse = "trial", water_wheel = "blue_sky", observatory = "lantern", world_tree = "planting_tag" },
-  [2] = { pump_house = "pumps_off", water_wheel = "smoke", apothecary = "calmed", observatory = "gone_dark",
+  [2] = { pump_house = "pumps_off", water_wheel = "smoke", apothecary = "recipe", observatory = "gone_dark",
           old_fountain = "going_south" },
 }
 
 M.default = { old_greenhouse = "trial", water_wheel = "blue_sky", observatory = "lantern", world_tree = "planting_tag",
-              pump_house = "pumps_off", apothecary = "calmed", old_fountain = "going_south" }
+              pump_house = "pumps_off", apothecary = "recipe", old_fountain = "going_south" }
 
 --- The page a place gives in `level` (nil if none).
 function M.pageFor(level, kind)

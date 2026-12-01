@@ -34,7 +34,7 @@ return {
     lakeBias = 0.05,
     -- D85: ruins. The Old Pump House stands by the pocket (by the creek if it can);
     -- an Old Water Wheel and an Old Observatory are out in the withered land, and
-    -- the Old Apothecary (D86: Remedies, to cure Blight Hearts) is furthest out
+    -- the Old Apothecary (D86: Remedies, to kill Blight Hearts) is furthest out
     ruins = {
       { kind = "pump_house", distance = { 6, 9 }, visible = true, byWater = true },
       { kind = "water_wheel", distance = { 12, 22 }, byWater = true },

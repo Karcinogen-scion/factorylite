@@ -102,7 +102,7 @@ T["the story journal: every entry has a title and lines; speakers come from the 
   for _, e in ipairs(require("data.story")) do
     t.ok(e.title and #e.lines > 0, e.id); t.ok(not ids[e.id], "unique"); ids[e.id] = true
   end
-  t.ok(ids.level_1 and ids.page_planting_tag and ids.page_calmed)
+  t.ok(ids.level_1 and ids.page_planting_tag and ids.page_recipe)
   t.eq(Journal.speaker("[archivist] Hello"), "Archivist")
   local who, text, isPage = Journal.speaker("[page:14 March 2131] Third trial.")
   t.eq(who, "14 March 2131"); t.eq(text, "Third trial."); t.ok(isPage)
@@ -165,6 +165,27 @@ T["journal pages (D103): every place in Levels 1-2 gives a page; no names; dated
   local font = { getWidth = function(_, s) return #s * 5 end }
   Dialogue.update(d, { pressed = function() return false end }, 0, font, 180)
   t.eq(d.pages[1].face, "page"); t.eq(d.pages[1].label, "14 March 2131")
+end
+
+T["D104: Hearts are killed; Sprig is never excited about it; the count is remembered"] = function(t)
+  local function check(lines, where)
+    for _, l in ipairs(lines) do
+      local tag = l:match("^%[(%a+)")
+      local happy = tag == nil or tag:lower() == "excited" or tag:lower() == "happy" or tag:lower() == "proud"
+      t.ok(not (happy and l:lower():find("kill")), where .. ": " .. l)
+    end
+  end
+  for id, p in pairs(require("data.journal").pages) do check(p.lines, id) end
+  for id, lines in pairs(require("data.dialogue")) do if type(lines) == "table" then check(lines, id) end end
+  for _, L in ipairs({ require("data.levels.level01"), require("data.levels.level02") }) do
+    check(L.opening, "opening")
+    for _, g in ipairs(L.goals or {}) do check(g.tip or {}, g.id) end
+  end
+  local Profile = require("src.app.profile")
+  local p = Profile.new()
+  t.eq(Profile.heartsKilled(p), 0)
+  Profile.addHeartsKilled(p, 2); Profile.addHeartsKilled(p, 1)
+  t.eq(Profile.heartsKilled(p), 3)
 end
 
 return T

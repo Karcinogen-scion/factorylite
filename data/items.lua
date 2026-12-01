@@ -18,7 +18,7 @@ return {
   dirt       = { name = "Dirt", icon = "dirt" },                     -- a Stone Crusher grinds stone
   grassland_sample = { name = "Grassland Sample", icon = "grassland sample" },   -- Fabricator only
   riverbank_sample = { name = "Riverbank Sample", icon = "riverbank sample" },   -- Level 2 (D82), Fabricator only
-  remedy     = { name = "Remedy", icon = "remedy" },   -- D86: brewed in a restored Apothecary; cures a Blight Heart
+  remedy     = { name = "Remedy", icon = "remedy" },   -- D86: brewed in a restored Apothecary; kills a Blight Heart (D104)
   -- D91: flowers from a Flower Bed; dyes from the Fabricator, for the Paint tool
   red_flower    = { name = "Red Flower", icon = "red flower" },
   yellow_flower = { name = "Yellow Flower", icon = "yellow flower" },
