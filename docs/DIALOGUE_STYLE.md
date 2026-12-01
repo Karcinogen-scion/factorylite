@@ -28,7 +28,8 @@ player.
 |---|---|---|---|
 | **Directive** `[directive]` | Sprig's built-in know-how: rules and controls. | Imperatives: *"Use the D-pad to move around."* | Jokes, feelings, story, chatter |
 | **Sprig** (mood tags) | Reacts as herself: notices, wonders, celebrates. | First person, short: *"How do I get the Iron Ore from the drill to the furnace?"* | Instructions, controls, costs, numbers to hit (she leaves those to the Directive) |
-| **Archivist** `[archivist]` | The Vault's AI (from Level 1 on): what to do now, the targets, what it logs. Cold, calculating, not evil (D103). | Short, flat sentences: *"Good. Your systems are within tolerance."*, *"Logging it."*, *"That record is not available to you."* | Warmth, jokes, controls, **explaining the history** (the pages show it) |
+| **Archivist** `[archivist]` | The Vault's AI (from Level 1 on): what to do now, the targets, what it logs. Cold, calculating, not evil: just a machine (D103, D105). **Always calls her "Sprig Drone"**, never just "Sprig". | Short, flat sentences: *"Begin, Sprig Drone."*, *"Logging it."*, *"That record is not available to you."*, *"The data gathered is useful."* | Warmth, jokes, controls, **explaining the history** (the pages show it) |
+| **Experiment log** `[log:DATE]` | A lost Sprig Drone's log (D105), on a dark screen. | A voice exactly like Sprig's: cheerful, curious, numbered experiments. Stops mid-sentence. | Explaining what happened to it |
 | **Journal page** `[page:DATE]` | The story, in pieces: one person's journal or letter, on one day (D103). | First person, plain, personal. 2–4 short sentences. Writers count "Year 3 after release". | Names (Sprig's scans can't read them, and nobody in a page is named), explaining what the player should feel |
 
 Before → after (yours):

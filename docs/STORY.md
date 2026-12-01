@@ -51,12 +51,18 @@ Sprig's built-in know-how: it teaches controls and reads her scans ("Document sc
 story it's the **hidden influence**: why she wants to grow things, why she keeps going. Late in the game its voice
 can turn uncanny ("Continue.") when she hesitates. It's never explained by a narrator; an engineer's page shows it.
 
-### The Archivist
-The AI in the Core (the Seed Vault). **Cold and calculating; not evil.** It analyses what Sprig gathers and sends
-reports to the coalition: **Victory Points are those reports.** It knows the history, the other Sprigs and how many
-came before. It **doesn't tell Sprig**: it answers questions it likes, sidesteps the rest ("That record is not
-available to you."), and holds back parts of some pages ("[record incomplete]"). Short sentences. No warmth, no
-jokes, no lies it doesn't need.
+### The Archivist (D105)
+The AI in the Core (the Seed Vault). **Not evil: just a machine.** Cold and calculating. It analyses what Sprig
+gathers and sends reports to the coalition: **Victory Points are those reports.**
+- **It knows** the history, **the other Sprig Drones** and **the other Archivists**, and **doesn't tell Sprig** any of
+  it: it answers questions it likes, sidesteps the rest ("That record is not available to you.", "The data gathered
+  is useful."), and holds back parts of some pages ("[record incomplete]").
+- **Archivists and Sprig Drones work in pairs:** each Archivist has its own Sprig Drone.
+- **It always calls her "Sprig Drone"**, a model name, never just "Sprig". The game never comments on it; the player
+  can put it together after finding a lost Sprig Drone.
+- **It didn't know how to use the Blight. It couldn't have.** It works it out from the experiment logs Sprig brings
+  back (section 6, "The Hearts").
+- Short sentences. No warmth, no jokes, no lies it doesn't need.
 
 ### The writers (all unnamed)
 Sprig's scans can't make out any names: the paper is too old. Nobody in the pages is named either. Writers are
@@ -116,13 +122,16 @@ gets however many levels there are.
 | Act | The pages and the world show | Sprig thinks | Built |
 |---|---|---|---|
 | **I. Waking** | The old world; the Carbon Project's pride; Nine named; the sky clearing, then grey fields; people leaving; first hints that Nine was *built*; the Tree of Life named; "if the drones ever come…" | It's a sad old story, and she's the hero fixing it | **Levels 1–2** |
-| **II. Cracks** | The escape and the Hearts in full; the coalition; the World Trees' planting and failure; drone shells "of an older model"; a ruin already half restored; pages with missing lines; reports never answered | Small doubts she brushes off | To design |
-| **III. Truth** | The engineer's pages: the Directive ("they have to want it"), the lost units, waking the next; other Sprigs' logs in her own voice; the Archivist's count; using the Blight to rebalance the air | She isn't the only one, and her love of growing things was given to her. She keeps going anyway: her choice | To design |
+| **II. Cracks** | The escape and the Hearts in full; the coalition; the World Trees' planting and failure; more lost Sprig Drones and their logs (1–2 a level); a ruin already half restored; pages with missing lines; reports never answered | Small doubts she brushes off | To design |
+| **III. Truth** | The engineer's pages: the Directive ("they have to want it"), the lost units, waking the next; enough logs for the Archivist to work out how to use the Blight; the count of Hearts killed; using the Blight to rebalance the air | She isn't the only one, and her love of growing things was given to her. She keeps going anyway: her choice | To design |
 | **Ending** | The World Tree wakes. After centuries of silence, the Archivist receives **a reply** | A world restored and waiting for people (**ending B**) | To design |
 
 ### The Sprig twist: how it's foreshadowed
-- The Archivist's first words to you, *"Sprig. Are you awake?"*, read differently once you know it has said them many
-  times.
+- The Archivist's first words to you, *"Sprig Drone. Are you awake?"*, read differently once you know it has said
+  them many times. It never calls her anything but "Sprig Drone".
+- **Level 2: a lost Sprig Drone** (D105), on the Blight near a Heart: Sprig's shape, grey and grown over. Its log is
+  in a voice just like hers, and stops mid-sentence. She asks the Archivist who it was; it says "The data gathered is
+  useful."
 - Pages: Nine was *built*; the astronomer hopes someone will tell the drones *what they are*.
 - Act II: drone shells shaped like Sprig; a ruin with a stage already done; missing lines; no replies.
 - Act III: other Sprigs' logs; the engineer's pages; the Archivist confirms, coldly, when asked straight.
@@ -134,8 +143,14 @@ gets however many levels there are.
 - **Sprig is never excited about killing.** She believes she's the hero slaying something evil, but killing is a
   bad thing, so her lines about it are quiet ("So I can kill the Hearts."). She can be glad the land grows back.
   The music's Heart stinger celebrates the land coming back, not the death.
-- **Late game: the player figures it out.** A Heart can be calmed and kept: it holds the carbon it took, and the
-  Blight can be used to pull the air back into balance (calmed Hearts as carbon stores, Blight tech, idea I1).
+- **The experiment logs (D105).** From Level 2 on, each level has 1–2 lost Sprig Drones near Hearts, each with an
+  **experiment log**: another Sprig Drone that wasn't as lucky, trying its own way to kill (or cure) a Heart, and not
+  coming back. Level 2's tried to drown one. The logs don't hint that a Heart could live; they're failed experiments.
+  The game counts them (in the profile).
+- **Late game: the Archivist works it out.** Once Sprig has brought back enough logs, the Archivist says it has found
+  a way to use the Blight constructively, and that becomes **research**: a Heart can be calmed and kept, it holds the
+  carbon it took, and the Blight can pull the air back into balance (calmed Hearts as carbon stores, Blight tech,
+  idea I1). The lost Sprig Drones' data is what made it possible.
 - **The reflection.** The game remembers how many Hearts each player has killed, in every run (the profile's
   count). When the truth comes out, it can be shown to them: the Archivist reading the number, coldly, or a page
   that makes them think of every one. Every kill earned a point and felt right at the time; now it was unnecessary.
@@ -149,9 +164,12 @@ still glows; Tree of Life crews), the **World Tree Sapling** (its planting tag: 
 Level 2 (Act I): Copper Creek, where the Blight came earlier. Pages: the **Old Pump House** (the farmer, Year 3), the
 **Old Apothecary** (Year 5: the recipe that kills a Heart; it was *built* to hold on), the **Old Water Wheel** (a letter from the mill, Year 2: smoke feeds it),
 the **Old Observatory** (the tree goes dark; "if the drones ever come"), the **Old Fountain** ("We are going south, to
-the Vault"; the Archivist: "That record is not available to you.").
+the Vault"; the Archivist: "That record is not available to you."). **A lost Sprig Drone** near a Heart, with its
+experiment log (11 August 2297: it tried to drown the Heart; the log stops mid-word); back at the Core, the Archivist:
+"The data gathered is useful."
 
-The text lives in `data/journal.lua` (pages) and the level files (openings); see
+The text lives in `data/journal.lua` (pages and logs), `data/dialogue.lua` (finding the drone, asking the
+Archivist) and the level files (openings, where the lost drones are); see
 [EDITING_DIALOGUE.md](EDITING_DIALOGUE.md).
 
 ## 8. Open
@@ -160,5 +178,7 @@ The text lives in `data/journal.lua` (pages) and the level files (openings); see
 - **How many levels**, and so how many per act.
 - **How the late game uses the Blight** (calming Hearts, carbon stores, Blight tech), and **how the player finds
   out** (a page, an experiment, a Heart that goes quiet on its own).
-- **Did anyone know?** Whether the Archivist had the record all along.
+- **Whose Sprig Drone?** Was the lost one this Archivist's own previous Sprig Drone, or another pair's? (The game
+  doesn't have to say.)
+- **How many logs** unlock the research, and what each later experiment tried.
 - **The reply:** who answers, and what it says.

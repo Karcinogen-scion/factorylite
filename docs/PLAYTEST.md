@@ -53,6 +53,8 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - **Level 1 and 2 openings** are new: the Archivist is colder and doesn't answer everything.
 - **Journal pages:** restoring a ruin or a Landmark shows a page from someone who was there, on paper, with its
   date. They're kept in the pause menu's **Story journal**, in the order they were written.
+- **Level 2: a lost Sprig Drone** near a Blight Heart (D105). Find it, read its log, and ask the Archivist about it
+  back at the Core. The Archivist now always says "Sprig Drone".
 - **Hearts are now killed, not cured** (D104): "A Heart killed.", **Kill Hearts**. Sprig is quiet about it.
 - Tell me: do the pages read well on the Rotate's screen, is the tone right (cozy on top, a little bleak under),
   and does anything give too much away?

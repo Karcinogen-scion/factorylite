@@ -18,6 +18,11 @@ earns land back from the Blight, and switches to water and wind.
   **Old Fountain** (14 May 2140: "We are going south, to the Vault." The Archivist: "That record is not available to
   you.").
 
+- **A lost Sprig Drone** (D105) lies on the Blight 2–4 tiles from a Heart: Sprig's shape, grey and grown over. In
+  view, Sprig: "What is that? I need to see what that is." On it, the Directive: "Unit type: Sprig Drone." Its
+  **experiment log** (4–11 August 2297: it tried to drown the Heart from the creek) stops mid-word. Back at the Core
+  she asks the Archivist who it was: "Upload its log, Sprig Drone." "The data gathered is useful."
+
 ## Winning
 - **Victory Points:** Bronze 6, Silver 10, Gold 14.
 - **Sources:** Endless Research; ruins; the Old Fountain Landmark (2); **greening** (50, 150, 300 tiles regrown);

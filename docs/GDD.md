@@ -43,6 +43,8 @@ The full story is in [STORY.md](STORY.md). In short:
 - **The Archivist:** the Vault's AI. Cold, calculating, not evil. It sends your **Victory Points** as reports to a
   coalition that may still be out there, and it doesn't tell you everything.
 - **Journal pages:** restored places give scientists' and townspeople's pages, dated, with names unreadable.
+- **Lost Sprig Drones** (from Level 2): on the Blight near Hearts, each with an experiment log. Enough logs let the
+  Archivist work out how to use the Blight (D105).
 - **Tone:** cozy to look at and listen to; mysterious and a little bleak underneath. Enemies are creepy-cute, never
   gory.
 
