@@ -106,9 +106,9 @@ function ctx.setMusic(seed)
   ctx.music = Music.new(seed)
   Music.start(ctx.music)
 end
-function ctx.updateMusic(dt, mix, night)
+function ctx.updateMusic(dt, mix, night, minor)
   if ctx.music then
-    Music.update(ctx.music, dt, mix, night, ctx.settings.musicVolume / 10)
+    Music.update(ctx.music, dt, mix, night, ctx.settings.musicVolume / 10, minor)
     local b = Music.beats(ctx.music)
     if b then SFX.flush(b, Music.bpm(), Music.chordAt) end
   end

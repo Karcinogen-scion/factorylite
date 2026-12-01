@@ -103,6 +103,7 @@ The French horn moves from the Core's chords to the Ruins layer, so it isn't hea
 - **Near Blighted ground** the music crossfades toward a **minor version** of the same song: fully minor over a big
   patch (a Heart's patch is darkest), back to major as you fly away.
 - **Storms** push the whole song toward minor too, wherever you are.
+- Chords: Dm, A/C#, Bm7b5, Gm, D7/F#, Gm, Em7b5, A | Gm, A, F#m7b5, Bm7b5, Em7b5, A/C#, Dm, A7.
 - The minor version keeps the **same bass line and chord roots**; mostly the thirds change. The cello, the drums
   and the sound effects fit both, and the crossfade stays smooth.
 - Every pitched layer gets a minor twin, by day and by night. The unpitched ones (Belt, Drill) don't need one.
@@ -135,10 +136,13 @@ You said not to worry about it; I'll measure on the build.
 
 1. **Done:** melody to the Core and the building groups. (Splitters, Junctions and Underground Belts sit between
    belts, which already play the Belt layer; the French horn moves when the Core is re-rendered in step 2.)
-2. **In the game, waiting for your ear:** the four new layers, and the Core without its horn. Previews in
+2. **Done** (you kept the French horn on the Ruins; the English horn trial is gone): the four new layers, and the Core without its horn. Previews in
    `progress/music/` (`new_layers_buildup.mp3`, `new_layer_<farm|power|garden|ruins>.mp3`), made with
    `tools/music/preview_layers.py`. Music is now 13 MB.
-3. The minor versions, the Blight crossfade and storms: preview, then in.
+3. **In the game, waiting for your ear:** the minor versions (`progress/music/minor_key.mp3`). The game counts
+   Blighted tiles within 9 tiles of the view (60 = fully minor), adds 0.3 for a living Heart nearby, and a storm
+   keeps it at least 0.6 minor. The crossfade takes about 3 s. Files: `<layer>_m<v>.ogg` (minor, day),
+   `<layer>_mn<v>.ogg` (minor, night); the drum layers have none. Music is now 23 MB.
 4. Rain, breeze, storm and Smogling layers: preview, then in.
 5. Stingers: preview, then in.
 6. Docs, tests, build for a playtest.

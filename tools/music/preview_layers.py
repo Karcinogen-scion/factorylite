@@ -3,6 +3,9 @@
   python3 tools/music/preview_layers.py buildup out.mp3
       the base ensemble (cello, Core pad, piano, melody) for a loop, then each new
       layer joins for a loop (Farm, Power, Garden, Ruins), then dusk: night arrangement.
+  python3 tools/music/preview_layers.py minor out.mp3
+      the whole ensemble flying toward the Blight and back: a loop in major, a slow
+      crossfade into the minor version for a loop, back to major; then the same at night.
   python3 tools/music/preview_layers.py variants <layer> out.mp3
       cello + Core pad, with <layer> on top cycling through its 5 variants
       (half a loop each: v0's A section, v1's B section, ...), then the same at night.
@@ -88,9 +91,35 @@ def variants(layer, out, tmp):
     write(mix, out, tmp)
 
 
+def minor(out, tmp):
+    layers = ["pulse", "core", "lead", "low", "marimba", "drill", "belt", "farm", "power", "garden", "ruins"]
+    L = len(load("pulse_0", tmp))
+    total = L * 6
+    t = np.arange(total)
+    fade = 6 * SR                                   # the game's minor fade takes about 3 s; slower here to hear it
+    def ramp_at(a, b):
+        return np.clip((t - a) / (b - a), 0, 1)
+    mk = ramp_at(L, L + fade) - ramp_at(2 * L, 2 * L + fade) + ramp_at(4 * L, 4 * L + fade) - ramp_at(5 * L, 5 * L + fade)
+    nk = ramp_at(3 * L - fade, 3 * L)               # dusk between the two halves
+    dW, nW = np.cos(nk * np.pi / 2)[:, None], np.sin(nk * np.pi / 2)[:, None]
+    jW, iW = np.cos(mk * np.pi / 2)[:, None], np.sin(mk * np.pi / 2)[:, None]
+    mix = np.zeros((total, 2), np.float32)
+    for layer in layers:
+        g = GAIN[layer] * (0.6 if layer in ("belt", "drill") else 1)
+        d, n = tiled(load(layer + "_0", tmp), total), tiled(load(layer + "_n0", tmp), total)
+        if os.path.exists(os.path.join(MUSIC, layer + "_m0.ogg")):
+            md, mn = tiled(load(layer + "_m0", tmp), total), tiled(load(layer + "_mn0", tmp), total)
+            mix += (d * dW * jW + n * nW * jW + md * dW * iW + mn * nW * iW) * g
+        else:
+            mix += (d * dW + n * nW) * g
+    write(mix, out, tmp)
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         if sys.argv[1] == "buildup":
             buildup(sys.argv[2], tmp)
+        elif sys.argv[1] == "minor":
+            minor(sys.argv[2], tmp)
         else:
             variants(sys.argv[2], sys.argv[3], tmp)

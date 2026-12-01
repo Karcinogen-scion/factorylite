@@ -16,6 +16,7 @@ local M = {}
 M.NEAR, M.FAR = 3, 10        -- tiles: full volume within NEAR, silent beyond FAR
 M.FADE = 1.5                 -- volume units per second (≈ 0.7 s fades)
 M.NIGHT_FADE = 0.25          -- day <-> night arrangement crossfade speed (per second)
+M.MINOR_FADE = 0.35          -- major <-> minor crossfade speed (per second; D99)
 
 local meta
 
@@ -26,7 +27,7 @@ end
 --- Create the soundtrack for `seed` (variants are chosen from it).
 function M.new(seed)
   meta = meta or require("assets.music.music")
-  local m = { layers = {}, playing = false, volume = 1, duck = 1, nightMix = 0 }
+  local m = { layers = {}, playing = false, volume = 1, duck = 1, nightMix = 0, minorMix = 0 }
   if not audioOk() then return m end
   local rng = Rng.new(seed or 1)
   local function load(name)
@@ -39,6 +40,9 @@ function M.new(seed)
     if src then
       m.layers[#m.layers + 1] = { id = L.id, buildings = L.buildings, gain = L.gain, variant = v,
                                   src = src, night = meta.night and load(("%s_n%d"):format(L.id, v)) or nil,
+                                  -- D99: the minor version, by day and by night (pitched layers only)
+                                  minor = L.minor and load(("%s_m%d"):format(L.id, v)) or nil,
+                                  minorNight = L.minor and load(("%s_mn%d"):format(L.id, v)) or nil,
                                   cur = 0, target = 0 }
     end
   end
@@ -50,7 +54,9 @@ function M.start(m)
   local srcs = {}
   for _, l in ipairs(m.layers) do
     srcs[#srcs + 1] = l.src
-    if l.night then srcs[#srcs + 1] = l.night end
+    for _, k in ipairs({ "night", "minor", "minorNight" }) do
+      if l[k] then srcs[#srcs + 1] = l[k] end
+    end
   end
   pcall(love.audio.play, srcs)              -- all layers start in the same instant
   m.playing = true
@@ -59,7 +65,9 @@ end
 function M.stop(m)
   for _, l in ipairs(m.layers) do
     pcall(function() l.src:stop() end)
-    if l.night then pcall(function() l.night:stop() end) end
+    for _, k in ipairs({ "night", "minor", "minorNight" }) do
+      if l[k] then pcall(function() l[k]:stop() end) end
+    end
   end
   m.playing = false
 end
@@ -71,28 +79,42 @@ function M.presence(dist)
   return k * k * (3 - 2 * k)
 end
 
---- mix: layer id -> 0..1 (presence etc. already folded in); night: 0..1 (darkness)
-function M.update(m, dt, mix, night, volume)
-  night = night or 0
+--- mix: layer id -> 0..1 (presence etc. already folded in); night: 0..1 (darkness);
+-- minor: 0..1, how far toward the minor version (near the Blight, in storms; D99).
+function M.update(m, dt, mix, night, volume, minor)
+  night, minor = night or 0, minor or 0
   local nd = night - m.nightMix                  -- the night arrangement fades in slowly
   m.nightMix = m.nightMix + math.max(-M.NIGHT_FADE * dt, math.min(M.NIGHT_FADE * dt, nd))
-  local k = m.nightMix
+  local md = minor - m.minorMix
+  m.minorMix = m.minorMix + math.max(-M.MINOR_FADE * dt, math.min(M.MINOR_FADE * dt, md))
+  local w = M.weights(m.nightMix, m.minorMix)
   for _, l in ipairs(m.layers) do
-    -- layers without a building (the beat carrier) always play unless the mix says otherwise
+    -- layers without buildings (the beat carrier) always play unless the mix says otherwise
     local p = mix[l.id] or (l.buildings == nil and 1 or 0)
     l.target = math.min(1, p) * l.gain
     local d = l.target - l.cur
     local step = M.FADE * dt
     l.cur = l.cur + math.max(-step, math.min(step, d))
     local v = l.cur * (volume or 1) * m.duck
-    if l.night then
-      -- equal-power crossfade between the day and night arrangements
-      local dayV, nightV = math.cos(k * math.pi / 2), math.sin(k * math.pi / 2)
-      pcall(function() l.src:setVolume(v * dayV); l.night:setVolume(v * nightV) end)
+    if l.minor then
+      pcall(function()
+        l.src:setVolume(v * w.day); l.night:setVolume(v * w.night)
+        l.minor:setVolume(v * w.minorDay); l.minorNight:setVolume(v * w.minorNight)
+      end)
+    elseif l.night then                          -- unpitched layers (drums): no minor version
+      pcall(function() l.src:setVolume(v * w.dayAll); l.night:setVolume(v * w.nightAll) end)
     else
       pcall(function() l.src:setVolume(v) end)
     end
   end
+end
+
+--- Equal-power weights of the four versions of a layer: day/night x major/minor.
+function M.weights(night, minor)
+  local dayW, nightW = math.cos(night * math.pi / 2), math.sin(night * math.pi / 2)
+  local majW, minW = math.cos(minor * math.pi / 2), math.sin(minor * math.pi / 2)
+  return { day = dayW * majW, night = nightW * majW, minorDay = dayW * minW, minorNight = nightW * minW,
+           dayAll = dayW, nightAll = nightW }
 end
 
 -- Musical clock --------------------------------------------------------------------
@@ -133,7 +155,7 @@ function M.grid() meta = meta or require("assets.music.music"); return meta.grid
 function M.describe(m)
   local out = {}
   for _, l in ipairs(m.layers) do out[#out + 1] = ("%s%d"):format(l.id:sub(1, 3), l.variant) end
-  out[#out + 1] = ("night %.2f"):format(m.nightMix or 0)
+  out[#out + 1] = ("night %.2f minor %.2f"):format(m.nightMix or 0, m.minorMix or 0)
   return table.concat(out, " ")
 end
 

@@ -1523,6 +1523,32 @@ function S.musicMix()
   return mix
 end
 
+--- How far toward the minor version the music should be (D99), 0..1: Blighted
+-- ground near the camera darkens it (fully minor over a big patch), a living Heart
+-- nearby more, and a storm keeps it at least STORM_MINOR anywhere.
+S.MINOR_RADIUS, S.MINOR_FULL, S.STORM_MINOR = 9, 60, 0.6
+function S.musicMinor(dt)
+  S.minorT = (S.minorT or 0) - (dt or 0)
+  if S.minorT > 0 and S.minorV then return S.minorV end
+  S.minorT = 0.25                                   -- re-checked four times a second
+  local w = S.factory.world
+  local cx, cy = math.floor(S.camera.x / 16), math.floor(S.camera.y / 16)
+  local R, n = S.MINOR_RADIUS, 0
+  for y = cy - R, cy + R do
+    for x = cx - R, cx + R do
+      if World.inBounds(w, x, y) and World.blight(w, x, y) then n = n + 1 end
+    end
+  end
+  local v = n / S.MINOR_FULL
+  local th = S.threats
+  for _, h in ipairs(th and th.blight and th.blight.hearts or {}) do
+    if math.abs(h.x - cx) <= R + 2 and math.abs(h.y - cy) <= R + 2 then v = v + 0.3; break end
+  end
+  if S.weather and Weather.kind(S.weather) == "storm" then v = math.max(v, S.STORM_MINOR) end
+  S.minorV = math.max(0, math.min(1, v))
+  return S.minorV
+end
+
 --- `input` with one action hidden (the laser owns B while locked; a harvest tap owns A).
 function S.masked(input, action)
   return {
@@ -1541,7 +1567,7 @@ function S.update(app, dt)
                          or ((S.victory or S.fallen) and 0.7) or 1
   end
   app.ctx.camX, app.ctx.camY = S.camera.x, S.camera.y
-  app.ctx.updateMusic(dt, S.musicMix(), DayNight.darkness(S.daynight))
+  app.ctx.updateMusic(dt, S.musicMix(), DayNight.darkness(S.daynight), S.musicMinor(dt))
   S.savedFlash = math.max(0, (S.savedFlash or 0) - dt)
   if S.toast then
     S.toast.t = S.toast.t - dt

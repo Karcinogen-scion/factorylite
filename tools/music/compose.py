@@ -497,7 +497,7 @@ def ruins(v):
 # layer -> parts: (generator, GM program, is_drums, channel volume)
 LAYERS = {
     "pulse":   [(pulse, 42, False, 100)],                       # cello
-    "core":    [(core, 89, False, 80)] + ([(horn, 69, False, 70)] if os.environ.get("FL_EHORN") else []),  # warm pad (the horn moved to Ruins, D99)
+    "core":    [(core, 89, False, 80)],                         # warm pad (the horn moved to Ruins, D99)
     "belt":    [(belt, 0, True, 90)],
     "drill":   [(drill, 0, True, 90)],
     "low":     [(low, 0, False, 90)],                           # piano
@@ -506,7 +506,7 @@ LAYERS = {
     "farm":    [(farm, 48, False, 85)],                         # strings
     "power":   [(power, 11, False, 85)],                        # vibraphone
     "garden":  [(garden, 9, False, 80)],                        # glockenspiel
-    "ruins":   [(ruins, 69 if os.environ.get("FL_EHORN") else 60, False, 90)],  # French horn
+    "ruins":   [(ruins, 60, False, 90)],                        # French horn
 }
 LEAD_PROGRAMS = [73, 71, 73, 79, 74]      # flute, clarinet, flute, ocarina, recorder
 
@@ -553,6 +553,7 @@ NIGHT = {
     "ruins":   [(night_of(ruins, 0.8), 69, False, 90)],                          # English horn
 }
 
+MINOR_LAYERS = ("pulse", "core", "low", "marimba", "lead", "farm", "power", "garden", "ruins")   # pitched ones
 GAIN = {"pulse": 0.45, "core": 0.55, "belt": 0.45, "drill": 0.55, "low": 0.50, "marimba": 0.55, "lead": 0.70,
         "farm": 0.40, "power": 0.45, "garden": 0.40, "ruins": 0.50}
 # What each layer follows (D99): a group of building types (entity types: a Fast Belt is a
@@ -652,8 +653,64 @@ def render_loop(name, tracks):
     return seam
 
 
+# ---------------------------------------------------------------------------
+# D99: the minor version, crossfaded in near the Blight and in storms.
+# Same bass notes and chord roots in every bar (so the cello, the drums and the
+# sound effects fit both, and the crossfade stays smooth); mostly the thirds darken:
+#   A:  Dm | A/C# | Bm7b5 | Gm | D7/F# | Gm | Em7b5 | A
+#   B:  Gm | A    | F#m7b5| Bm7b5 | Em7b5 | A/C# | Dm | A7
+# Every part is written in major and moved into minor note by note with the bar's
+# scale below: a note that isn't in it goes down a semitone (F# -> F, B -> Bb,
+# C# -> C) unless the bar's chord keeps it (C# over A, B over Bm7b5, F# over D7).
+# ---------------------------------------------------------------------------
+def _pcs(*names):
+    return {PC[n] for n in names}
+
+
+NAT = ("D", "E", "F", "G", "A", "A#", "C")           # D natural minor (A# = Bb)
+MEL = ("D", "E", "F", "G", "A", "B", "C#")           # over A: melodic minor
+MINOR_SCALES = [
+    _pcs(*NAT), _pcs(*MEL), _pcs("B", "C#", "D", "E", "F", "G", "A"), _pcs(*NAT),
+    _pcs("D", "E", "F#", "G", "A", "A#", "C"), _pcs(*NAT), _pcs("E", "F#", "G", "A", "A#", "C", "D"), _pcs(*MEL),
+    _pcs(*NAT), _pcs(*MEL), _pcs("F#", "G#", "A", "B", "C", "D", "E"), _pcs("B", "C#", "D", "E", "F", "G", "A"),
+    _pcs("E", "F#", "G", "A", "A#", "C", "D"), _pcs(*MEL), _pcs(*NAT), _pcs(*MEL),
+]
+MINOR_CHORDS = [
+    ["D", "F", "A"], ["A", "C#", "E"], ["B", "D", "F", "A"], ["G", "A#", "D"],
+    ["F#", "A", "C", "D"], ["G", "A#", "D"], ["E", "G", "A#", "D"], ["A", "C#", "E"],
+    ["G", "A#", "D"], ["A", "C#", "E"], ["F#", "A", "C", "E"], ["B", "D", "F", "A"],
+    ["E", "G", "A#", "D"], ["A", "C#", "E"], ["D", "F", "A"], ["A", "C#", "E", "G"],
+]
+
+
+def minor_note(bar, n):
+    sc = MINOR_SCALES[bar]
+    if n % 12 in sc:
+        return n
+    if (n - 1) % 12 in sc:
+        return n - 1
+    return n + 1 if (n + 1) % 12 in sc else n
+
+
+def minorize(events):
+    return [(st, ln, minor_note(int(st // BAR) % BARS, n), vel) for (st, ln, n, vel) in events]
+
+
+def check_minor():
+    """Every minor accompaniment note is a tone of its bar's minor chord (or the added 9th)."""
+    bad = []
+    for name in ("pulse", "core", "low", "marimba", "farm", "power", "garden"):
+        for v in range(VARIANTS):
+            for (s, l, n, _) in minorize(LAYERS[name][0][0](v)):
+                bar = int(s // BAR) % BARS
+                pcs = {PC[p] for p in MINOR_CHORDS[bar]}
+                if n % 12 not in pcs and n % 12 != (PC[CHORDS[bar][1]] + 2) % 12:
+                    bad.append((name, v, bar, n))
+    return bad
+
+
 def main():
-    bad = check_consonance()
+    bad = check_consonance() + check_minor()
     if bad:
         raise SystemExit("non-chord tones in accompaniment: %r" % bad[:8])
     os.makedirs(OUT, exist_ok=True)
@@ -668,13 +725,20 @@ def main():
                 prog = LEAD_PROGRAMS[v] if layer == "lead" else program
                 day.append((gen(v), prog, drums, volume))
             night = [(gen(v), program, drums, volume) for (gen, program, drums, volume) in NIGHT[layer]]
-            s1 = render_loop("%s_%d" % (layer, v), day)
-            s2 = render_loop("%s_n%d" % (layer, v), night)
-            print("%-8s v%d  seam/step day %.2f night %.2f" % (layer, v, s1, s2))
+            if not os.environ.get("FL_MINOR_ONLY"):  # FL_MINOR_ONLY=1: just (re-)render the minor versions
+                s1 = render_loop("%s_%d" % (layer, v), day)
+                s2 = render_loop("%s_n%d" % (layer, v), night)
+                print("%-8s v%d  seam/step day %.2f night %.2f" % (layer, v, s1, s2))
+            if layer in MINOR_LAYERS:              # D99: the minor version, by day and by night
+                mday = [(ev if dr else minorize(ev), pr, dr, vol) for (ev, pr, dr, vol) in day]
+                mnight = [(ev if dr else minorize(ev), pr, dr, vol) for (ev, pr, dr, vol) in night]
+                render_loop("%s_m%d" % (layer, v), mday)
+                render_loop("%s_mn%d" % (layer, v), mnight)
     with open(os.path.join(OUT, "music.lua"), "w") as f:
         f.write("-- GENERATED by tools/music/compose.py (docs/MUSIC.md)\n")
         f.write("-- Meter 6/8. 'beats' are EIGHTH notes here; grid = sound-effect snap (a 16th).\n")
         f.write("-- Each layer: <id>_<v>.ogg by day, <id>_n<v>.ogg at night (crossfaded by darkness).\n")
+        f.write("-- minor = true: also <id>_m<v>.ogg and <id>_mn<v>.ogg, crossfaded in near the Blight (D99).\n")
         f.write("return {\n  meter = \"6/8\",\n")
         f.write("  bpm = %d, beats = %d, beatsPerBar = %d, grid = 0.5,\n" % (EIGHTH_BPM, EIGHTHS, BAR))
         f.write("  loopSamples = %d, sampleRate = %d,\n  variants = %d, night = true,\n" % (LOOP_SAMPLES, SR, VARIANTS))
@@ -682,8 +746,9 @@ def main():
         f.write("  layers = {\n")
         for layer in LAYERS:
             b = BUILDINGS.get(layer)
-            f.write('    { id = "%s", gain = %.2f, buildings = %s },\n' % (
-                layer, GAIN[layer], ("{ %s }" % ", ".join('"%s"' % x for x in b)) if b else "nil"))
+            f.write('    { id = "%s", gain = %.2f, buildings = %s%s },\n' % (
+                layer, GAIN[layer], ("{ %s }" % ", ".join('"%s"' % x for x in b)) if b else "nil",
+                ", minor = true" if layer in MINOR_LAYERS else ""))
         f.write("  },\n}\n")
 
 
