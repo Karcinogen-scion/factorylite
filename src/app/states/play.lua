@@ -504,7 +504,7 @@ function S.startRun(app, run)
   S.saveTimer = AUTOSAVE_EVERY
   S.applySettings(app)
   -- dev: FL_RUINS="apothecary=2,+apothecary" sets ruin stages, gives items ("item:n"),
-  -- and "+kind" opens that ruin's panel (screenshots of late-level states)
+  -- "+kind" opens that ruin's panel, and "!kind" shows its journal page (screenshots)
   if os.getenv("FL_RUINS") then
     for tok in os.getenv("FL_RUINS"):gmatch("[^,]+") do
       local kind, n = tok:match("^([%w_]+)=(%d+)$")
@@ -519,6 +519,8 @@ function S.startRun(app, run)
       if item then Factory.addItem(S.factory, item, tonumber(k)) end
     end
     S.dialogue = nil
+    local show = os.getenv("FL_RUINS"):match("!([%w_]+)")   -- "!kind": show that place's journal page
+    if show then S.dialogue = Dialogue.new(S.foundPage(show)) end
   end
   S.applyResearch()
   S.tuning = Tuning.new({ drone = S.drone.params, camera = S.camera.params },
@@ -1244,8 +1246,8 @@ function S.updateVictory(dt)
       end
     elseif Ruins.isLandmark(ev.e) and ev.stage == Ruins.restoredAt(ev.e) then   -- D92: a Landmark restored
       S.vpGains({ Victory.onLandmark(v) })
-      S.dialogue = Dialogue.new(d.memory)
-      S.unlockStory("landmark_" .. ev.e.ruin)
+      local lines = S.foundPage(ev.e.ruin)
+      if #lines > 0 then S.dialogue = Dialogue.new(lines) end
       Builder.say(S.builder, d.name .. ": " .. (d.perk[ev.stage] or ""))
     elseif Ruins.isLandmark(ev.e) then
       S.say(d.stages[ev.stage].name .. ": " .. d.name, 3)
@@ -1253,14 +1255,12 @@ function S.updateVictory(dt)
       S.applyResearch()                            -- (a restored Apothecary adds the Remedy tool)
       local r, n = Ruins.count(f)
       S.vpGains(Victory.onRuin(v, r, n))
-      S.unlockStory("ruin_" .. ev.e.ruin)
-      local lines = {}
-      for _, l in ipairs(d.memory) do lines[#lines + 1] = l end
+      local lines = S.foundPage(ev.e.ruin)
       if d.gives and d.gives[2] and d.gives[2].power_pole and S.run.tutorial and not S.run.seen.power then
         S.run.seen.power = true                      -- D89: how power works (tips only)
         for _, l in ipairs(S.lines("water_wheel_gift")) do lines[#lines + 1] = l end
       end
-      S.dialogue = Dialogue.new(lines)
+      if #lines > 0 then S.dialogue = Dialogue.new(lines) end
       Builder.say(S.builder, "Restored: " .. d.perk[2])
     elseif ev.stage == 3 then
       S.say("Improved: " .. d.name, 3)
@@ -1376,6 +1376,17 @@ function S.drawRuinArrows(fonts, L)
     end
   end
   love.graphics.setColor(1, 1, 1, 1)
+end
+
+--- D103: the journal page a restored place gives in this level (data/journal.lua):
+-- its scene's lines (a fresh list), and it goes into the Story Journal.
+function S.foundPage(kind)
+  local id, page = require("data.journal").pageFor(S.run.level, kind)
+  local lines = {}
+  if not page then return lines end
+  for _, l in ipairs(page.lines) do lines[#lines + 1] = l end
+  S.unlockStory("page_" .. id)
+  return lines
 end
 
 --- D92: a story scene was seen: add it to the journal (kept in the profile).

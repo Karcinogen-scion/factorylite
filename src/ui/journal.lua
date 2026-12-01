@@ -16,8 +16,9 @@ function M.new(profile) return { p = profile, sel = 1, scroll = 0, reading = nil
 
 --- "[archivist] TEXT" -> "ARCHIVIST", "TEXT" (any other tag is Sprig's mood).
 function M.speaker(line)
-  local tag, rest = line:match("^%[(%a+)%]%s*(.*)$")
+  local tag, label, rest = line:match("^%[(%a+):?([^%]]*)%]%s*(.*)$")
   if not tag then return "Sprig", line end
+  if tag:lower() == "page" then return (label ~= "" and label or "Page"), rest, true end   -- D103: a found page
   return SPEAKER[tag:lower()] or "Sprig", rest
 end
 
@@ -64,9 +65,11 @@ function M.draw(m, fonts, L)
   local rows = math.floor((h - 26) / 10)
   if m.reading then
     local lines = {}
+    local lastWho
     for _, l in ipairs(m.reading.lines) do
-      local who, text = M.speaker(l)
-      lines[#lines + 1] = { who = who }
+      local who, text, isPage = M.speaker(l)
+      if who ~= lastWho then lines[#lines + 1] = { who = who, page = isPage } end   -- (a page's parts share its date)
+      lastWho = who
       for _, wl in ipairs(wrap(txt, text, w - 16)) do lines[#lines + 1] = { text = wl } end
       lines[#lines + 1] = { gap = true }
     end
@@ -75,7 +78,9 @@ function M.draw(m, fonts, L)
       local l = lines[m.scroll + i]
       if not l then break end
       local ly = y + 8 + (i - 1) * 10
-      if l.who then U.text(txt, l.who, x + 8, ly, l.who == "Archivist" and C("teal", 1) or (l.who == "Directive" and C("red", 1) or C("leaf", 1)))
+      if l.who then
+        local col = l.page and C("sun", 0) or (l.who == "Archivist" and C("teal", 1) or (l.who == "Directive" and C("red", 1) or C("leaf", 1)))
+        U.text(txt, l.who, x + 8, ly, col)
       elseif l.text then U.text(txt, l.text, x + 8, ly, C("ink", 0)) end
     end
     if m.scroll < m.maxScroll then U.text(txt, "v", x + w - 12, y + h - 13, C("sun", 0)) end

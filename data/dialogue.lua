@@ -2,12 +2,13 @@
 -- one place, like the level files). Each entry is a list of lines, shown one box
 -- at a time. A line starts with who's talking or how Sprig looks:
 --   [directive]  Sprig's built-in Directive (warning-sign portrait, red name)
---   [archivist]  the Archivist, the Seed Vault's AI (dome portrait, teal name)
+--   [archivist]  the Archivist, the Seed Vault's AI (dome portrait, teal name): cold, brief (D103)
+--   [page:DATE]  a found journal page, shown on paper with DATE on its tag (D103)
 --   [happy] [excited] [curious] [worried] [sad] [proud]  Sprig's face (no tag: happy)
 -- {name} in a line is filled in by the game (e.g. the ruin's name).
 -- The rest of the dialogue lives in the level files (data/levels/level0*.lua:
 -- `opening`, each goal's `tip`, Level 0's `say`, `done` and reactions) and in
--- data/ruins.lua (each ruin's and Landmark's `memory`).
+-- data/journal.lua (the journal pages restored places give, D103).
 
 return {
   -- asked once at the start of a level, if Sprig's tips haven't been set yet
@@ -43,7 +44,7 @@ return {
     "[directive] Press Select for the Tool Bar and choose the Remedy.",
     "[directive] Fly to a Blight Heart and press A to cure it. Curing a Heart heals all the Blight around it.",
   },
-  water_wheel_gift = {                       -- added after the Old Water Wheel's memory
+  water_wheel_gift = {                       -- added after the Old Water Wheel's journal page
     "[excited] It left me something! Power Poles and an Electric Drill.",
     "[directive] Power travels along Power Poles. A Power Pole links to other poles up to 6 tiles away.",
     "[directive] A Power Pole powers buildings within 2 tiles of it.",
@@ -54,17 +55,17 @@ return {
   -- always
   first_ruin = {
     "[curious] Huh? What's this? It looks like an old building.",
-    "[directive] This is a ruin. Restoring it gives a bonus, a memory of the past and a Victory Point.",
+    "[directive] This is a ruin. Restoring it gives a bonus and a Victory Point.",
     "[directive] Press A on it to see what it needs.",
     "[curious] I wonder if there are more of these out there...",
   },
   another_ruin = { "[excited] Another ruin! This one was an {name}." },
   landmark_found = {
     "[curious] What's that? It's huge...",
-    "[archivist] The {name}. This valley's Landmark. Restore all of it, Sprig: it matters more than any ruin.",
+    "[archivist] The {name}. Restore all of it. It is worth more than any ruin.",
   },
   rare_visitor = {
     "[excited] A golden butterfly! I've never seen one before!",
-    "[archivist] They only come where the land is healthy. You did that, Sprig.",
+    "[archivist] Rare. They only come where the land is recovering. Logged.",
   },
 }

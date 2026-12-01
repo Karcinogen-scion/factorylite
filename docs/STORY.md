@@ -1,0 +1,150 @@
+# Story bible
+
+The story of Sprout & Sprocket, as agreed with you (D103). This is the **truth**: what the writers know. The player
+only ever sees pieces of it. What each part of the game shows is in §6.
+
+> Tone: **mysterious and a little bleak**, under a cozy look and warm music. The game never says the bleak part out
+> loud. Story is **shown, not told** (§4).
+
+## 1. Premise
+
+In the far future, people's hurry and hubris broke the living world. Fields were soaked in pesticides, animals in
+antibiotics, the sky in smoke. As a last fix, people **built an organism to eat the carbon out of the sky**, hardened
+so the poisoned fields couldn't kill it. It worked, and then it didn't stop. Survivors call it **the Blight**.
+
+You are **Sprig**, a seed-drone made by the **Tree of Life** project, a hail Mary by a coalition of the last
+survivors. You wake in a Seed Vault, and you set out to restore the land. You think you're the only one.
+
+The goal is a **solarpunk Earth**: people living mindfully, in balance with nature. Even the Blight has a part in it.
+
+## 2. The true history
+
+Page labels carry real dates. The writers count from the release ("Year 3 after release").
+
+| When | What happened |
+|---|---|
+| 2090s–2120s | The long decline. Exhausted soil, pesticides, antibiotics in everything, smoke, heat |
+| 2127 | The **Carbon Project** begins: an engineered soil organism to pull carbon out of the sky and lock it in the ground. Hardened against pesticides and antibiotics, so the poisoned fields can't kill it. The lab calls it **Nine** (the ninth strain) |
+| 14 March 2131 | Trials at **Field Station 3**, a greenhouse in a quiet valley (Level 1). Nine clears a sealed room of carbon in four hours |
+| 1 Sep 2133 | **The release** ("Year 0"). Nine is seeded from the air over every continent |
+| 2134 (Year 1) | The sky clears. People celebrate, and burn whatever they like: Nine will eat the smoke |
+| 2135 (Year 2) | Nine finds richer carbon than air: living plants. Then the minerals in the soil. Smoke makes it grow faster. Fields turn grey |
+| 2136 (Year 3) | The first **Hearts**. Towns turn off their pumps to starve it. It doesn't drink |
+| 2138 (Year 5) | An apothecary learns that Salt hurts it, good soil tempts it, and a Heart can be **calmed**. Too slow, too late |
+| 2140 | The valleys empty. People go south, to the Vaults |
+| 2142 | A coalition of survivors starts the **Tree of Life** project: **Seed Vaults** (seed banks, each kept by an **Archivist** AI), **World Trees** (engineered trees that glow, planted to hold the land) and, later, **Sprig drones** |
+| 2151 | A World Tree is planted in the valley. Its tag: *"If this tree goes dark, wake the Vault."* |
+| 2155–2161 | The World Trees go dark one by one. The valley's tree goes dark in 2161 |
+| 2162 → | The Vaults wake their Sprigs: **one at a time**. When a Sprig is lost, the Archivist wakes the next. **Most fail.** A handful still work, far apart, each thinking it's alone |
+| 2170s | The coalition's last message. Then silence. The Archivists keep sending reports |
+| Now | Unknown to Sprig (the Archivist knows: it's centuries later). Vault 3 wakes another Sprig. That's you |
+
+## 3. The cast
+
+### Sprig
+A friendly AI who knows she's a robot (D95). Warm, curious, cheerful. **She loves growing things, and thinks that's
+just who she is.** It's the **Directive**, deep in her, quietly steering her. She doesn't know the history, the
+other Sprigs, or what the Directive is for. She **misreads** the pages: cheerful, a step behind the player.
+
+### The Directive
+Sprig's built-in know-how: it teaches controls and reads her scans ("Document scanned. Name unreadable."). In the
+story it's the **hidden influence**: why she wants to grow things, why she keeps going. Late in the game its voice
+can turn uncanny ("Continue.") when she hesitates. It's never explained by a narrator; an engineer's page shows it.
+
+### The Archivist
+The AI in the Core (the Seed Vault). **Cold and calculating; not evil.** It analyses what Sprig gathers and sends
+reports to the coalition: **Victory Points are those reports.** It knows the history, the other Sprigs and how many
+came before. It **doesn't tell Sprig**: it answers questions it likes, sidesteps the rest ("That record is not
+available to you."), and holds back parts of some pages ("[record incomplete]"). Short sentences. No warmth, no
+jokes, no lies it doesn't need.
+
+### The writers (all unnamed)
+Sprig's scans can't make out any names: the paper is too old. Nobody in the pages is named either. Writers are
+recognised by their **voice, place and handwriting** ("The same handwriting as the greenhouse page."). A letterhead
+or place name can be readable.
+
+| Writer | Where | Arc |
+|---|---|---|
+| **The carbon scientist** | Field Station 3, the Carbon Project | Proud → uneasy → horrified → guilty |
+| **The miller** | The valley's water wheel | Glad of the blue sky, burns freely → too late |
+| **The farmer** | Copper Creek's pump house | Fights it the old way, loses |
+| **The apothecary** | Copper Creek | Studies it; learns it can be calmed; nobody listens |
+| **The astronomer** | The observatory | Watches the World Trees glow, then go dark |
+| **The engineer** | The Tree of Life project | Builds the Vaults, Archivists and Sprigs; writes the Directive; counts the lost (Acts II–III) |
+| **Townspeople** | Notes and letters | Small lives; leaving |
+| **Other Sprigs** | Logs in drone shells | Cheerful, exactly like Sprig; some stop mid-sentence (Act III) |
+
+## 4. Showing, not telling
+
+- **Journal pages** are the main way the story is told: scientists' and townspeople's journals and letters, found
+  when Sprig restores a place. Each is **one person on one day**, writing for themselves. The history comes out
+  sideways: *"Nine cleared the sealed room in four hours. Someone opened champagne."*, not *"We made an organism."*
+- **They don't know the ending.** Early pages are proud and hopeful; the player feels the dread.
+- **Fragments.** Short, dated, sometimes torn or incomplete. Some things are never explained.
+- **Sprig misreads them**, cheerfully. The player gets there first.
+- **The Archivist edits.** Some pages arrive with lines missing; a later page or place gives the rest.
+- **The world shows it too:** drone shells half-buried in Blight; a ruin someone already started to restore; reports
+  sent and never answered.
+- **No narrator.** The Archivist never explains the history. Openings say what to do now, and what it won't say.
+- **No story in the tutorial** (D95).
+
+### What a found page looks like in the game
+1. `[directive] Document scanned. Name unreadable.` (sometimes with what *is* readable: a letterhead, a place)
+2. `[page:14 March 2131] …` the page itself, on paper, its date on the tag. 2–4 short sentences.
+3. Sprig reacts (her mood tags): short, warm, often wrong.
+4. Sometimes the Archivist: one cold line, or a refusal.
+
+Pages are kept in the **Story Journal** (pause menu), by date.
+
+## 5. Themes
+
+- **Made for one purpose, becoming something else.** Nine was made to clean the sky; Sprig was made to want to
+  garden; the Tree of Life was a last resort. *Is what I love still mine if it was given to me?* The ending says yes:
+  what you choose to do with it makes it yours.
+- **Balance, not victory.** The Blight is fought, then understood, then lived with. Its talent for locking away
+  carbon becomes part of the cure.
+- **Mindful living.** The restored world uses water, wind, gardens and the Blight itself, carefully.
+
+## 6. The story across the game
+
+Story Mode may end up **shorter than 7 levels** (your note). The story is planned in **three acts**, and each act
+gets however many levels there are.
+
+| Act | The pages and the world show | Sprig thinks | Built |
+|---|---|---|---|
+| **I. Waking** | The old world; the Carbon Project's pride; Nine named; the sky clearing, then grey fields; people leaving; first hints that Nine was *built*; the Tree of Life named; "if the drones ever come…" | It's a sad old story, and she's the hero fixing it | **Levels 1–2** |
+| **II. Cracks** | The escape and the Hearts in full; the coalition; the World Trees' planting and failure; drone shells "of an older model"; a ruin already half restored; pages with missing lines; reports never answered | Small doubts she brushes off | To design |
+| **III. Truth** | The engineer's pages: the Directive ("they have to want it"), the lost units, waking the next; other Sprigs' logs in her own voice; the Archivist's count; using the Blight to rebalance the air | She isn't the only one, and her love of growing things was given to her. She keeps going anyway: her choice | To design |
+| **Ending** | The World Tree wakes. After centuries of silence, the Archivist receives **a reply** | A world restored and waiting for people (**ending B**) | To design |
+
+### The Sprig twist: how it's foreshadowed
+- The Archivist's first words to you, *"Sprig. Are you awake?"*, read differently once you know it has said them many
+  times.
+- Pages: Nine was *built*; the astronomer hopes someone will tell the drones *what they are*.
+- Act II: drone shells shaped like Sprig; a ruin with a stage already done; missing lines; no replies.
+- Act III: other Sprigs' logs; the engineer's pages; the Archivist confirms, coldly, when asked straight.
+
+### The Blight in the late game
+Its talent for capturing carbon becomes useful: calmed Hearts as carbon stores, and Blight tech (idea I1) to pull
+the air back into balance. Mechanics to design with the later levels.
+
+## 7. Levels 1 and 2 as written
+
+Level 1 (Act I): the Archivist wakes Sprig and won't say where everyone is. Pages: the **Old Greenhouse** (the carbon
+scientist's trial), the **Old Water Wheel** (the miller, Year 1), the **Old Observatory** (the astronomer: the tree
+still glows; Tree of Life crews), the **World Tree Sapling** (its planting tag: *wake the Vault*).
+
+Level 2 (Act I): Copper Creek, where the Blight came earlier. Pages: the **Old Pump House** (the farmer, Year 3), the
+**Old Apothecary** (Year 5: it was *built* to hold on), the **Old Water Wheel** (the miller, Year 2: smoke feeds it),
+the **Old Observatory** (the tree goes dark; "if the drones ever come"), the **Old Fountain** ("We are going south, to
+the Vault"; the Archivist: "That record is not available to you.").
+
+The text lives in `data/journal.lua` (pages) and the level files (openings); see
+[EDITING_DIALOGUE.md](EDITING_DIALOGUE.md).
+
+## 8. Open
+
+- **Animals:** does the Blight touch them? (Suggested: no; the Smoglings are its spores, not infected animals.)
+- **How many levels**, and so how many per act.
+- **How the late game uses the Blight** (carbon stores, Blight tech).
+- **The reply:** who answers, and what it says.

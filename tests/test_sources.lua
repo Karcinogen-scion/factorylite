@@ -102,8 +102,10 @@ T["the story journal: every entry has a title and lines; speakers come from the 
   for _, e in ipairs(require("data.story")) do
     t.ok(e.title and #e.lines > 0, e.id); t.ok(not ids[e.id], "unique"); ids[e.id] = true
   end
-  t.ok(ids.level_1 and ids.landmark_world_tree and ids.ruin_apothecary)
+  t.ok(ids.level_1 and ids.page_planting_tag and ids.page_calmed)
   t.eq(Journal.speaker("[archivist] Hello"), "Archivist")
+  local who, text, isPage = Journal.speaker("[page:14 March 2131] Third trial.")
+  t.eq(who, "14 March 2131"); t.eq(text, "Third trial."); t.ok(isPage)
   t.eq(Journal.speaker("[excited] Hi!"), "Sprig")
   local Profile = require("src.app.profile")
   local p = Profile.new()
@@ -138,6 +140,31 @@ T["Freeplay has every Level 1-2 source as a score, ruins by option, the World Tr
   W.extend(calm, 20000); W.extend(stormy, 20000)
   local function storms(w) local n = 0; for _, s in ipairs(w.spells) do if s.kind == "storm" then n = n + 1 end end; return n end
   t.ok(storms(stormy) > storms(calm) * 1.5, "stormy has more storms")
+end
+
+T["journal pages (D103): every place in Levels 1-2 gives a page; no names; dated in order"] = function(t)
+  local J = require("data.journal")
+  local L1, L2 = require("data.levels.level01"), require("data.levels.level02")
+  for n, L in ipairs({ L1, L2 }) do
+    for _, r in ipairs(L.map.ruins) do
+      local id, page = J.pageFor(n, r.kind)
+      t.ok(page ~= nil, ("Level %d: %s gives a page"):format(n, r.kind))
+    end
+  end
+  for id, p in pairs(J.pages) do
+    t.ok(p.date:match("^%d%d%d%d%-%d%d%-%d%d$"), id .. ": a sortable date")
+    local hasPage, scanned = false, false
+    for _, l in ipairs(p.lines) do
+      if l:match("^%[page:") then hasPage = true end
+      if l:match("^%[directive%] Document scanned") then scanned = true end
+    end
+    t.ok(hasPage and scanned, id .. ": scanned by the Directive, then the page")
+  end
+  local Dialogue = require("src.ui.dialogue")
+  local d = Dialogue.new({ "[page:14 March 2131] Third trial today." })
+  local font = { getWidth = function(_, s) return #s * 5 end }
+  Dialogue.update(d, { pressed = function() return false end }, 0, font, 180)
+  t.eq(d.pages[1].face, "page"); t.eq(d.pages[1].label, "14 March 2131")
 end
 
 return T

@@ -41,12 +41,13 @@ local function layout(d, font, width)
   d.width = width
   d.pages = {}
   for _, text in ipairs(d.texts) do
-    -- "[worried] text": Sprig's expression for this text (default: happy)
-    local face, rest = text:match("^%[(%a+)%]%s*(.*)$")
+    -- "[worried] text": Sprig's expression for this text (default: happy).
+    -- "[page:14 March 2131] text": a found journal page, on paper, dated (D103)
+    local face, label, rest = text:match("^%[(%a+):?([^%]]*)%]%s*(.*)$")
     face, text = (face or "happy"):lower(), rest or text   -- ([Curious] works like [curious])
     local lines = M.wrap(font, text, width)
     for i = 1, #lines, M.LINES do
-      local page = { face = face }
+      local page = { face = face, label = label ~= "" and label or nil }
       for k = i, math.min(#lines, i + M.LINES - 1) do page[#page + 1] = lines[k] end
       d.pages[#d.pages + 1] = page
     end
@@ -118,6 +119,27 @@ function M.draw(d, fonts, L, portrait)
   local full = pageLen(page)
   local directive = page.face == "directive"
   local archivist = page.face == "archivist"       -- the Seed Vault's AI (D80)
+  if page.face == "page" then                      -- D103: a found journal page
+    U.rect(bx + 3, by + 3, bw - 6, bh - 6, C("cream", 1))
+    U.rect(bx + 8, by + 8, 30, 36, C("ink", 0))         -- a little sheet of paper
+    U.rect(bx + 9, by + 9, 28, 34, C("cream", 2))
+    for k = 0, 5 do U.rect(bx + 12, by + 14 + k * 5, k == 5 and 12 or 22, 1, C("ink", 2)) end
+    local tag = page.label or "Page"
+    U.rect(bx + 8, by - 6, f:getWidth(tag) + 10, 11, C("ink", 0))
+    U.rect(bx + 9, by - 5, f:getWidth(tag) + 8, 9, C("cream", 2))
+    U.text(f, tag, bx + 13, by - 4, C("ink", 0))
+    local left = math.floor(d.shown)
+    for i, line in ipairs(page) do
+      local s = line:sub(1, math.max(0, left))
+      left = left - #line
+      U.text(f, s, textX, by + 6 + (i - 1) * 10, C("ink", 0))
+    end
+    if d.shown >= full and math.floor(d.t * 3) % 2 == 0 then
+      local ax, ay = bx + bw - 10, by + bh - 9
+      U.rect(ax, ay, 5, 1, C("ink", 1)); U.rect(ax + 1, ay + 1, 3, 1, C("ink", 1)); U.rect(ax + 2, ay + 2, 1, 1, C("ink", 1))
+    end
+    return
+  end
   U.rect(bx + 4, by + 5, 38, 40, C("ink", 0))
   U.rect(bx + 5, by + 6, 36, 38, directive and C("ink", 1) or (archivist and C("night", 2) or C("teal", 1)))
   U.rect(bx + 5, by + 34, 36, 10, directive and C("red", 1) or (archivist and C("sun", 1) or C("leaf", 2)))

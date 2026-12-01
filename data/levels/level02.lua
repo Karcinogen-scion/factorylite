@@ -57,13 +57,12 @@ return {
   },
 
   -- the story goes on (the Archivist, the Seed Vault's AI)
-  opening = {
-    "[archivist] Sprig. The valley you woke is breathing again. But the Blight has been here longer.",
-    "[archivist] This is Copper Creek. The land is withered all around us: drained, grey, too tired to build on.",
-    "[worried] It's so crowded... can I even fit a factory here?",
-    "[archivist] Not yet. Grind Minerals, feed the soil, and grow it back. The more land you heal, the more room you have.",
-    "[archivist] Six Victory Points this time. Greening the land counts toward them.",
-    "[excited] Growing the land back? That's my favourite kind of job!",
+  opening = {               -- D103
+    "[archivist] Sprig. This is Copper Creek. The Blight came here first.",
+    "[archivist] Most of the ground is withered. Grow it back, and you will have room to build.",
+    "[curious] Did anyone answer my reports?",
+    "[archivist] Six Victory Points this time. Greening the land counts.",
+    "[worried] ...Okay.",
   },
 
   startingKits = {},
