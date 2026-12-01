@@ -64,6 +64,82 @@ When you're near the **Creeping Blight** or near **buildings made from Blight te
 - The mixer blends major ↔ minor by a "Blight proximity" value, the same way instruments fade by distance.
 - The engine supports this from the first version, even before the minor twins are composed.
 
+## Music update for the overhaul (planned, D99)
+
+Agreed with you after the overhaul. **One song for every level** (same key, chords and tempo); the music grows
+as you unlock buildings, and reacts to weather, the Blight and Smoglings.
+
+### Fixes to what's there
+
+- **The melody follows the Core.** It followed the Seed Library, which the overhaul removed, so it hasn't been
+  playing. Research is spent in the Core now, so the tune lives there.
+- **Each layer follows a group of buildings** (one set of rules everywhere, D81), not one building:
+
+| Layer | Day | Night | Follows |
+|---|---|---|---|
+| Pulse | Cello | Harp | Always on |
+| Core | Warm pad | Choir + pad | The Core |
+| Lead | Flute, clarinet, ocarina, recorder | Pan flute | The Core (was the Seed Library) |
+| Belt | Shaker, hats, tambourine | Triangle | Conveyor Belt, Fast Belt, Underground Belt, Splitter, Junction |
+| Drill | Soft kick + woodblock | Soft kick | Burner Drill, Geared Drill, Stone Crusher |
+| Low | Piano | Electric piano | Stone Furnace, Brick Furnace |
+| Marimba | Marimba | Celesta | Fabricator |
+
+### Four new layers
+
+Each in a register that's still free, so the mix doesn't turn to mush. Stereo, 5 variants each, like the rest.
+
+| Layer | Day | Night | Follows | Role |
+|---|---|---|---|---|
+| **Farm** | Sustained strings | Slow strings | Greenhouse, Harvester, Irrigator, Bloom Sprinkler, Water Pump | Long notes above the pad |
+| **Power** | Vibraphone | Soft synth bells | Electric Drill, Wind Turbine, Battery | Shimmering arpeggios |
+| **Garden** | Glockenspiel | Kalimba | Blooming Flower Beds, Beehives, Statue, Fountain, Bench | High sparkle; a decorated garden twinkles |
+| **Ruins** | French horn | English horn | Restored ruins and Landmarks | A countermelody answering the Core's tune |
+
+The French horn moves from the Core's chords to the Ruins layer, so it isn't heard twice near the Core.
+
+### The minor key (idea I2)
+
+- **Near Blighted ground** the music crossfades toward a **minor version** of the same song: fully minor over a big
+  patch (a Heart's patch is darkest), back to major as you fly away.
+- **Storms** push the whole song toward minor too, wherever you are.
+- The minor version keeps the **same bass line and chord roots**; mostly the thirds change. The cello, the drums
+  and the sound effects fit both, and the crossfade stays smooth.
+- Every pitched layer gets a minor twin, by day and by night. The unpitched ones (Belt, Drill) don't need one.
+
+### Weather and threats
+
+| Layer | When | Sound |
+|---|---|---|
+| **Rain** | While it rains | A soft rain pad fades in; the Belt and Drill layers drop back. The tune keeps going |
+| **Breeze** | Breezy weather and storms, louder with stronger wind | Wind chimes |
+| **Storm** | From the 20 s warning to the end of the storm | Timpani rolls and low strings |
+| **Smoglings** | Louder the closer the nearest Smogling is to you | Low brass and staccato strings |
+
+Storm and Smogling layers use only roots and fifths, so they fit both major and minor.
+
+### Stingers
+
+Short phrases, played on the next beat and in the chord that's playing (one copy per chord and key, rendered
+offline). The music ducks a little under them.
+- **Ruins:** Clear, Rebuild, Improve; **Landmark** stages, with a bigger one for the last stage.
+- **Victory Points:** a phrase for each point; a fanfare for reaching Bronze, Silver and Gold.
+- **Heart cured:** a bright major phrase as the land turns back to grass.
+
+### Size
+
+About 26 MB of music (now 8.3 MB), an APK around 45 MB, and about 85 MB of memory for the loaded loops.
+You said not to worry about it; I'll measure on the build.
+
+### Order of work, with a preview for you to listen to at each step
+
+1. Melody to the Core and the building groups (a quick fix, in the next build).
+2. The four new layers: preview, your feedback, then into the game.
+3. The minor versions, the Blight crossfade and storms: preview, then in.
+4. Rain, breeze, storm and Smogling layers: preview, then in.
+5. Stingers: preview, then in.
+6. Docs, tests, build for a playtest.
+
 ## Sound effects inside the music (D55)
 
 Eighth notes are 222 ms, so a 16th is 111 ms.
