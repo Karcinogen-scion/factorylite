@@ -1125,7 +1125,7 @@ function S.vpGains(list)
     if g then
       any = true
       S.say(("+%d Victory Point%s: %s"):format(g.n, g.n > 1 and "S" or "", g.why), 3.5)
-      S.app.ctx.sfx("research", 0.9)
+      S.app.ctx.stinger("point", "research", 0.9)        -- D99
     end
   end
   if any then S.checkMedal() end
@@ -1141,7 +1141,7 @@ function S.checkMedal()
     Profile.award(S.app.ctx.profile, S.run.level, m)
     S.app.ctx.saveProfile()
     S.say(({ "Bronze", "Silver", "Gold" })[m] .. " medal!", 4)
-    S.app.ctx.sfx("victory", 0.8)
+    S.app.ctx.stinger("medal_" .. m, "victory", 0.8)
   end
 end
 
@@ -1226,7 +1226,10 @@ function S.updateVictory(dt)
   f.ruinEvents = nil
   for _, ev in ipairs(evs or {}) do
     local d = Ruins.def(ev.e)
-    S.app.ctx.sfx("victory", 0.7)
+    if ev.kind == "made" then S.app.ctx.sfx("victory", 0.7)                 -- a Remedy made
+    elseif Ruins.isLandmark(ev.e) then                                       -- D99: stingers
+      S.app.ctx.stinger(ev.stage == Ruins.restoredAt(ev.e) and "landmark_final" or "landmark", "victory", 0.7)
+    else S.app.ctx.stinger("ruin", "victory", 0.7) end
     Particles.puff(S.particles, (ev.e.x + 1.5) * T, (ev.e.y + 1.5) * T, 24)
     S.blooms = S.blooms or {}
     for oy = 0, ev.e.h - 1 do
@@ -1416,7 +1419,7 @@ function S.useRemedy(x, y)
     if k % 2 == 1 then S.blooms[#S.blooms + 1] = { x = t[1], y = t[2], t = -0.02 * k } end
   end
   Particles.puff(S.particles, x * T + 8, y * T + 8, 30)
-  S.app.ctx.sfx("victory", 0.9)
+  S.app.ctx.stinger("heart", "victory", 0.9)
   S.say(#cured > 1 and "Hearts cured!" or "A Heart cured!", 3)
   if S.vp then S.vpGains({ Victory.onHearts(S.vp, #cured) }) end
   f.version = f.version + 1
@@ -1442,7 +1445,7 @@ function S.win(medal)
   app.ctx.saveProfile()
   run.won = true
   S.save(app)
-  app.ctx.sfx("victory", 1)
+  app.ctx.stinger("medal_" .. math.max(1, math.min(3, medal)), "victory", 1)
   local nextLv = Run.LEVELS[run.level + 1]
   S.victory = {
     t = 0,
@@ -1491,6 +1494,8 @@ end
 local ERRORS = { ["None left"] = true, Water = true, Blighted = true, Occupied = true, ["Withered ground"] = true,
                  ["Needs ore"] = true, ["Needs research"] = true, ["Edge of map"] = true }
 
+S.SMOG_NEAR, S.SMOG_FAR = 4, 16     -- tiles: the Smogling layer is loudest within NEAR, silent beyond FAR
+
 --- The factory as an ensemble (D52): each layer's presence comes from the
 -- nearest *working* building of its group (D99), by distance from the camera.
 function S.musicMix()
@@ -1520,6 +1525,25 @@ function S.musicMix()
     end
     if d then mix[L.id] = Music.presence(d) end
   end
+  -- D99: the weather and the Smoglings have layers of their own
+  if S.weather then
+    local wet = Weather.wetness(S.weather)                 -- storm 1, rain 0.6
+    mix.rain = math.min(1, wet / 0.6)
+    mix.breeze = math.max(0, math.min(1, (Weather.wind(S.weather) - 1.1) / 0.5))
+    if Weather.stormSoon(S.weather) or Weather.kind(S.weather) == "storm" then mix.storm = 1 end
+    for _, id in ipairs({ "belt", "drill" }) do            -- in the rain the drums drop back
+      if mix[id] then mix[id] = mix[id] * (1 - 0.5 * mix.rain) end
+    end
+  end
+  local th = S.threats
+  if th and th.enemies and #th.enemies.list > 0 then
+    local best
+    for _, c in ipairs(th.enemies.list) do
+      local d = math.sqrt((c.x - S.camera.x) ^ 2 + (c.y - S.camera.y) ^ 2) / T
+      if not best or d < best then best = d end
+    end
+    mix.smog = Music.presence(best, S.SMOG_NEAR, S.SMOG_FAR)
+  end
   if os.getenv("FL_MUSICMIX") then                 -- dev: force layers on (recording the audio)
     for id, v in os.getenv("FL_MUSICMIX"):gmatch("(%w+)=([%d%.]+)") do mix[id] = tonumber(v) end
   end
@@ -1531,6 +1555,7 @@ end
 -- nearby more, and a storm keeps it at least STORM_MINOR anywhere.
 S.MINOR_RADIUS, S.MINOR_FULL, S.STORM_MINOR = 9, 60, 0.6
 function S.musicMinor(dt)
+  if os.getenv("FL_MUSICMINOR") then return tonumber(os.getenv("FL_MUSICMINOR")) end   -- dev
   S.minorT = (S.minorT or 0) - (dt or 0)
   if S.minorT > 0 and S.minorV then return S.minorV end
   S.minorT = 0.25                                   -- re-checked four times a second

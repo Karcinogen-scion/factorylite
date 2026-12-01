@@ -5,10 +5,9 @@ local meta = require("assets.music.music")
 
 local T = {}
 
-T["6/8 loop: a whole number of samples, and beats line up"] = function(t)
-  t.eq(meta.meter, "6/8"); t.eq(meta.beatsPerBar, 6); t.eq(meta.loopSamples, 470400, "16 bars: A + B section")
-  t.eq(meta.variants, 5); t.eq(meta.night, true)
-  t.near(meta.loopSamples / meta.sampleRate, meta.beats * 60 / meta.bpm, 1e-6)
+T["6/8, 16 bars, effects snap to 16ths"] = function(t)
+  t.eq(meta.meter, "6/8"); t.eq(meta.beatsPerBar, 6); t.eq(meta.beats, 96, "16 bars: A + B section")
+  t.eq(meta.variants, 5)
   t.eq(meta.grid, 0.5, "effects snap to 16ths (half an eighth)")
 end
 
@@ -47,18 +46,11 @@ T["every layer follows buildings that exist; the melody follows the Core (D99)"]
   t.ok(lead and lead.buildings[1] == "core", "the melody plays near the Core")
 end
 
-T["minor versions: pitched layers have them, drums don't; the weights stay equal-power (D99)"] = function(t)
-  local Music = require("src.audio.music")
+T["pitched layers have minor-key notes; drums don't need them (D99)"] = function(t)
   for _, L in ipairs(meta.layers) do
     local drums = L.id == "belt" or L.id == "drill"
     t.eq(L.minor == true, not drums, L.id)
   end
-  for _, nm in ipairs({ { 0, 0 }, { 0.3, 0.7 }, { 1, 1 }, { 0.5, 0.2 } }) do
-    local w = Music.weights(nm[1], nm[2])
-    t.near(w.day ^ 2 + w.night ^ 2 + w.minorDay ^ 2 + w.minorNight ^ 2, 1, 1e-9)
-  end
-  local w = Music.weights(0, 1)
-  t.near(w.minorDay, 1, 1e-9, "fully minor by day")
 end
 
 return T

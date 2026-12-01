@@ -56,6 +56,5 @@ make concept
 
 ## Credits
 
-- Sequenced music samples: **MuseScore General** SoundFont by S. Christian Collins (MIT; parts CC0/PD),
-  based on Fluid (R3) by Frank Wen (MIT).
-- Recorded music loops: **Fluid (R3) GM** SoundFont by Frank Wen (MIT).
+- Music samples (`assets/music/samples`): recorded from the **MuseScore General** SoundFont by
+  S. Christian Collins (MIT; parts CC0/PD), based on Fluid (R3) by Frank Wen (MIT).

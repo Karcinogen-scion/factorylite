@@ -14,7 +14,6 @@ M.DEFAULTS = {
   goals = true,             -- show the Goals panel (back by request: players lost track, D79)
   musicVolume = 7,          -- 0..10
   sfxVolume = 8,            -- 0..10
-  musicEngine = "loops",    -- "loops" (recorded) or "seq" (played note by note; prototype, D99)
   tuning = { drone = {}, camera = {} },   -- overrides from the tuning menu
   bindings = {},            -- action -> list of input codes (Settings → Controls); missing = defaults
 }

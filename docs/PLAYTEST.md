@@ -48,7 +48,21 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: non-square buildings (D98)
+## Newest: the music, played note by note (D99, D100)
+
+- **New instruments:** every instrument is now a recorded note from MuseScore General, played by the game itself,
+  instead of a recorded loop. Listen for warmth, how notes end, and whether the timing feels tight.
+- **New layers:** strings near farming, vibraphone near power, glockenspiel near flowers, hives and decorations, a
+  French horn near restored ruins and Landmarks. The melody is back near the Core.
+- **Minor key** near Blighted ground (darker near a Heart) and in storms.
+- **Weather:** a soft pad in the rain (the drums step back), wind chimes when it's breezy, timpani and low strings
+  from a storm's warning. **Smoglings:** low brass and pizzicato strings, louder the closer the nearest one is.
+- **Stingers** for a ruin's stage, a Landmark's stage and its restoring, a Victory Point, a cured Heart, and
+  Bronze, Silver and Gold.
+- Tell me: any layer too loud or too quiet, clicks, notes cutting off, a stinger that clashes, and how the room
+  (reverb) sounds. Select + Y shows the performance overlay if it stutters.
+
+## Non-square buildings (D98)
 
 - New sizes: **Greenhouse** and **Electric Drill** are 3×3; **Stone Crusher** and **Battery** are 2×3.
 - Press **Y** while holding a Stone Crusher or Battery to turn it on its side; Y on a placed one turns it if there's room.

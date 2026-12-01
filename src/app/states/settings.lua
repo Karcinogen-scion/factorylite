@@ -69,15 +69,6 @@ function S.enter(app, returnTo)
       change = function(dir) st.musicVolume = math.max(0, math.min(10, st.musicVolume + dir)); ctx.applySettings() end,
     },
     {
-      label = "Music engine",                 -- prototype (D99): recorded loops, or played note by note
-      value = function() return st.musicEngine == "seq" and "Sequenced" or "Recorded" end,
-      change = function()
-        st.musicEngine = st.musicEngine == "seq" and "loops" or "seq"
-        ctx.applySettings()
-        ctx.setMusic(ctx.musicSeed or 0)
-      end,
-    },
-    {
       label = "Sound volume",
       value = function() return tostring(st.sfxVolume) end,
       change = function(dir) st.sfxVolume = math.max(0, math.min(10, st.sfxVolume + dir)); ctx.applySettings() end,

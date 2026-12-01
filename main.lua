@@ -67,6 +67,13 @@ function ctx.sfx(name, vol)
   snapped(name, vol or 1, ctx.settings.sfxVolume / 10)
 end
 
+--- A stinger (D99): a short phrase in the music for a big moment. With the music
+-- off it falls back to the sound effect `fallback`.
+function ctx.stinger(name, fallback, vol)
+  if ctx.music and ctx.settings.musicVolume > 0 and Music.stinger(ctx.music, name) then return end
+  if fallback then ctx.sfx(fallback, vol) end
+end
+
 --- A sound that lands on the music's beat (the dotted quarter of 6/8: 3 eighths,
 -- 667 ms), not just the 16th-note grid: craft-complete and hand-mining
 -- (playtest #2). Returns the beat it will play on (in eighths), or nil when no
@@ -104,8 +111,7 @@ ctx.sfxAt = ctx.sfxBeat
 function ctx.setMusic(seed)
   if ctx.music then Music.stop(ctx.music) end
   ctx.musicSeed = seed
-  -- Settings → Music engine (prototype, D99); dev: FL_MUSIC_ENGINE=seq|loops
-  ctx.music = Music.new(seed, os.getenv("FL_MUSIC_ENGINE") or ctx.settings.musicEngine)
+  ctx.music = Music.new(seed)
   Music.start(ctx.music)
 end
 function ctx.updateMusic(dt, mix, night, minor)
@@ -136,6 +142,8 @@ end
 --   FL_DEMO_DEFENSE=1   with FL_DEMO: also a hedge wall and a stocked Pebble Thrower
 --   FL_MUSICMIX=id=v,.. play: force these music layers' presence (0..1), e.g. "marimba=1,farm=1"
 --   FL_QUIT_AFTER=s     quit after this many real seconds (for recording the audio)
+--   FL_MUSICMINOR=0..1  play: force how far the music is toward the minor key
+--   FL_STINGERS=n@s,..  play these music stingers at these real seconds (e.g. "ruin@4,medal_3@12")
 local screenshotPath = os.getenv("FL_SCREENSHOT")
 local script, scriptT, captureDir = nil, 0, os.getenv("FL_CAPTURE")
 if os.getenv("FL_SCRIPT") then
@@ -204,8 +212,17 @@ local profFrames = {}
 if profPath then require("jit.p").start("Fi1", profPath .. ".prof") end
 
 local quitAfter = tonumber(os.getenv("FL_QUIT_AFTER") or "")
+local devStingers = {}
+for name, at in (os.getenv("FL_STINGERS") or ""):gmatch("([%w_]+)@([%d%.]+)") do
+  devStingers[#devStingers + 1] = { name = name, at = tonumber(at) }
+end
 function love.update(dt)
   if quitAfter and love.timer.getTime() >= quitAfter + (ctx.startT or 0) then love.event.quit() end
+  for i = #devStingers, 1, -1 do
+    if love.timer.getTime() - (ctx.startT or 0) >= devStingers[i].at then
+      ctx.stinger(devStingers[i].name); table.remove(devStingers, i)
+    end
+  end
   dt = math.min(dt, 1 / 20)   -- avoid huge steps after a stall or suspend
   if script then dt = 1 / 60; applyScript(dt) end
   if ctx.input:down("select") and ctx.input:pressed("rotate") then perf.on = not perf.on end

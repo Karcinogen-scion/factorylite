@@ -24,7 +24,10 @@ Layers (instrument -> what it follows):
   marimba  arpeggios                                (Fabricator)
   lead     flute / clarinet melody                  (the Core, D99)
 
-Rendering: MIDI (mido) -> FluidSynth + FluidR3_GM. Each pattern is rendered
+(D100) The game no longer plays recorded loops: tools/music/sampler.py turns these
+parts into notes + samples. render_loop() below is kept for comparison previews.
+
+Old rendering: MIDI (mido) -> FluidSynth + FluidR3_GM. Each pattern is rendered
 three times and the middle loop kept (tails wrap), then the seam is crossfaded.
 Output: FL_OUT (default assets/music)/<layer>_<v>.ogg, <layer>_n<v>.ogg (night)
 + music.lua
@@ -553,9 +556,13 @@ NIGHT = {
     "ruins":   [(night_of(ruins, 0.8), 69, False, 90)],                          # English horn
 }
 
-MINOR_LAYERS = ("pulse", "core", "low", "marimba", "lead", "farm", "power", "garden", "ruins")   # pitched ones
+MINOR_LAYERS = ("pulse", "core", "low", "marimba", "lead", "farm", "power", "garden", "ruins",
+                "rain", "breeze", "storm", "smog")   # pitched ones
 GAIN = {"pulse": 0.45, "core": 0.55, "belt": 0.45, "drill": 0.55, "low": 0.50, "marimba": 0.55, "lead": 0.70,
-        "farm": 0.40, "power": 0.45, "garden": 0.40, "ruins": 0.50}
+        "farm": 0.40, "power": 0.45, "garden": 0.40, "ruins": 0.50,
+        "rain": 0.35, "breeze": 0.30, "storm": 0.50, "smog": 0.50}
+# layers the game turns up from the weather and threats, not from buildings (D99)
+CUES = {"rain": "rain", "breeze": "wind", "storm": "storm", "smog": "smoglings"}
 # What each layer follows (D99): a group of building types (entity types: a Fast Belt is a
 # conveyor, a Geared Drill a burner_drill, a Brick Furnace a stone_furnace). Splitters,
 # junctions and underground belts sit between belts, which already play the Belt layer.
@@ -709,47 +716,210 @@ def check_minor():
     return bad
 
 
+# ---------------------------------------------------------------------------
+# D99 step 4: weather and threats. Not tied to buildings: the game turns them up
+# from the weather (rain, wind, storms) and the nearest Smogling.
+# ---------------------------------------------------------------------------
+def rain(v):
+    """A soft halo pad, high and still, while it rains."""
+    ev = []
+    for bar in range(BARS):
+        b0 = bar * BAR
+        t = chord_tones(bar, 69, 84)
+        if v % 2 == 0:
+            ev += [(b0, 6, t[0], 46), (b0, 6, t[2], 42)]
+        else:
+            ev += [(b0, 3, t[1], 44), (b0 + 3, 3, t[2 if v < 3 else 0], 40)]
+        if v >= 3 and bar % 2 == 1:
+            ev.append((b0 + 3, 3, t[-1], 34))
+    return ev
+
+
+def breeze(v):
+    """Wind chimes: a few high bells, here and there."""
+    rng = np.random.RandomState(70 + v)
+    ev = []
+    for bar in range(BARS):
+        b0 = bar * BAR
+        t = chord_tones(bar, 79, 93)
+        for st in sorted(rng.choice(12, 1 + (bar + v) % 3, replace=False)):
+            ev.append((b0 + 0.5 * st, 2, t[rng.randint(len(t))], 30 + rng.randint(14)))
+    return ev
+
+
+def storm(v):
+    """Timpani rolls on the root and low strings on root and fifth: tense, but only
+    roots and fifths, so it fits the major and the minor key. -> (timpani, strings)"""
+    timp, strs = [], []
+    for bar in range(BARS):
+        b0 = bar * BAR
+        root = note(CHORDS[bar][1], 2)
+        while root < 38: root += 12
+        while root > 49: root -= 12
+        fifth = root + 7
+        if v == 2:
+            strs += [(b0, 3, root + 12, 52), (b0 + 3, 3, fifth + 12, 46)]
+        else:
+            strs += [(b0, 6, root + 12, 52), (b0, 6, fifth + 12, 44)]
+        drum = root if root <= 45 else root - 12
+        if v in (0, 3) or bar % 2 == 1:       # a roll swelling into the next bar
+            for k in range(6):
+                timp.append((b0 + 3 + 0.5 * k, 0.5, drum, 40 + 8 * k))
+        else:
+            timp.append((b0, 1, drum, 70))
+    return timp, strs
+
+
+def smog(v):
+    """Low brass pulses and pizzicato strings: something's coming. Roots and fifths
+    only. -> (brass, pizzicato)"""
+    brass, pizz = [], []
+    for bar in range(BARS):
+        b0 = bar * BAR
+        root = note(CHORDS[bar][1], 2)
+        while root < 40: root += 12
+        while root > 51: root -= 12
+        fifth = root + 7
+        brass += [(b0, 1, root, 64), (b0 + 3, 1, root if v % 2 == 0 else fifth, 56)]
+        pattern = [(0, root + 12), (1, fifth + 12), (2, root + 24), (3, fifth + 12), (4, root + 12), (5, fifth + 12)]
+        if v >= 3:
+            pattern = [(0, root + 12), (2, fifth + 12), (3, root + 12), (5, fifth + 12)]
+        for st, n in pattern:
+            pizz.append((b0 + st, 0.5, n, 58 if st in (0, 3) else 46))
+    return brass, pizz
+
+
+def _part(gen, k):
+    def g(v):
+        return gen(v)[k]
+    return g
+
+
+LAYERS.update({
+    "rain":   [(rain, 94, False, 80)],                                   # halo pad
+    "breeze": [(breeze, 14, False, 70)],                                 # tubular bells, as wind chimes
+    "storm":  [(_part(storm, 0), 47, False, 90), (_part(storm, 1), 48, False, 85)],
+    "smog":   [(_part(smog, 0), 57, False, 90), (_part(smog, 1), 45, False, 85)],
+})
+NIGHT.update({
+    "rain":   [(night_of(rain, 0.85), 94, False, 80)],
+    "breeze": [(night_of(breeze, 0.85), 14, False, 70)],
+    "storm":  [(_part(storm, 0), 47, False, 90), (_part(storm, 1), 48, False, 85)],
+    "smog":   [(_part(smog, 0), 57, False, 90), (_part(smog, 1), 45, False, 85)],
+})
+
+
+# ---------------------------------------------------------------------------
+# D99 step 5: stingers. A short phrase for a big moment, starting on the next beat,
+# written for every beat of the song (so it's always in the chord that's playing).
+# ---------------------------------------------------------------------------
+STINGERS = {          # name -> priority (a lower one doesn't play over a higher one)
+    "point": 1, "ruin": 2, "heart": 3, "landmark": 3, "landmark_final": 4,
+    "medal_1": 5, "medal_2": 5, "medal_3": 6,
+}
+
+
+def stinger(name, start):
+    """{program: [(t, len, note, vel)]} for the stinger starting at eighth `start` of the song.
+    t is from the stinger's start; every note fits the chord playing at its time."""
+    def bar(t):
+        return int(((start + t) % EIGHTHS) // BAR)
+
+    def tones(t, lo, hi):
+        return chord_tones(bar(t), lo, hi)
+
+    def root(t, lo, hi):
+        return [n for n in tones(t, lo, hi) if n % 12 == PC[CHORDS[bar(t)][1]]][0]
+
+    out = {}
+
+    def add(program, t, ln, n, vel):
+        out.setdefault(program, []).append((t, ln, n, vel))
+
+    if name == "point":
+        ts = tones(0, 81, 98)
+        add(9, 0, 0.5, ts[1], 84); add(9, 0.5, 2.5, ts[-1], 92)
+        add(8, 0.5, 2.5, ts[-1] - 12, 60)
+    elif name == "ruin":
+        ts = tones(0, 62, 86)
+        for k in range(6): add(46, 0.5 * k, 3, ts[k], 70 + 3 * k)
+        add(9, 3, 3, tones(3, 86, 98)[0], 80)
+    elif name in ("landmark", "landmark_final", "medal_1", "medal_2", "medal_3", "heart"):
+        big = name in ("landmark_final", "medal_3")
+        if name == "landmark":
+            r = root(0, 55, 67)
+            add(60, 0, 1.5, r, 92); add(60, 1.5, 0.5, near_tone(bar(1.5), r + 7), 84)
+            add(60, 2, 4, r + 12, 96)
+            for n in tones(0, 62, 74)[:3]: add(48, 0, 6, n, 58)
+            add(47, 0, 2, root(0, 38, 49), 80)
+        elif name == "heart":
+            ts = tones(0, 62, 79)
+            for k in range(3): add(48, k, 1, ts[k], 66 + 6 * k)
+            for n in tones(3, 62, 79)[:3]: add(48, 3, 6, n, 70)
+            for k, n in enumerate(tones(3, 86, 98)[:3]): add(9, 3 + 0.5 * k, 2, n, 76)
+        else:                                   # medals and the last Landmark stage: brass
+            steps = {"medal_1": [(0, 1, 0), (1, 1, 2), (2, 4, 3)],
+                     "medal_2": [(0, 0.5, 0), (0.5, 0.5, 1), (1, 0.5, 2), (1.5, 0.5, 3), (2, 4, 3)],
+                     "medal_3": [(0, 0.5, 0), (0.5, 0.5, 1), (1, 0.5, 2), (1.5, 0.5, 3), (2, 1, 4), (3, 6, 5)],
+                     "landmark_final": [(0, 1, 0), (1, 1, 2), (2, 1, 3), (3, 6, 5)]}[name]
+            for (t, ln, i) in steps:
+                ts = tones(t, 62, 86)
+                add(56, t, ln, ts[min(i, len(ts) - 1)], 96)
+            hit = 3 if big else 2
+            for n in tones(hit, 55, 72)[:4]: add(61, hit, 4 if not big else 6, n, 78)
+            if big:
+                for n in tones(0, 55, 72)[:4]: add(61, 0, 3, n, 70)
+                r = root(0, 38, 49)
+                for k in range(6): add(47, 0.5 * k, 0.5, r, 50 + 9 * k)
+                add(47, 3, 2, root(3, 38, 49), 104)
+                add(None, 3, 2, 49, 90)                       # crash cymbal
+                for n in tones(3, 62, 79)[:3]: add(48, 3, 6, n, 64)
+                for k, n in enumerate(tones(3, 86, 98)[:3]): add(9, 3 + 0.5 * k, 2, n, 72)
+            elif name == "medal_2":
+                add(47, 2, 2, root(2, 38, 49), 90)
+    return out
+
+
+def stinger_minor(name, start, events):
+    """The minor-key pitches of a stinger's notes (a cured Heart always sounds major)."""
+    out = []
+    for (t, ln, n, vel) in events:
+        b = int(((start + t) % EIGHTHS) // BAR)
+        out.append(n if name == "heart" else minor_note(b, n))
+    return out
+
+
+def write_meta():
+    """assets/music/music.lua: the song (tempo, chords) and its layers, for the game."""
+    with open(os.path.join(OUT, "music.lua"), "w") as f:
+        f.write("-- GENERATED by tools/music/compose.py (docs/MUSIC.md)\n")
+        f.write("-- Meter 6/8. 'beats' are EIGHTH notes here; grid = sound-effect snap (a 16th).\n")
+        f.write("-- The notes are in notes.lua (tools/music/sampler.py); the game plays them itself (D100).\n")
+        f.write("return {\n  meter = \"6/8\",\n")
+        f.write("  bpm = %d, beats = %d, beatsPerBar = %d, grid = 0.5, variants = %d,\n" % (EIGHTH_BPM, EIGHTHS, BAR, VARIANTS))
+        f.write("  chordRoots = { %s },\n" % ", ".join(str(x) for x in chord_root_offsets()))
+        f.write("  layers = {\n")
+        for layer in LAYERS:
+            b = BUILDINGS.get(layer)
+            extra = ""
+            if layer == "pulse":
+                extra += ", always = true"
+            if layer in CUES:
+                extra += ', cue = "%s"' % CUES[layer]
+            if layer in MINOR_LAYERS:
+                extra += ", minor = true"
+            f.write('    { id = "%s", gain = %.2f, buildings = %s%s },\n' % (
+                layer, GAIN[layer], ("{ %s }" % ", ".join('"%s"' % x for x in b)) if b else "nil", extra))
+        f.write("  },\n}\n")
+
+
 def main():
     bad = check_consonance() + check_minor()
     if bad:
         raise SystemExit("non-chord tones in accompaniment: %r" % bad[:8])
     os.makedirs(OUT, exist_ok=True)
-    os.makedirs(TMP, exist_ok=True)
-    only = os.environ.get("FL_ONLY")            # e.g. FL_ONLY=lead to re-render one layer
-    for layer, parts in LAYERS.items():
-        if only and layer not in only.split(","):
-            continue
-        for v in range(VARIANTS):
-            day = []
-            for (gen, program, drums, volume) in parts:
-                prog = LEAD_PROGRAMS[v] if layer == "lead" else program
-                day.append((gen(v), prog, drums, volume))
-            night = [(gen(v), program, drums, volume) for (gen, program, drums, volume) in NIGHT[layer]]
-            if not os.environ.get("FL_MINOR_ONLY"):  # FL_MINOR_ONLY=1: just (re-)render the minor versions
-                s1 = render_loop("%s_%d" % (layer, v), day)
-                s2 = render_loop("%s_n%d" % (layer, v), night)
-                print("%-8s v%d  seam/step day %.2f night %.2f" % (layer, v, s1, s2))
-            if layer in MINOR_LAYERS:              # D99: the minor version, by day and by night
-                mday = [(ev if dr else minorize(ev), pr, dr, vol) for (ev, pr, dr, vol) in day]
-                mnight = [(ev if dr else minorize(ev), pr, dr, vol) for (ev, pr, dr, vol) in night]
-                render_loop("%s_m%d" % (layer, v), mday)
-                render_loop("%s_mn%d" % (layer, v), mnight)
-    with open(os.path.join(OUT, "music.lua"), "w") as f:
-        f.write("-- GENERATED by tools/music/compose.py (docs/MUSIC.md)\n")
-        f.write("-- Meter 6/8. 'beats' are EIGHTH notes here; grid = sound-effect snap (a 16th).\n")
-        f.write("-- Each layer: <id>_<v>.ogg by day, <id>_n<v>.ogg at night (crossfaded by darkness).\n")
-        f.write("-- minor = true: also <id>_m<v>.ogg and <id>_mn<v>.ogg, crossfaded in near the Blight (D99).\n")
-        f.write("return {\n  meter = \"6/8\",\n")
-        f.write("  bpm = %d, beats = %d, beatsPerBar = %d, grid = 0.5,\n" % (EIGHTH_BPM, EIGHTHS, BAR))
-        f.write("  loopSamples = %d, sampleRate = %d,\n  variants = %d, night = true,\n" % (LOOP_SAMPLES, SR, VARIANTS))
-        f.write("  chordRoots = { %s },\n" % ", ".join(str(x) for x in chord_root_offsets()))
-        f.write("  layers = {\n")
-        for layer in LAYERS:
-            b = BUILDINGS.get(layer)
-            f.write('    { id = "%s", gain = %.2f, buildings = %s%s },\n' % (
-                layer, GAIN[layer], ("{ %s }" % ", ".join('"%s"' % x for x in b)) if b else "nil",
-                ", minor = true" if layer in MINOR_LAYERS else ""))
-        f.write("  },\n}\n")
+    write_meta()
+    print("wrote", os.path.join(OUT, "music.lua"), "- now run tools/music/sampler.py for the notes and samples")
 
 
 if __name__ == "__main__":
