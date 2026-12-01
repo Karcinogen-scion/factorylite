@@ -17,15 +17,23 @@ output are in `progress/music/`.
 
 - Every layer follows a **group of buildings** and fades with your distance from the nearest *working* one: full within 3 tiles, silent beyond 10. Idle machines fall silent, so you can hear when something stops.
 - Each layer has **5 variants**; one is picked per run from the run's seed. Every part is written over the same chords, key and tempo, so any combination works.
-- **Night:** every layer has a night arrangement, the same notes on softer instruments. As it gets dark, more and more notes go to the night instruments (a chord's notes go together), so there's no doubling.
+- **Night** (D101): as it gets dark, more and more notes go to the night arrangement (a chord's notes go together, so
+  nothing doubles), and night is quieter and simpler:
+  - **slower:** the tempo eases from 90 to 66 dotted quarters a minute (and back at dawn). Hand-mining and
+    hand-crafting keep time with it, so they're slower at night too;
+  - **a choir** sings the chords everywhere;
+  - **simpler parts:** each plays at most one note or chord a beat (the first of each half bar, held);
+  - **the drums go quiet;**
+  - **fewer at once:** only the nearest 3 building groups play (the Core's pad and melody count as one).
 
 | Layer | Day | Night | Follows |
 |---|---|---|---|
 | Pulse | Cello | Harp | Always on |
-| Core | Warm pad | Choir + new-age pad | The Core |
+| Choir | (silent) | Choir | Always on, at night (D101) |
+| Core | Warm pad | New-age pad | The Core |
 | Lead | Flute, clarinet, ocarina or recorder (by variant) | Pan flute | The Core (research happens there) |
-| Belt | Shaker, hats, tambourine | Triangle | Conveyor Belts (all tiers) |
-| Drill | Soft kick + woodblock | Soft kick | Burner and Geared Drills, Stone Crusher |
+| Belt | Shaker, hats, tambourine | (quiet) | Conveyor Belts (all tiers) |
+| Drill | Soft kick + woodblock | (quiet) | Burner and Geared Drills, Stone Crusher |
 | Low | Piano | Electric piano | Stone and Brick Furnaces |
 | Marimba | Marimba | Celesta | Fabricator |
 | Farm | Strings | Slow strings | Greenhouse, Harvester, Irrigator, Bloom Sprinkler, Water Pump |

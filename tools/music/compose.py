@@ -497,6 +497,11 @@ def ruins(v):
     return ev
 
 
+def silent(v):
+    """No notes (the drums at night, the choir by day; D101)."""
+    return []
+
+
 # layer -> parts: (generator, GM program, is_drums, channel volume)
 LAYERS = {
     "pulse":   [(pulse, 42, False, 100)],                       # cello
@@ -510,6 +515,7 @@ LAYERS = {
     "power":   [(power, 11, False, 85)],                        # vibraphone
     "garden":  [(garden, 9, False, 80)],                        # glockenspiel
     "ruins":   [(ruins, 60, False, 90)],                        # French horn
+    "choir":   [(silent, 52, False, 80)],                       # (night only: see NIGHT)
 }
 LEAD_PROGRAMS = [73, 71, 73, 79, 74]      # flute, clarinet, flute, ocarina, recorder
 
@@ -541,26 +547,76 @@ def night_drill(v):
     return ev
 
 
+def simple(gen, length=2.85):
+    """The night's simpler version of a part: at most one note (or chord) a beat. In
+    each half bar the first note or chord moves onto the beat and is held to the next."""
+    def g(v):
+        out, seen = [], set()
+        for (st, ln, n, vel) in sorted(gen(v)):
+            half = int(st // 3)
+            first = min(e[0] for e in gen_cache(gen, v) if int(e[0] // 3) == half)
+            if abs(st - first) < 1e-6:
+                out.append((half * 3.0, length, n, vel))
+                seen.add(half)
+        return out
+    return g
+
+
+_cache = {}
+
+
+def gen_cache(gen, v):
+    key = (id(gen), v)
+    if key not in _cache:
+        _cache[key] = gen(v)
+    return _cache[key]
+
+
+def choir(v):
+    """Night (D101): a soft choir singing the chords, everywhere, as it gets dark."""
+    ev = []
+    prev = note("F#", 4)
+    for bar in range(BARS):
+        b0 = bar * BAR
+        ts = chord_tones(bar, 55, 72)
+        top = min(ts, key=lambda n: (abs(n - prev), -n))
+        prev = top
+        below = [n for n in ts if n < top][-2:]
+        voicing = below + [top]
+        if v in (0, 3):                       # held all bar
+            for n in voicing: ev.append((b0, 5.8, n, 50))
+        elif v in (1, 4):                     # a breath on each beat
+            for st in (0, 3):
+                for n in voicing: ev.append((b0 + st, 2.8, n, 50 if st == 0 else 44))
+        else:                                 # the top voice moves on 4
+            for n in below: ev.append((b0, 5.8, n, 48))
+            ev.append((b0, 2.8, top, 52))
+            nxt = [n for n in ts if n > top]
+            ev.append((b0 + 3, 2.8, nxt[0] if nxt else top, 48))
+    return ev
+
+
 # the night arrangement: same chords and lines, softer instruments
-NIGHT = {
-    "pulse":   [(night_of(pulse, 0.75, 12, 1.6), 46, False, 95)],                 # harp
-    "core":    [(night_of(core, 0.8), 52, False, 80), (night_of(core, 0.55), 88, False, 70)],  # choir + new-age pad
-    "belt":    [(night_belt, 0, True, 80)],
-    "drill":   [(night_drill, 0, True, 80)],
-    "low":     [(night_of(low, 0.75), 4, False, 85)],                            # electric piano
-    "marimba": [(night_of(marimba, 0.7), 8, False, 85)],                         # celesta
-    "lead":    [(night_of(lead, 0.85), 75, False, 95)],                          # pan flute
-    "farm":    [(night_of(farm, 0.8), 49, False, 85)],                           # slow strings
-    "power":   [(night_of(power, 0.75), 10, False, 85)],                         # music box
-    "garden":  [(night_of(garden, 0.75, -12), 108, False, 85)],                  # kalimba
-    "ruins":   [(night_of(ruins, 0.8), 69, False, 90)],                          # English horn
+NIGHT = {             # D101: simpler (one note or chord a beat), drums quiet, a choir everywhere
+    "pulse":   [(night_of(simple(pulse), 0.75, 12), 46, False, 95)],         # harp
+    "core":    [(night_of(core, 0.6), 88, False, 75)],                       # new-age pad (the choir has its own layer)
+    "belt":    [(silent, 0, True, 80)],
+    "drill":   [(silent, 0, True, 80)],
+    "low":     [(night_of(simple(low), 0.75), 4, False, 85)],                # electric piano
+    "marimba": [(night_of(simple(marimba), 0.7), 8, False, 85)],             # celesta
+    "lead":    [(night_of(simple(lead), 0.85), 75, False, 95)],              # pan flute
+    "farm":    [(night_of(simple(farm), 0.8), 49, False, 85)],               # slow strings
+    "power":   [(night_of(simple(power), 0.75), 10, False, 85)],             # music box
+    "garden":  [(night_of(simple(garden), 0.75, -12), 108, False, 85)],      # kalimba
+    "ruins":   [(night_of(simple(ruins), 0.8), 69, False, 90)],              # English horn
+    "choir":   [(choir, 52, False, 80)],                                     # choir aahs
 }
 
-MINOR_LAYERS = ("pulse", "core", "low", "marimba", "lead", "farm", "power", "garden", "ruins",
+MINOR_LAYERS = ("pulse", "core", "low", "marimba", "lead", "farm", "power", "garden", "ruins", "choir",
                 "rain", "breeze", "storm", "smog")   # pitched ones
 GAIN = {"pulse": 0.45, "core": 0.55, "belt": 0.45, "drill": 0.55, "low": 0.50, "marimba": 0.55, "lead": 0.70,
         "farm": 0.40, "power": 0.45, "garden": 0.40, "ruins": 0.50,
-        "rain": 0.35, "breeze": 0.30, "storm": 0.50, "smog": 0.50}
+        "rain": 0.35, "breeze": 0.30, "storm": 0.50, "smog": 0.50, "choir": 0.40}
 # layers the game turns up from the weather and threats, not from buildings (D99)
 CUES = {"rain": "rain", "breeze": "wind", "storm": "storm", "smog": "smoglings"}
 # What each layer follows (D99): a group of building types (entity types: a Fast Belt is a
@@ -624,8 +680,8 @@ def write_wav(path, data):
 def check_consonance():
     """Every sustained accompaniment note must be a chord tone of its bar."""
     bad = []
-    for name in ("pulse", "core", "low", "marimba", "farm", "power", "garden"):
-        gen = LAYERS[name][0][0]
+    for name in ("pulse", "core", "low", "marimba", "farm", "power", "garden", "choir"):
+        gen = (NIGHT if name == "choir" else LAYERS)[name][0][0]
         for v in range(VARIANTS):
             for (s, l, n, _) in gen(v):
                 bar = int(s // BAR) % BARS
@@ -706,9 +762,9 @@ def minorize(events):
 def check_minor():
     """Every minor accompaniment note is a tone of its bar's minor chord (or the added 9th)."""
     bad = []
-    for name in ("pulse", "core", "low", "marimba", "farm", "power", "garden"):
+    for name in ("pulse", "core", "low", "marimba", "farm", "power", "garden", "choir"):
         for v in range(VARIANTS):
-            for (s, l, n, _) in minorize(LAYERS[name][0][0](v)):
+            for (s, l, n, _) in minorize((NIGHT if name == "choir" else LAYERS)[name][0][0](v)):
                 bar = int(s // BAR) % BARS
                 pcs = {PC[p] for p in MINOR_CHORDS[bar]}
                 if n % 12 not in pcs and n % 12 != (PC[CHORDS[bar][1]] + 2) % 12:
@@ -902,7 +958,7 @@ def write_meta():
         for layer in LAYERS:
             b = BUILDINGS.get(layer)
             extra = ""
-            if layer == "pulse":
+            if layer in ("pulse", "choir"):
                 extra += ", always = true"
             if layer in CUES:
                 extra += ', cue = "%s"' % CUES[layer]

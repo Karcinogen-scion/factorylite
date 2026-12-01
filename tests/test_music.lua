@@ -46,6 +46,28 @@ T["every layer follows buildings that exist; the melody follows the Core (D99)"]
   t.ok(lead and lead.buildings[1] == "core", "the melody plays near the Core")
 end
 
+T["at night the music slows, and only the nearest few building groups play (D101)"] = function(t)
+  _G.love = { timer = { t = 0, getTime = function() return love.timer.t end }, audio = nil }
+  package.loaded["src.audio.seq"] = nil
+  package.loaded["src.audio.music"] = nil
+  local Music = require("src.audio.music")
+  local m = Music.new(1)
+  Music.start(m)
+  local mix = { core = 1, lead = 1, marimba = 0.9, low = 0.8, farm = 0.7, garden = 0.6, belt = 0.5 }
+  for _ = 1, 600 do love.timer.t = love.timer.t + 1 / 60; Music.update(m, 1 / 60, mix, 1, 1, 0) end
+  t.near(Music.tempo(m), Music.NIGHT_TEMPO, 0.01, "slower at night")
+  local on = {}
+  for _, l in ipairs(m.layers) do if l.target > 0 then on[l.id] = true end end
+  t.ok(on.core and on.lead and on.marimba and on.low, "the Core (pad and melody), Fabricator, furnace")
+  t.ok(not on.farm and not on.garden and not on.belt, "the rest wait for day")
+  t.ok(on.pulse and on.choir, "the harp and the choir always")
+  local b1 = Music.beats(m); love.timer.t = love.timer.t + 1
+  t.near(Music.beats(m) - b1, Music.bpm() / 60 * Music.NIGHT_TEMPO, 0.01, "the clock runs at the night tempo")
+  _G.love = nil
+  package.loaded["src.audio.music"] = nil
+  package.loaded["src.audio.seq"] = nil
+end
+
 T["pitched layers have minor-key notes; drums don't need them (D99)"] = function(t)
   for _, L in ipairs(meta.layers) do
     local drums = L.id == "belt" or L.id == "drill"

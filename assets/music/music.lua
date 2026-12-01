@@ -17,6 +17,7 @@ return {
     { id = "power", gain = 0.45, buildings = { "electric_drill", "wind_turbine", "battery" }, minor = true },
     { id = "garden", gain = 0.40, buildings = { "flower_bed", "beehive", "statue", "fountain", "bench" }, minor = true },
     { id = "ruins", gain = 0.50, buildings = { "ruin", "landmark" }, minor = true },
+    { id = "choir", gain = 0.40, buildings = nil, always = true, minor = true },
     { id = "rain", gain = 0.35, buildings = nil, cue = "rain", minor = true },
     { id = "breeze", gain = 0.30, buildings = nil, cue = "wind", minor = true },
     { id = "storm", gain = 0.50, buildings = nil, cue = "storm", minor = true },

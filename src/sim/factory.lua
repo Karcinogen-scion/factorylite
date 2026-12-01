@@ -224,6 +224,7 @@ end
 --- Advance the hand-craft queue. Returns a list of kits finished this step.
 function M.update(f, dt)
   local done = {}
+  dt = dt * (f.tempo or 1)              -- D101: crafting keeps time with the music, slower at night
   while #f.queue > 0 and dt > 0 do
     local need = M.CRAFT_TIME - f.craftT
     if dt >= need then

@@ -118,7 +118,7 @@ function ctx.updateMusic(dt, mix, night, minor)
   if ctx.music then
     Music.update(ctx.music, dt, mix, night, ctx.settings.musicVolume / 10, minor)
     local b = Music.beats(ctx.music)
-    if b then SFX.flush(b, Music.bpm(), Music.chordAt) end
+    if b then SFX.flush(b, Music.bpmNow(ctx.music), Music.chordAt) end
   end
 end
 
@@ -142,6 +142,7 @@ end
 --   FL_DEMO_DEFENSE=1   with FL_DEMO: also a hedge wall and a stocked Pebble Thrower
 --   FL_MUSICMIX=id=v,.. play: force these music layers' presence (0..1), e.g. "marimba=1,farm=1"
 --   FL_QUIT_AFTER=s     quit after this many real seconds (for recording the audio)
+--   FL_NOOPENING=1      play: skip the level's story opening (so time runs while recording)
 --   FL_MUSICMINOR=0..1  play: force how far the music is toward the minor key
 --   FL_STINGERS=n@s,..  play these music stingers at these real seconds (e.g. "ruin@4,medal_3@12")
 local screenshotPath = os.getenv("FL_SCREENSHOT")

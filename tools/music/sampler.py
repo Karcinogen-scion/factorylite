@@ -209,8 +209,12 @@ def main():
                 f.write("      {\n")
                 for which in ("day", "night"):
                     tracks = ver[which]
-                    rms, peak = sim_rms(tracks, bank)
-                    norm = min(0.12 / rms, 0.95 / peak)     # like the old loops: RMS 0.12, peaks kept under 0.95
+                    if any(evs for _, evs in tracks):
+                        rms, peak = sim_rms(tracks, bank)
+                        norm = min(0.12 / rms, 0.95 / peak)     # like the old loops: RMS 0.12, peaks kept under 0.95
+                    else:
+                        norm = 1                                # silent (drums at night, the choir by day)
+                    tracks = [(pr, evs) for pr, evs in tracks if evs]
                     f.write("        %s = { norm = %.3f, tracks = {\n" % (which, norm))
                     for program, evs in tracks:
                         flat = []

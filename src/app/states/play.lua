@@ -484,6 +484,7 @@ function S.startRun(app, run)
   S.dialogue, S.tipWait = nil, 1.0
   if level.sandbox then run.tutorial = run.tutorial or false end   -- Sandbox: no tips unless turned on
   if level.script then run.tutorial = false end                     -- the tutorial is its own guide
+  if os.getenv("FL_NOOPENING") then run.openingSeen = true end   -- dev: skip the story opening (recordings)
   if level.opening and not run.openingSeen then    -- D80: Level 1's story opening
     run.openingSeen = true
     if Profile.unlockStory(app.ctx.profile, "level_" .. tostring(run.level)) then app.ctx.saveProfile() end   -- D92
@@ -799,7 +800,7 @@ function S.updateMining(input, dt, tx, ty)
     S.mining = nil
     return
   end
-  m.t = m.t + dt
+  m.t = m.t + dt * (S.factory.tempo or 1)          -- D101: slower at night, with the music
   local cx, cy = tx * 16 + 8, ty * 16 + 8
   if math.random() < 0.5 then Particles.stream(S.particles, cx + math.random(-6, 6), cy + math.random(-6, 6), S.drone.x, S.drone.y) end
   local ctx = S.app.ctx
@@ -1596,6 +1597,7 @@ function S.update(app, dt)
   end
   app.ctx.camX, app.ctx.camY = S.camera.x, S.camera.y
   app.ctx.updateMusic(dt, S.musicMix(), DayNight.darkness(S.daynight), S.musicMinor(dt))
+  S.factory.tempo = app.ctx.music and Music.tempo(app.ctx.music) or 1   -- D101: crafting and mining follow it
   S.savedFlash = math.max(0, (S.savedFlash or 0) - dt)
   if S.toast then
     S.toast.t = S.toast.t - dt

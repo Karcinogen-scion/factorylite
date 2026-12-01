@@ -48,7 +48,13 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: the music, played note by note (D99, D100)
+## Newest: slower, simpler night music (D101)
+
+- At dusk the music slows (90 → 66 beats a minute), a choir comes in, the drums fade, each part plays fewer notes,
+  and only the 3 nearest building groups play. Hand-mining and hand-crafting slow with the music at night.
+- Tell me: is night calm enough, is the slower crafting and mining OK to play, and does dawn pick back up nicely?
+
+## The music, played note by note (D99, D100)
 
 - **New instruments:** every instrument is now a recorded note from MuseScore General, played by the game itself,
   instead of a recorded loop. Listen for warmth, how notes end, and whether the timing feels tight.

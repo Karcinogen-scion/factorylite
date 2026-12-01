@@ -63,8 +63,9 @@ T["at night the notes move to the night instruments, without doubling"] = functi
   Seq.MAX_VOICES = 100000
   s = Seq.new({ marimba = 0 })
   run(Seq, s, "marimba", 1, 0.5, 0)
-  local per = count(data.layers.marimba[1].day)
-  t.ok(math.abs(#started - per) <= 2, ("dusk: %d notes for a loop of %d (no doubling)"):format(#started, per))
+  local day, night = count(data.layers.marimba[1].day), count(data.layers.marimba[1].night)
+  t.ok(#started < day and #started > night,
+       ("dusk: %d notes, between night's %d and day's %d (each note on one or the other)"):format(#started, night, day))
 end
 
 T["near the Blight, new notes take their minor pitch"] = function(t)
@@ -151,6 +152,17 @@ T["every stinger exists for every beat and uses instruments with samples"] = fun
     for _, tracks in ipairs(st.starts) do
       for _, tr in ipairs(tracks) do t.ok(data.instruments[tr.inst] ~= nil, name .. ": " .. tr.inst) end
     end
+  end
+end
+
+T["night is simpler: drums quiet, fewer notes, a choir only at night (D101)"] = function(t)
+  local data = require("assets.music.notes")
+  for v = 1, 5 do
+    t.eq(#data.layers.belt[v].night.tracks, 0, "no shakers at night")
+    t.eq(#data.layers.drill[v].night.tracks, 0, "no kick at night")
+    t.eq(#data.layers.choir[v].day.tracks, 0, "no choir by day")
+    t.ok(count(data.layers.choir[v].night) > 0, "a choir at night")
+    t.ok(count(data.layers.lead[v].night) <= 32, "the night melody: at most a note a beat")
   end
 end
 
