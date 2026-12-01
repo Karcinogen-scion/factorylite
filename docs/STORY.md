@@ -57,7 +57,8 @@ gathers and sends reports to the coalition: **Victory Points are those reports.*
 - **It knows** the history, **the other Sprig Drones** and **the other Archivists**, and **doesn't tell Sprig** any of
   it: it answers questions it likes, sidesteps the rest ("That record is not available to you.", "The data gathered
   is useful."), and holds back parts of some pages ("[record incomplete]").
-- **Archivists and Sprig Drones work in pairs:** each Archivist has its own Sprig Drone.
+- **Archivists and Sprig Drones work in pairs:** each Archivist has its own Sprig Drone. **The lost drones Sprig
+  finds belonged to other Archivists** (D106), so this Archivist is reading another pair's failure.
 - **It always calls her "Sprig Drone"**, a model name, never just "Sprig". The game never comments on it; the player
   can put it together after finding a lost Sprig Drone.
 - **It didn't know how to use the Blight. It couldn't have.** It works it out from the experiment logs Sprig brings
@@ -122,6 +123,7 @@ gets however many levels there are.
 | Act | The pages and the world show | Sprig thinks | Built |
 |---|---|---|---|
 | **I. Waking** | The old world; the Carbon Project's pride; Nine named; the sky clearing, then grey fields; people leaving; first hints that Nine was *built*; the Tree of Life named; "if the drones ever come…" | It's a sad old story, and she's the hero fixing it | **Levels 1–2** |
+| *(a breather)* | **Level 3: sparse on story** (D106). Few pages, no big reveals; let Level 2 sink in | Getting on with the work | To design |
 | **II. Cracks** | The escape and the Hearts in full; the coalition; the World Trees' planting and failure; more lost Sprig Drones and their logs (1–2 a level); a ruin already half restored; pages with missing lines; reports never answered | Small doubts she brushes off | To design |
 | **III. Truth** | The engineer's pages: the Directive ("they have to want it"), the lost units, waking the next; enough logs for the Archivist to work out how to use the Blight; the count of Hearts killed; using the Blight to rebalance the air | She isn't the only one, and her love of growing things was given to her. She keeps going anyway: her choice | To design |
 | **Ending** | The World Tree wakes. After centuries of silence, the Archivist receives **a reply** | A world restored and waiting for people (**ending B**) | To design |
@@ -147,6 +149,9 @@ gets however many levels there are.
   **experiment log**: another Sprig Drone that wasn't as lucky, trying its own way to kill (or cure) a Heart, and not
   coming back. Level 2's tried to drown one. The logs don't hint that a Heart could live; they're failed experiments.
   The game counts them (in the profile).
+- **Not before Level 4 (D106).** Level 2 introduces a lot (pages, the lost drone, killing Hearts). **Level 3 is kept
+  sparse on story**, so the player isn't overloaded and it has time to sink in. The research comes in Level 4 at the
+  earliest.
 - **Late game: the Archivist works it out.** Once Sprig has brought back enough logs, the Archivist says it has found
   a way to use the Blight constructively, and that becomes **research**: a Heart can be calmed and kept, it holds the
   carbon it took, and the Blight can pull the air back into balance (calmed Hearts as carbon stores, Blight tech,
@@ -178,7 +183,5 @@ Archivist) and the level files (openings, where the lost drones are); see
 - **How many levels**, and so how many per act.
 - **How the late game uses the Blight** (calming Hearts, carbon stores, Blight tech), and **how the player finds
   out** (a page, an experiment, a Heart that goes quiet on its own).
-- **Whose Sprig Drone?** Was the lost one this Archivist's own previous Sprig Drone, or another pair's? (The game
-  doesn't have to say.)
-- **How many logs** unlock the research, and what each later experiment tried.
+- **How many logs** unlock the research, and what each later experiment tried. (Not before Level 4, D106.)
 - **The reply:** who answers, and what it says.

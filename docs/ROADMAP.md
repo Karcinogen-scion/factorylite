@@ -44,6 +44,9 @@ Each new level brings, by the overhaul's pattern:
 - new ruins with their bonuses and **journal pages**, and a **Landmark** that carries the story;
 - new research, its own Endless Research and Victory Point target.
 
+**Level 3 stays sparse on story** (D106): Level 2 introduces a lot, so Level 3 lets it sink in. The research into
+using the Blight comes in **Level 4 at the earliest**.
+
 The story asks for, in Acts II–III:
 - drone shells shaped like Sprig, a ruin already half restored, pages with missing lines;
 - the engineer's pages and other Sprigs' logs (the twist);
