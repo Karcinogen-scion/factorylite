@@ -63,6 +63,7 @@ local function say(m, text) m.msg, m.msgT = text, 1.4 end
 
 --- Returns {pick = id} when a building goes into your hand, else nil.
 function M.update(m, f, input, dt)
+  m.dt = dt
   if m.msgT > 0 then m.msgT = m.msgT - dt end
   local ns = #m.sections
   if ns == 0 then return nil end
@@ -127,7 +128,14 @@ function M.draw(m, f, fonts, x, y, w, h)
   if m.sec > m.top + fit - 1 then m.top = m.sec - fit + 1 end
   m.top = math.max(1, math.min(m.top, #m.sections - fit + 1))
   local last = math.min(#m.sections, m.top + fit - 1)
-  for si = m.top, last do
+  -- playtest #7: the rows glide instead of jumping
+  m.topShown = U.ease(m.topShown or m.top, m.top, m.dt or 0)
+  local from = math.max(1, math.floor(m.topShown))
+  ry = ry - math.floor((m.topShown - from) * rowH + 0.5)
+  local sx, sy = love.graphics.transformPoint(x, y + 1)
+  local ex, ey = love.graphics.transformPoint(x + w, y + 2 + fit * rowH)
+  love.graphics.setScissor(math.floor(sx), math.floor(sy), math.ceil(ex - sx), math.ceil(ey - sy))
+  for si = from, math.min(#m.sections, last + 1) do
     local sec = m.sections[si]
     local on = si == m.sec
     U.text(txt, sec.name, x + 4, ry, on and C("leaf", 1) or C("ink", 2))
@@ -167,6 +175,7 @@ function M.draw(m, f, fonts, x, y, w, h)
     if #sec.items > perRow then U.text(txt, "< >", x + w - 22, ry, C("leaf", 1)) end
     ry = ry + rowH
   end
+  love.graphics.setScissor()
   -- more sections above / below
   local function arrow(ax, ay, up)
     for k = 0, 2 do U.rect(ax - k, ay + (up and k or (2 - k)), 1 + 2 * k, 1, C("leaf", 1)) end

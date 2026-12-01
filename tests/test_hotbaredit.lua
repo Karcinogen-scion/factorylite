@@ -98,13 +98,13 @@ T["the build bar empties when kits run out and fills back when they return"] = f
   t.eq(b.hotbar[3], false, "ran out: auto-empty")
   f.kits.chest = 2
   Builder.syncBar(b, f)
-  t.eq(b.hotbar[4], "chest", "a new kit: the first free, unreserved slot")
+  t.eq(b.hotbar[2], "chest", "playtest #7: a new building takes the leftmost free slot")
   f.kits.burner_drill = 1
   Builder.syncBar(b, f)
-  t.eq(b.hotbar[2], "burner_drill", "back in its own slot")
+  t.eq(b.hotbar[3], "burner_drill", "its old slot is taken: the next free one from the left")
   f.kits.stone_furnace = 2
   Builder.syncBar(b, f)
-  t.eq(b.hotbar[3], "stone_furnace")
+  t.eq(b.hotbar[4], "stone_furnace")
 end
 
 return T

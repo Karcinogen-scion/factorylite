@@ -102,10 +102,10 @@ function M.toolsAvailable(b)
   return out
 end
 
---- The build bar fills and empties itself (playtest #3): a slot whose kits run
--- out empties, but remembers ("reserves") its building; when you get kits for a
--- building that isn't on the bar, it goes back to its reserved slot, or else the
--- first free one. The Hotbar tab still arranges it by hand. `init`: first call
+--- The build bar fills and empties itself (playtest #3): a slot whose buildings run
+-- out empties, but remembers ("reserves") its building; when you get one of a
+-- building that isn't on the bar, it goes back to its reserved slot if that's still
+-- free, or else the leftmost free slot (playtest #7). The Hotbar tab still arranges it by hand. `init`: first call
 -- for a run (empties slots you have no kits for, reserving them).
 function M.syncBar(b, f, init)
   b.reserved = b.reserved or {}
@@ -121,14 +121,20 @@ function M.syncBar(b, f, init)
   end
   local on = {}
   for i = 1, 8 do if b.hotbar[i] then on[b.hotbar[i]] = true end end
+  -- playtest #7: new buildings fill the bar from the left (a building coming back
+  -- still takes its old slot if that's free); several at once go in catalog order
+  local new = {}
   for t, n in pairs(f.kits) do
-    if n > 0 and not on[t] and (init or (b.lastKits[t] or 0) == 0) and BUILDINGS[t] then
-      local slot
-      for i = 1, 8 do if not b.hotbar[i] and b.reserved[i] == t then slot = i end end
-      if not slot then for i = 1, 8 do if not slot and not b.hotbar[i] and not b.reserved[i] then slot = i end end end
-      if not slot then for i = 1, 8 do if not slot and not b.hotbar[i] then slot = i end end end
-      if slot then b.hotbar[slot], b.reserved[slot], on[t] = t, nil, true end
-    end
+    if n > 0 and not on[t] and (init or (b.lastKits[t] or 0) == 0) and BUILDINGS[t] then new[#new + 1] = t end
+  end
+  local order = {}
+  for i, id in ipairs(require("src.game.catalog").forLevel(b.level or {})) do order[id] = i end
+  table.sort(new, function(a, c) return (order[a] or 999) < (order[c] or 999) or ((order[a] or 999) == (order[c] or 999) and a < c) end)
+  for _, t in ipairs(new) do
+    local slot
+    for i = 1, 8 do if not b.hotbar[i] and b.reserved[i] == t then slot = i end end
+    if not slot then for i = 1, 8 do if not slot and not b.hotbar[i] then slot = i end end end
+    if slot then b.hotbar[slot], on[t] = t, true end
   end
   for i = 1, 8 do if b.hotbar[i] then b.reserved[i] = nil end end
   -- newly unlocked tools join the tool bar (first free slot)

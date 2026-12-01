@@ -25,6 +25,7 @@ end
 
 --- Returns "close" when done.
 function M.update(m, input, dt)
+  m.dt = dt
   if m.reading then
     if input:pressed("cancel") or input:pressed("confirm") or input:pressed("pause") then
       m.reading = nil; Menu.play("ui_back"); return nil
@@ -88,14 +89,18 @@ function M.draw(m, fonts, L)
     U.text(txt, "B back", x + 8, y + h - 13, C("leaf", 1))
   else
     local first = math.max(0, math.min(m.sel - math.ceil(rows / 2), #STORY - rows))
-    for i = 1, math.min(rows, #STORY) do
-      local k = first + i
+    m.firstShown = U.ease(m.firstShown or first, first, m.dt or 0)     -- playtest #7: glide, don't jump
+    local sx, sy = love.graphics.transformPoint(x, y + 6)
+    local ex, ey = love.graphics.transformPoint(x + w, y + 7 + rows * 10)
+    love.graphics.setScissor(math.floor(sx), math.floor(sy), math.ceil(ex - sx), math.ceil(ey - sy))
+    for k = math.max(1, math.floor(m.firstShown) + 1), math.min(#STORY, math.floor(m.firstShown) + rows + 1) do
       local e = STORY[k]
       local seen = Profile.storySeen(m.p, e.id)
-      local ly = y + 8 + (i - 1) * 10
+      local ly = y + 8 + math.floor((k - 1 - m.firstShown) * 10 + 0.5)
       if k == m.sel then U.rect(x + 4, ly - 1, w - 8, 10, C("sun", 3)) end
       U.text(txt, seen and e.title or "???", x + 8, ly, seen and C("ink", 0) or C("ink", 2))
     end
+    love.graphics.setScissor()
     U.text(txt, "A read  B close", x + 8, y + h - 13, C("leaf", 1))
   end
 end
