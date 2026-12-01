@@ -15,5 +15,9 @@ return {
     { id = "low", gain = 0.50, buildings = { "stone_furnace" } },
     { id = "marimba", gain = 0.55, buildings = { "fabricator" } },
     { id = "lead", gain = 0.70, buildings = { "core" } },
+    { id = "farm", gain = 0.40, buildings = { "greenhouse", "harvester", "irrigator", "bloom_sprinkler", "water_pump" } },
+    { id = "power", gain = 0.45, buildings = { "electric_drill", "wind_turbine", "battery" } },
+    { id = "garden", gain = 0.40, buildings = { "flower_bed", "beehive", "statue", "fountain", "bench" } },
+    { id = "ruins", gain = 0.50, buildings = { "ruin", "landmark" } },
   },
 }

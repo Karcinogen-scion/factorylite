@@ -1498,8 +1498,14 @@ function S.musicMix()
   local nearest = {}
   for _, e in pairs(S.factory.entities) do
     local active
-    if e.type == "core" then active = true
-    elseif e.type == "conveyor" then active = #e.items > 0
+    local t = e.type
+    if t == "core" or t == "statue" or t == "fountain" or t == "bench" then active = true
+    elseif t == "conveyor" then active = #e.items > 0
+    elseif t == "ruin" or t == "landmark" then active = Ruins.restored(e)          -- D99: the horn answers
+    elseif t == "flower_bed" then active = e.recipe ~= nil and e.recipe ~= "none"    -- blooming
+    elseif t == "beehive" then active = e.busy == true
+    elseif t == "wind_turbine" then active = e.net ~= nil and (S.factory.wind or 1) > 0
+    elseif t == "battery" then active = e.net ~= nil and (e.charge or 0) > 0
     else active = e.status == "working" end
     if active then
       local d = math.sqrt((e.x + e.w / 2 - cx) ^ 2 + (e.y + e.h / 2 - cy) ^ 2)

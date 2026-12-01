@@ -135,7 +135,9 @@ You said not to worry about it; I'll measure on the build.
 
 1. **Done:** melody to the Core and the building groups. (Splitters, Junctions and Underground Belts sit between
    belts, which already play the Belt layer; the French horn moves when the Core is re-rendered in step 2.)
-2. The four new layers: preview, your feedback, then into the game.
+2. **In the game, waiting for your ear:** the four new layers, and the Core without its horn. Previews in
+   `progress/music/` (`new_layers_buildup.mp3`, `new_layer_<farm|power|garden|ruins>.mp3`), made with
+   `tools/music/preview_layers.py`. Music is now 13 MB.
 3. The minor versions, the Blight crossfade and storms: preview, then in.
 4. Rain, breeze, storm and Smogling layers: preview, then in.
 5. Stingers: preview, then in.

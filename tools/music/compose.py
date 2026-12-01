@@ -381,15 +381,132 @@ def lead(v):
             for (bar, s, length, n, o) in MELODY[v]]
 
 
+# ---------------------------------------------------------------------------
+# D99: four layers for the overhaul, each in a register that was still free
+# ---------------------------------------------------------------------------
+def voice_led(lo, hi, start):
+    """One chord tone per bar between lo..hi, each the closest to the last (a smooth line)."""
+    out, prev = [], start
+    for bar in range(BARS):
+        tones = chord_tones(bar, lo, hi)
+        prev = min(tones, key=lambda n: (abs(n - prev), -n))
+        out.append(prev)
+    return out
+
+
+def farm(v):
+    """Strings: long notes above the pad (Greenhouse, Harvester, water)."""
+    ev = []
+    top = voice_led(69, 81, note("F#", 5))
+    for bar in range(BARS):
+        b0 = bar * BAR
+        hi = top[bar]
+        lo2 = max(n for n in chord_tones(bar, hi - 9, hi - 1))       # the chord tone below
+        if v == 0:      # a held pair, whole bar
+            ev += [(b0, 6, lo2, 50), (b0, 6, hi, 54)]
+        elif v == 1:    # a swell on each beat
+            for st, vel in ((0, 54), (3, 44)):
+                ev += [(b0 + st, 3, lo2, vel), (b0 + st, 3, hi, vel + 4)]
+        elif v == 2:    # a high descant, one note a bar
+            ev.append((b0, 6, voice_led(76, 88, note("A", 5))[bar], 50))
+        elif v == 3:    # the pair, its top note moving on 4
+            nxt = [n for n in chord_tones(bar, hi + 1, hi + 9)]
+            ev += [(b0, 6, lo2, 48), (b0, 3, hi, 54), (b0 + 3, 3, nxt[0] if nxt else hi, 50)]
+        else:           # octaves, long
+            ev += [(b0, 6, hi - 12, 46), (b0, 6, hi, 50)]
+    return ev
+
+
+def power(v):
+    """Vibraphone: shimmering figures, three against the 6/8's two (Electric Drill, Wind Turbine, Battery)."""
+    ev = []
+    for bar in range(BARS):
+        b0 = bar * BAR
+        t = chord_tones(bar, 67, 86)
+        if v == 0:      # three quarter notes, rising
+            for k in range(3): ev.append((b0 + 2 * k, 2, t[k], 54 if k == 0 else 44))
+        elif v == 1:    # three quarter notes, falling
+            for k in range(3): ev.append((b0 + 2 * k, 2, t[3 - k], 54 if k == 0 else 44))
+        elif v == 2:    # four dotted eighths across the bar
+            for k, i in enumerate((0, 2, 1, 3)): ev.append((b0 + 1.5 * k, 1.5, t[i], 52 if k == 0 else 42))
+        elif v == 3:    # a repeated-note hum, then a held note
+            for st in (0, 3):
+                ev += [(b0 + st, 0.5, t[2], 50), (b0 + st + 0.5, 0.5, t[2], 38), (b0 + st + 1, 2, t[1], 44)]
+        else:           # one ringing bell on each beat
+            ev += [(b0, 3, t[3], 50), (b0 + 3, 3, t[1], 42)]
+    return ev
+
+
+def garden(v):
+    """Glockenspiel: a few high sparkles a bar (Flower Beds, Beehives, decorations)."""
+    rng = np.random.RandomState(40 + v)
+    ev = []
+    for bar in range(BARS):
+        b0 = bar * BAR
+        t = chord_tones(bar, 86, 100)
+        if v == 0:      # two notes somewhere in the bar
+            for st in sorted(rng.choice(6, 2, replace=False)):
+                ev.append((b0 + st, 1, t[rng.randint(len(t))], 46))
+        elif v == 1:    # a rising flourish on 4, every other bar
+            if bar % 2 == 1:
+                for k in range(3): ev.append((b0 + 3 + 0.5 * k, 0.5, t[k], 40 + 4 * k))
+            else:
+                ev.append((b0, 2, t[1], 44))
+        elif v == 2:    # a twinkle on 1, an octave apart
+            ev += [(b0, 1, t[0], 46), (b0 + 0.5, 1, t[0] + 12 if t[0] + 12 <= 103 else t[-1], 38)]
+        elif v == 3:    # three soft sixteenths, scattered
+            for st in sorted(rng.choice(12, 3, replace=False)):
+                ev.append((b0 + 0.5 * st, 0.5, t[rng.randint(len(t))], 38))
+        else:           # one note a bar, and a falling run every other bar
+            ev.append((b0, 2, t[-1], 44))
+            if bar % 2 == 1:
+                for k in range(4): ev.append((b0 + 4 + 0.5 * k, 0.5, t[-1 - k] if k < len(t) else t[0], 42 - 3 * k))
+    return ev
+
+
+def ruins(v):
+    """French horn: a countermelody answering the Core's tune (restored ruins and Landmarks).
+    Low and warm, mostly where the melody holds, so the two talk rather than collide."""
+    ev = []
+    line, prev = [], note("A", 4)
+    for bar in range(BARS):                  # an arch over each 8-bar section, moving smoothly
+        contour = note("D", 4) + 3 + 5 * np.sin(np.pi * (bar % 8) / 7.0)
+        prev = min(chord_tones(bar, 55, 71), key=lambda m: abs(m - contour) + 0.6 * abs(m - prev))
+        line.append(prev)
+    for bar in range(BARS):
+        b0 = bar * BAR
+        n = line[bar]
+        if v == 0:      # one long note a bar
+            ev.append((b0, 6, n, 56))
+        elif v == 1:    # an answer on 4
+            ev.append((b0 + 3, 3, n, 58))
+        elif v == 2:    # two notes a bar, stepping to the next chord tone
+            other = [m for m in chord_tones(bar, n - 5, n + 5) if m != n]
+            ev += [(b0, 3, n, 56), (b0 + 3, 3, min(other, key=lambda m: abs(m - n)), 50)]
+        elif v == 3:    # the old horn part from the Core: a held pair
+            for m in chord_tones(bar, 55, 64)[:2]: ev.append((b0, 6, m, 46))
+        else:           # a call every other bar, with a passing pickup into the next
+            if bar % 2 == 0:
+                nxt = line[(bar + 1) % BARS]
+                ev += [(b0, 5, n, 58), (b0 + 5, 1, scale_step(nxt, -1 if nxt > n else 1), 48)]
+            else:
+                ev.append((b0, 4, n, 52))
+    return ev
+
+
 # layer -> parts: (generator, GM program, is_drums, channel volume)
 LAYERS = {
     "pulse":   [(pulse, 42, False, 100)],                       # cello
-    "core":    [(core, 89, False, 80), (horn, 60, False, 70)],  # warm pad + French horn
+    "core":    [(core, 89, False, 80)],                         # warm pad (the horn moved to Ruins, D99)
     "belt":    [(belt, 0, True, 90)],
     "drill":   [(drill, 0, True, 90)],
     "low":     [(low, 0, False, 90)],                           # piano
     "marimba": [(marimba, 12, False, 85)],
     "lead":    [(lead, 73, False, 95)],                         # flute (variant 1: clarinet)
+    "farm":    [(farm, 48, False, 85)],                         # strings
+    "power":   [(power, 11, False, 85)],                        # vibraphone
+    "garden":  [(garden, 9, False, 80)],                        # glockenspiel
+    "ruins":   [(ruins, 60, False, 90)],                        # French horn
 }
 LEAD_PROGRAMS = [73, 71, 73, 79, 74]      # flute, clarinet, flute, ocarina, recorder
 
@@ -430,15 +547,24 @@ NIGHT = {
     "low":     [(night_of(low, 0.75), 4, False, 85)],                            # electric piano
     "marimba": [(night_of(marimba, 0.7), 8, False, 85)],                         # celesta
     "lead":    [(night_of(lead, 0.85), 75, False, 95)],                          # pan flute
+    "farm":    [(night_of(farm, 0.8), 49, False, 85)],                           # slow strings
+    "power":   [(night_of(power, 0.75), 10, False, 85)],                         # music box
+    "garden":  [(night_of(garden, 0.75, -12), 108, False, 85)],                  # kalimba
+    "ruins":   [(night_of(ruins, 0.8), 69, False, 90)],                          # English horn
 }
 
-GAIN = {"pulse": 0.45, "core": 0.55, "belt": 0.45, "drill": 0.55, "low": 0.50, "marimba": 0.55, "lead": 0.70}
+GAIN = {"pulse": 0.45, "core": 0.55, "belt": 0.45, "drill": 0.55, "low": 0.50, "marimba": 0.55, "lead": 0.70,
+        "farm": 0.40, "power": 0.45, "garden": 0.40, "ruins": 0.50}
 # What each layer follows (D99): a group of building types (entity types: a Fast Belt is a
 # conveyor, a Geared Drill a burner_drill, a Brick Furnace a stone_furnace). Splitters,
 # junctions and underground belts sit between belts, which already play the Belt layer.
 BUILDINGS = {"core": ["core"], "lead": ["core"], "belt": ["conveyor"],
              "drill": ["burner_drill", "stone_crusher"], "low": ["stone_furnace"],
-             "marimba": ["fabricator"]}
+             "marimba": ["fabricator"],
+             "farm": ["greenhouse", "harvester", "irrigator", "bloom_sprinkler", "water_pump"],
+             "power": ["electric_drill", "wind_turbine", "battery"],
+             "garden": ["flower_bed", "beehive", "statue", "fountain", "bench"],
+             "ruins": ["ruin", "landmark"]}
 
 
 def write_midi(path, tracks, repeats=3):
@@ -490,7 +616,7 @@ def write_wav(path, data):
 def check_consonance():
     """Every sustained accompaniment note must be a chord tone of its bar."""
     bad = []
-    for name in ("pulse", "core", "low", "marimba"):
+    for name in ("pulse", "core", "low", "marimba", "farm", "power", "garden"):
         gen = LAYERS[name][0][0]
         for v in range(VARIANTS):
             for (s, l, n, _) in gen(v):
@@ -534,7 +660,7 @@ def main():
     os.makedirs(TMP, exist_ok=True)
     only = os.environ.get("FL_ONLY")            # e.g. FL_ONLY=lead to re-render one layer
     for layer, parts in LAYERS.items():
-        if only and layer != only:
+        if only and layer not in only.split(","):
             continue
         for v in range(VARIANTS):
             day = []
