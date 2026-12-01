@@ -166,4 +166,22 @@ T["night is simpler: drums quiet, fewer notes, a choir only at night (D101)"] = 
   end
 end
 
+T["the choir is only the night background music (D102)"] = function(t)
+  local data = require("assets.music.notes")
+  for id, L in pairs(data.layers) do
+    for _, ver in ipairs(L) do
+      for _, which in ipairs({ "day", "night" }) do
+        for _, tr in ipairs(ver[which].tracks) do
+          if tr.inst == "choir" then t.ok(id == "choir" and which == "night", id .. " " .. which .. " uses the choir") end
+        end
+      end
+    end
+  end
+  for name, st in pairs(data.stingers) do
+    for _, tracks in ipairs(st.starts) do
+      for _, tr in ipairs(tracks) do t.ok(tr.inst ~= "choir", "stinger " .. name .. " uses the choir") end
+    end
+  end
+end
+
 return T

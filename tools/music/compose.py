@@ -969,7 +969,32 @@ def write_meta():
         f.write("  },\n}\n")
 
 
+VOICE_PROGRAMS = (52, 53, 54)   # choir aahs, voice oohs, synth voice
+
+
+def check_choir_reserved():
+    """D102: only the night choir layer may use a choir or voice sound."""
+    bad = []
+    for table in (LAYERS, NIGHT):
+        for layer, parts in table.items():
+            for (_, program, drums, _) in parts:
+                if not drums and program in VOICE_PROGRAMS and layer != "choir":
+                    bad.append(layer)
+    for p in LEAD_PROGRAMS:
+        if p in VOICE_PROGRAMS:
+            bad.append("lead")
+    for name in STINGERS:
+        for start in range(0, EIGHTHS, 3):
+            if any(p in VOICE_PROGRAMS for p in stinger(name, start)):
+                bad.append("stinger " + name)
+                break
+    return bad
+
+
 def main():
+    reserved = check_choir_reserved()
+    if reserved:
+        raise SystemExit("D102: the choir is reserved for the night background music, but these use it: %r" % reserved)
     bad = check_consonance() + check_minor()
     if bad:
         raise SystemExit("non-chord tones in accompaniment: %r" % bad[:8])

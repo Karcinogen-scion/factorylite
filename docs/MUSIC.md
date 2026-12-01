@@ -11,6 +11,9 @@ output are in `progress/music/`.
 - **Palette: a blend.** Acoustic instruments (woodwinds, brass, mallets, piano) over soft pads and gentle beats.
 - **Meter 6/8**, eighth note = 222 ms (dotted quarter = 90): two lilting beats per bar. **D major.**
 - **A cello carries the beat**, always playing: bass note → fifth → octave, six flowing eighths per bar. Over the slash chords the 'fifth' becomes the nearest chord tone, so nothing clashes.
+- **The choir is reserved for the night-time background music** (D102). No building layer, stinger or other
+  part may use a choir or voice sound (GM 52–54: choir aahs, voice oohs, synth voice). The composer refuses to build
+  if one does.
 - **One song for every level** (D99): a 16-bar song (about 21 s), an **A section** (D A/C# Bm G D/F# G Em7 A) and a **B section** (G A F#m Bm Em A/C# D A7). The music grows as you unlock buildings.
 
 ## The factory is the ensemble (D52)
@@ -29,7 +32,7 @@ output are in `progress/music/`.
 | Layer | Day | Night | Follows |
 |---|---|---|---|
 | Pulse | Cello | Harp | Always on |
-| Choir | (silent) | Choir | Always on, at night (D101) |
+| Choir | (silent) | Choir (reserved for this layer, D102) | Always on, at night (D101) |
 | Core | Warm pad | New-age pad | The Core |
 | Lead | Flute, clarinet, ocarina or recorder (by variant) | Pan flute | The Core (research happens there) |
 | Belt | Shaker, hats, tambourine | (quiet) | Conveyor Belts (all tiers) |
