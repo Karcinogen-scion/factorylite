@@ -61,7 +61,8 @@ return {
   -- D79: lamps light for free (burning coal caused blackouts), so the kit costs a little more
   lamp           = { name = "Lamp", size = 1, hp = 6, category = "decor", locked = true, light = 44, decor = 1,
                      kit = { iron_plate = 4, stone = 2 }, desc = "Lights the night. Free to run." },
-  bramble_hedge  = { name = "Bramble Hedge", size = 1, hp = 24, category = "defense", locked = true, onBlightEdge = true,
+  bramble_hedge  = { name = "Bramble Hedge", size = 1, hp = 36, regen = 0.5,   -- D107: +50%, heals by day
+                     category = "defense", locked = true, onBlightEdge = true,
                      kit = { pip_seed = 2 }, desc = "A thorny wall. Grown from seeds." },
   pebble_thrower = { name = "Pebble Thrower", size = 2, hp = 20, rotates = true, category = "defense", locked = true,
                      onBlightEdge = true, kit = { iron_plate = 8, pip_seed = 4 }, desc = "Turret. Belt it Stone or plates." },

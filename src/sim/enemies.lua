@@ -319,7 +319,7 @@ end
 --- Night `n` falls: the Hearts send waves (D2: stronger each night; playtest #3/#4:
 -- more waves and more creatures as the nights go on).
 --   waves:  waves + wavesPerNight * (n - 1)       (3, 5, 7 ...)
---   wave k: base + perNight * (n - 1) + perWave * (k - 1) creatures (+ jitter)
+--   wave k: base + perNight * (n - 1) + add * floor((n - 1) / every) + perWave * (k - 1) creatures (+ jitter)
 --   spread over `span` seconds of the night (at most `gap` apart)
 -- Returns the total, the first wave's size and the number of waves.
 function M.nightWave(en, hearts, n, cfg)
@@ -327,7 +327,8 @@ function M.nightWave(en, hearts, n, cfg)
   if #hearts == 0 then return 0 end
   local waves = (wcfg.waves or 1) + (wcfg.wavesPerNight or 0) * (n - 1)
   local gap = math.min(wcfg.gap or 60, (wcfg.span or 1e9) / waves)
-  local size = wcfg.base + wcfg.perNight * (n - 1)
+  local size = wcfg.base + (wcfg.perNight or 0) * (n - 1)
+    + (wcfg.add or 0) * math.floor((n - 1) / (wcfg.every or 1))   -- D107: +2 every second night
   local total = 0
   for k = 1, waves do
     local count = size + (wcfg.perWave or 0) * (k - 1) + en.rng:int(0, wcfg.jitter or 0)
@@ -350,11 +351,15 @@ local function spawnPending(en, f, dt, events)
     if p.t <= 0 then
       -- come out of the Heart onto a land tile next to it
       local x, y = p.hx, p.hy
-      for _ = 1, 12 do
-        local cx, cy = p.hx + en.rng:int(-2, 2), p.hy + en.rng:int(-2, 2)
-        if World.inBounds(w, cx, cy) and World.tile(w, cx, cy) ~= World.WATER and not f.occ[cy * w.w + cx + 1] then
-          x, y = cx, cy; break
+      local placed = false
+      for r = 2, 6 do                                 -- D107: never on water, however wet the Heart is
+        for _ = 1, 12 do
+          local cx, cy = p.hx + en.rng:int(-r, r), p.hy + en.rng:int(-r, r)
+          if World.inBounds(w, cx, cy) and World.tile(w, cx, cy) ~= World.WATER and not f.occ[cy * w.w + cx + 1] then
+            x, y, placed = cx, cy, true; break
+          end
         end
+        if placed then break end
       end
       local e = M.spawn(en, p.kind, x * T + 8, y * T + 8)
       events[#events + 1] = { kind = "spawn", enemy = e, x = e.x, y = e.y }
@@ -366,9 +371,22 @@ local function spawnPending(en, f, dt, events)
   en.pending = keep
 end
 
+--- D107: some buildings (Bramble Hedges) heal themselves by day.
+local function regrow(f, dt)
+  if (f.dark or 0) >= 0.25 then return end
+  for _, e in pairs(f.entities) do
+    local r = e.hp and BUILDINGS[e.type] and BUILDINGS[e.type].regen
+    if r and not e.fallen then
+      e.hp = e.hp + r * dt
+      if e.hp >= M.maxHp(e) then e.hp = nil end
+    end
+  end
+end
+
 --- One fixed step: spawns, flow field, creatures, turrets, pebbles.
 function M.update(en, f, dt, events)
   spawnPending(en, f, dt, events)
+  regrow(f, dt)
   if #en.list > 0 then
     en.flowT = en.flowT - dt
     if not en.flow or en.flowVersion ~= f.version or en.flowT <= 0 then

@@ -47,13 +47,26 @@ T["run description"] = function(t)
   t.eq(Run.describe(r), "Level 1 - Standard - Night 2")
 end
 
-T["difficulties (D79): Relaxed is peaceful, Standard and Wild have night waves; Wild is tougher"] = function(t)
+T["difficulties (D79, D107): Relaxed is peaceful; Standard 3 waves of 4 (+2 every second night); Wild bigger and tougher"] = function(t)
   local base = require("data.threats")
   t.eq(Run.DEFAULT_DIFFICULTY, 2)
   t.eq(Run.threatMode(Run.new(1, 1)), 1)
   t.eq(Run.threatMode(Run.new(1, 2)), 3)
   local wild = Run.threatConfig(Run.new(1, 3), require("data.levels.level01"))
-  t.ok(wild.wave.base > base.wave.base and wild.strength > 1)
+  t.ok(wild.wave.perNight == 3 and wild.strength > 1, "Wild: +3 a wave every night, tougher (D107)")
+  -- D107: Standard: 3 waves a night, 4 Smoglings each, +2 every second night
+  local Enemies = require("src.sim.enemies")
+  local hearts = { { x = 5, y = 5 } }
+  local function night(cfg, n)
+    local en = Enemies.new(1)
+    local total, size, waves = Enemies.nightWave(en, hearts, n, cfg)
+    return size, waves
+  end
+  local s1, w1 = night(base, 1)
+  t.eq(s1, 4); t.eq(w1, 3)
+  t.eq((night(base, 2)), 4); t.eq((night(base, 3)), 6); t.eq((night(base, 5)), 8)
+  local ws, ww = night(wild, 3)
+  t.eq(ww, 3, "Wild: still 3 waves"); t.eq(ws, 4 + 3 * 2, "Wild: +3 every night")
   t.eq(Run.threatConfig(Run.new(2, 2), require("data.levels.level02")), base, "Standard is the one shared tuning (D81)")
 end
 

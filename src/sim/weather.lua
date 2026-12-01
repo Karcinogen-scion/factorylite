@@ -15,10 +15,10 @@ local Rng = require("src.gen.rng")
 local M = {}
 
 M.KINDS = {
-  clear  = { name = "Clear",  wind = 0.6, weight = 45, len = { 90, 200 } },
+  clear  = { name = "Clear",  wind = 0.6, weight = 55, len = { 90, 200 } },   -- D107: rain less often
   breezy = { name = "Breezy", wind = 1.5, weight = 25, len = { 60, 150 } },
-  rain   = { name = "Rain",   wind = 1.0, weight = 20, len = { 50, 120 }, wet = true },
-  storm  = { name = "Storm",  wind = 1.8, weight = 10, len = { 40, 90 }, wet = true, blight = 2.0 },
+  rain   = { name = "Rain",   wind = 1.0, weight = 10, len = { 50, 100 }, wet = true },
+  storm  = { name = "Storm",  wind = 1.8, weight = 6, len = { 40, 80 }, wet = true, blight = 2.0 },
 }
 M.ORDER = { "clear", "breezy", "rain", "storm" }
 M.STORM_WARNING = 20      -- s of warning before a storm

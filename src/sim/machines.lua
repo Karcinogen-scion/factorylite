@@ -133,6 +133,9 @@ function M.drillRate(f, x, y, size, h)
     end
   end
   if not best then return nil, 0, 0, 1 end
+  if best == World.STONE then                         -- D107: stone comes as scattered boulders, so a
+    return R.ORE_ITEM[best], rich[best] / bestN, bestN, rich[best] / bestN   -- drill on any of it runs at full speed
+  end
   return R.ORE_ITEM[best], rich[best] / (size * h), bestN, rich[best] / bestN
 end
 

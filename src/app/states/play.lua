@@ -2198,16 +2198,18 @@ function S.drawWeather(L)
     local ink = C("ink", 1)
     love.graphics.setColor(ink[1], ink[2], ink[3], 0.38 * wet * wet)   -- storms much darker than rain
     love.graphics.rectangle("fill", 0, 0, L.viewW, L.viewH)
-    local n = math.floor(130 * wet)
+    local storm = Weather.kind(w) == "storm"
+    local n = math.floor((storm and 110 or 60) * wet)          -- D107: gentler rain (it looked like a torrent)
+    local fall = storm and 190 or 110
     local slant = 2 + Weather.wind(w) * 2
     local cx, cy = S.camera.x or 0, S.camera.y or 0
     local col = C("cream", 3)
     love.graphics.setColor(col[1], col[2], col[3], 0.7)
     love.graphics.setLineWidth(1)
     for i = 1, n do
-      local sx = (i * 97.3 + S.t * 40 * slant - cx * 0.5) % (L.viewW + 20) - 10
-      local sy = (i * 53.7 + S.t * 300 - cy * 0.5) % (L.viewH + 20) - 10
-      love.graphics.line(sx, sy, sx - slant, sy + 9)
+      local sx = (i * 97.3 + S.t * 15 * slant - cx * 0.5) % (L.viewW + 20) - 10
+      local sy = (i * 53.7 + S.t * fall - cy * 0.5) % (L.viewH + 20) - 10
+      love.graphics.line(sx, sy, sx - slant * 0.6, sy + (storm and 8 or 5))
     end
   end
   if S.flash then

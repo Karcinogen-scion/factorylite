@@ -14,7 +14,8 @@ M.DIFFICULTY = {
   { name = "Relaxed", medal = "Bronze", lines = { "Peaceful:", "No attacks" }, mode = 1 },
   { name = "Standard", medal = "Silver", lines = { "Creeping +", "Night waves" }, mode = 3 },
   { name = "Wild", medal = "Gold", lines = { "Tougher", "Smoglings" }, mode = 3,
-    scale = { enemies = 1.5, strength = 1.4, spread = 1.5 } },
+    scale = { enemies = 1.5, strength = 1.4, spread = 1.5 },
+    wave = { add = 0, perNight = 3 } },     -- D107: 3 waves; +3 Smoglings a wave every night
 }
 M.DEFAULT_DIFFICULTY = 2
 
@@ -42,7 +43,13 @@ function M.threatConfig(run, level)
   if base.wave then
     local wv = {}
     for k, v in pairs(base.wave) do wv[k] = v end
-    wv.base, wv.perNight, wv.perWave = n(wv.base, sc.enemies), n(wv.perNight, sc.enemies), n(wv.perWave, sc.enemies)
+    if d and d.wave then                         -- a difficulty's own wave rules (D107)
+      for k, v in pairs(d.wave) do wv[k] = v end
+    else                                         -- Freeplay's sliders scale them
+      wv.base = n(wv.base, sc.enemies)
+      wv.perNight = wv.perNight > 0 and n(wv.perNight, sc.enemies) or 0
+      wv.add = (wv.add or 0) > 0 and n(wv.add, sc.enemies) or 0
+    end
     th.wave = wv
   end
   th.strength = (base.strength or 1) * sc.strength
