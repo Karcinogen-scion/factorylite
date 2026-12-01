@@ -605,8 +605,6 @@ local function openPause(app)
   app.ctx.sfx("ui_select")
   S.pause = Menu.new({
     { label = "Resume", action = function() S.pause = nil end },
-    { label = "Victory Points", enabled = function() return S.vp ~= nil end,
-      action = function() S.pause = nil; S.goalsView = { scroll = 0, hold = {} } end },
     { label = "Story journal", action = function()                  -- D92
       S.pause = nil; S.journal = require("src.ui.journal").new(app.ctx.profile) end },
     { label = "Goals panel", value = function() return app.ctx.settings.goals and "On" or "Off" end,
@@ -625,7 +623,7 @@ end
 function S.openMenu(tab, researchAt)
   S.save(S.app)                                  -- autosave whenever a menu opens
   S.menu = PlayerMenu.new(S.level, S.builder.opts.unlocked, S.factory, S.research, tab or S.menuTab, researchAt,
-                          S.builder)
+                          S.builder, S.vp and S.victoryProvider() or nil)
 end
 function S.openResearch(at) S.openMenu(PlayerMenu.RESEARCH, at) end
 
@@ -1327,6 +1325,50 @@ function S.drawVP(fonts, L)
   if won then U.rect(x + 5, y + 5, 2, 2, C("leaf", 0)) end
   U.text(f, label, x + 12, y + 2, won and C("leaf", 4) or C("cream", 3))
   U.text(f, prog, x + w - 4 - f:getWidth(prog), y + 2, C("sun", 3))
+end
+
+--- D107: what the player menu's Victory tab shows (src/ui/victoryview.lua).
+function S.victoryProvider()
+  return {
+    rows = function()
+      local out = {}
+      for _, r in ipairs(S.vpRows()) do if r.src ~= "requests" then out[#out + 1] = r end end
+      return out
+    end,
+    score = function()
+      local v = S.vp
+      return Victory.total(v), v.cfg.target or { 5, 8, 11 }, Victory.needsLandmark(v), S.landmarkName()
+    end,
+    request = function()
+      if not Victory.has(S.vp, "requests") then return false end
+      local got, r, accepted = Victory.requestProgress(S.vp, S.factory.delivered or {})
+      if not r then return nil end
+      return { name = Factory.itemName(r.item), n = r.n, got = got, accepted = accepted }
+    end,
+    accept = function() Victory.acceptRequest(S.vp, S.factory.delivered or {}) end,
+    help = function(src) return Victory.HELP[src] end,
+  }
+end
+
+--- D107: the accepted Request's bar, top right (under the research bar).
+function S.drawRequestBar(fonts, L, below)
+  if not S.vp or not Victory.has(S.vp, "requests") then return 0 end
+  local got, r, accepted = Victory.requestProgress(S.vp, S.factory.delivered or {})
+  if not r or not accepted then return 0 end
+  local w, h = 74, 18
+  local x, y = L.viewW - w - 2, 14 + (below or 0)
+  if S.goalsRect and S.goalsRect[1] > x - 2 then y = math.max(y, S.goalsRect[2] + 2 + (below or 0)) end
+  U.rect(x - 1, y - 1, w + 2, h + 2, C("ink", 0))
+  U.strip(x, y, w, h, 0.9)
+  Icons.item(r.item, x + 1, y + 1)
+  local bx, bw = x + 19, w - 22
+  U.rect(bx, y + 11, bw, 4, C("ink", 0))
+  U.rect(bx + 1, y + 12, math.floor((bw - 2) * math.min(1, got / r.n)), 2, C("sun", 3))
+  love.graphics.setFont(fonts.mini)
+  local s = ("%d/%d"):format(got, r.n)
+  love.graphics.setColor(C("cream", 3))
+  love.graphics.print(s, bx + bw - fonts.mini:getWidth(s), y + 3)
+  return h + 2
 end
 
 --- The full list (pause menu → VICTORY POINTS): every way to win, with how it works.
@@ -2648,7 +2690,11 @@ function S.draw(app)
   if app.ctx.settings.goals and not menuOpen and not noHud then
     if S.vp then S.drawVP(fonts, L) else S.drawGoals(fonts, L) end
   end
-  if not menuOpen and not noHud then rbH = S.drawResearchBar(fonts, L); drawHotbar(fonts, L); drawFast(fonts) end
+  if not menuOpen and not noHud then
+    rbH = S.drawResearchBar(fonts, L)
+    rbH = rbH + S.drawRequestBar(fonts, L, rbH)
+    drawHotbar(fonts, L); drawFast(fonts)
+  end
   if S.tuning.open then
     Tuning.draw(S.tuning, fonts, L.viewW)
   elseif S.pause then

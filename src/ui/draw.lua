@@ -55,4 +55,11 @@ function U.brackets(x, y, col, size)
   end
 end
 
+--- Smooth scrolling (playtest #7): ease `cur` toward `target` (rows or pixels).
+function U.ease(cur, target, dt)
+  local d = target - (cur or target)
+  if math.abs(d) < 0.01 then return target end
+  return (cur or target) + d * math.min(1, (dt or 0) * 14)
+end
+
 return U
