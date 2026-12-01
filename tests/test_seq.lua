@@ -184,4 +184,36 @@ T["the choir is only the night background music (D102)"] = function(t)
   end
 end
 
+T["layers rest for whole phrases, staggered (playtest #7)"] = function(t)
+  local _, Seq = fakeLove()
+  local meta = require("assets.music.music")
+  local rests = {}
+  for _, L in ipairs(meta.layers) do rests[L.id] = L.rest end
+  t.ok(rests.lead and rests.lead > 0, "the melody rests sometimes")
+  t.ok(not rests.pulse and not rests.core and not rests.choir, "the cello, the Core's pad and the choir never rest")
+  local function run(id) local n, k = 0, 0
+    for p = 0, 199 do
+      if Seq.resting(id, p, rests[id]) then n = n + 1; k = k + 1
+        t.ok(k <= (id == "lead" and 1 or 2), id .. " rests too long at phrase " .. p)
+      else k = 0 end
+    end
+    return n
+  end
+  local lead, belt = run("lead"), run("belt")
+  t.ok(lead > 30 and lead < 120, "the melody rests a fair share: " .. lead)
+  t.ok(belt > 20, "the belt rests too: " .. belt)
+  local same = 0
+  for p = 0, 199 do if Seq.resting("lead", p, rests.lead) and Seq.resting("belt", p, rests.belt) then same = same + 1 end end
+  t.ok(same < 40, "layers don't all rest together: " .. same)
+  -- a resting phrase plays none of its notes
+  local started
+  started, Seq = fakeLove()
+  Seq.MAX_VOICES = 100000
+  Seq.resting = function() return true end
+  local sq = Seq.new({ lead = 0 }, { lead = 0.5 })
+  local clock = 0
+  while clock < 96 do clock = clock + 2; Seq.update(sq, clock, 270, { lead = 1 }, 0, 0) end
+  t.ok(#started == 0, "a resting layer plays nothing: " .. #started)
+end
+
 return T

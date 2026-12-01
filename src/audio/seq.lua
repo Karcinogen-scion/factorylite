@@ -73,15 +73,29 @@ local function chance(due)
   return x - math.floor(x)
 end
 
+--- Playtest #7 (D107): does layer `id` sit out phrase `phrase` (8 bars)? The same for
+-- every note of the phrase, different for each layer (so they don't all rest at once),
+-- never two rests in a row for the melody, never three for the rest.
+M.PHRASE = 48     -- eighths
+local function hashStr(s) local h = 7; for i = 1, #s do h = (h * 31 + s:byte(i)) % 1000003 end; return h end
+function M.resting(id, phrase, rest)
+  if not rest or rest <= 0 then return false end
+  local function r(p) local x = math.sin((p + 1) * 12.9898 + hashStr(id) * 0.0137) * 43758.5453; return x - math.floor(x) end
+  if r(phrase) >= rest then return false end
+  if id == "lead" and r(phrase - 1) < rest then return false end   -- the melody never rests twice running
+  if r(phrase - 1) < rest and r(phrase - 2) < rest then return false end   -- nothing rests three times running
+  return true
+end
+
 --- A sequencer for the layers in `variants` (layer id -> variant, 0-based).
-function M.new(variants)
+function M.new(variants, rests)
   local d = load()
   if not d or not (love and love.audio and love.audio.newSource) then return nil end
   local s = { voices = {}, layers = {}, bank = bankOf(d), upTo = nil, minor = 0, night = 0,
               stingLayer = { id = "stinger", gain = 0, cap = M.STINGER_VOICES } }
   for id, v in pairs(variants) do
     local L = d.layers[id]
-    if L then s.layers[id] = { id = id, gain = 0, ver = L[v + 1] } end
+    if L then s.layers[id] = { id = id, gain = 0, ver = L[v + 1], rest = (rests or {})[id] } end
   end
   -- a little room around the notes
   local fx = love.audio.isEffectsSupported and love.audio.isEffectsSupported()
@@ -157,7 +171,9 @@ function M.update(s, clock, bpm, gains, night, minor)
             while i <= #ev and base + ev[i] <= to do
               local due = base + ev[i]
               local nightNote = chance(due) < s.night
-              if (which == "night") == nightNote then start(s, L, part.norm, track, i, due, beatSec, clock) end
+              if (which == "night") == nightNote and not M.resting(L.id, math.floor(due / M.PHRASE), L.rest) then
+                start(s, L, part.norm, track, i, due, beatSec, clock)
+              end
               i = i + 5
             end
           end

@@ -617,6 +617,10 @@ MINOR_LAYERS = ("pulse", "core", "low", "marimba", "lead", "farm", "power", "gar
 GAIN = {"pulse": 0.45, "core": 0.55, "belt": 0.45, "drill": 0.55, "low": 0.50, "marimba": 0.55, "lead": 0.70,
         "farm": 0.40, "power": 0.45, "garden": 0.40, "ruins": 0.50,
         "rain": 0.35, "breeze": 0.30, "storm": 0.50, "smog": 0.50, "choir": 0.40}
+# playtest #7 (D107): how often a layer sits out an 8-bar phrase, so the song breathes.
+# The melody rests the most; the cello, the Core's pad, the choir and the weather never.
+RESTS = {"lead": 0.5, "belt": 0.3, "drill": 0.3, "low": 0.3, "marimba": 0.3, "farm": 0.3,
+         "power": 0.3, "garden": 0.35, "ruins": 0.35}
 # layers the game turns up from the weather and threats, not from buildings (D99)
 CUES = {"rain": "rain", "breeze": "wind", "storm": "storm", "smog": "smoglings"}
 # What each layer follows (D99): a group of building types (entity types: a Fast Belt is a
@@ -962,6 +966,8 @@ def write_meta():
                 extra += ", always = true"
             if layer in CUES:
                 extra += ', cue = "%s"' % CUES[layer]
+            if layer in RESTS:
+                extra += ", rest = %.2f" % RESTS[layer]
             if layer in MINOR_LAYERS:
                 extra += ", minor = true"
             f.write('    { id = "%s", gain = %.2f, buildings = %s%s },\n' % (

@@ -35,14 +35,15 @@ function M.new(seed)
   getMeta()
   local m = { layers = {}, playing = false, volume = 1, duck = 1, nightMix = 0, minorMix = 0 }
   local rng = Rng.new(seed or 1)
-  local variants = {}
+  local variants, rests = {}, {}
   for _, L in ipairs(meta.layers) do
+    rests[L.id] = L.rest
     local v = rng:int(0, meta.variants - 1)
     variants[L.id] = v
     m.layers[#m.layers + 1] = { id = L.id, buildings = L.buildings, always = L.always, cue = L.cue, gain = L.gain,
                                 variant = v, cur = 0, target = 0 }
   end
-  m.seq = Seq.new(variants)
+  m.seq = Seq.new(variants, rests)
   return m
 end
 
