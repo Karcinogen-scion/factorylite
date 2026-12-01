@@ -17,7 +17,7 @@ import wave
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-MUSIC = os.path.join(ROOT, "assets", "music")
+MUSIC = os.environ.get("FL_MUSIC", os.path.join(ROOT, "assets", "music"))
 SR = 22050
 with open(os.path.join(MUSIC, "music.lua")) as _f:
     GAIN = {m.group(1): float(m.group(2)) for m in re.finditer(r'id = "(\w+)", gain = ([\d.]+)', _f.read())}

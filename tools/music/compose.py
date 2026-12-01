@@ -497,7 +497,7 @@ def ruins(v):
 # layer -> parts: (generator, GM program, is_drums, channel volume)
 LAYERS = {
     "pulse":   [(pulse, 42, False, 100)],                       # cello
-    "core":    [(core, 89, False, 80)],                         # warm pad (the horn moved to Ruins, D99)
+    "core":    [(core, 89, False, 80)] + ([(horn, 69, False, 70)] if os.environ.get("FL_EHORN") else []),  # warm pad (the horn moved to Ruins, D99)
     "belt":    [(belt, 0, True, 90)],
     "drill":   [(drill, 0, True, 90)],
     "low":     [(low, 0, False, 90)],                           # piano
@@ -506,7 +506,7 @@ LAYERS = {
     "farm":    [(farm, 48, False, 85)],                         # strings
     "power":   [(power, 11, False, 85)],                        # vibraphone
     "garden":  [(garden, 9, False, 80)],                        # glockenspiel
-    "ruins":   [(ruins, 60, False, 90)],                        # French horn
+    "ruins":   [(ruins, 69 if os.environ.get("FL_EHORN") else 60, False, 90)],  # French horn
 }
 LEAD_PROGRAMS = [73, 71, 73, 79, 74]      # flute, clarinet, flute, ocarina, recorder
 
