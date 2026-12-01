@@ -24,11 +24,11 @@ Page labels carry real dates. The writers count from the release ("Year 3 after 
 | When | What happened |
 |---|---|
 | 2090s–2120s | The long decline. Exhausted soil, pesticides, antibiotics in everything, smoke, heat |
-| 2127 | The **Carbon Project** begins: an engineered soil organism to pull carbon out of the sky and lock it in the ground. Hardened against pesticides and antibiotics, so the poisoned fields can't kill it. The lab calls it **Nine** (the ninth strain) |
-| 14 March 2131 | Trials at **Field Station 3**, a greenhouse in a quiet valley (Level 1). Nine clears a sealed room of carbon in four hours |
-| 1 Sep 2133 | **The release** ("Year 0"). Nine is seeded from the air over every continent |
-| 2134 (Year 1) | The sky clears. People celebrate, and burn whatever they like: Nine will eat the smoke |
-| 2135 (Year 2) | Nine finds richer carbon than air: living plants. Then the minerals in the soil. Smoke makes it grow faster. Fields turn grey |
+| 2127 | The **Carbon Project** begins: an engineered soil organism to pull carbon out of the sky and lock it in the ground. Hardened against pesticides and antibiotics, so the poisoned fields can't kill it. The lab calls it **Strain Nine** (the ninth strain; D107) |
+| 14 March 2131 | Trials at **Field Station 3**, a greenhouse in a quiet valley (Level 1). Strain Nine clears a sealed room of carbon in four hours |
+| 1 Sep 2133 | **The release** ("Year 0"). Strain Nine is seeded from the air over every continent |
+| 2134 (Year 1) | The sky clears. People celebrate, and burn whatever they like: Strain Nine will eat the smoke |
+| 2135 (Year 2) | Strain Nine finds richer carbon than air: living plants. Then the minerals in the soil. Smoke makes it grow faster. Fields turn grey |
 | 2136 (Year 3) | The first **Hearts**. Towns turn off their pumps to starve it. It doesn't drink |
 | 2138 (Year 5) | An apothecary learns how to **kill** a Heart: Salt hurts it, good soil tempts it; her recipe (the Remedy) kills it, and the ground comes back. Too slow, too late. Nobody knows there was another way |
 | 2140 | The valleys empty. People go south, to the Vaults |
@@ -86,7 +86,7 @@ or place name can be readable.
 
 - **Journal pages** are the main way the story is told: scientists' and townspeople's journals and letters, found
   when Sprig restores a place. Each is **one person on one day**, writing for themselves. The history comes out
-  sideways: *"Nine cleared the sealed room in four hours. Someone opened champagne."*, not *"We made an organism."*
+  sideways: *"Strain Nine cleared the sealed room in four hours. Someone opened champagne."*, not *"We made an organism."*
 - **They don't know the ending.** Early pages are proud and hopeful; the player feels the dread.
 - **Fragments.** Short, dated, sometimes torn or incomplete. Some things are never explained.
 - **Sprig misreads them**, cheerfully. The player gets there first.
@@ -106,7 +106,7 @@ Pages are kept in the **Story Journal** (pause menu), by date.
 
 ## 5. Themes
 
-- **Made for one purpose, becoming something else.** Nine was made to clean the sky; Sprig was made to want to
+- **Made for one purpose, becoming something else.** Strain Nine was made to clean the sky; Sprig was made to want to
   garden; the Tree of Life was a last resort. *Is what I love still mine if it was given to me?* The ending says yes:
   what you choose to do with it makes it yours.
 - **Balance, not victory.** The Blight is fought, then understood, then lived with. Its talent for locking away
@@ -122,7 +122,7 @@ gets however many levels there are.
 
 | Act | The pages and the world show | Sprig thinks | Built |
 |---|---|---|---|
-| **I. Waking** | The old world; the Carbon Project's pride; Nine named; the sky clearing, then grey fields; people leaving; first hints that Nine was *built*; the Tree of Life named; "if the drones ever come…" | It's a sad old story, and she's the hero fixing it | **Levels 1–2** |
+| **I. Waking** | The old world; the Carbon Project's pride; Strain Nine named; the sky clearing, then grey fields; people leaving; first hints that Strain Nine was *built*; the Tree of Life named; "if the drones ever come…" | It's a sad old story, and she's the hero fixing it | **Levels 1–2** |
 | *(a breather)* | **Level 3: sparse on story** (D106). Few pages, no big reveals; let Level 2 sink in | Getting on with the work | To design |
 | **II. Cracks** | The escape and the Hearts in full; the coalition; the World Trees' planting and failure; more lost Sprig Drones and their logs (1–2 a level); a ruin already half restored; pages with missing lines; reports never answered | Small doubts she brushes off | To design |
 | **III. Truth** | The engineer's pages: the Directive ("they have to want it"), the lost units, waking the next; enough logs for the Archivist to work out how to use the Blight; the count of Hearts killed; using the Blight to rebalance the air | She isn't the only one, and her love of growing things was given to her. She keeps going anyway: her choice | To design |
@@ -134,7 +134,7 @@ gets however many levels there are.
 - **Level 2: a lost Sprig Drone** (D105), on the Blight near a Heart: Sprig's shape, grey and grown over. Its log is
   in a voice just like hers, and stops mid-sentence. She asks the Archivist who it was; it says "The data gathered is
   useful."
-- Pages: Nine was *built*; the astronomer hopes someone will tell the drones *what they are*.
+- Pages: Strain Nine was *built*; the astronomer hopes someone will tell the drones *what they are*.
 - Act II: drone shells shaped like Sprig; a ruin with a stage already done; missing lines; no replies.
 - Act III: other Sprigs' logs; the engineer's pages; the Archivist confirms, coldly, when asked straight.
 

@@ -20,7 +20,8 @@ local function setup()
   f.coreResearch, f.machineSpeed = level.coreResearch, level.machineSpeed
   local state = { factory = f, flown = 0, sucked = {}, fast = false }
   local G = API.new({ factory = f, research = f.research, sucked = state.sucked, flown = function() return state.flown end,
-                      usedFast = function() return state.fast end })
+                      usedFast = function() return state.fast end,
+                      fastFlown = function() return state.fast and 1000 or 0 end })
   local sc = Script.new(level.script)
   local said = {}
   local function step(secs)
@@ -30,14 +31,33 @@ local function setup()
         if ev.kind == "suck" then state.sucked[ev.e.type] = (state.sucked[ev.e.type] or 0) + 1 end
       end
       Script.update(sc, G, 1 / 60)
-      local d = Script.nextDialogue(sc)
-      while d do said[#said + 1] = d; d = Script.nextDialogue(sc) end
+      local d = Script.nextDialogue(sc, 1 / 60)
+      while d do said[#said + 1] = d; d = Script.nextDialogue(sc, 1 / 60) end
     end
   end
   return level, w, f, state, sc, step, said
 end
 
 local function stepId(sc) local s = Script.current(sc); return s and s.id end
+
+Script.PAUSE = 0          -- (the walk-throughs below skip the pause between steps; it has its own test)
+
+T["a moment's pause before a new step's lines (D107)"] = function(t)
+  local sc = Script.new({ steps = {
+    { id = "a", say = { "first" }, check = function() return true end, done = { "done!" } },
+    { id = "b", say = { "second" }, check = function() return false end } } })
+  local old = Script.PAUSE
+  Script.PAUSE = 1.6
+  Script.update(sc, {}, 1 / 60)
+  t.eq(Script.nextDialogue(sc, 1 / 60)[1], "first")
+  Script.update(sc, {}, 1 / 60)                       -- step a is done
+  t.eq(Script.nextDialogue(sc, 1 / 60)[1], "done!", "its own 'done' comes at once")
+  t.eq(Script.nextDialogue(sc, 0.5), nil, "the next step waits")
+  t.eq(Script.nextDialogue(sc, 0.5), nil)
+  t.eq(Script.nextDialogue(sc, 0.7), nil)
+  t.eq(Script.nextDialogue(sc, 0.1)[1], "second")
+  Script.PAUSE = old
+end
 
 T["the hand-made map is the same every time"] = function(t)
   local level = require("data.levels.level00")

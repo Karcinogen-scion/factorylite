@@ -10,7 +10,7 @@ The first real level: the core loop with three-ingredient research, ruins, the f
 ## The story
 - **Opening:** the Archivist wakes Sprig ("Sprig. Are you awake?"). It won't say where everyone is; it measures her
   progress, and every Victory Point is a report it sends. "Send to who?" "Begin, Sprig."
-- **Journal pages** from the ruins: the **Old Greenhouse** (14 March 2131: the Carbon Project's trial of "Nine"), the
+- **Journal pages** from the ruins: the **Old Greenhouse** (14 March 2131: the Carbon Project's trial of "Strain Nine"), the
   **Old Water Wheel** (12 June 2134: a blue sky, and a coal engine for the mill), the **Old Observatory**
   (2 October 2156: the tree still glows; the Tree of Life crews), the **World Tree Sapling** (its 2151 planting tag:
   *"If this tree goes dark, wake the Vault."*).

@@ -110,13 +110,13 @@ The goal panel says **what** to achieve; the dialogue says **how**.
 
 The full rules are in [STORY.md](STORY.md) §4. In short:
 - A page is **one person on one day**, writing for themselves. The history comes out sideways:
-  *"Nine cleared the sealed room of carbon in four hours. Someone opened champagne."*, not *"We made an organism."*
+  *"Strain Nine cleared the sealed room of carbon in four hours. Someone opened champagne."*, not *"We made an organism."*
 - **They don't know the ending.** Let the player feel the dread.
 - **No names**, ever. The Directive's scan says so: *"Document scanned. Name unreadable."* A letterhead or place can
   be readable.
 - **The date** goes on the tag: `[page:14 March 2131]`. A long page splits into several `[page:...]` lines with the
   same date.
-- **Sprig reacts after**, cheerfully and often wrongly: *"Nine? It cleaned the air? That sounds like a helpful plant!"*
+- **Sprig reacts after**, cheerfully and often wrongly: *"Strain Nine? It cleaned the air? That sounds like a helpful plant!"*
 - **The Archivist** may add one cold line, or a refusal. It never explains.
 
 ## 10. The tutorial has no story

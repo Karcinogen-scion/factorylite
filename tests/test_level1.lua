@@ -166,12 +166,18 @@ T["Victory Points: sources, medals as a score"] = function(t)
   t.eq(#g, 2, "the last ruin gives a bonus point")
   t.eq(Victory.total(v), 3)
   for _ = 1, 2 do Victory.onEndless(v) end
-  t.eq(Victory.total(v), 5); t.eq(Victory.medalFor(v), 1, "Bronze at 5")
-  -- requests: counted from when each request starts
+  t.eq(Victory.total(v), 5)
+  t.eq(Victory.medalFor(v), 0, "D107: no medal until the World Tree is restored")
+  t.eq(Victory.onLandmark(v), nil, "the Landmark gives no points")
+  t.eq(Victory.total(v), 5); t.eq(Victory.medalFor(v), 1, "Bronze at 5, with the Landmark")
+  -- requests (D107): nothing counts until the request is accepted; then only what comes in after
   local delivered = { iron_plate = 100 }
   t.eq(Victory.tickRequests(v, delivered), nil)
-  delivered.iron_plate = 139; t.eq(Victory.tickRequests(v, delivered), nil)
-  delivered.iron_plate = 140; t.ok(Victory.tickRequests(v, delivered))
+  delivered.iron_plate = 200; t.eq(Victory.tickRequests(v, delivered), nil, "not accepted: nothing counts")
+  t.ok(Victory.acceptRequest(v, delivered))
+  delivered.iron_plate = 239; t.eq(Victory.tickRequests(v, delivered), nil)
+  delivered.iron_plate = 240; t.ok(Victory.tickRequests(v, delivered))
+  t.ok(not v.reqAccepted, "the next one waits to be accepted")
   t.eq(Victory.currentRequest(v).item, "stone_brick")
   -- clean factory: 5 minutes with no smog while 10 machines work
   local smog = 3

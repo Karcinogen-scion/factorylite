@@ -977,7 +977,8 @@ function S.scriptAPI()
   if not S.G then
     -- looks the current run's factory up each time (a new run makes a new factory)
     local state = setmetatable({ flown = function() return S.flown end,
-                                 usedFast = function() return S.run.usedFast == true end }, {
+                                 usedFast = function() return S.run.usedFast == true end,
+                                 fastFlown = function() return S.run.fastFlown or 0 end }, {
       __index = function(_, k)
         if k == "factory" then return S.factory elseif k == "sucked" then return S.sucked
         elseif k == "research" then return S.research end
@@ -995,7 +996,7 @@ function S.updateScript(dt)
   if done then Goals.complete(S.goals, done); S.app.ctx.sfx("research", 0.6) end
   if finished then S.scriptFinished = true end
   if not S.dialogue then
-    local texts = Script.nextDialogue(sc)
+    local texts = Script.nextDialogue(sc, dt)
     if texts then
       S.dialogue = Dialogue.new(texts)
     elseif S.scriptFinished and not S.victory and not S.run.won then
@@ -1109,11 +1110,11 @@ function S.vpRows()
       prog = pts > 0 and "Done" or ("%d/%d hives"):format(require("src.sim.bees").count(f), Victory.POLLINATED_HIVES)
     elseif src == "visitor" then
       prog = pts > 0 and "Found" or (v.visitor and "Somewhere..." or "Not yet")
-    elseif src == "landmark" then
+    elseif src == "landmark" then                  -- D107: needed to win, no points
       local lm
       for _, e in ipairs(Ruins.list(f)) do if Ruins.isLandmark(e) then lm = e end end
       label = lm and Ruins.def(lm).name or label
-      prog = pts > 0 and "Done" or (lm and lm.found and ("%d/3"):format(lm.stage or 0) or "Not found")
+      prog = v.landmarkDone and "Done" or (lm and lm.found and ("%d/3"):format(lm.stage or 0) or "Not found")
     end
     rows[#rows + 1] = { src = src, label = label, prog = prog, pts = pts }
     ::continue::
@@ -1295,6 +1296,12 @@ function S.updateVictory(dt)
   S.updateVisitor(dt, regrown)
 end
 
+--- The level's Landmark's name (D107), for the Objectives panel.
+function S.landmarkName()
+  for _, e in ipairs(Ruins.list(S.factory)) do if Ruins.isLandmark(e) then return Ruins.def(e).name end end
+  return "Landmark"
+end
+
 --- Objectives panel (D88): one line, "WIN THE LEVEL" and the points toward the
 -- next medal (Bronze wins). The ways to earn points live in the pause menu's
 -- VICTORY POINTS tab.
@@ -1305,6 +1312,9 @@ function S.drawVP(fonts, L)
   local nxt, which = Victory.nextTarget(v)
   local won = Victory.medalFor(v, total) >= 1
   local label = won and ({ "Bronze!", "Silver!", "Gold!" })[Victory.medalFor(v, total)] or "Win the level"
+  if not won and Victory.needsLandmark(v) and nxt and total >= (v.cfg.target or { 5 })[1] then
+    label = "Restore the " .. S.landmarkName()                 -- D107: the points are there; the Landmark isn't
+  end
   if v.cfg.scoreOnly then label = "Victory Points" end   -- Freeplay: a score, no target (D93)
   local prog = nxt and ("%d/%d"):format(total, nxt) or tostring(total)
   if won and nxt then label = label .. " next: " .. ({ "Bronze", "Silver", "Gold" })[which] end
@@ -1835,7 +1845,9 @@ function S.update(app, dt)
     app.ctx.sfx("ui_move", 0.6)
   end
   Drone.update(d, dt, ix, iy, S.fast, S.precise)
-  S.flown = S.flown + math.sqrt((d.x - S.lastX) ^ 2 + (d.y - S.lastY) ^ 2)
+  local moved = math.sqrt((d.x - S.lastX) ^ 2 + (d.y - S.lastY) ^ 2)
+  S.flown = S.flown + moved
+  if S.fast then S.run.fastFlown = (S.run.fastFlown or 0) + moved end   -- (the tutorial's fast-flight step)
   S.lastX, S.lastY = d.x, d.y
   local L = app.ctx.layout
   Camera.update(S.camera, dt, d.x, d.y, d.vx, d.vy, d.params.maxSpeed, L.viewW, L.viewH)

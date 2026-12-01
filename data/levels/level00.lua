@@ -41,7 +41,7 @@ local steps = {
 
   { id = "fast", goal = "Try fast flight",
     say = { "[directive] Use R2 to toggle fast flight." },
-    check = function(G) return G.usedFast() end,
+    check = function(G) return G.fastFlown() >= 900 end,   -- D107: long enough to get a feel for it
     done = { "[excited] That's done. Let's see what I need to do." } },
 
   { id = "stone", goal = "Mine 10 Stone",
@@ -144,7 +144,7 @@ local steps = {
     check = function(G) return G.queued("victory_0") end },
 
   { id = "research", goal = "Research Victory",
-    say = { "[directive] The Core spends one Pip Seed per second to research. Victory costs 30 Pip Seeds.",
+    say = { "[directive] The Core spends one Pip Seed per second to research. Victory costs 15 Pip Seeds.",
             "[directive] The bar at the top right shows how far along research is." },
     check = function(G) return G.researched("victory_0") end,
     done = { "[excited] I did it! I think I'm ready." } },
@@ -255,7 +255,7 @@ return {
     },
   },
   startingKits = {},
-  startingItems = { coal = 40 },
+  startingItems = { coal = 15 },      -- D107: few enough that you run out, and automate Coal
   dayStart = 30,
   alwaysDay = true,
   researchCap = 0,               -- just Level 0's Victory node, paid in Pip Seeds spent in the Core

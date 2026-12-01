@@ -13,6 +13,8 @@
 
 local M = {}
 
+M.PAUSE = 1.6      -- D107: seconds between finishing a step and the next step's lines (playtest: too fast)
+
 function M.new(def, saved)
   local sc = { def = def, step = 1, fired = {}, queue = {}, st = {}, rst = {}, started = false, finished = false }
   if saved then
@@ -21,7 +23,7 @@ function M.new(def, saved)
     sc.started = true
     sc.finished = sc.step > #def.steps
     local cur = def.steps[sc.step]                 -- coming back: a reminder of what we were doing
-    if cur and cur.say then sc.queue[1] = cur.say end
+    if cur and cur.say then sc.queue[1] = { texts = cur.say } end
   end
   return sc
 end
@@ -34,13 +36,18 @@ end
 
 function M.current(sc) return sc.def.steps[sc.step] end
 
-local function say(sc, texts)
-  if texts and #texts > 0 then sc.queue[#sc.queue + 1] = texts end
+local function say(sc, texts, pause)
+  if texts and #texts > 0 then sc.queue[#sc.queue + 1] = { texts = texts, pause = pause } end
 end
 
---- Next queued dialogue (a list of texts) or nil.
-function M.nextDialogue(sc)
-  return table.remove(sc.queue, 1)
+--- Next queued dialogue (a list of texts) or nil. `dt`: time since the last call
+-- (a queued line can wait a moment first, so the player sees what they just did).
+function M.nextDialogue(sc, dt)
+  local q = sc.queue[1]
+  if not q then return nil end
+  if (q.pause or 0) > 0 then q.pause = q.pause - (dt or 0); return nil end
+  table.remove(sc.queue, 1)
+  return q.texts
 end
 
 --- Advance. Returns the id of a step completed this call (or nil), and true when
@@ -71,7 +78,7 @@ function M.update(sc, G, dt)
     sc.st = {}
     local nxt = steps[sc.step]
     if nxt then
-      say(sc, nxt.say)
+      say(sc, nxt.say, M.PAUSE)
     else
       sc.finished = true
       return step.id, true

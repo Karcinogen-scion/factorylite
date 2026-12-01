@@ -17,7 +17,7 @@ local function setup()
   return Factory.new(w, {})
 end
 
-T["a Landmark is a 4x4 ruin: all three stages restore it, for 2 points; it isn't counted as a ruin"] = function(t)
+T["a Landmark is a 4x4 ruin: all three stages restore it; it's needed to win, for no points; not counted as a ruin"] = function(t)
   local f = setup()
   local e = Factory.add(f, "landmark", 4, 4, 0)
   e.ruin, e.stage, e.got = "world_tree", 0, {}
@@ -30,8 +30,12 @@ T["a Landmark is a 4x4 ruin: all three stages restore it, for 2 points; it isn't
   end
   t.eq(e.stage, 3); t.ok(Ruins.restored(e))
   t.ok(Ruins.accept(f, e, "stone") == false, "takes nothing more")
-  local v = Victory.new({ sources = { "landmark" } })
-  t.eq(Victory.onLandmark(v).n, 2); t.eq(Victory.total(v), 2)
+  local v = Victory.new({ sources = { "landmark" }, target = { 0, 1, 2 } })
+  t.eq(Victory.medalFor(v), 0, "not won without it")
+  t.eq(Victory.onLandmark(v), nil); t.eq(Victory.total(v), 0)
+  t.ok(v.landmarkDone); t.eq(Victory.medalFor(v), 1)
+  local old = Victory.new(v.cfg, { pts = { landmark = 2 } })
+  t.ok(old.landmarkDone and Victory.total(old) == 0, "an older save: restored, and no points")
 end
 
 T["Clean Power: 5 minutes without coal while 6 electric machines work"] = function(t)
@@ -90,6 +94,7 @@ T["Freeplay: a score with no medals, and endless Requests for things you've made
   Victory.tickRequests(v, delivered)
   local r = Victory.currentRequest(v)
   t.eq(r.item, "iron_plate", "not coal"); t.eq(r.n, 30)
+  Victory.acceptRequest(v, delivered)
   delivered.iron_plate = 35
   t.ok(Victory.tickRequests(v, delivered))
   Victory.tickRequests(v, delivered)

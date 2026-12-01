@@ -11,7 +11,7 @@
 
 return {
   -- Level 0 (the tutorial): one node, paid in Pip Seeds spent in the Core
-  victory_0 = { name = "Victory", level = 0, cost = 30, seed = "pip_seed", core = true, victory = true,
+  victory_0 = { name = "Victory", level = 0, cost = 15, seed = "pip_seed", core = true, victory = true,
                 icon = "victory", pos = { 0, 1.5 }, big = true,
                 desc = { "30 Pip Seeds, spent in the", "Core. Finishes the tutorial." } },
   -- D80: research is spent in the Core, one Nature Sample a second. Level 1's is the

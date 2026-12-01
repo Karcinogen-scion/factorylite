@@ -18,9 +18,9 @@ M.pages = {
     date = "2131-03-14", title = "14 March 2131 · Old Greenhouse",
     lines = {
       "[directive] Document scanned. Name unreadable. The letterhead says: Carbon Project, Field Station 3.",
-      "[page:14 March 2131] Third trial today. Nine cleared the sealed room of carbon in four hours. Four hours!",
+      "[page:14 March 2131] Third trial today. Strain Nine cleared the sealed room of carbon in four hours. Four hours!",
       "[page:14 March 2131] Someone opened champagne. I keep thinking about the seed trays by the door. They were fine this morning.",
-      "[curious] Nine? It cleaned the air? That sounds like a helpful plant!",
+      "[curious] Strain Nine? It cleaned the air? That sounds like a helpful plant!",
     },
   },
   blue_sky = {

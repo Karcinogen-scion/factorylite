@@ -34,7 +34,7 @@ M.HELP = {
   cleanpower = "1 point: burn no coal for 5 minutes while 6 electric machines work.",
   pollinators = "1 point: 3 Beehives, each with a Flower Bed and 8 farm tiles within 3 tiles.",
   visitor = "1 point: decorate or regrow the land, and something rare comes to visit. Find it.",
-  landmark = "2 points: restore the level's Landmark, all three stages.",
+  landmark = "Needed to win: restore the level's Landmark, all three stages. (No points.)",
 }
 M.CLEAN_POWER_TIME = 300   -- s without burning coal...
 M.CLEAN_POWER_MACHINES = 6 -- ...while at least this many electric machines work
@@ -49,6 +49,8 @@ function M.new(cfg, saved)
     for k, n in pairs(saved.pts or {}) do v.pts[k] = n end
     v.clean, v.streak, v.lost = saved.clean or 0, saved.streak or 0, saved.lost or false
     v.req, v.reqBase, v.medal = saved.req or 1, saved.reqBase, saved.medal or 0
+    v.landmarkDone, v.reqAccepted = saved.landmarkDone, saved.reqAccepted
+    if v.pts.landmark then v.landmarkDone, v.pts.landmark = true, nil end   -- (an older save: no points any more)
   end
   return v
 end
@@ -57,7 +59,8 @@ function M.serialize(v)
   local pts = {}
   for k, n in pairs(v.pts) do pts[k] = n end
   return { pts = pts, clean = v.clean, streak = v.streak, lost = v.lost, req = v.req, reqBase = v.reqBase, medal = v.medal,
-           cleanPower = v.cleanPower, visitor = v.visitor, reqItem = v.reqItem, reqN = v.reqN }
+           cleanPower = v.cleanPower, visitor = v.visitor, reqItem = v.reqItem, reqN = v.reqN,
+           landmarkDone = v.landmarkDone, reqAccepted = v.reqAccepted }
 end
 
 function M.has(v, source)
@@ -71,9 +74,13 @@ function M.total(v)
   return n
 end
 
+--- D107: a level with a Landmark is only won once it's restored (it gives no points).
+function M.needsLandmark(v) return M.has(v, "landmark") and not v.landmarkDone and not v.cfg.scoreOnly end
+
 --- The medal the score reaches (0 none, 1 Bronze, 2 Silver, 3 Gold).
 function M.medalFor(v, total)
   if v.cfg.scoreOnly then return 0 end            -- Freeplay: a score, no medals (D93)
+  if M.needsLandmark(v) then return 0 end         -- D107: restore the Landmark first
   local t = v.cfg.target or { 5, 8, 11 }
   local m = 0
   for i = 1, 3 do if (total or M.total(v)) >= t[i] then m = i end end
@@ -157,13 +164,22 @@ local function newRequest(v, delivered)
   v.reqBase = delivered[v.reqItem] or 0
 end
 
+--- D107: a Request only counts once the player has accepted it (Victory Points tab);
+-- what's belted into the Core from then on counts. Nothing is ever taken from the Core.
+function M.acceptRequest(v, delivered)
+  local r = M.currentRequest(v)
+  if not r or v.reqAccepted then return false end
+  v.reqAccepted, v.reqBase = true, delivered[r.item] or 0
+  return true
+end
+
 function M.tickRequests(v, delivered)
   if v.cfg.endlessRequests and not v.reqItem and M.has(v, "requests") then newRequest(v, delivered) end
   local r = M.currentRequest(v)
-  if not r or not M.has(v, "requests") then return nil end
+  if not r or not M.has(v, "requests") or not v.reqAccepted then return nil end
   if not v.reqBase then v.reqBase = delivered[r.item] or 0 end
   if (delivered[r.item] or 0) - v.reqBase >= r.n then
-    v.req, v.reqBase = v.req + 1, nil
+    v.req, v.reqBase, v.reqAccepted = v.req + 1, nil, nil
     v.reqItem, v.reqN = nil, nil
     return gain(v, "requests", 1, "A request done")
   end
@@ -173,11 +189,16 @@ end
 function M.requestProgress(v, delivered)
   local r = M.currentRequest(v)
   if not r then return nil end
-  return math.min(r.n, (delivered[r.item] or 0) - (v.reqBase or (delivered[r.item] or 0))), r
+  if not v.reqAccepted then return 0, r, false end
+  return math.min(r.n, (delivered[r.item] or 0) - (v.reqBase or (delivered[r.item] or 0))), r, true
 end
 
---- A Landmark restored (D92): two points.
-function M.onLandmark(v) return gain(v, "landmark", 2, "The Landmark lives") end
+--- A Landmark restored (D92, D107): no points; it's what the level asks for.
+function M.onLandmark(v)
+  if not M.has(v, "landmark") then return nil end
+  v.landmarkDone = true
+  return nil
+end
 
 --- Clean Power (D92): call every tick with the electric machines working and the
 -- coal burned so far (a running total).
