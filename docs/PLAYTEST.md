@@ -16,7 +16,7 @@ It's a debug build, so Android may warn that it's from an unknown developer. Tha
 | D-pad | Fly |
 | A | **Interact.** Place the held building or use the held tool · hold A + fly: paint (belts, pipes, tilling, watering, planting) · open a machine or chest · hold on ore to hand-mine · hold on a damaged building to repair · **on a ripe plant: harvest** (hold A + fly for a row) |
 | B | **Undo.** Empty your hand · close menus · **empty hand: remove** the building under the cursor, or un-till farmland · hold B and move (or D-pad in precision mode): erase a path · **locked on a creature: fire the laser** |
-| X | **Player menu**: Inventory · Crafting · Research (L1/R1 switch tabs). Crafting: UP/DOWN section, LEFT/RIGHT item, A put in hand, Y craft a kit, hold Y craft 5 |
+| X | **Player menu**: Items · Craft · Hotbar · Research · Victory (L1/R1 switch tabs). Craft: UP/DOWN section, LEFT/RIGHT item, A craft one, hold A craft 5 |
 | Y | Tap: rotate · hold: copy the building under you |
 | L1 / R1 | Hotbar slot (building or tool) |
 | L2 | **Toggle** the precision cursor (drone stops, D-pad moves the cursor). Breaks the laser lock |

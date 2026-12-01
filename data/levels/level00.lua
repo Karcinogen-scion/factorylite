@@ -53,7 +53,7 @@ local steps = {
 
   { id = "craft_furnace", goal = "Craft a Stone Furnace",
     say = { "[excited] Ten Stone! That's enough for a furnace.",
-            "[directive] Press X to open the menu. On the Craft tab, pick the Stone Furnace and press Y to craft it." },
+            "[directive] Press X to open the menu. On the Craft tab, pick the Stone Furnace and press A to craft it." },
     check = function(G) return G.owned("stone_furnace") >= 1 end,
     done = { "[happy] Ta-da! A Stone Furnace." } },
 

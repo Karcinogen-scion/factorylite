@@ -19,6 +19,15 @@ local function fmtTime(t)
   return ("%.1f s"):format(t)
 end
 
+--- Just what goes in, and how long (playtest #7: the name and icon already say what comes out).
+function M.inputs(inputs, time)
+  local parts, keys = {}, {}
+  for id in pairs(inputs or {}) do keys[#keys + 1] = id end
+  table.sort(keys)
+  for _, id in ipairs(keys) do parts[#parts + 1] = ("%d %s"):format(inputs[id], M.name(id)) end
+  return ("%s · %s"):format(#parts > 0 and table.concat(parts, " + ") or "Free", fmtTime(time))
+end
+
 --- inputs: item -> count (may be empty); output item, its count, seconds.
 function M.line(inputs, output, outN, time)
   local parts = {}

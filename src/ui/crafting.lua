@@ -2,7 +2,7 @@
 -- Fabricator's recipe picker (D63: "the same UI").
 -- Sections are rows: Logistics, Production, Farming, Defense (only what you can
 -- build shows, D61).
---   Crafting:   UP/DOWN section · LEFT/RIGHT item · A put in hand · Y craft 1 kit (hold: +4)
+--   Crafting:   UP/DOWN section · LEFT/RIGHT item · A craft 1 (hold: +4) (playtest #7: no 'put in hand')
 --   Fabricator: UP/DOWN section · LEFT/RIGHT item · A make this kit
 
 local Factory = require("src.sim.factory")
@@ -71,28 +71,28 @@ function M.update(m, f, input, dt)
   local n = #m.sections[m.sec].items
   if Menu.repeating(m, input, "left", dt) then m.sel[m.sec] = (m.sel[m.sec] - 2) % n + 1; Menu.play("ui_move") end
   if Menu.repeating(m, input, "right", dt) then m.sel[m.sec] = m.sel[m.sec] % n + 1; Menu.play("ui_move") end
-  -- tap a card: select it (tap it again to put it in your hand)
+  -- tap a card: select it (tap it again: craft one, or pick it in the Fabricator)
+  local tapAgain = false
   if input.tap and m.rects then
     for _, r in ipairs(m.rects) do
       if input.tap.x >= r[1] and input.tap.x < r[1] + r[3] and input.tap.y >= r[2] and input.tap.y < r[2] + r[4] then
-        if m.sec == r[5] and m.sel[m.sec] == r[6] then Menu.play("ui_select"); return { pick = current(m) } end
-        m.sec, m.sel[r[5]] = r[5], r[6]
-        Menu.play("ui_move")
+        if m.sec == r[5] and m.sel[m.sec] == r[6] then tapAgain = true
+        else m.sec, m.sel[r[5]] = r[5], r[6]; Menu.play("ui_move") end
       end
     end
   end
   local id = current(m)
   if m.fab then                                    -- Fabricator: A picks the recipe
-    if input:pressed("confirm") then Menu.play("ui_select"); return { pick = id } end
+    if input:pressed("confirm") or tapAgain then Menu.play("ui_select"); return { pick = id } end
     return nil
   end
-  -- Y: craft one kit; keep holding to add 4 more (CONTROLS_UX §6)
-  if input:pressed("rotate") then
+  -- A: craft one; keep holding to add 4 more (playtest #7: A crafts)
+  if input:pressed("confirm") or tapAgain then
     m.yT = 0
     local ok, why = Factory.queueCraft(f, id)
     say(m, ok and "Crafting 1" or why)
     Menu.play(ok and "rotate" or "error")
-  elseif m.yT and input:down("rotate") then
+  elseif m.yT and input:down("confirm") then
     m.yT = m.yT + dt
     if m.yT >= 0.45 and m.yT - dt < 0.45 then
       local queued = 0
@@ -102,7 +102,6 @@ function M.update(m, f, input, dt)
   else
     m.yT = nil
   end
-  if input:pressed("confirm") then Menu.play("ui_select"); return { pick = id } end
   return nil
 end
 
@@ -186,7 +185,7 @@ function M.draw(m, f, fonts, x, y, w, h)
     U.text(txt, name, x + 7, py + 4, C("ink", 0))
     local have = ("In Core %d"):format(Factory.count(f, id))
     U.text(txt, have, x + w - 7 - txt:getWidth(have), py + 4, C("ink", 0))
-    U.text(txt, Line.line(r.inputs, id, 1, r.time), x + 7, py + 13, C("ink", 0))
+    U.text(txt, Line.inputs(r.inputs, r.time), x + 7, py + 13, C("ink", 0))
     local hint = (id == m.fab.current) and "Making this now  B close" or "A make this  B close"
     if m.msgT > 0 and m.msg then hint = m.msg end
     U.text(txt, hint, x + 7, py + 22, (m.msgT > 0) and C("sun", 0) or C("leaf", 1))
@@ -205,7 +204,7 @@ function M.draw(m, f, fonts, x, y, w, h)
   end
   -- the recipe as a ratio line (by hand at the Core, or in the Fabricator)
   local craftTime = m.fab and m.fab.time or Factory.CRAFT_TIME
-  local line = Line.line(def.kit or {}, "kit:" .. id, 1, craftTime)
+  local line = Line.inputs(def.kit or {}, craftTime)
   local enough = true
   for item, need in pairs(def.kit or {}) do if Factory.count(f, item) < need then enough = false end end
   U.text(txt, line, x + 7, lineY, (enough or m.fab) and C("ink", 0) or C("red", 1))
@@ -213,7 +212,7 @@ function M.draw(m, f, fonts, x, y, w, h)
   local q = queued(f, id)
   if q > 0 then kits = kits .. (" +%d"):format(q) end
   U.text(txt, kits, x + w - 7 - txt:getWidth(kits), py + 4, C("ink", 0))
-  local hint = "A hand  Y craft  up/down section"
+  local hint = "A craft (hold: 5)  up/down section"
   if m.fab then hint = (id == m.fab.current) and "Making this now  B close" or "A make this  B close" end
   if m.msgT > 0 and m.msg then hint = m.msg end
   U.text(txt, hint, x + 7, hintY, (m.msgT > 0) and C("sun", 0) or C("leaf", 1))
