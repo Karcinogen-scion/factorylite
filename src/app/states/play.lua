@@ -479,6 +479,7 @@ function S.startRun(app, run)
   S.laser = Laser.new()
   S.fallen, S.repair = nil, nil
   run.seen = run.seen or {}                      -- one-time hints already shown
+  S.corpses = S.placeCorpses(level, run)          -- D105: Sprig Drones lost in the Blight
   -- Sprig's guidance (playtest #1): asked once per run; tips per main goal
   run.tipsShown = run.tipsShown or {}
   S.dialogue, S.tipWait = nil, 1.0
@@ -521,6 +522,13 @@ function S.startRun(app, run)
     S.dialogue = nil
     local show = os.getenv("FL_RUINS"):match("!([%w_]+)")   -- "!kind": show that place's journal page
     if show then S.dialogue = Dialogue.new(S.foundPage(show)) end
+  end
+  local fc = tonumber(os.getenv("FL_CORPSE") or "")        -- dev: start this many tiles from the first lost drone
+  if fc and S.corpses and S.corpses[1] then
+    local c = S.corpses[1]
+    S.drone.x, S.drone.y = (c.x + 0.5 + fc) * T, (c.y + 0.5) * T
+    S.camera.x, S.camera.y = S.drone.x, S.drone.y
+    S.dialogue = nil
   end
   S.applyResearch()
   S.tuning = Tuning.new({ drone = S.drone.params, camera = S.camera.params },
@@ -1378,6 +1386,91 @@ function S.drawRuinArrows(fonts, L)
   love.graphics.setColor(1, 1, 1, 1)
 end
 
+-- D105: Sprig Drones lost in the Blight --------------------------------------------
+-- A level's `map.corpses` puts each one on Blighted ground a few tiles from a Heart
+-- (placed from the run's seed, so it's in the same place every time the run loads).
+-- In view, Sprig wants to see it; on it, the Directive identifies it and its log is
+-- recovered; back at the Core, she asks the Archivist, who dodges.
+S.CORPSE_NOTICE, S.CORPSE_REACH, S.CORE_ASK = 7, 1.4, 5   -- tiles
+
+function S.placeCorpses(level, run)
+  local out = {}
+  local specs = level.map and level.map.corpses
+  local hearts = S.world and S.world.hearts or {}
+  if not specs or #hearts == 0 then return out end
+  local Rng = require("src.gen.rng")
+  for i, c in ipairs(specs) do
+    local h = hearts[(i - 1) % #hearts + 1]
+    local rng = Rng.new((run.seed or 1) * 31 + i * 7)
+    local px, py = h.x + c.distance[1], h.y
+    for _ = 1, 80 do
+      local a = rng:range(0, 2 * math.pi)
+      local r = rng:range(c.distance[1], c.distance[2])
+      local x, y = math.floor(h.x + math.cos(a) * r + 0.5), math.floor(h.y + math.sin(a) * r + 0.5)
+      if World.inBounds(S.world, x, y) and World.blight(S.world, x, y) then px, py = x, y; break end
+    end
+    out[#out + 1] = { id = c.log, x = px, y = py }
+  end
+  return out
+end
+
+function S.updateCorpses()
+  local run = S.run
+  if not S.corpses or S.dialogue then return end
+  local dx, dy = S.drone.x / T, S.drone.y / T
+  for _, c in ipairs(S.corpses) do
+    local d = math.sqrt((c.x + 0.5 - dx) ^ 2 + (c.y + 0.5 - dy) ^ 2)
+    if not run.seen["corpse_found_" .. c.id] then
+      if d <= S.CORPSE_REACH then
+        run.seen["corpse_found_" .. c.id], run.seen["corpse_seen_" .. c.id] = true, true
+        run.corpseAsk = c.id
+        local log = require("data.journal").logs[c.id]
+        if log then
+          S.dialogue = Dialogue.new(log.lines)
+          S.unlockStory("log_" .. c.id)
+        end
+        Profile.addLog(S.app.ctx.profile, c.id)
+        S.app.ctx.saveProfile()
+        return
+      elseif d <= S.CORPSE_NOTICE and not run.seen["corpse_seen_" .. c.id] then
+        run.seen["corpse_seen_" .. c.id] = true
+        S.dialogue = Dialogue.new(S.lines("corpse_seen"))
+        return
+      end
+    end
+  end
+  if run.corpseAsk then                                   -- back at the Core: ask the Archivist
+    local core = S.world.core
+    if math.sqrt((core.x + 1.5 - dx) ^ 2 + (core.y + 1.5 - dy) ^ 2) <= S.CORE_ASK then
+      run.corpseAsk = nil
+      S.dialogue = Dialogue.new(S.lines("corpse_ask"))
+    end
+  end
+end
+
+--- Draw the lost drones: Sprig's own shape, on its side, grey and grown over with Blight.
+function S.corpseProps(left, top, right, bottom, out)
+  for _, c in ipairs(S.corpses or {}) do
+    local px, py = c.x * T + 8, c.y * T + 9
+    if px + 16 > left and px - 16 < right and py + 16 > top and py - 16 < bottom then
+      out[#out + 1] = { y = py + 4, draw = function()
+        local ink, bl, bl2 = C("ink", 0), C("blight", 3), C("blight", 4)
+        love.graphics.setColor(ink[1], ink[2], ink[3], 0.35)
+        love.graphics.ellipse("fill", px, py + 4, 8, 3)
+        love.graphics.setColor(0.42, 0.36, 0.48, 1)
+        love.graphics.draw(S.img.drone, S.droneFrames[1], px, py, 1.3, 1, 1, 9, 9)
+        love.graphics.setColor(bl[1], bl[2], bl[3], 0.85)              -- the Blight growing over it
+        for _, o in ipairs({ { -5, -2, 3, 2 }, { -1, 1, 4, 2 }, { 3, -4, 2, 3 }, { -3, 3, 2, 1 }, { 4, 2, 2, 2 } }) do
+          love.graphics.rectangle("fill", px + o[1], py + o[2], o[3], o[4])
+        end
+        love.graphics.setColor(bl2[1], bl2[2], bl2[3], 1)
+        love.graphics.rectangle("fill", px - 2, py - 3, 1, 1); love.graphics.rectangle("fill", px + 3, py + 1, 1, 1)
+        love.graphics.setColor(1, 1, 1, 1)
+      end }
+    end
+  end
+end
+
 --- D103: the journal page a restored place gives in this level (data/journal.lua):
 -- its scene's lines (a fresh list), and it goes into the Story Journal.
 function S.foundPage(kind)
@@ -1813,6 +1906,7 @@ function S.update(app, dt)
   Bugs.update(S.bugs, S.factory, dt, S.camera.x, S.camera.y, DayNight.darkness(S.daynight))
   if S.script then S.updateScript(dt); Goals.tick(S.goals, dt) else Goals.update(S.goals, dt, goalChecks()) end
   if S.vp then S.updateVictory(dt) end
+  S.updateCorpses()
   S.updateTips(dt)
   S.updateCoalTip(dt)
   S.saveTimer = S.saveTimer - dt
@@ -1913,6 +2007,7 @@ local function drawProps(view, L)
   end
   BuildR.props(S.factory, S.t, left, top, right, bottom, list)
   ThreatsR.props(S.threats, S.t, left, top, right, bottom, list, S.waveSoon())
+  S.corpseProps(left, top, right, bottom, list)
   table.sort(list, function(a, b) return a.y < b.y end)
   for _, p in ipairs(list) do
     if p.draw then

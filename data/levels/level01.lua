@@ -50,14 +50,14 @@ return {
 
   -- D80: the story starts here (Level 0 is just the controls)
   opening = {               -- D103: the Archivist says what to do now, and what it won't say
-    "[archivist] Sprig. Are you awake?",
+    "[archivist] Sprig Drone. Are you awake?",
     "[happy] I think so! Hello!",
     "[archivist] Good. I am the Archivist. I keep this Vault and its records.",
     "[worried] Where is everyone?",
     "[archivist] Not here. The valley is not well. Grow, build and restore. I will measure your progress.",
     "[archivist] Every Victory Point is a report I send. Five will do.",
     "[curious] Send to who?",
-    "[archivist] Begin, Sprig.",
+    "[archivist] Begin, Sprig Drone.",
   },
 
   -- day/night (D25): Level 1 starts late in the day so night falls ~4 min in

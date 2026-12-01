@@ -188,4 +188,36 @@ T["D104: Hearts are killed; Sprig is never excited about it; the count is rememb
   t.eq(Profile.heartsKilled(p), 3)
 end
 
+T["D105: lost Sprig Drones' logs; the Archivist always says Sprig Drone"] = function(t)
+  local J = require("data.journal")
+  local L2 = require("data.levels.level02")
+  t.ok(L2.map.corpses and #L2.map.corpses >= 1, "Level 2 has a lost Sprig Drone")
+  for _, c in ipairs(L2.map.corpses) do
+    local log = J.logs[c.log]
+    t.ok(log ~= nil, "its log exists: " .. c.log)
+    local hasLog = false
+    for _, l in ipairs(log.lines) do if l:match("^%[log:") then hasLog = true end end
+    t.ok(hasLog and log.date:match("^%d%d%d%d%-%d%d%-%d%d$"), "dated, on the log screen")
+  end
+  local ids = {}
+  for _, e in ipairs(require("data.story")) do ids[e.id] = true end
+  t.ok(ids.log_drowned, "logs are in the Story Journal")
+  -- every Archivist line that names her says "Sprig Drone"
+  local function check(lines, where)
+    for _, l in ipairs(lines) do
+      if l:match("^%[archivist%]") and l:find("Sprig") then
+        t.ok(not l:gsub("Sprig Drone", ""):find("Sprig"), where .. ": " .. l)
+      end
+    end
+  end
+  for id, p in pairs(J.pages) do check(p.lines, id) end
+  for id, p in pairs(J.logs) do check(p.lines, id) end
+  for id, lines in pairs(require("data.dialogue")) do if type(lines) == "table" then check(lines, id) end end
+  for _, L in ipairs({ require("data.levels.level01"), L2 }) do check(L.opening, "opening") end
+  local Profile = require("src.app.profile")
+  local p = Profile.new()
+  Profile.addLog(p, "drowned"); Profile.addLog(p, "drowned")
+  t.eq(Profile.logCount(p), 1, "each log counts once")
+end
+
 return T

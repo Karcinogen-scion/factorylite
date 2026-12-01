@@ -13,8 +13,9 @@ add("level_1", "Level 1: First Light", require("data.levels.level01").opening)
 add("level_2", "Level 2: Copper Creek", require("data.levels.level02").opening)
 
 local pages = {}
-for id, p in pairs(JOURNAL.pages) do pages[#pages + 1] = { id = id, p = p } end
+for id, p in pairs(JOURNAL.pages) do pages[#pages + 1] = { id = "page_" .. id, p = p } end
+for id, p in pairs(JOURNAL.logs or {}) do pages[#pages + 1] = { id = "log_" .. id, p = p } end   -- D105
 table.sort(pages, function(a, b) return a.p.date < b.p.date end)
-for _, e in ipairs(pages) do add("page_" .. e.id, e.p.title, e.p.lines) end
+for _, e in ipairs(pages) do add(e.id, e.p.title, e.p.lines) end
 
 return out

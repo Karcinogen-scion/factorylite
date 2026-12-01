@@ -119,6 +119,28 @@ function M.draw(d, fonts, L, portrait)
   local full = pageLen(page)
   local directive = page.face == "directive"
   local archivist = page.face == "archivist"       -- the Seed Vault's AI (D80)
+  if page.face == "log" then                       -- D105: a Sprig Drone's experiment log, on a screen
+    local glow = C("leaf", 3)
+    U.rect(bx + 3, by + 3, bw - 6, bh - 6, C("ink", 0))
+    U.rect(bx + 8, by + 10, 30, 30, C("ink", 1))
+    U.rect(bx + 13, by + 18, 20, 12, glow)                 -- a tiny drone, its eye dark
+    U.rect(bx + 16, by + 14, 14, 4, glow)
+    U.rect(bx + 19, by + 21, 8, 5, C("ink", 0))
+    local tag = page.label or "Log"
+    U.rect(bx + 8, by - 6, f:getWidth(tag) + 10, 11, C("ink", 0))
+    U.rect(bx + 9, by - 5, f:getWidth(tag) + 8, 9, C("ink", 1))
+    U.text(f, tag, bx + 13, by - 4, glow)
+    local left = math.floor(d.shown)
+    for i, line in ipairs(page) do
+      local s = line:sub(1, math.max(0, left))
+      left = left - #line
+      U.text(f, s, textX, by + 6 + (i - 1) * 10, glow)
+    end
+    if d.shown >= full and math.floor(d.t * 3) % 2 == 0 then
+      U.rect(bx + bw - 10, by + bh - 9, 5, 2, glow)
+    end
+    return
+  end
   if page.face == "page" then                      -- D103: a found journal page
     U.rect(bx + 3, by + 3, bw - 6, bh - 6, C("cream", 1))
     U.rect(bx + 8, by + 8, 30, 36, C("ink", 0))         -- a little sheet of paper

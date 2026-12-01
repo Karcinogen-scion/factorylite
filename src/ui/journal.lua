@@ -19,6 +19,7 @@ function M.speaker(line)
   local tag, label, rest = line:match("^%[(%a+):?([^%]]*)%]%s*(.*)$")
   if not tag then return "Sprig", line end
   if tag:lower() == "page" then return (label ~= "" and label or "Page"), rest, true end   -- D103: a found page
+  if tag:lower() == "log" then return (label ~= "" and label or "Log"), rest, true end     -- D105: a drone's log
   return SPEAKER[tag:lower()] or "Sprig", rest
 end
 

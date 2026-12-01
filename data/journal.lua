@@ -79,7 +79,7 @@ M.pages = {
       "[page:9 February 2138] It was built to hold on to carbon and never let go. Now it holds on to everything. Kill the Hearts, and it lets go.",
       "[worried] So I can kill the Hearts.",
       "[curious] ...Built? Who would build something like that?",
-      "[archivist] Brew the Remedy, Sprig.",
+      "[archivist] Brew the Remedy, Sprig Drone.",
     },
   },
   gone_dark = {
@@ -99,6 +99,25 @@ M.pages = {
       "[page:14 May 2140] We are going south, to the Vault. If anyone finds this, the water is still good.",
       "[curious] The Vault... That's my home. Did they get there?",
       "[archivist] That record is not available to you.",
+    },
+  },
+}
+
+-- D105: experiment logs, recovered from Sprig Drones lost in the Blight. Written in a
+-- voice exactly like Sprig's; shown on a dark screen ("[log:DATE]"). Once enough are
+-- found, the Archivist works out how to use the Blight (later levels).
+M.logs = {
+  drowned = {
+    date = "2297-08-11", title = "11 August 2297 · Experiment log",
+    lines = {
+      "[directive] Scan complete. Unit type: Sprig Drone. Power: none.",
+      "[worried] A Sprig Drone? ...It looks like me.",
+      "[curious] Its log is still there.",
+      "[log:4 August 2297] Experiment 1! The old pages say the Blight doesn't drink. But what if I drown its Heart? There's a whole creek right here!",
+      "[log:9 August 2297] Experiment 2. The pipes are in, and the Heart is under water. It's still growing. Under the water! That's new.",
+      "[log:11 August 2297] Experiment 3. Going closer for a sample. Something is moving in the gro",
+      "[worried] ...That's where it stops.",
+      "[curious] I should ask the Archivist about this.",
     },
   },
 }

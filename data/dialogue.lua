@@ -64,6 +64,14 @@ return {
     "[curious] What's that? It's huge...",
     "[archivist] The {name}. Restore all of it. It is worth more than any ruin.",
   },
+  -- D105: a Sprig Drone lost in the Blight (data/levels: `corpses`)
+  corpse_seen = { "[curious] What is that? I need to see what that is." },
+  corpse_ask = {
+    "[curious] Archivist, I found a drone out by the Blight. A Sprig Drone, like me. Who was it?",
+    "[archivist] Upload its log, Sprig Drone.",
+    "[archivist] The data gathered is useful.",
+    "[worried] ...Okay.",
+  },
   rare_visitor = {
     "[excited] A golden butterfly! I've never seen one before!",
     "[archivist] Rare. They only come where the land is recovering. Logged.",
