@@ -14,13 +14,18 @@ skill. When the Directive speaks, it's Sprig looking something up inside herself
 **We play as Sprig**, so the game is told from her point of view: her lines are in
 the first person.
 
+**She doesn't know the story** (D103, [STORY.md](STORY.md)): not the history, not the other Sprigs, not that
+the Directive is what makes her love growing things. Write her as unaware: warm, curious, a step behind the
+player.
+
 ## 1. Each voice has one job
 
 | Voice | Job | Says | Never |
 |---|---|---|---|
 | **Directive** `[directive]` | Sprig's built-in know-how: rules and controls. | Imperatives: *"Use the D-pad to move around."* | Jokes, feelings, story, chatter |
 | **Sprig** (mood tags) | Reacts as herself: notices, wonders, celebrates. | First person, short: *"How do I get the Iron Ore from the drill to the furnace?"* | Instructions, controls, costs, numbers to hit (she leaves those to the Directive) |
-| **Archivist** `[archivist]` | Story (from Level 1 on). | | Controls (those are the Directive's) |
+| **Archivist** `[archivist]` | The Vault's AI (from Level 1 on): what to do now, the targets, what it logs. Cold, calculating, not evil (D103). | Short, flat sentences: *"Good. Your systems are within tolerance."*, *"Logging it."*, *"That record is not available to you."* | Warmth, jokes, controls, **explaining the history** (the pages show it) |
+| **Journal page** `[page:DATE]` | The story, in pieces: one person's journal or letter, on one day (D103). | First person, plain, personal. 2–4 short sentences. Writers count "Year 3 after release". | Names (Sprig's scans can't read them, and nobody in a page is named), explaining what the player should feel |
 
 Before → after (yours):
 - Sprig: *"Sixteen plates! Enough for a Burner Drill and some conveyor belts."* → *"Twenty plates! I bet I could use these for something."* (the Directive says what to craft)
@@ -95,6 +100,19 @@ The goal panel says **what** to achieve; the dialogue says **how**.
 - **No "Kit"** (playtest: it confused people). A crafted building is just called by its name: "Craft a Stone
   Furnace", "Crafted buildings appear in the Hotbar".
 - Tags stay lower case: `[directive]`, `[archivist]`, `[curious]`.
+
+## 9b. Journal pages: show, don't tell (D103)
+
+The full rules are in [STORY.md](STORY.md) §4. In short:
+- A page is **one person on one day**, writing for themselves. The history comes out sideways:
+  *"Nine cleared the sealed room of carbon in four hours. Someone opened champagne."*, not *"We made an organism."*
+- **They don't know the ending.** Let the player feel the dread.
+- **No names**, ever. The Directive's scan says so: *"Document scanned. Name unreadable."* A letterhead or place can
+  be readable.
+- **The date** goes on the tag: `[page:14 March 2131]`. A long page splits into several `[page:...]` lines with the
+  same date.
+- **Sprig reacts after**, cheerfully and often wrongly: *"Nine? It cleaned the air? That sounds like a helpful plant!"*
+- **The Archivist** may add one cold line, or a refusal. It never explains.
 
 ## 10. The tutorial has no story
 

@@ -23,58 +23,67 @@ Linux CFW handhelds (PortMaster) are **dropped for now** (D1). LÖVE keeps that 
 | **RG Rotate** | Unisoc T618 (2×A75 + 6×A55), Mali-G52, 3 GB | 60 fps rendering, 60 simulation updates/s for a late-level factory |
 | Desktop | — | Trivial |
 
-**Reference "big factory" (late campaign):** 1,500 buildings, 3,000 belt tiles, 8,000 items on belts, 20 power networks, 15 fluid networks, 120 enemies.
+**Reference "big factory" (late Story Mode):** 1,500 buildings, 3,000 belt tiles, 8,000 items on belts, 20 power networks, 15 fluid networks, 120 enemies.
 **Per frame (16.6 ms):** simulation ≤ 6 ms, rendering ≤ 6 ms. **Memory:** ≤ 300 MB. **Save files:** ≤ 2 MB compressed.
 A **30 updates/s battery-saver mode** is available if needed.
 
 ## 3. Architecture
 
 ```
-main.lua / conf.lua
+main.lua / conf.lua     app context: settings, input, layout, music and sound helpers, dev switches (FL_*)
 src/
-  app/        state machine (start-up, level select, game, menus), timing, settings
-  platform/   input actions (gamepad / keyboard / touch), resolution manager, suspend/resume, paths
+  app/        state machine (title, level select, Freeplay setup, play, settings, controls), runs, profile
+  platform/   input actions (gamepad / keyboard / touch), resolution, storage (saves)
   sim/        PURE LUA, NO love.* CALLS, deterministic
-    world.lua      grid, chunks, entity registry, spatial index
-    kits.lua       Core storage, kit counts, hand-craft queue (D32, D44)
-    build.lua      placement rules, build range, deconstruct → kit refund
-    belts.lua      transport lines (single lane, D31)
-    machines.lua   recipes, suction (reach 1–3), spout output, fuel-from-Core (D36, D42)
-    power.lua      networks + satisfaction
-    fluids.lua     network-level fluid pools
-    smog.lua       coarse-grid diffusion & absorption
+    world.lua      tiles, ore, Blight and withered maps
+    factory.lua    entities, sizes and rotation (D98), the Core's items and the Hotbar, the hand-craft queue
+    build.lua      placement rules, build range, facing
+    belts.lua      single-lane belts, junctions, splitters, underground belts (D31)
+    machines.lua   recipes, suction (reach), spout output, coal from the Core, power (D42, D46, D89)
+    power.lua      pole networks, supply and demand, batteries (D89)
+    water.lua      pumps, pipe pools, irrigators, sprinklers
+    farm.lua       tilled land, crops, harvesting (AGRICULTURE.md)
+    regrow.lua     regrowing withered ground (D74)
+    bees.lua       Beehives and pollination (D92)
+    ruins.lua      ruin and Landmark stages, perks, the Apothecary (D80, D86, D92)
+    research.lua   the Core spends Nature Samples on the queue (D80)
+    smog.lua       coarse-grid diffusion and absorption (D58)
+    blight.lua     Hearts, spreading, dying back, curing (D68, D86)
+    enemies.lua    Smoglings, flow fields, the Pebble Thrower
     threats.lua    runs smog, Blight and creatures inside the factory step
-    blight.lua     ground (peaceful / creeping), cleansing, Hearts
-    enemies.lua    spawns, night waves, flow fields, combat, drone laser
-    research.lua   Seeds → Seed Library → tech tree, level caps, Victory
-    daynight.lua   cycle clock; solar output; wave timing
-    level.lua      win check (Victory researched), medal awarding
+    weather.lua    clear, breezy, rain, storms (D90)
+    daynight.lua   the day/night clock
+    drone.lua      flight
+    sim.lua        the fixed-step advance of everything
+  game/       rules that join sim and UI: the builder (hand, Hotbar), Victory Points (victory.lua),
+              decorations (decor.lua), the tutorial script, the laser, catalog of what each level unlocks
   gen/        seeded map generator + per-level guarantees (D23)
-  render/     terrain baker, sprite atlas, batches, particles, lighting, camera
-  ui/         HUD, build menu, building panel, research, map, start-up, level select
-  save/       serialisation, versioning, autosave
+  render/     terrain baker, buildings, particles, lighting, threats, bugs, camera view
+  ui/         dialogue (incl. journal pages, D103), menus, player menu, research, panels, Story Journal
+  audio/      music.lua (layer volumes, night tempo), seq.lua (plays the notes, D100), sfx.lua (on the grid, D55)
 data/
-  items.lua, recipes.lua, buildings.lua, tech.lua
-  levels/level01.lua ...   unlocks, research cap, starting kits, generator guarantees, day/night start time
-assets/       atlas.png (+ metadata), fonts, audio
-tests/        headless sim tests (plain LuaJIT, no LÖVE needed)
-tools/        concept_art/, atlas builder, balancing helpers
+  items.lua, recipes.lua, buildings.lua, research.lua, ruins.lua, catalog.lua
+  journal.lua (journal pages, D103), story.lua (the Story Journal), dialogue.lua (shared lines)
+  levels/level00.lua, level01.lua, level02.lua, sandbox.lua   map guarantees, research cap, Victory Points, story
+assets/       sprites, tiles, fonts, sfx, music (notes.lua, samples/)
+tests/        headless tests (plain LuaJIT, no LÖVE needed): `luajit tests/run.lua`
+tools/        concept_art/, music/ (compose.py, sampler.py, record.sh), capitalisation helpers
 packaging/    android/, desktop/
 ```
 
 **Key rule:** `src/sim` never touches rendering, input or LÖVE. It runs on a fixed timestep and is deterministic, so it can be tested headless, benchmarked on desktop, and saved or loaded straightforwardly.
 
-**Levels are data.** Each `data/levels/levelNN.lua` declares the unlocked buildings, research cap, starting kits, Victory tech (named "Awaken The World Tree" on the last level), generator guarantees, map size and the time of day it starts. Adding a level is mostly writing one of these files.
+**Levels are data.** Each `data/levels/levelNN.lua` declares the research cap, starting items, Victory Point targets and sources, the Archivist's Requests, the opening scene, Sprig's tips, generator guarantees (map size, ores, water, Blight, ruins) and the time of day it starts. `data/journal.lua` says which journal page each place gives in that level. Adding a level is mostly writing one of these files.
 
 ### 3.1 One set of rules (D81)
 
-Buildings, recipes, kit costs and game mechanics are the same in every level and in Freeplay. Rebalancing one thing changes it everywhere.
+Buildings, recipes, building costs and game mechanics are the same in every level and in Freeplay. Rebalancing one thing changes it everywhere.
 
 | Shared, in one place | Where |
 |---|---|
-| Buildings, kits, sizes, hit points | `data/buildings.lua` |
+| Buildings, costs, sizes, hit points | `data/buildings.lua` |
 | Which buildings exist at which stage of the game (menu order too) | `data/catalog.lua` |
-| Recipes (machines, Fabricator kits and parts) | `data/recipes.lua` |
+| Recipes (machines, Fabricator buildings and parts) | `data/recipes.lua` |
 | Items | `data/items.lua` |
 | Research nodes, what they unlock, what they cost | `data/research.lua` |
 | Ruins | `data/ruins.lua` |
@@ -114,12 +123,13 @@ Level 0 is also always-day and peaceful.
 - **Spout output:** finished items go out the **front** (D46). Priority: a machine in front that accepts the item → a belt in front → otherwise the machine waits ("blocked" badge).
 - **Machines:** small state machines (`starved → working → blocked / no fuel / no power`). Idle machines sleep until something wakes them.
 - **Fuel (D42):** burners draw coal from the Core's stock (a single shared counter, so it's very cheap) and add smog while running.
-- **Kits (D32, D44):** the Core holds kit counts. Placing decrements one and deconstructing increments one. The hand-craft queue turns Core resources into kits at 1 s each. Fabricators can output kits like any other product.
+- **Building (D96):** crafted buildings wait in the Hotbar. Placing one uses it; removing one gives it back. The hand-craft queue turns Core resources into buildings, one beat of the music each (slower at night, D101).
 - **Power:** union-find over pole links, rebuilt only when the network changes. Each tick computes supply vs. demand as a satisfaction ratio.
 - **Fluids:** each pipe network is one pool.
 - **Smog & Blight:** smog on a 4×4-tile coarse grid (D58), diffused once per second. Creeping Blight is evaluated only on frontier tiles, in small batches.
-- **Enemies:** flow fields on the coarse grid, rebuilt incrementally. **Night Waves** are scheduled by the day/night clock and scale with nights survived (D2). The drone laser's lock-on picks the nearest enemy within 3 tiles (D30).
-- **Research:** the Seed Library consumes Seeds over time, the level cap filters available techs, and researching Victory triggers the level-complete screen and the medal.
+- **Enemies:** Smoglings follow flow fields on the coarse grid, rebuilt incrementally. Night attacks (Standard and Wild) come from the Hearts. The drone laser locks onto the nearest creature within 3 tiles (D30).
+- **Research (D80):** the Core spends one Nature Sample a second on the queued tech; the level cap filters what's available. **Victory Points** (src/game/victory.lua) give the medal; Bronze shows the level-complete card.
+- **Music (D100):** the game plays notes from `assets/music/notes.lua` with recorded samples, on its own clock, at most 36 at once (LÖVE plays 64 sounds in all). See MUSIC.md.
 
 ## 6. Level generation (D23)
 
@@ -140,7 +150,7 @@ Level 0 is also always-day and peaceful.
 
 ## 9. Testing & tools
 
-- **Headless sim tests** (plain LuaJIT): belt throughput, suction sharing along a machine row, reach 1/2/3, spout chaining, kit accounting (place, deconstruct, craft), fuel from the Core, power satisfaction, save → load round-trip, determinism hash, generator guarantees over thousands of seeds.
+- **Headless sim tests** (plain LuaJIT): belt throughput, suction sharing along a machine row, reach 1/2/3, spout chaining, building accounting (place, deconstruct, craft), fuel from the Core, power satisfaction, save → load round-trip, determinism hash, generator guarantees over thousands of seeds.
 - **Benchmark scenario** with an ms/tick report, run on desktop and checked on the Rotate.
 - **In-game debug overlay:** fps, ms per subsystem, counts, memory.
 - I can run the desktop build headless in the cloud container and send you screenshots or GIFs between playtests, so you can follow progress without sideloading.

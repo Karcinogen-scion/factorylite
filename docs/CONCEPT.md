@@ -1,6 +1,6 @@
 # Concept: The Overhaul
 
-> Status: **built.** The overhaul agreed in D79 is in the game (D79–D98): Level 0, Level 1, Level 2 and Freeplay all play the new way. This page describes the game **as it is now**; the decision behind each part is linked as (Dnn) in [DECISIONS.md](DECISIONS.md). Ideas from the original plan that weren't built are listed at the end. Numbers are first guesses to tune in playtesting.
+> Status: **built.** The overhaul agreed in D79 is in the game (D79–D98): Level 0, Level 1, Level 2 and Freeplay all play the new way. Since then: the music update (D99–D102, [MUSIC.md](MUSIC.md)) and the story (D103, [STORY.md](STORY.md)). This page describes the game **as it is now**; the decision behind each part is linked as (Dnn) in [DECISIONS.md](DECISIONS.md). Ideas from the original plan that weren't built are listed at the end. Numbers are first guesses to tune in playtesting.
 
 ![The valley, late game](concept/vision_valley_late_labels.png)
 
@@ -90,7 +90,7 @@ The original pillars stay (built for the pocket, smooth as a drone, readable at 
 
 - **One ruin is visible near the Core from the start**; the rest are hidden and found by flying near them. A ruin's arrow shows only within 14 tiles.
 - **Stages:** Clear (cheap), Rebuild (intermediates; this restores it), Improve (optional, a bigger reward). Deliveries come by belt, from a machine's front, or from the Core (A on the ruin, then Y).
-- **A restored ruin** works again, gives a bonus, reveals a **story memory** (kept in the Story Journal), and is worth a Victory Point. While ruined they look Blighted (D87).
+- **A restored ruin** works again, gives a bonus, gives a **journal page** from the old world (D103; kept in the Story Journal), and is worth a Victory Point. While ruined they look Blighted (D87).
 
 | Ruin | Where | Restored | Improved |
 |---|---|---|---|
@@ -104,7 +104,7 @@ Freeplay places one or two of each (its RUINS option), with the Water Wheel visi
 
 ## 7. Landmarks
 
-Each level's big final project (D92): a 4×4 ruin with three stages, all needed, worth **2 Victory Points**, and the next part of the story.
+Each level's big final project (D92): a 4×4 ruin with three stages, all needed, worth **2 Victory Points**, and a journal page that moves the story on (D103).
 
 | Landmark | Level | Stages |
 |---|---|---|
@@ -129,11 +129,13 @@ Each level's big final project (D92): a 4×4 ruin with three stages, all needed,
 
 ## 10. Sprig, the Directive and the Archivist
 
-- **Sprig** is a friendly AI who knows she's a robot. We play as her, so she speaks in the first person.
-- **The Directive** is the robotic part of her: built-in know-how she calls on like a skill. Its portrait is a warning triangle. It teaches rules and controls; Sprig reacts.
-- **The Archivist**, the Seed Vault's AI, tells the story from Level 1 on.
+The story is in [STORY.md](STORY.md) (D103).
+- **Sprig** is a friendly AI who knows she's a robot. We play as her, so she speaks in the first person. She loves growing things, and thinks that's just who she is.
+- **The Directive** is the robotic part of her: built-in know-how she calls on like a skill. Its portrait is a warning triangle. It teaches rules and controls and reads her scans; in the story, it's what quietly steers her.
+- **The Archivist**, the Seed Vault's AI: cold, calculating, not evil. It sends your Victory Points as reports, and doesn't tell you everything.
+- **Journal pages:** restored places give scientists' and townspeople's pages, dated, names unreadable, shown on paper. The story is shown through them, not told.
 - How dialogue is written: [DIALOGUE_STYLE.md](DIALOGUE_STYLE.md). How to edit it: [EDITING_DIALOGUE.md](EDITING_DIALOGUE.md).
-- **Story Journal** (pause menu): every scene you've seen, to read again (D92).
+- **Story Journal** (pause menu): the level openings, then every page found, in the order it was written (D92, D103).
 
 ## 11. Level 0: the tutorial
 

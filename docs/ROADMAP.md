@@ -23,6 +23,8 @@ Every push builds an APK (GitHub Actions, `sprout-and-sprocket-apk`). No dates: 
 | **Freeplay** | Every Level 1–2 system on a custom map, scored with Victory Points (D93) |
 | **Systems added in the overhaul** | Power (D89), weather (D90), flowers, dye and decorations (D91), Beehives, Landmarks, Story Journal (D92), non-square buildings (D98) |
 | **Writing** | Normal capitalization; dialogue style guide; Levels 0–2 in the new style (D94–D97) |
+| **Music** | Played note by note from recorded instruments (MuseScore General); 16 layers; night slower and simpler with a choir; minor key near the Blight; weather and Smogling layers; stingers (D99–D102, [MUSIC.md](MUSIC.md)) |
+| **Story** | The story bible ([STORY.md](STORY.md), D103); journal pages in the game; Levels 1–2 written as Act I |
 
 ## Next
 
@@ -30,15 +32,22 @@ Every push builds an APK (GitHub Actions, `sprout-and-sprocket-apk`). No dates: 
 2. **Refine** from what you find: balance (Victory Point targets, costs, timings), readability, controls.
 3. **Design Level 3** together, before building it (§ below).
 
-## Levels 3–7 (to design together)
+## Later levels (to design together)
 
-The old plan gave Level 3 to electricity and Level 4 to healing the Blight; both arrived early, in Level 2. Each new level now brings, by the overhaul's pattern:
+Story Mode **may be shorter than 7 levels** (your note); it depends on how much content and story there is. The
+story is planned in **three acts** ([STORY.md](STORY.md) §6): Act I (Levels 1–2) is built; Acts II and III and the
+ending get however many levels there turn out to be. The finale stays **"Awaken the World Tree"**, and the ending is
+B: a world restored and waiting for people, and the Archivist's first reply.
 
+Each new level brings, by the overhaul's pattern:
 - a **new need** (its seed) and a **new intermediate**, which make its **Nature Sample**;
-- new ruins with their bonuses and memories, and a **Landmark** that carries the story;
-- new research, and its own Endless Research and Victory Point target.
+- new ruins with their bonuses and **journal pages**, and a **Landmark** that carries the story;
+- new research, its own Endless Research and Victory Point target.
 
-**The finale stays "Awaken the World Tree".** The level count can change to fit (D41).
+The story asks for, in Acts II–III:
+- drone shells shaped like Sprig, a ruin already half restored, pages with missing lines;
+- the engineer's pages and other Sprigs' logs (the twist);
+- **using the Blight** to rebalance the air: calmed Hearts as carbon stores, Blight tech (idea I1).
 
 Ideas not yet used, to draw from:
 - **solar power** and night;
@@ -56,7 +65,7 @@ Built (D77, D93). Each new level's content joins it. Still open: a fixed set of 
 
 ## Later / someday
 
-Inventory and hotbar management (parked by you), blueprints (O5), story depth (O4), final name (O1), Linux CFW handhelds (D1).
+Inventory and hotbar management (parked by you), blueprints (O5), final name (O1), Linux CFW handhelds (D1). The story's open questions are in [STORY.md](STORY.md) §8.
 
 ---
 

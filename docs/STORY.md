@@ -66,7 +66,8 @@ or place name can be readable.
 | Writer | Where | Arc |
 |---|---|---|
 | **The carbon scientist** | Field Station 3, the Carbon Project | Proud → uneasy → horrified → guilty |
-| **The miller** | The valley's water wheel | Glad of the blue sky, burns freely → too late |
+| **The miller** | The first valley's water wheel | Glad of the blue sky, buys a coal engine |
+| **A letter-writer** | Copper Creek's mill | Sees the smoke feed it; puts the old wheel back on, too late |
 | **The farmer** | Copper Creek's pump house | Fights it the old way, loses |
 | **The apothecary** | Copper Creek | Studies it; learns it can be calmed; nobody listens |
 | **The astronomer** | The observatory | Watches the World Trees glow, then go dark |
@@ -135,7 +136,7 @@ scientist's trial), the **Old Water Wheel** (the miller, Year 1), the **Old Obse
 still glows; Tree of Life crews), the **World Tree Sapling** (its planting tag: *wake the Vault*).
 
 Level 2 (Act I): Copper Creek, where the Blight came earlier. Pages: the **Old Pump House** (the farmer, Year 3), the
-**Old Apothecary** (Year 5: it was *built* to hold on), the **Old Water Wheel** (the miller, Year 2: smoke feeds it),
+**Old Apothecary** (Year 5: it was *built* to hold on), the **Old Water Wheel** (a letter from the mill, Year 2: smoke feeds it),
 the **Old Observatory** (the tree goes dark; "if the drones ever come"), the **Old Fountain** ("We are going south, to
 the Vault"; the Archivist: "That record is not available to you.").
 

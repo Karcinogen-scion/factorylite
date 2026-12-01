@@ -62,8 +62,9 @@ Bright, saturated meadows with dithered grass and hand-placed flowers (Golden Su
 | **Pipe ports** | Small teal collars on the **side** edges, only on machines that use fluids |
 | **Suction** | Strong white/teal streams converging on the intake, a teal glow arc while pulling, a white puff when spitting (D35) |
 | **Status badges** | 8×8 icon in the top-right corner: missing input, output blocked, no fuel, no power |
-| **Kit counts** | "×12" in the 3×5 number font on build-menu tiles and hotbar slots |
-| **Science Seeds** | Seed-shaped icons with a sprout, one colour per tier: Pip brown, Sprout green, Gear gold, Bloom pink |
+| **Counts** | "×12" in the 3×5 number font on Hotbar slots and craft tiles |
+| **Nature Samples** | A sprout in a clay pot, coloured by its land: Grassland green, Riverbank blue (D83) |
+| **Journal pages** | Dialogue on cream paper, a small sheet icon in place of a portrait, the date on the tag (D103) |
 | **Medals** | Ribbon + disc. Bronze = rust, silver = pale stone, gold = sun. Level nodes are ringed with the best medal earned |
 
 ## 5. Animation budget
@@ -93,10 +94,10 @@ Bright, saturated meadows with dithered grass and hand-placed flowers (Golden Su
 | `concept/mockup_4x3_2x.png` | A 4:3 screen at 2x (320×240), e.g. a desktop window |
 | `concept/mockup_aim.png` | Hold-L2 precision cursor (build-range ring) |
 | `concept/mockup_night.png` | Night lighting |
-| `concept/mockup_build_menu.png` | Build menu (layout; to be updated with kit counts and the craft button) |
-| `concept/mockup_research.png` | Research menu: Level 1 tree, queue, Seeds in the Core, "LV 2" teasers |
-| `concept/mockup_startup.png` | Start-up screen: Continue (with current run), Campaign, Sandbox, Settings |
-| `concept/mockup_level_select.png` | Campaign level select on the planet: 7 levels, best medal per level, Bronze/Silver/Gold difficulty cards, seed |
+| `concept/mockup_build_menu.png` | An early build menu (superseded by the player menu's Craft tab) |
+| `concept/mockup_research.png` | An early research menu (research is now spent in the Core, D80) |
+| `concept/mockup_startup.png` | Start-up screen (now: Continue, Story Mode, Freeplay, Settings) |
+| `concept/mockup_level_select.png` | An early level select (medals are now a score, difficulty is Relaxed/Standard/Wild, D79) |
 | `concept/name_ideas.png` | 10 name/logo sketches + current title |
 | `concept/sprites.png` | Buildings, tiles, units, items, terrain |
 | `concept/palette.png` | The 15-bit palette ramps |

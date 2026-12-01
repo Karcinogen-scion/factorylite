@@ -48,7 +48,15 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: slower, simpler night music (D101)
+## Newest: the story (D103)
+
+- **Level 1 and 2 openings** are new: the Archivist is colder and doesn't answer everything.
+- **Journal pages:** restoring a ruin or a Landmark shows a page from someone who was there, on paper, with its
+  date. They're kept in the pause menu's **Story journal**, in the order they were written.
+- Tell me: do the pages read well on the Rotate's screen, is the tone right (cozy on top, a little bleak under),
+  and does anything give too much away?
+
+## Slower, simpler night music (D101)
 
 - At dusk the music slows (90 → 66 beats a minute), a choir comes in, the drums fade, each part plays fewer notes,
   and only the 3 nearest building groups play. Hand-mining and hand-crafting slow with the music at night.

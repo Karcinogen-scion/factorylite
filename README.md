@@ -5,23 +5,47 @@ Inspired by **Factorio** (logistics depth, pollution) and **Mindustry** (smooth 
 
 ![Gameplay mockup: RG Rotate at 3x](docs/concept/mockup_rotate_3x.png)
 
-> **Status:** design complete for Level 1; building it next. Engine: LÖVE2D (Lua). Target: the RG Rotate (Android), with desktop for testing.
+> **Status:** Levels 0–2 and Freeplay are playable, after the overhaul (Victory Points, ruins and Landmarks,
+> power, weather, farming, decorations, a new soundtrack and the story's first act). Engine: LÖVE 11.5 (Lua).
+> Target: the RG Rotate (Android), with desktop for testing. Next: playtest, refine, then design the next levels.
 
-**The game in one breath:** fly a little seed-drone, build factories where machines *vacuum* items off belts and spit out products, craft Science Seeds to research **Victory**, and climb a ladder of levels that each start from zero and run a little further. Every level can be played for a Bronze (Peaceful), Silver (Creeping Blight) or Gold (Creeping + Night Waves) medal. The finale: **Awaken The World Tree**.
+## Synopsis
+
+Far in the future, people tried one last quick fix for the sky they'd ruined: an organism built to eat carbon,
+hardened so the poisoned fields couldn't kill it. It worked, and then it never stopped. It ate the smoke, then the
+fields, then the soil itself. The survivors called it **the Blight**, and left.
+
+**Sprig** wakes in a Seed Vault in an empty valley. She's a little seed-drone, made by something called the **Tree
+of Life** project, and she loves growing things. The Vault's AI, **the Archivist**, tells her what to do and not much
+else. So she gets to work: mining, belting, smelting, building a factory that starts out smoky and grows clean,
+powered by water and wind, full of gardens, flowers and bees. She restores the valley's old ruins, and in each she
+finds a page from someone who was there: a scientist proud of a trial, a miller glad of a blue sky, a note left in a
+fountain on the way south.
+
+The pages don't agree with the cozy picture. Someone built the Blight. The World Trees that held the land went dark.
+And somewhere in the Archivist's records is the answer to the question Sprig keeps asking: where did everyone go?
+
+How you play is up to you: every level is won with **Victory Points**, earned by research, restoring ruins, healing
+the land, making it beautiful, defending it or exploring. At the end of the road: **Awaken the World Tree**.
 
 ## Design docs
 
 | Doc | What's in it |
 |-----|--------------|
-| [docs/GDD.md](docs/GDD.md) | Game design: campaign ladder & medals, Sandbox, day/night, the Blight, drone, kits, vacuum machines, research, level ladder |
-| [docs/levels/LEVEL_01.md](docs/levels/LEVEL_01.md) | Level 1 "First Light": the full, approved spec |
-| [docs/CONTROLS_UX.md](docs/CONTROLS_UX.md) | Button map, flight model, building, laser lock-on, menus, HUD, touch |
-| [docs/ART.md](docs/ART.md) | Palette, scaling, sprite rules, animation, lighting, concept art index |
-| [docs/TECH.md](docs/TECH.md) | Engine, budgets, architecture, suction/kit simulation, level generation, saves, CI |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Level-by-level plan: Level 1's build stages, then playtest → refine → next level |
-| [docs/MUSIC.md](docs/MUSIC.md) | Music direction, the factory-as-ensemble design, instrument mapping |
-| [docs/PLAYTEST.md](docs/PLAYTEST.md) | How to install the APK on the RG Rotate, controls, and what to look for |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | Every decision made so far, proposals awaiting approval, open questions |
+| [docs/GDD.md](docs/GDD.md) | The game as it is now: modes, difficulty, the Blight, the drone, building, machines, research, buildings |
+| [docs/CONCEPT.md](docs/CONCEPT.md) | The overhaul in detail: Victory Points, Nature Samples, ruins, Landmarks, power, weather, decorations, sizes |
+| [docs/STORY.md](docs/STORY.md) | The story bible: the true history, the cast, journal pages, the three acts, the ending |
+| [docs/levels/](docs/levels/) | Level 0 (tutorial), Level 1 "First Light", Level 2 "Copper Creek" |
+| [docs/AGRICULTURE.md](docs/AGRICULTURE.md) | Farming: seeds, Greenhouses, tilling, water, harvesting |
+| [docs/MUSIC.md](docs/MUSIC.md) | The adaptive soundtrack: layers, night, the minor key, weather, stingers, how it's made |
+| [docs/DIALOGUE_STYLE.md](docs/DIALOGUE_STYLE.md) | How dialogue and journal pages are written |
+| [docs/EDITING_DIALOGUE.md](docs/EDITING_DIALOGUE.md) | Where the words live and how to edit them |
+| [docs/CONTROLS_UX.md](docs/CONTROLS_UX.md) | Button map, flight, building, laser, menus, HUD |
+| [docs/ART.md](docs/ART.md) | Palette, scaling, sprite rules, animation, lighting |
+| [docs/TECH.md](docs/TECH.md) | Engine, budgets, architecture, simulation, saves, CI |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Where we are and what's next |
+| [docs/PLAYTEST.md](docs/PLAYTEST.md) | Installing the APK on the RG Rotate, controls, what to look for |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Every decision so far, ideas, open questions |
 
 ## Concept art
 
@@ -49,6 +73,7 @@ make concept
 | `make test` | Headless tests (needs LuaJIT) |
 | `make love` | Package `build/factorylite.love` (internal names keep the old working title, so saves carry over) |
 | `make assets` | Regenerate palette, fonts and Android icons from `tools/concept_art` |
+| `python3 tools/music/compose.py && python3 tools/music/sampler.py` | Rebuild the music (needs FluidSynth and MuseScore General; see [docs/MUSIC.md](docs/MUSIC.md)) |
 
 **Desktop keys:** arrows = D-pad, X = A, Z = B, S = X, A = Y, Q/W = L1/R1, 1/2 = L2/R2, Enter = Start, Right Shift = Select.
 
