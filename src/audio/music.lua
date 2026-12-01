@@ -3,8 +3,8 @@
 -- Every layer is a loop of identical length over one shared progression. All
 -- chosen layers start together (love.audio.play with a table starts them in the
 -- same instant) and loop forever, so they stay sample-locked; the game only
--- moves their volumes. Each building type's layer fades with your distance from
--- the nearest *working* building of that type; the piano pulse always plays.
+-- moves their volumes. Each layer fades with your distance from the nearest
+-- *working* building of its group (D99); the cello pulse always plays.
 -- The variant of each layer is chosen per building type, seeded by the run (D54).
 -- Each layer also has a NIGHT twin (same notes, softer instruments) that plays in
 -- lock-step and is crossfaded in as it gets dark (playtest #1).
@@ -37,7 +37,7 @@ function M.new(seed)
     local v = rng:int(0, meta.variants - 1)
     local src = load(("%s_%d"):format(L.id, v))
     if src then
-      m.layers[#m.layers + 1] = { id = L.id, building = L.building, gain = L.gain, variant = v,
+      m.layers[#m.layers + 1] = { id = L.id, buildings = L.buildings, gain = L.gain, variant = v,
                                   src = src, night = meta.night and load(("%s_n%d"):format(L.id, v)) or nil,
                                   cur = 0, target = 0 }
     end
@@ -79,7 +79,7 @@ function M.update(m, dt, mix, night, volume)
   local k = m.nightMix
   for _, l in ipairs(m.layers) do
     -- layers without a building (the beat carrier) always play unless the mix says otherwise
-    local p = mix[l.id] or (l.building == nil and 1 or 0)
+    local p = mix[l.id] or (l.buildings == nil and 1 or 0)
     l.target = math.min(1, p) * l.gain
     local d = l.target - l.cur
     local step = M.FADE * dt

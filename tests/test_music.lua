@@ -37,4 +37,14 @@ T["chord roots stay within a tritone of D"] = function(t)
   t.eq(Music.chordAt(96 + 1), 0, "wraps after 16 bars of 6/8")
 end
 
+T["every layer follows buildings that exist; the melody follows the Core (D99)"] = function(t)
+  local B = require("data.buildings")
+  local lead
+  for _, L in ipairs(meta.layers) do
+    for _, b in ipairs(L.buildings or {}) do t.ok(B[b] ~= nil, L.id .. " follows " .. b) end
+    if L.id == "lead" then lead = L end
+  end
+  t.ok(lead and lead.buildings[1] == "core", "the melody plays near the Core")
+end
+
 return T

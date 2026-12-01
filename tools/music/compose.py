@@ -18,11 +18,11 @@ never from an interval above the bass: over slash chords (A/C#, D/F#) a
 Layers (instrument -> what it follows):
   pulse    cello, carries the beat, always playing
   core     warm pad + French horn chords            (Seed Vault)
-  belt     shaker / hats / tambourine               (Conveyor)
-  drill    soft kick + woodblock                    (Burner Drill)
+  belt     shaker / hats / tambourine               (Conveyor Belts)
+  drill    soft kick + woodblock                    (Burner Drill, Stone Crusher)
   low      piano, warm low-middle chords            (Stone Furnace)
   marimba  arpeggios                                (Fabricator)
-  lead     flute / clarinet melody                  (Seed Library)
+  lead     flute / clarinet melody                  (the Core, D99)
 
 Rendering: MIDI (mido) -> FluidSynth + FluidR3_GM. Each pattern is rendered
 three times and the middle loop kept (tails wrap), then the seam is crossfaded.
@@ -433,8 +433,12 @@ NIGHT = {
 }
 
 GAIN = {"pulse": 0.45, "core": 0.55, "belt": 0.45, "drill": 0.55, "low": 0.50, "marimba": 0.55, "lead": 0.70}
-BUILDING = {"core": "core", "belt": "conveyor", "drill": "burner_drill",
-            "low": "stone_furnace", "marimba": "fabricator", "lead": "seed_library"}
+# What each layer follows (D99): a group of building types (entity types: a Fast Belt is a
+# conveyor, a Geared Drill a burner_drill, a Brick Furnace a stone_furnace). Splitters,
+# junctions and underground belts sit between belts, which already play the Belt layer.
+BUILDINGS = {"core": ["core"], "lead": ["core"], "belt": ["conveyor"],
+             "drill": ["burner_drill", "stone_crusher"], "low": ["stone_furnace"],
+             "marimba": ["fabricator"]}
 
 
 def write_midi(path, tracks, repeats=3):
@@ -551,8 +555,9 @@ def main():
         f.write("  chordRoots = { %s },\n" % ", ".join(str(x) for x in chord_root_offsets()))
         f.write("  layers = {\n")
         for layer in LAYERS:
-            b = BUILDING.get(layer)
-            f.write('    { id = "%s", gain = %.2f, building = %s },\n' % (layer, GAIN[layer], ('"%s"' % b) if b else "nil"))
+            b = BUILDINGS.get(layer)
+            f.write('    { id = "%s", gain = %.2f, buildings = %s },\n' % (
+                layer, GAIN[layer], ("{ %s }" % ", ".join('"%s"' % x for x in b)) if b else "nil"))
         f.write("  },\n}\n")
 
 

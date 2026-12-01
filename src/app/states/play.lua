@@ -1492,7 +1492,7 @@ local ERRORS = { ["None left"] = true, Water = true, Blighted = true, Occupied =
                  ["Needs ore"] = true, ["Needs research"] = true, ["Edge of map"] = true }
 
 --- The factory as an ensemble (D52): each layer's presence comes from the
--- nearest *working* building of its type, by distance from the camera.
+-- nearest *working* building of its group (D99), by distance from the camera.
 function S.musicMix()
   local cx, cy = S.camera.x / 16, S.camera.y / 16
   local nearest = {}
@@ -1506,9 +1506,13 @@ function S.musicMix()
       if not nearest[e.type] or d < nearest[e.type] then nearest[e.type] = d end
     end
   end
-  local mix = {}                     -- the beat carrier (no building) plays by default
+  local mix = {}                     -- the beat carrier (no buildings) plays by default
   for _, L in ipairs(require("assets.music.music").layers) do
-    if L.building and nearest[L.building] then mix[L.id] = Music.presence(nearest[L.building]) end
+    local d
+    for _, b in ipairs(L.buildings or {}) do
+      if nearest[b] and (not d or nearest[b] < d) then d = nearest[b] end
+    end
+    if d then mix[L.id] = Music.presence(d) end
   end
   return mix
 end

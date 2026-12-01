@@ -27,12 +27,12 @@ Seven layers play at once, each with 5 variants (one picked per run) and a night
 | Pulse | Cello | Harp | Carries the beat: bass, fifth, octave, six eighths a bar; always playing | None (always on) |
 | Core | Warm pad + French horn | Choir + new-age pad | Home harmony: the "you're home" chords | Seed Vault (Core) |
 | Belt | Shaker, hats, tambourine | Triangle twinkle | Rhythmic shimmer; many belts = a steady groove | Conveyor, Fast Belt |
-| Drill | Soft kick + woodblock | Soft kick | The pulse underneath | Burner Drill, Geared Drill |
+| Drill | Soft kick + woodblock | Soft kick | The pulse underneath | Burner Drill, Geared Drill, Stone Crusher |
 | Low | Piano, warm low-middle chords | Electric piano | Harmony underneath | Stone Furnace, Brick Furnace |
 | Marimba | Marimba arpeggios | Celesta | Bouncy, sunny motion | Fabricator |
-| Lead | Flute, clarinet, ocarina or recorder (by variant) | Pan flute | The melody: research is the goal, so the tune lives there | Seed Library |
+| Lead | Flute, clarinet, ocarina or recorder (by variant) | Pan flute | The melody: research is the goal, so the tune lives there | The Core (was the Seed Library; D99) |
 
-**No instrument yet:** Junction, Chest, Underground Belt, Splitter, Stone Crusher, Lamp, Bramble Hedge, Pebble Thrower, Greenhouse, Water Pump, Pipe, Underground Pipe, Irrigator, Bloom Sprinkler, Harvester. The Gold-night tension layer is still only planned.
+**No instrument yet:** Junction, Chest, Underground Belt, Splitter, Lamp, Bramble Hedge, Pebble Thrower, Greenhouse, Water Pump, Pipe, Underground Pipe, Irrigator, Bloom Sprinkler, Harvester. The Gold-night tension layer is still only planned.
 
 **Sound effects in the music:** hand-crafting takes exactly one beat (0.67 s), a run of crafts starts on a beat, and each finished kit plays the next note of a phrase built on the chord's root, fifth and octave (so it fits every chord); the last kit of a run plays the full kit arpeggio. Hand-mining and the "kit ready" sound also land on the beat (D67).
 
@@ -133,7 +133,8 @@ You said not to worry about it; I'll measure on the build.
 
 ### Order of work, with a preview for you to listen to at each step
 
-1. Melody to the Core and the building groups (a quick fix, in the next build).
+1. **Done:** melody to the Core and the building groups. (Splitters, Junctions and Underground Belts sit between
+   belts, which already play the Belt layer; the French horn moves when the Core is re-rendered in step 2.)
 2. The four new layers: preview, your feedback, then into the game.
 3. The minor versions, the Blight crossfade and storms: preview, then in.
 4. Rain, breeze, storm and Smogling layers: preview, then in.
