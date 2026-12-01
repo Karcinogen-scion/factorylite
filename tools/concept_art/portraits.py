@@ -160,25 +160,33 @@ def round_chibi(expr):
 
 
 def directive():
-    """Sprig's pre-programmed Directive (D79): a warning triangle with an
-    exclamation mark replaces her face while it speaks."""
+    """Sprig's pre-programmed Directive (D79): playtest #7 asked for it to be clearly
+    coming out of her, so it's Sprig herself, her visor showing a warning triangle
+    with an exclamation mark instead of her eyes."""
     cv = Canvas(SZ, SZ)
-    top, base, l, r = 3, 32, 2, 33
+    cv.rect(17, 3, 2, 7, C("leaf", 1))
+    leaf(cv, 12, 4, 5, 2)
+    leaf(cv, 23, 3, 5, 2, flip=True)
+    leaf(cv, 18, 1, 2, 2)
+    cv.disc(18, 21, 14, INK)
+    cv.disc(18, 21, 13, C("cream", 2))
+    ellipse(cv, 21, 25, 11, 8, C("cream", 1))
+    ellipse(cv, 13, 13, 5, 3, WHITE)
+    # the visor goes dark red while the Directive speaks
+    ellipse(cv, 18, 21, 11, 6, INK)
+    ellipse(cv, 18, 21, 10, 5, C("red", 0))
+    # a warning triangle with an exclamation mark, on the visor
+    top, base = 16, 26
     for y in range(top, base + 1):
-        t = (y - top) / (base - top)
-        half = t * (r - l) / 2
-        cx = (l + r) / 2
-        x0, x1 = round(cx - half), round(cx + half)
+        half = (y - top) * 0.62
+        x0, x1 = round(18 - half), round(18 + half)
         cv.rect(x0, y, x1 - x0 + 1, 1, INK)
-    for y in range(top + 3, base - 1):
-        t = (y - top - 3) / (base - 1 - top - 3)
-        half = t * (r - l - 8) / 2
-        cx = (l + r) / 2
-        x0, x1 = round(cx - half), round(cx + half)
+    for y in range(top + 2, base):
+        half = (y - top - 2) * 0.5
+        x0, x1 = round(18 - half), round(18 + half)
         cv.rect(x0, y, x1 - x0 + 1, 1, C("sun", 2))
-        cv.px(x0, y, C("sun", 3))
-    cv.rect(16, 12, 4, 11, INK); cv.rect(17, 13, 2, 9, INK)
-    cv.rect(16, 25, 4, 4, INK)
+    cv.rect(18, 19, 1, 4, INK)
+    cv.px(18, 24, INK)
     return cv
 
 
