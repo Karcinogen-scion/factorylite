@@ -6,28 +6,31 @@ return {
   name = "First Light",
 
   map = {
-    width = 64, height = 64,
+    -- playtest #7 (D107): much bigger, with room between things, two or more patches of
+    -- iron and coal, and the ruins and the World Tree spread well apart
+    width = 104, height = 104,
     -- generator guarantees (distances are in tiles from the Core's centre)
-    core = { region = 1 / 4 },                      -- Core anywhere in the middle half (playtest #2)
-    iron = { minTiles = 20, nearest = { 6, 12 } },
-    coal = { minTiles = 12, nearest = { 8, 14 } },
-    stone = { boulders = { 8, 12 }, within = { 4, 14 } },
-    copper = { minTiles = 10, distance = { 16, 26 } },  -- visible teaser, locked
-    blight = { patches = { 1, 2 }, minDistance = 20, radius = { 5, 8 } },
-    -- D68: withered ground gets more common with distance from the Core (none in
-    -- the first 18 tiles); Level 1 has no regrowth yet, so ore tiles stay clear
-    withered = { from = 18, full = 40, max = 0.10, keepOre = true },
-    water = { required = true, within = 16, clear = 4.5 },
-    -- D80: ruins to restore. The water wheel stands near the Core (by water if it can);
-    -- the others are farther out, to be found
+    core = { region = 0.35 },
+    iron = { minTiles = 20, nearest = { 8, 14 }, extra = { 1, 2 }, extraDistance = { 22, 40 }, minPatches = 2 },
+    coal = { minTiles = 14, nearest = { 9, 16 }, extra = { 1, 2 }, extraDistance = { 22, 40 }, minPatches = 2 },
+    stone = { boulders = { 12, 18 }, within = { 4, 20 } },
+    copper = { minTiles = 10, distance = { 30, 44 } },  -- visible teaser, locked
+    blight = { patches = { 1, 2 }, minDistance = 32, radius = { 5, 8 } },
+    -- D68: withered ground gets more common with distance from the Core; Level 1 has no
+    -- regrowth yet, so ore tiles stay clear
+    withered = { from = 28, full = 60, max = 0.10, keepOre = true },
+    water = { required = true, within = 18, clear = 4.5 },   -- a pond the first pipes can reach (D63)
+    -- D80: ruins to restore. The water wheel stands by water, not too near the Core;
+    -- the others are far out, to be found
+    ruinGap = 14,
     ruins = {
-      { kind = "water_wheel", distance = { 7, 11 }, visible = true, byWater = true },
-      { kind = "old_greenhouse", distance = { 14, 22 } },
-      { kind = "observatory", distance = { 18, 27 } },
-      { kind = "world_tree", distance = { 20, 28 } },   -- D92: the Landmark
-    },   -- a pond the first pipes can reach (D63);
-                                                    -- none closer than 4.5 tiles to the Core's centre
+      { kind = "water_wheel", distance = { 13, 20 }, visible = true, byWater = true },
+      { kind = "old_greenhouse", distance = { 24, 34 } },
+      { kind = "observatory", distance = { 32, 44 } },
+      { kind = "world_tree", distance = { 36, 46 } },   -- D92: the Landmark
+    },
   },
+
 
   -- D64: you start with nothing but a little coal. The satisfaction of an
   -- automation game is overcoming manual labour, so the first ore is mined by

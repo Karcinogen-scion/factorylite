@@ -394,16 +394,27 @@ local function attempt(level, seed)
     if across then return rng:range(1.6, 2.4), a + math.pi / 2 + rng:range(-0.35, 0.35) end
     return rng:range(1.6, 2.6), rng:range(0, math.pi)
   end
+  w.patchCount = {}
+  local function dryAround(px, py, r)             -- D107: no lake on top of an ore patch
+    for y = math.floor(py - r), math.ceil(py + r) do
+      for x = math.floor(px - r), math.ceil(px + r) do
+        if World.inBounds(w, x, y) and World.tile(w, x, y) == WATER then return false end
+      end
+    end
+    return true
+  end
   local function placeAtDistance(kind, dMin, dMax, want, minGap, across, cond)
-    for _ = 1, 60 do
+    for _ = 1, 80 do
       local a = rng:range(0, 2 * math.pi)
       local d = rng:range(dMin, dMax)
       local px, py = ccx + math.cos(a) * d, ccy + math.sin(a) * d
       if px > 4 and py > 4 and px < w.w - 5 and py < w.h - 5 and farFromPatches(px, py, minGap or 8)
-         and (not cond or cond(px, py)) then
+         and (not cond or cond(px, py)) and dryAround(px, py, 2.5) then
         patches[#patches + 1] = { px, py }
         local st, an = shape(a, across)
-        return placePatch(w, rng, kind, px, py, want, avoidCore, st, an), px, py
+        local n = placePatch(w, rng, kind, px, py, want, avoidCore, st, an)
+        if n > 0 then w.patchCount[kind] = (w.patchCount[kind] or 0) + 1 end
+        return n, px, py
       end
     end
     return 0
@@ -490,7 +501,8 @@ local function attempt(level, seed)
       local bx = side == 0 and t or side == 1 and w.w - 3 or side == 2 and t or 2
       local by = side == 0 and 2 or side == 1 and t or side == 2 and w.h - 3 or t
       local rad = rng:range(spec.blight.radius[1], spec.blight.radius[2])
-      if dist(bx, by, ccx, ccy) - rad >= spec.blight.minDistance and farFromPatches(bx, by, rad + 4) then
+      if dist(bx, by, ccx, ccy) - rad >= spec.blight.minDistance and farFromPatches(bx, by, rad + 4)
+         and dryAround(bx, by, 1.5) then             -- D107: a Heart never sits in water
         patches[#patches + 1] = { bx, by }
         local nseed = rng:int(1, 1e6)
         for y = math.floor(by - rad - 2), math.ceil(by + rad + 2) do
@@ -526,8 +538,9 @@ local function attempt(level, seed)
              or avoidCore(x, y) then return false end
         end
       end
+      local gap = spec.ruinGap or 4                       -- D107: room between them
       for _, r in ipairs(w.ruins) do
-        if math.abs(r.x - x0) < math.max(size, r.size) + 4 and math.abs(r.y - y0) < math.max(size, r.size) + 4 then return false end
+        if math.abs(r.x - x0) < math.max(size, r.size) + gap and math.abs(r.y - y0) < math.max(size, r.size) + gap then return false end
       end
       return true
     end
@@ -537,11 +550,12 @@ local function attempt(level, seed)
       end
       return false
     end
-    for try = 1, 160 do
+    for try = 1, 240 do
       local a, d = rng:range(0, 2 * math.pi), rng:range(rs.distance[1], rs.distance[2])
       local x0 = math.floor(ccx + math.cos(a) * d - size / 2)
       local y0 = math.floor(ccy + math.sin(a) * d - size / 2)
-      if fits(x0, y0) and (not rs.byWater or try > 100 or nearWater(x0, y0)) then
+      -- D107: a water wheel stands by water, always (no fallback; the seed is rerolled instead)
+      if fits(x0, y0) and (not rs.byWater or nearWater(x0, y0)) then
         for y = y0, y0 + size - 1 do
           for x = x0, x0 + size - 1 do World.setTile(w, x, y, GRASS); World.setWithered(w, x, y, false) end
         end
@@ -622,6 +636,13 @@ function M.validate(level, w)
   ok, why = band(COPPER, "copper", spec.copper); if not ok then return ok, why end
   if countOre(w, STONE) < spec.stone.boulders[1] then return false, "not enough boulders" end
   if #w.hearts < spec.blight.patches[1] then return false, "no blight patch" end
+  for _, h in ipairs(w.hearts) do                           -- D107
+    if World.tile(w, h.x, h.y) == WATER then return false, "a Heart in water" end
+  end
+  for kind, name in pairs({ [IRON] = "iron", [COAL] = "coal" }) do
+    local s = kind == IRON and spec.iron or spec.coal
+    if s.minPatches and ((w.patchCount or {})[kind] or 0) < s.minPatches then return false, "too few " .. name .. " patches" end
+  end
   if #(w.ruins or {}) < #(spec.ruins or {}) and not spec.ruinsOptional then return false, "ruins didn't fit" end
   for y = 0, w.h - 1 do
     for x = 0, w.w - 1 do

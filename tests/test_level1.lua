@@ -84,7 +84,7 @@ T["Level 1's tree: no Victory node; Endless Research appears once everything's d
   t.ok(Research.enqueue(r, "endless_1")); t.ok(Research.enqueue(r, "endless_1"), "queue it again")
 end
 
-T["Level 1's map has three ruins and the World Tree on clear land, the water wheel near the Core"] = function(t)
+T["Level 1's map (D107): three ruins and the World Tree, spread out; the water wheel by water; 2+ ore patches"] = function(t)
   local L1 = require("data.levels.level01")
   for seed = 1, 8 do
     local w = Gen.generate(L1, seed)
@@ -95,8 +95,20 @@ T["Level 1's map has three ruins and the World Tree on clear land, the water whe
     t.eq(r, 0); t.eq(n, 3)
     local ww = w.ruins[1]
     local d = math.sqrt((ww.x + 1.5 - w.core.x - 1.5) ^ 2 + (ww.y + 1.5 - w.core.y - 1.5) ^ 2)
-    t.ok(d <= 13, "water wheel near: " .. d)
+    t.ok(d >= 12 and d <= 22, "water wheel not too near, not too far (D107): " .. d)
     t.ok(ww.visible)
+    local wet = false                                    -- D107: always by water
+    for y = ww.y - 3, ww.y + ww.size + 2 do
+      for x = ww.x - 3, ww.x + ww.size + 2 do if World.tile(w, x, y) == World.WATER then wet = true end end
+    end
+    t.ok(wet, "the water wheel stands by water")
+    for i, a in ipairs(w.ruins) do                       -- D107: spread out
+      for j, b in ipairs(w.ruins) do
+        if i < j then t.ok(math.max(math.abs(a.x - b.x), math.abs(a.y - b.y)) >= 14, "ruins apart") end
+      end
+    end
+    for _, h in ipairs(w.hearts) do t.ok(World.tile(w, h.x, h.y) ~= World.WATER, "no Heart in water") end
+    t.ok((w.patchCount[World.IRON] or 0) >= 2 and (w.patchCount[World.COAL] or 0) >= 2, "two or more of each ore")
   end
 end
 
