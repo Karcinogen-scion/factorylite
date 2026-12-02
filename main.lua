@@ -142,6 +142,7 @@ end
 --   FL_DEMO_DEFENSE=1   with FL_DEMO: also a hedge wall and a stocked Pebble Thrower
 --   FL_MUSICMIX=id=v,.. play: force these music layers' presence (0..1), e.g. "marimba=1,farm=1"
 --   FL_QUIT_AFTER=s     quit after this many real seconds (for recording the audio)
+--   FL_VISITOR=1        play: a Rare Visitor (golden butterfly) 3 tiles from Sprig
 --   FL_CORPSE=n         play: start n tiles from the level's first lost Sprig Drone (D105)
 --   FL_NOOPENING=1      play: skip the level's story opening (so time runs while recording)
 --   FL_MUSICMINOR=0..1  play: force how far the music is toward the minor key

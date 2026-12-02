@@ -1161,6 +1161,10 @@ end
 S.VISITOR_FIND = 1.5    -- tiles
 function S.updateVisitor(dt, regrown)
   local v = S.vp
+  if os.getenv("FL_VISITOR") and not S.visitorDev then       -- dev: a Rare Visitor 3 tiles from Sprig
+    S.visitorDev = true
+    v.visitor = { x = S.drone.x / T + 3, y = S.drone.y / T - 1 }
+  end
   if not v.visitor and Victory.visitorDue(v, S.decorCount(), regrown) then
     local w, c = S.world, S.world.core
     local seed = (S.run.seed or 1) * 31 + Victory.total(v)
@@ -1197,16 +1201,31 @@ end
 function S.drawVisitor()
   local vis = S.vp and S.vp.visitor
   if not vis then return end
-  local x, y = (vis.x + (vis.dx or 0)) * T, (vis.y + (vis.dy or 0)) * T
-  local flap = math.abs(math.sin(S.t * 14)) * 3 + 1
-  local g, gl = C("sun", 2), C("sun", 4)
+  -- playtest #8: it was too small to see. Twice the size, a shadow below, a pulsing
+  -- golden halo, and (S.lights) its own light at night.
+  local x, y = math.floor((vis.x + (vis.dx or 0)) * T), math.floor((vis.y + (vis.dy or 0)) * T)
+  local flap = math.floor(math.abs(math.sin(S.t * 10)) * 5 + 2)
+  local pulse = 0.5 + 0.5 * math.sin(S.t * 4)
+  local g, gl, dk = C("sun", 2), C("sun", 4), C("sun", 1)
+  love.graphics.setColor(0, 0, 0, 0.25)                        -- its shadow on the ground
+  love.graphics.ellipse("fill", x, y + 9, 4 + flap * 0.5, 1.5)
+  love.graphics.setColor(gl[1], gl[2], gl[3], 0.18 + 0.17 * pulse)
+  love.graphics.circle("fill", x, y - 1, 9 + pulse * 3)
+  love.graphics.setColor(g[1], g[2], g[3], 0.35 + 0.2 * pulse)
+  love.graphics.circle("fill", x, y - 1, 5 + pulse * 1.5)
+  -- wings: an upper and a lower pair each side
+  love.graphics.setColor(dk)
+  love.graphics.rectangle("fill", x - flap - 2, y - 5, flap + 1, 6)
+  love.graphics.rectangle("fill", x + 2, y - 5, flap + 1, 6)
   love.graphics.setColor(g)
-  love.graphics.rectangle("fill", x - flap - 1, y - 2, flap, 3)
-  love.graphics.rectangle("fill", x + 1, y - 2, flap, 3)
+  love.graphics.rectangle("fill", x - flap - 1, y - 4, flap, 4)
+  love.graphics.rectangle("fill", x + 2, y - 4, flap, 4)
+  love.graphics.rectangle("fill", x - math.max(1, flap - 2) - 1, y, math.max(1, flap - 2), 3)
+  love.graphics.rectangle("fill", x + 2, y, math.max(1, flap - 2), 3)
   love.graphics.setColor(gl)
-  love.graphics.rectangle("fill", x - flap - 1, y - 2, 1, 1); love.graphics.rectangle("fill", x + flap, y - 2, 1, 1)
+  love.graphics.rectangle("fill", x - flap - 1, y - 4, 2, 2); love.graphics.rectangle("fill", x + flap, y - 4, 2, 2)
   love.graphics.setColor(C("ink", 0))
-  love.graphics.rectangle("fill", x, y - 2, 1, 4)
+  love.graphics.rectangle("fill", x, y - 5, 2, 8)
   love.graphics.setColor(1, 1, 1, 1)
 end
 
@@ -1253,6 +1272,7 @@ function S.updateVictory(dt)
       end
     elseif Ruins.isLandmark(ev.e) and ev.stage == Ruins.restoredAt(ev.e) then   -- D92: a Landmark restored
       S.vpGains({ Victory.onLandmark(v) })
+      S.checkMedal()           -- playtest #8: no points of its own, so check the medal here (5+ points already won)
       local lines = S.foundPage(ev.e.ruin)
       if #lines > 0 then S.dialogue = Dialogue.new(lines) end
       Builder.say(S.builder, d.name .. ": " .. (d.perk[ev.stage] or ""))
@@ -2658,6 +2678,11 @@ function S.draw(app)
     end
   end
   Bugs.lights(S.bugs, lights)
+  local vis = S.vp and S.vp.visitor                    -- the Rare Visitor glows at night (playtest #8)
+  if vis then
+    local g = C("sun", 3)
+    lights[#lights + 1] = { (vis.x + (vis.dx or 0)) * T, (vis.y + (vis.dy or 0)) * T, 40, g[1], g[2], g[3] }
+  end
   for _, h in ipairs(S.threats.blight.hearts) do        -- (cured Hearts are gone, D86)
     local m = C("blight", 4)
     lights[#lights + 1] = { (h.x + 0.5) * T, (h.y + 0.5) * T, 28, m[1] * 0.7, m[2] * 0.7, m[3] * 0.7 }
