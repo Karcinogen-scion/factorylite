@@ -297,9 +297,9 @@ local function drawOverview(m, f, fonts, x, y, w, h)
   -- a drill's ore (D69)
   if Machines.isDrill(e) and out then
     local _, rate, n, rich = Machines.drillRate(f, e.x, e.y, e.w, e.h)
-    local q = rich >= 2 and "very rich" or (rich > 1 and "rich" or "plain")
-    U.text(txt, ("On %d of %d tiles, %s ore (%d%%)"):format(n, e.w * e.h, q, math.floor(rate * 100 + 0.5)),
-           x + 8, ry, rate >= 1 and C("leaf", 1) or C("ink", 2))
+    -- D112: ore starts rich and wears down as it's mined
+    U.text(txt, ("On %d of %d tiles · ore at %d%%"):format(n, e.w * e.h, math.floor(rich * 100 + 0.5)),
+           x + 8, ry, rich >= 1 and C("leaf", 1) or C("ink", 2))
     ry = ry + 12
   end
   -- what's inside

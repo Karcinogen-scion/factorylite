@@ -29,6 +29,7 @@ function M.new(world, level)
     version = 0,         -- bumped whenever the layout changes (belt order cache)
     smog = 0,            -- total smog emitted (Stage 8 spreads it)
   }
+  f.classic = level and level.classicSpeeds or nil   -- D112: Level 0 keeps the old drill and furnace speeds
   for k, n in pairs(level and level.startingKits or {}) do f.kits[k] = n end
   for k, n in pairs(level and level.startingItems or {}) do f.items[k] = n end
   f.farm = { tiles = {}, harvested = 0 }            -- farmland (src/sim/farm.lua)
@@ -258,7 +259,7 @@ function M.serialize(f)
   end
   return { entities = ents, items = f.items, kits = f.kits, queue = f.queue, craftT = f.craftT, smog = f.smog,
            delivered = f.delivered, farm = f.farm and require("src.sim.farm").serialize(f.farm) or nil,
-           handMined = f.handMined, regrow = f.regrow and require("src.sim.regrow").serialize(f.regrow) or nil,
+           handMined = f.handMined, mined = f.world.mined, regrow = f.regrow and require("src.sim.regrow").serialize(f.regrow) or nil,
            upgrades = f.upgrades, cleared = f.cleared }
 end
 
@@ -297,6 +298,10 @@ function M.restore(world, data)
   f.delivered = data.delivered or {}
   f.farm = require("src.sim.farm").new(data.farm)
   f.handMined = data.handMined or {}
+  if data.mined then                                  -- D112: how worn each ore tile is (keys may be strings)
+    f.world.mined = {}
+    for k, n in pairs(data.mined) do f.world.mined[tonumber(k)] = n end
+  end
   f.regrow = require("src.sim.regrow").new(data.regrow)
   f.upgrades = data.upgrades
   f.cleared = data.cleared or {}

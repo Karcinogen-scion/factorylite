@@ -27,6 +27,7 @@ local function setup(kits)
   w.core = { x = 44, y = 24 }
   for y = 4, 5 do for x = 4, 5 do World.setOre(w, x, y, 1) end end
   local f = Factory.new(w, { startingItems = { coal = 100 } })
+  f.classic = true                                      -- (the old drill speed: this tests power)
   f.kits = kits or { power_pole = 4, electric_drill = 1, wind_turbine = 2, battery = 1 }
   return f
 end

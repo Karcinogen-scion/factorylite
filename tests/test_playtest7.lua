@@ -11,10 +11,10 @@ T["a drill on scattered stone runs at full speed (no coverage penalty)"] = funct
   World.setOre(w, 3, 3, World.STONE)                 -- one boulder under a 2x2 drill
   local f = Factory.new(w, { startingItems = {} })
   local item, rate = Machines.drillRate(f, 2, 2, 2)
-  t.eq(item, "stone"); t.near(rate, 1, 1e-9)
+  t.eq(item, "stone"); t.near(rate, 4 * 0.25 * World.RICH_START, 1e-9)   -- (fresh ore: 1.25, D112)
   World.setOre(w, 8, 8, World.IRON)                  -- iron keeps the penalty (D69)
   local _, irate = Machines.drillRate(f, 7, 7, 2)
-  t.near(irate, 0.25, 1e-9)
+  t.near(irate, 0.25 * World.RICH_START, 1e-9)
 end
 
 T["Bramble Hedges have 50% more health and heal by day, not at night"] = function(t)

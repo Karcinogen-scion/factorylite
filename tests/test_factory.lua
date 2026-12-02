@@ -10,11 +10,12 @@ local Storage = require("src.platform.storage")
 local function setup(items)
   local w = World.new(30, 20)
   w.core = { x = 20, y = 8 }
-  w.richBands = { 1000, 2000 }                             -- plain ore everywhere (richness: its own test)
+  w.richFlat = 1                                           -- plain ore everywhere (richness: test_rebalance.lua)
   for y = 2, 5 do for x = 2, 5 do World.setOre(w, x, y, World.IRON) end end
   for y = 12, 13 do for x = 2, 3 do World.setOre(w, x, y, World.COAL) end end
   local kits = { conveyor = 99, burner_drill = 5, stone_furnace = 5, fabricator = 3, seed_library = 1, chest = 2, junction = 2 }
   local f = Factory.new(w, { startingKits = kits, startingItems = items or { coal = 50 } })
+  f.classic = true                                         -- the old 2 s drills and furnaces (speeds: test_rebalance.lua)
   return f, w
 end
 
@@ -234,9 +235,9 @@ T["from nothing but coal: hand-mined ore, a hand-crafted furnace loaded by hand 
   local f = Factory.new(w, level)
   t.eq(next(f.kits), nil, "no starting kits")
   t.eq(Factory.count(f, "coal"), 20, "just a little coal")
-  Factory.addItem(f, "stone", 10)                           -- (hand-mined: hold A on boulders)
+  Factory.addItem(f, "stone", 6)                            -- (hand-mined: hold A on boulders)
   Factory.addItem(f, "iron_ore", 8)
-  t.ok(Factory.queueCraft(f, "stone_furnace"), "10 stone crafts a furnace (D79)")
+  t.ok(Factory.queueCraft(f, "stone_furnace"), "6 stone crafts a furnace (D79; playtest #8: was 10)")
   run(f, 1.1)
   t.eq(Factory.kitCount(f, "stone_furnace"), 1)
   local fur = Build.place(f, "stone_furnace", 18, 9, 1)     -- spout east, against the Core
@@ -245,7 +246,7 @@ T["from nothing but coal: hand-mined ore, a hand-crafted furnace loaded by hand 
   t.eq(Machines.choices(f, fur)[2], "iron_plate")
   t.ok(Machines.setRecipe(f, fur, "iron_plate"))
   t.eq(Machines.loadFromCore(f, fur), 8, "loaded by hand from the Core")
-  run(f, 8 * 2 + 1)
+  run(f, 8 * 10 + 1)                                        -- (a plate every 10 s, D112)
   t.eq(Factory.count(f, "iron_plate"), 8, "plates went straight into the Core")
   t.ok(Factory.queueCraft(f, "burner_drill"), "and the first drill can be crafted")
 end
@@ -271,31 +272,6 @@ T["selectors: a new furnace or Greenhouse waits on Nothing; old saves keep their
   for _, e in pairs(g.entities) do
     if e.type == "stone_furnace" then t.eq(Machines.recipe(e).id, "iron_plate", "keeps running iron") end
   end
-end
-
-
-T["a drill's speed comes from the ore under it and its richness (D69)"] = function(t)
-  local Machines = require("src.sim.machines")
-  local f, w = setup()
-  local item, rate, n = Machines.drillRate(f, 2, 2, 2)
-  t.eq(item, "iron_ore"); t.eq(rate, 1); t.eq(n, 4, "4 plain tiles: full speed")
-  item, rate, n = Machines.drillRate(f, 5, 2, 2)
-  t.eq(n, 2); t.eq(rate, 0.5, "half on the patch: half speed")
-  item, rate = Machines.drillRate(f, 5, 5, 2)
-  t.eq(rate, 0.25, "one tile: a quarter")
-  t.eq(Machines.drillRate(f, 10, 10, 2), nil, "no ore")
-  -- richness grows with distance from the Core
-  w.richBands = { 10, 18 }
-  t.eq(World.richness(w, 21, 9), 1, "by the Core: plain")
-  t.eq(World.richness(w, 8, 9), 1.5, "farther: rich")
-  t.eq(World.richness(w, 2, 2), 2, "far: very rich")
-  item, rate = Machines.drillRate(f, 2, 2, 2)
-  t.eq(rate, 2, "4 very rich tiles: double speed")
-  -- and it really mines that fast
-  local drill = Build.place(f, "burner_drill", 2, 2, 1)
-  local chest = Build.place(f, "chest", 4, 2, 0)
-  run(f, 10.1)
-  t.eq(chest.store.iron_ore, 10, "1 ore a second at 200% (2 s at 100%)")
 end
 
 

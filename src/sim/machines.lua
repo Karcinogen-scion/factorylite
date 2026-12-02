@@ -117,7 +117,7 @@ end
 
 --- What a drill at (x, y) would mine, and how fast (D69). It mines the most
 -- common minable ore under it; each of its tiles with that ore counts by its
--- richness (x1, x1.5, x2), so 4 plain tiles = 1.0, 3 = 0.75 ... 4 very rich = 2.0.
+-- richness, 25% each (D112): 4 tiles at 1.0 = 100%, a 3x3 Electric Drill on 9 = 225%.
 -- Returns item (or nil), speed, tiles of that ore, average richness.
 function M.drillRate(f, x, y, size, h)
   h = h or size                                      -- (w, h for a non-square drill, D98)
@@ -133,10 +133,44 @@ function M.drillRate(f, x, y, size, h)
     end
   end
   if not best then return nil, 0, 0, 1 end
+  local avg = rich[best] / bestN
   if best == World.STONE then                         -- D107: stone comes as scattered boulders, so a
-    return R.ORE_ITEM[best], rich[best] / bestN, bestN, rich[best] / bestN   -- drill on any of it runs at full speed
+    return R.ORE_ITEM[best], avg * size * h * M.PER_TILE, bestN, avg   -- drill on any of it runs as if covered
   end
-  return R.ORE_ITEM[best], rich[best] / (size * h), bestN, rich[best] / bestN
+  return R.ORE_ITEM[best], rich[best] * M.PER_TILE, bestN, avg
+end
+
+M.PER_TILE = 0.25
+
+--- Seconds per item at 100% for a drill mining `item` (D112). Level 0: 2 s for all.
+function M.mineTime(f, item)
+  if f.classic then return R.burner_drill.mine.time end
+  return R.burner_drill.mine.byItem[item] or R.burner_drill.mine.time
+end
+
+--- Fuel is used per item made (D112): a slower machine burns slower, so an item costs
+-- the Coal (and smog) it did before the rebalance.
+function M.fuelScale(f, e)
+  if f.classic then return 1 end
+  if isDrill(e) then return R.burner_drill.mine.time / M.mineTime(f, e.mining or "coal") end
+  if e.type == "stone_furnace" then return 1 / M.FURNACE_SLOW end
+  return 1
+end
+M.FURNACE_SLOW = 5      -- furnaces are 5x slower than before (Level 0 keeps the old speed)
+
+--- A drill has made one `item`: the richest tile of it under the drill wears a little.
+function M.wear(f, e, item)
+  local best, bx, by
+  for ty = e.y, e.y + (e.h or e.size) - 1 do
+    for tx = e.x, e.x + (e.w or e.size) - 1 do
+      local o = World.ore(f.world, tx, ty)
+      if o > 0 and R.ORE_ITEM[o] == item then
+        local r = World.richness(f.world, tx, ty)
+        if not best or r > best then best, bx, by = r, tx, ty end
+      end
+    end
+  end
+  if bx then World.mine(f.world, bx, by) end
 end
 
 local function drillOre(f, e)
@@ -272,6 +306,7 @@ function M.speed(f, e)
   local speed = (e.type == "greenhouse") and 1 / (1 + (f.dark or 0)) or 1   -- greenhouses: half speed in the dark
   if def.power then speed = speed * (e.powerRatio or 0) end                 -- a short network runs slower
   if e.type == "stone_furnace" then speed = speed * (e.tier or 1) * (f.furnaceMul or 1) end  -- Brick x2, upgrades
+  if e.type == "stone_furnace" and f.classic then speed = speed * M.FURNACE_SLOW end         -- Level 0: the old speed
   return speed
 end
 
@@ -281,7 +316,8 @@ function M.cycle(f, e)
   if isDrill(e) then
     local item, rate = drillOre(f, e)
     if not item then return nil end
-    local time = R.burner_drill.mine.time / math.max(rate, 0.01)       -- ore quality sets the pace (D69)
+    e.mining = item
+    local time = M.mineTime(f, item) / math.max(rate, 0.01)            -- ore quality sets the pace (D69, D112)
     return time / ((e.tier or 1) * (f.drillMul or 1)), item, 1, nil     -- Geared Drill x2, Drill Speed upgrades
   end
   local r = M.recipe(e)
@@ -331,7 +367,7 @@ local function updateOne(f, e, dt, events)
         e.status = "starved"
       elseif def.power and (e.powerRatio or 0) <= 0 then
         e.status = "nopower"
-      elseif not def.power and not useFuel(f, e, dt) then
+      elseif not def.power and not useFuel(f, e, dt * M.fuelScale(f, e)) then
         e.status = "nofuel"
       else
         if e.progress == 0 and inputs then
@@ -342,6 +378,7 @@ local function updateOne(f, e, dt, events)
         if e.progress >= time then
           e.progress = 0
           e.outbuf[output] = (e.outbuf[output] or 0) + outN
+          if isDrill(e) then M.wear(f, e, output) end            -- D112: the ore wears down
           events[#events + 1] = { kind = "craft", e = e, item = output }
         end
       end

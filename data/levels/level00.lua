@@ -227,6 +227,7 @@ local goals = {}
 for _, s in ipairs(steps) do goals[#goals + 1] = { id = s.id, text = s.goal, check = "script" } end
 
 return {
+  classicSpeeds = true,     -- D112: the tutorial keeps the old drill and furnace speeds
   id = 0,
   name = "Wake Up",
   tutorial = true,

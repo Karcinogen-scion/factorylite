@@ -825,6 +825,7 @@ function S.updateMining(input, dt, tx, ty)
   if pop then                                     -- ...and so does the ore
     m.t, m.at = 0, nil
     Factory.addItem(S.factory, m.item, 1)
+    World.mine(S.world, m.tx, m.ty)                -- D112: hand-mining wears the tile too
     S.factory.handMined = S.factory.handMined or {}
     S.factory.handMined[m.item] = (S.factory.handMined[m.item] or 0) + 1
     Particles.fly(S.particles, m.item, cx - 4, cy - 4, S.drone.x - 4, S.drone.y - 8, 0.3, 6)
@@ -2599,6 +2600,7 @@ function S.draw(app)
 
   view:beginWorld()
   S.terrain:draw(view.left - 1, view.top - 1, L.viewW + 2, L.viewH + 2)
+  require("src.render.glints").draw(S.world, view.left, view.top, view.left + L.viewW, view.top + L.viewH, S.t)
   S.terrain:prefetch(view.left, view.top, L.viewW, L.viewH)   -- bake the next chunks a little at a time
   Fx.drawWater(S.t, view.left - 1, view.top - 1, L.viewW + 2, L.viewH + 2)
   local vl, vt, vr, vb = view.left - 16, view.top - 16, view.left + L.viewW + 16, view.top + L.viewH + 16
@@ -2625,7 +2627,8 @@ function S.draw(app)
     local g = Builder.ghost(S.builder, S.factory, tx, ty)
     BuildR.drawGhost(S.factory, g, S.t)
     if g and (g.type == "burner_drill" or g.type == "electric_drill") then   -- how fast it would mine here (D69)
-      local _, rate = Machines.drillRate(S.factory, g.x, g.y, 2)
+      local gd = require("data.buildings")[g.type]
+      local _, rate = Machines.drillRate(S.factory, g.x, g.y, gd.size, gd.h)
       local s = math.floor(rate * 100 + 0.5) .. "%"
       local mini = S.app.ctx.fonts.mini
       local px, py = g.x * T + 16 - math.floor(mini:getWidth(s) / 2), g.y * T + 33

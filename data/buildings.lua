@@ -47,7 +47,7 @@ return {
                     selector = true, locked = true, placesAs = "stone_furnace", tier = 2, upgrades = "stone_furnace",
                     kit = { ["kit:stone_furnace"] = 1, stone = 8, copper_plate = 4 }, desc = "Smelts twice as fast." },
   stone_furnace = { name = "Stone Furnace", size = 2, hp = 16, rotates = true, smog = true, category = "production", selector = true,
-                    kit = { stone = 10 }, desc = "Smelts ore. Burns Coal." },   -- stone again (D79)
+                    kit = { stone = 6 }, desc = "Smelts ore. Burns Coal." },   -- (playtest #8: was 10)   -- stone again (D79)
   -- D84: 3x3, so its back takes three belts: one per ingredient of a 3-ingredient recipe
   fabricator    = { name = "Fabricator", size = 3, hp = 24, rotates = true, smog = true, category = "production",
                     kit = { iron_plate = 12 }, desc = "Assembles samples, parts and buildings." },

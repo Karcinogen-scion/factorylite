@@ -40,17 +40,48 @@ function M.setOre(w, x, y, o)
   if M.inBounds(w, x, y) then w.ore[idx(w, x, y)] = o end
 end
 
---- Ore quality (D69): how rich the ore at (x, y) is, from its distance to the
--- Core's centre. Plain (x1) near the Core, rich (x1.5) farther out, very rich (x2)
--- far away. The same everywhere (D81); `w.richBands` is only for tests.
-M.RICH_BANDS = { 16, 28 }
-function M.richness(w, x, y)
-  if not w.core then return 1 end
+--- Ore richness (D112, playtest #8; was D69's distance bands). Every ore tile starts
+-- rich and wears down as it's mined, by drills or by hand, to a floor it keeps
+-- for ever: 1.25 -> 0.75, or far from the Core (past RICH_FAR tiles) 1.5 -> 1.0.
+-- A tile reaches its floor after WEAR ± WEAR_VAR items (its own number). A drill
+-- mines at 25% of its base speed per ore tile under it, times that tile's richness.
+-- `w.richBands` (tests) moves the far line: { _, far }.
+M.RICH_START, M.RICH_FLOOR = 1.25, 0.75
+M.RICH_FAR_START, M.RICH_FAR_FLOOR = 1.5, 1.0
+M.RICH_FAR = 28
+M.WEAR, M.WEAR_VAR = 30, 7
+M.RICH_BANDS = { 16, M.RICH_FAR }        -- (kept for older callers; only the far line counts)
+
+local function far(w, x, y)
+  if not w.core then return false end
   local b = w.richBands or M.RICH_BANDS
   local dx, dy = x + 0.5 - (w.core.x + 1.5), y + 0.5 - (w.core.y + 1.5)
-  local d = math.sqrt(dx * dx + dy * dy)
-  if d >= b[2] then return 2 elseif d >= b[1] then return 1.5 end
-  return 1
+  return dx * dx + dy * dy >= b[2] * b[2]
+end
+
+--- How many items tile (x, y) gives before it's worn to its floor (WEAR ± WEAR_VAR).
+function M.wearLimit(w, x, y)
+  local h = math.sin(x * 12.9898 + y * 78.233 + (w.seed or 0) * 0.137) * 43758.5453
+  h = h - math.floor(h)
+  return M.WEAR - M.WEAR_VAR + math.floor(h * (2 * M.WEAR_VAR + 1))
+end
+
+function M.minedAt(w, x, y) return (w.mined and w.mined[idx(w, x, y)]) or 0 end
+
+function M.richness(w, x, y)
+  if w.richFlat then return w.richFlat end            -- (tests of other things: plain ore everywhere)
+  local start, floor = M.RICH_START, M.RICH_FLOOR
+  if far(w, x, y) then start, floor = M.RICH_FAR_START, M.RICH_FAR_FLOOR end
+  local worn = math.min(1, M.minedAt(w, x, y) / M.wearLimit(w, x, y))
+  return start - (start - floor) * worn
+end
+
+--- One item taken from tile (x, y): it wears a little.
+function M.mine(w, x, y)
+  if not M.inBounds(w, x, y) then return end
+  w.mined = w.mined or {}
+  local i = idx(w, x, y)
+  w.mined[i] = (w.mined[i] or 0) + 1
 end
 
 function M.blight(w, x, y)
