@@ -194,13 +194,13 @@ T["layers rest for whole phrases, staggered (playtest #7)"] = function(t)
   local function run(id) local n, k = 0, 0
     for p = 0, 199 do
       if Seq.resting(id, p, rests[id]) then n = n + 1; k = k + 1
-        t.ok(k <= (id == "lead" and 1 or 2), id .. " rests too long at phrase " .. p)
+        t.ok(k <= (id == "lead" and 3 or 2), id .. " rests too long at phrase " .. p)
       else k = 0 end
     end
     return n
   end
   local lead, belt = run("lead"), run("belt")
-  t.ok(lead > 30 and lead < 120, "the melody rests a fair share: " .. lead)
+  t.ok(lead > 100 and lead < 170, "the melody rests most of the time: " .. lead)
   t.ok(belt > 20, "the belt rests too: " .. belt)
   local same = 0
   for p = 0, 199 do if Seq.resting("lead", p, rests.lead) and Seq.resting("belt", p, rests.belt) then same = same + 1 end end

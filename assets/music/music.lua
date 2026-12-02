@@ -12,7 +12,7 @@ return {
     { id = "drill", gain = 0.55, buildings = { "burner_drill", "stone_crusher" }, rest = 0.30 },
     { id = "low", gain = 0.50, buildings = { "stone_furnace" }, rest = 0.30, minor = true },
     { id = "marimba", gain = 0.55, buildings = { "fabricator" }, rest = 0.30, minor = true },
-    { id = "lead", gain = 0.70, buildings = { "core" }, rest = 0.50, minor = true },
+    { id = "lead", gain = 0.35, buildings = { "core" }, rest = 0.70, minor = true },
     { id = "farm", gain = 0.40, buildings = { "greenhouse", "harvester", "irrigator", "bloom_sprinkler", "water_pump" }, rest = 0.30, minor = true },
     { id = "power", gain = 0.45, buildings = { "electric_drill", "wind_turbine", "battery" }, rest = 0.30, minor = true },
     { id = "garden", gain = 0.40, buildings = { "flower_bed", "beehive", "statue", "fountain", "bench" }, rest = 0.35, minor = true },

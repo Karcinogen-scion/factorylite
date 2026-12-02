@@ -123,6 +123,7 @@ world (O12).
 ## 10. Items, research and Victory
 - **Items** (24): ores and Coal, Stone and Stone Bricks, plates, Gears, Dirt, Minerals, Salt, seeds, flowers and dyes,
   Nature Samples, the Remedy.
+- **The rule (D109):** research should wait on the player; the player shouldn't wait on research.
 - **Research (D80):** **Nature Samples** made in a Fabricator and belted into the Core; the Core spends one a second
   on what's queued (X → Research). Each level's sample = its seed + a Stone Brick + its new intermediate (D83).
 - **Victory Points** ([CONCEPT.md](CONCEPT.md) §4): Endless Research, ruins, Landmarks, a clean factory, holding the

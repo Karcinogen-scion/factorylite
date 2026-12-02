@@ -75,16 +75,21 @@ end
 
 --- Playtest #7 (D107): does layer `id` sit out phrase `phrase` (8 bars)? The same for
 -- every note of the phrase, different for each layer (so they don't all rest at once),
--- never two rests in a row for the melody, never three for the rest.
+-- never more than 3 rests in a row for the melody (playtest #8: it rests the most),
+-- never more than 2 for the others.
 M.PHRASE = 48     -- eighths
 local function hashStr(s) local h = 7; for i = 1, #s do h = (h * 31 + s:byte(i)) % 1000003 end; return h end
 function M.resting(id, phrase, rest)
   if not rest or rest <= 0 then return false end
-  local function r(p) local x = math.sin((p + 1) * 12.9898 + hashStr(id) * 0.0137) * 43758.5453; return x - math.floor(x) end
-  if r(phrase) >= rest then return false end
-  if id == "lead" and r(phrase - 1) < rest then return false end   -- the melody never rests twice running
-  if r(phrase - 1) < rest and r(phrase - 2) < rest then return false end   -- nothing rests three times running
-  return true
+  local h = hashStr(id) * 0.0137
+  local function r(p) local x = math.sin((p + 1) * 12.9898 + h) * 43758.5453; return x - math.floor(x) end
+  local maxRun = id == "lead" and 3 or 2
+  -- walk forward from a little earlier, so a long run of rests is broken where it really is
+  local run = 0
+  for p = phrase - 40, phrase do       -- (two walks agree from the first phrase both play)
+    if r(p) < rest and run < maxRun then run = run + 1 else run = 0 end
+  end
+  return run > 0
 end
 
 --- A sequencer for the layers in `variants` (layer id -> variant, 0-based).

@@ -28,6 +28,10 @@ output are in `progress/music/`.
   - **simpler parts:** each plays at most one note or chord a beat (the first of each half bar, held);
   - **the drums go quiet;**
   - **fewer at once:** only the nearest 3 building groups play (the Core's pad and melody count as one).
+- **Breaks** (D107, D110): parts rest for whole 8-bar phrases, each layer at its own times so they don't all stop
+  together. The melody plays about 40% of the time at half the volume it had (up to 3 rests in a row); the machine,
+  farm, garden and ruin parts rest about a third of the time (at most 2 in a row). The cello, the Core's pad, the
+  choir and the weather never rest.
 
 | Layer | Day | Night | Follows |
 |---|---|---|---|
