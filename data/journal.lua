@@ -82,10 +82,10 @@ M.pages = {
       "[archivist] Brew the Remedy, Sprig Drone.",
     },
   },
-  gone_dark = {
-    date = "2161-11-03", title = "3 November 2161 · Old Observatory",
+  gone_dark = {             -- D113: found at Level 2's World Tree (it was the Observatory's)
+    date = "2161-11-03", title = "3 November 2161 · World Tree Sapling",
     lines = {
-      "[directive] Document scanned. Name unreadable. The same star chart as the page in the first valley.",
+      "[directive] Document scanned. Name unreadable. It was pinned in the roots, with the same star chart as the page in the first valley.",
       "[page:3 November 2161] Night 3,370. The tree has gone dark. The crews stopped coming last spring. We leave for the Vault in the morning.",
       "[page:3 November 2161] If the drones ever come, I hope someone tells them what they are.",
       "[curious] Drones... like me? That's easy. I'm a seed-drone!",
@@ -124,17 +124,21 @@ M.logs = {
 
 M.levels = {
   [1] = { old_greenhouse = "trial", water_wheel = "blue_sky", observatory = "lantern", world_tree = "planting_tag" },
-  [2] = { pump_house = "pumps_off", water_wheel = "smoke", apothecary = "recipe", observatory = "gone_dark",
+  -- D113: the Fountain, the Apothecary and the World Tree are always there; the Pump
+  -- House or the Water Wheel give their page if the level draws them
+  [2] = { pump_house = "pumps_off", water_wheel = "smoke", apothecary = "recipe", world_tree = "gone_dark",
           old_fountain = "going_south" },
 }
 
 M.default = { old_greenhouse = "trial", water_wheel = "blue_sky", observatory = "lantern", world_tree = "planting_tag",
               pump_house = "pumps_off", apothecary = "recipe", old_fountain = "going_south" }
 
---- The page a place gives in `level` (nil if none).
+--- The page a place gives in `level` (nil if none). A story level only gives its own
+-- pages (D113: a ruin drawn from an earlier level doesn't repeat that level's page).
 function M.pageFor(level, kind)
   local byLevel = M.levels[level]
-  local id = (byLevel and byLevel[kind]) or M.default[kind]
+  local id
+  if byLevel then id = byLevel[kind] else id = M.default[kind] end
   return id, id and M.pages[id]
 end
 

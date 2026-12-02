@@ -305,7 +305,22 @@ function S.startRun(app, run)
   local level = Run.levelData(run)                 -- a campaign level, or Sandbox from its options
   S.level, S.run = level, run
   run.seed = run.seed or love.math.random(0, 999999)
-  S.world = Gen.generate(level, run.seed)
+  local ruins                                      -- D113: ruins drawn at random from beaten levels
+  if level.map and level.map.randomRuins and not run.sandbox then
+    local RuinPool = require("src.game.ruinpool")
+    if not run.ruinPick then                       -- (drawn once, then kept with the run)
+      local beaten = {}
+      for lv, medal in pairs(app.ctx.profile and app.ctx.profile.medals or {}) do
+        if (tonumber(medal) or 0) >= 1 then beaten[tonumber(lv) or lv] = true end
+      end
+      local fixed = {}
+      for _, r in ipairs(level.map.ruins or {}) do fixed[#fixed + 1] = r.kind end
+      local rng = require("src.gen.rng").new(run.seed * 7 + 3)
+      run.ruinPick = RuinPool.draw(level.id, beaten, fixed, level.map.randomRuins, function() return rng:random() end)
+    end
+    ruins = RuinPool.spec(level, run.ruinPick)
+  end
+  S.world = Gen.generate(level, run.seed, ruins)
   S.terrain = Terrain.new(S.world)
   S.terrain:bakeAll()
   Fx.init(S.world)                                 -- flowing water, swaying trees (shaders)

@@ -25,7 +25,7 @@ earns land back from the Blight, and switches to water and wind.
 
 ## Winning
 - **Victory Points:** Bronze 6, Silver 10, Gold 14.
-- **Sources:** Endless Research; ruins; the Old Fountain Landmark (required to win, no points, D107); **greening** (50, 150, 300 tiles regrown);
+- **Sources:** Endless Research; ruins; the **World Tree** (the Landmark: required to win, no points, D107, D113); **greening** (50, 150, 300 tiles regrown);
   **Hearts killed** (D86, D104); a clean factory; **clean power** (D92); Hold the Line; the Archivist's Requests (60 Copper
   Plates, 60 Minerals, 40 Sprout Seeds, 20 Riverbank Samples, 20 Grass Seeds); decorations (value 25); pollinators; a
   rare visitor.
@@ -44,8 +44,9 @@ earns land back from the Blight, and switches to water and wind.
 - A **creek** 3 wide crosses the map 8–10 tiles from the Core; **copper** is on the far bank (Underground Belts cross
   it). Small iron and coal in the pocket, richer patches 15–34 tiles out. **Salt** in 2–3 patches 13–24 tiles out.
 - 2–3 Blight patches at least 26 tiles out.
-- **Ruins:** the Old Pump House (6–9 tiles, by water, visible), the Old Water Wheel (12–22, by water), the Old
-  Observatory (20–32), the Old Apothecary (24–34); **Landmark:** the Old Fountain (18–30, by water).
+- **Ruins (D113):** the **Old Fountain** (Level 2's own, 4×4, 12–24 tiles, by water, visible), the Old Apothecary
+  (22–34), and **one drawn at random** from Level 1's ruins (if beaten) and the Old Pump House. Drawn Level 1 ruins
+  cost 50% more here. **Landmark:** the World Tree Sapling (20–32), also 50% dearer than in Level 1.
 
 | Place | Restored | Improved |
 |---|---|---|
@@ -53,7 +54,8 @@ earns land back from the Blight, and switches to water and wind.
 | Old Water Wheel | 6 power; 4 Power Poles and an Electric Drill | 12 power |
 | Old Observatory | the Core researches twice as fast | three times |
 | Old Apothecary | brews a Remedy every 40 s from 10 Salt, 10 Minerals, 5 Riverbank Samples | every 20 s |
-| Old Fountain | required to win | |
+| Old Fountain | water flows; 10 toward decorations | 20 |
+| World Tree Sapling | required to win | |
 
 ## Start
 20 Coal. The same start time as Level 1. Weather and night threats as everywhere.

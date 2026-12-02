@@ -109,14 +109,18 @@ world (O12).
 
 ## 9. Machines & logistics
 - **Belts (D31):** single-lane Conveyor Belts and Fast Belts (Level 2), Junctions, Underground Belts, Splitters,
-  Chests. Belts pointing into the Core deliver into it; the Core takes anything.
+  Chests. Belts pointing into the Core deliver into it; the Core holds **100 of each item** (D112): a full Core backs the
+  belt up and the machines rest without burning Coal. Building kits aren't capped; what you put back by hand may go over.
 - **Vacuum machines (D46):** a machine **sucks** what it needs in at its **back** and **spits** its product out of its
   **front** (a gold spout), straight into the next machine if it wants it. Pipes connect at the sides.
 - **Ingredients (D84):** at most 3; a machine's back is at least as wide as its ingredient count. **Long Suction**
   (research) lets a machine reach 1–2 belts deep behind it.
 - **Fuel (D42):** coal burners draw Coal straight from the Core. **Power (D89)** travels only along Power Poles; electric
   machines use it instead of Coal, with no smog.
-- **Ore (D69):** a drill's speed depends on the ore under it; ore gets richer farther from the Core; it never runs out.
+- **Ore (D69, D112):** each ore tile under a drill adds 25% of its base speed (iron, copper, salt 20 s an item; stone
+  8 s; coal 2 s), times the tile's **richness**: 1.25 fresh, wearing down to 0.75 after 30 ± 7 items (far from the
+  Core 1.5 to 1.0), then staying there. Twinkling glints show how fresh it is. It never runs out.
+- **Furnaces** take 10 s a plate (D112). Fuel is used **per item made**. Level 0 keeps the old, faster speeds.
 - **Status at a glance:** badges for starved, blocked, no fuel, no power; idle machines stop their particles and fall
   silent in the music.
 

@@ -37,13 +37,14 @@ return {
     -- the Old Apothecary (D86: Remedies, to kill Blight Hearts) is furthest out
     -- D105: a Sprig Drone lost in the Blight, a few tiles from a Heart, with its log
     corpses = { { log = "drowned", distance = { 2, 4 } } },
+    -- D113: the World Tree (the Landmark), Level 2's own Old Fountain, the Apothecary
+    -- (the Remedy), and one more drawn at random from Level 1's ruins and the Pump House
     ruins = {
-      { kind = "pump_house", distance = { 6, 9 }, visible = true, byWater = true },
-      { kind = "water_wheel", distance = { 12, 22 }, byWater = true },
-      { kind = "observatory", distance = { 20, 32 } },
-      { kind = "apothecary", distance = { 24, 34 } },
-      { kind = "old_fountain", distance = { 18, 30 }, byWater = true },   -- D92: the Landmark
+      { kind = "old_fountain", distance = { 12, 24 }, byWater = true, visible = true },
+      { kind = "apothecary", distance = { 22, 34 } },
+      { kind = "world_tree", distance = { 20, 32 } },
     },
+    randomRuins = 1,
   },
 
   noVictory = true,               -- D85: no Victory research; the level is won with Victory Points

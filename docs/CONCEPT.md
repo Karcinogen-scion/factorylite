@@ -97,19 +97,25 @@ The original pillars stay (built for the pocket, smooth as a drone, readable at 
 | **Old Water Wheel** | Level 1 (visible), Level 2 | Makes 6 power; gives **4 Power Poles and an Electric Drill** (D89) | 12 power |
 | **Old Greenhouse** | Level 1 | A Pip Seed into the Core every 3 s | every 1.5 s |
 | **Old Observatory** | Levels 1 and 2 | The Core researches twice as fast | three times |
-| **Old Pump House** | Level 2 (visible) | Keeps farmland within 6 tiles watered | within 9 |
+| **Old Pump House** | Level 2 on, drawn at random | Keeps farmland within 6 tiles watered | within 9 |
 | **Old Apothecary** | Level 2 | **Brews Remedies** (§8) | twice as fast |
+| **Old Fountain** | Level 2's own (4×4) | Water flows; counts 10 toward decorations | 20 |
+
+**Which ruins a level has (D113):** every level has a **World Tree** (its Landmark) and its own ruins. Level 1: the
+Water Wheel, the Old Greenhouse, the Old Observatory. Level 2: the Old Fountain, the Old Apothecary, and **one drawn
+at random** from the ruins of levels you've beaten (and the Pump House). A ruin never comes from a later level than
+the one you're in, and in a later level it costs 50% more a level (its gifts stay the same). Ruins are optional.
 
 Freeplay places one or two of each (its RUINS option), with the Water Wheel visible.
 
 ## 7. Landmarks
 
-Each level's big final project (D92): a 4×4 ruin with three stages, all needed, worth **2 Victory Points**, and a journal page that moves the story on (D103).
+Each level's big final project (D92): a 4×4 ruin with three stages, all needed. **Every level's Landmark is a World
+Tree** (D113), and restoring it is **required to win**, with no points (D107). Its journal page moves the story on (D103).
 
 | Landmark | Level | Stages |
 |---|---|---|
-| **World Tree Sapling** | 1 (and Freeplay) | Clear (Stone); Replant (Dirt, Stone Bricks, Iron Plates); Awaken (Grassland Samples, Red and Blue Flowers). Glows at night |
-| **Old Fountain** | 2 | Clear (Stone); Rebuild (Stone Bricks, Copper Plates, Salt); Spring (Riverbank Samples, Minerals, Blue Flowers) |
+| **World Tree Sapling** | every level (and Freeplay) | Clear (Stone); Replant (Dirt, Stone Bricks, Iron Plates); Awaken (Grassland Samples, Red and Blue Flowers). Glows at night. Costs 50% more each level after the first |
 
 ## 8. Killing a Heart: the Remedy (D86, D104)
 

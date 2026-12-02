@@ -33,16 +33,61 @@ T["Greening: a point at 50, 150 and 300 regrown tiles"] = function(t)
   t.eq(v.pts.greening, 3); t.eq(Victory.nextGreening(v), nil)
 end
 
-T["Level 2's map has its four ruins, the Pump House near the Core"] = function(t)
+T["Level 2's map: the World Tree, the Fountain, the Apothecary and one drawn ruin (D113)"] = function(t)
+  local RuinPool = require("src.game.ruinpool")
+  local Rng = require("src.gen.rng")
   for seed = 1, 6 do
-    local w = Gen.generate(L2, seed)
-    t.eq(#w.ruins, 5)
-    t.eq(w.ruins[4].kind, "apothecary"); t.eq(w.ruins[5].kind, "old_fountain")
-    t.eq(w.ruins[1].kind, "pump_house"); t.ok(w.ruins[1].visible)
+    local rng = Rng.new(seed)
+    local drawn = RuinPool.draw(2, { [1] = true }, { "old_fountain", "apothecary", "world_tree" }, 1,
+                                function() return rng:random() end)
+    t.eq(#drawn, 1)
+    local w = Gen.generate(L2, seed, RuinPool.spec(L2, drawn))
+    t.eq(#w.ruins, 4)
+    local kinds = {}
+    for _, r in ipairs(w.ruins) do kinds[r.kind] = r end
+    t.ok(kinds.old_fountain and kinds.apothecary and kinds.world_tree and kinds[drawn[1]], "all four placed")
+    t.ok(kinds.old_fountain.visible, "the Fountain is in view")
+    t.eq(kinds.world_tree.scale, 1.5, "the World Tree costs more in Level 2")
     for _, r in ipairs(w.ruins) do
       for y = r.y, r.y + r.size - 1 do for x = r.x, r.x + r.size - 1 do t.ok(not World.withered(w, x, y), "footprint cleared") end end
     end
   end
+end
+
+T["the random draw only takes ruins from beaten, earlier levels (and the Pump House from Level 2 on)"] = function(t)
+  local RuinPool = require("src.game.ruinpool")
+  local fixed2 = { "old_fountain", "apothecary", "world_tree" }
+  t.eq(table.concat(RuinPool.candidates(2, { [1] = true }, fixed2), ","), "observatory,old_greenhouse,pump_house,water_wheel")
+  t.eq(table.concat(RuinPool.candidates(2, {}, fixed2), ","), "pump_house", "Level 1 not beaten: only the Pump House")
+  t.eq(table.concat(RuinPool.candidates(1, { [1] = true, [2] = true }, {}), ","), "",
+       "replaying Level 1 never draws a Level 2 ruin (it might need Salt or Copper)")
+  local c3 = RuinPool.candidates(3, { [1] = true, [2] = true }, {})
+  local set = {}
+  for _, k in ipairs(c3) do set[k] = true end
+  t.ok(set.apothecary and set.old_fountain and set.water_wheel and set.pump_house, "Level 3 may draw Level 2's ruins")
+  t.ok(not set.world_tree, "the World Tree is never drawn: every level has its own")
+end
+
+T["a ruin costs more in a later level; the Fountain counts toward decorations"] = function(t)
+  local RuinPool = require("src.game.ruinpool")
+  local Ruins = require("src.sim.ruins")
+  t.eq(RuinPool.scale("water_wheel", 1), 1); t.eq(RuinPool.scale("water_wheel", 2), 1.5); t.eq(RuinPool.scale("water_wheel", 3), 2)
+  local w = World.new(30, 30)
+  w.core = { x = 20, y = 20 }
+  local f = Factory.new(w, {})
+  local e = Factory.add(f, "ruin", 5, 5, 0)
+  e.ruin, e.stage, e.got, e.scale = "water_wheel", 1, {}, 1.5
+  t.eq(Ruins.need(e, "stone_brick"), 45, "30 Stone Bricks in Level 1, 45 in Level 2")
+  local fo = Factory.add(f, "landmark", 10, 10, 0)
+  fo.ruin, fo.stage, fo.got = "old_fountain", 2, {}
+  t.eq(Ruins.isLandmark(fo), false, "the Fountain is a ruin now, not the Landmark")
+  t.ok(Ruins.restored(fo))
+  t.eq(require("src.game.decor").count(f), 10)
+  -- Level 2's pages: the World Tree's is its own; a Level 1 ruin drawn here gives none
+  local J = require("data.journal")
+  t.eq(J.pageFor(2, "world_tree"), "gone_dark")
+  t.eq(J.pageFor(2, "old_greenhouse"), nil, "no repeat of Level 1's page")
+  t.eq(J.pageFor(2, "water_wheel"), "smoke")
 end
 
 T["a restored Pump House keeps nearby farmland wet"] = function(t)

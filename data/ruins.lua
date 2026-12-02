@@ -9,10 +9,16 @@
 --   (the journal page each place gives is in data/journal.lua, D103)
 --   size      = footprint in tiles (square)
 --   gives[k]  = kits added to the Core when stage k is finished (once)
+--   home      = the level it comes from (D113): once you've beaten that level, later
+--               levels may draw it at random; pool = true: in the random draw from
+--               `home` on, without belonging to a level (the Pump House)
+--   place     = where the map puts it when it's drawn at random (distance, byWater)
+-- In a later level than its home, a ruin's costs grow by SCALE_PER_LEVEL a level
+-- (src/sim/ruins.lua); its perks and gifts stay the same.
 
 return {
   water_wheel = {
-    name = "Old Water Wheel", size = 3,
+    name = "Old Water Wheel", size = 3, home = 1, place = { distance = { 13, 26 }, byWater = true },
     stages = {
       { name = "Clear", needs = { stone = 20 } },
       { name = "Rebuild", needs = { stone_brick = 30, iron_plate = 30 } },
@@ -20,12 +26,13 @@ return {
     },
     -- D89: a generator like any other: power reaches machines only through Power Poles
     power = { [2] = 6, [3] = 12 },
-    gives = { [2] = { power_pole = 4, electric_drill = 1 } },   -- kits, once, when restored
+    gives = { [2] = { power_pole = 4, electric_drill = 1 },     -- kits, once, when restored
+              [3] = { power_pole = 4, electric_drill = 1 } },   -- (playtest #8: improving it gives as much again)
     perk = { [2] = "Makes 6 power. Gives 4 Power Poles and an Electric Drill.",
-             [3] = "Makes 12 power." },
+             [3] = "Makes 12 power. Gives 4 more Power Poles and another Electric Drill." },
   },
   old_greenhouse = {
-    name = "Old Greenhouse", size = 3,
+    name = "Old Greenhouse", size = 3, home = 1, place = { distance = { 20, 34 } },
     stages = {
       { name = "Clear", needs = { stone = 15 } },
       { name = "Rebuild", needs = { dirt = 40, stone_brick = 20, pip_seed = 10 } },
@@ -37,7 +44,7 @@ return {
   },
   -- D85: first found in Level 2 (any level's map can place any ruin)
   pump_house = {
-    name = "Old Pump House", size = 3,
+    name = "Old Pump House", size = 3, home = 2, pool = true, place = { distance = { 10, 24 }, byWater = true },
     stages = {
       { name = "Clear", needs = { stone = 25 } },
       { name = "Rebuild", needs = { copper_plate = 30, stone_brick = 30 } },
@@ -50,7 +57,7 @@ return {
   -- D86: the only place a Remedy can be made. Restored, it brews one from what you
   -- deliver (by belt, spout or Y from the Core); Sprig carries it to a Blight Heart.
   apothecary = {
-    name = "Old Apothecary", size = 3,
+    name = "Old Apothecary", size = 3, home = 2, place = { distance = { 22, 34 } },
     stages = {
       { name = "Clear", needs = { stone = 30 } },
       { name = "Rebuild", needs = { stone_brick = 40, copper_plate = 40, salt = 20 } },
@@ -61,27 +68,31 @@ return {
              [3] = "Brews Remedies twice as fast." },
   },
   -- D92: Landmarks, each level's big final project (4x4). All three stages are
-  -- needed; finishing the last is worth 2 Victory Points and tells the story.
+  -- needed, and it's what the level asks for to win (D107: no points). D113: every
+  -- level has a World Tree; its costs grow from level to level like a ruin's.
   world_tree = {
-    name = "World Tree Sapling", size = 4, landmark = true,
+    name = "World Tree Sapling", size = 4, landmark = true, home = 1,
     stages = {
       { name = "Clear", needs = { stone = 60 } },
       { name = "Replant", needs = { dirt = 80, stone_brick = 40, iron_plate = 60 } },
       { name = "Awaken", needs = { grassland_sample = 60, red_flower = 15, blue_flower = 15 } },
     },
-    perk = { [3] = "2 Victory Points. It glows at night." },
+    perk = { [3] = "It glows at night." },
   },
+  -- D113: Level 2's own ruin (it was its Landmark): still big, now an optional ruin.
   old_fountain = {
-    name = "Old Fountain", size = 4, landmark = true,
+    name = "Old Fountain", size = 4, home = 2, place = { distance = { 18, 30 }, byWater = true },
     stages = {
       { name = "Clear", needs = { stone = 80 } },
       { name = "Rebuild", needs = { stone_brick = 80, copper_plate = 80, salt = 40 } },
       { name = "Spring", needs = { riverbank_sample = 60, minerals = 80, blue_flower = 30 } },
     },
-    perk = { [3] = "2 Victory Points. Water flows again." },
+    decor = { [2] = 10, [3] = 20 },                -- counts toward decorations once water flows
+    perk = { [2] = "Water flows again. Counts 10 toward decorations.",
+             [3] = "Counts 20 toward decorations." },
   },
   observatory = {
-    name = "Old Observatory", size = 3,
+    name = "Old Observatory", size = 3, home = 1, place = { distance = { 24, 40 } },
     stages = {
       { name = "Clear", needs = { stone = 30 } },
       { name = "Rebuild", needs = { stone_brick = 50, iron_plate = 50 } },

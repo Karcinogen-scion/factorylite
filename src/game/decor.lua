@@ -17,6 +17,10 @@ function M.count(f)
   for _, e in pairs(f.entities) do
     local def = Factory.def(e.type)
     n = n + (def.decor or 0)
+    if e.ruin then                                 -- D113: a restored Old Fountain counts too
+      local d = require("data.ruins")[e.ruin]
+      if d and d.decor then n = n + (d.decor[e.stage or 0] or 0) end
+    end
     if e.paint then n = n + (SMALL[e.type] and M.PAINTED_SMALL or M.PAINTED) end
   end
   return math.floor(n + 1e-9)

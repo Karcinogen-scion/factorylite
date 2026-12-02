@@ -18,7 +18,11 @@ function M.def(e) return DEFS[e.ruin] end
 --- The stage being worked on (nil when every stage is done).
 function M.nextStage(e)
   local d = DEFS[e.ruin]
-  return d and d.stages[(e.stage or 0) + 1]
+  local st = d and d.stages[(e.stage or 0) + 1]
+  if not st or not e.scale or e.scale == 1 then return st end
+  local needs = {}                                 -- D113: costs grow in later levels
+  for id, n in pairs(st.needs) do needs[id] = math.ceil(n * e.scale) end
+  return { name = st.name, needs = needs }
 end
 
 --- The stage that restores it: REBUILD (2) for a ruin, the last stage for a Landmark (D92).

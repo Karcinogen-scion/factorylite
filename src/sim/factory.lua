@@ -41,8 +41,9 @@ function M.new(world, level)
   if level then                                     -- D80: the map's ruins (a restored save brings its own)
     for _, r in ipairs(world.ruins or {}) do
       local d = require("data.ruins")[r.kind]
-      local e = M.add(f, (d and d.landmark) and "landmark" or "ruin", r.x, r.y, 0)   -- D92: Landmarks are 4x4
+      local e = M.add(f, (d and d.size == 4) and "landmark" or "ruin", r.x, r.y, 0)   -- (4x4: Landmarks, the Fountain)
       e.ruin, e.stage, e.got, e.found = r.kind, 0, {}, r.visible or nil
+      if r.scale and r.scale ~= 1 then e.scale = r.scale end                       -- D113
     end
   end
   return f
@@ -279,7 +280,7 @@ function M.serialize(f)
     if e.type ~= "core" then
       local st = { items = e.items, store = e.store, inbuf = e.inbuf, outbuf = e.outbuf,
                    progress = e.progress, recipe = e.recipe, fuel = e.fuel, hp = e.hp, shots = e.shots,
-                   water = e.water, reach = e.reach, ruin = e.ruin, stage = e.stage, got = e.got, found = e.found, met = e.met, brewT = e.brewT,
+                   water = e.water, reach = e.reach, ruin = e.ruin, stage = e.stage, got = e.got, found = e.found, met = e.met, scale = e.scale, brewT = e.brewT,
                    charge = e.charge, paint = e.paint }
       ents[#ents + 1] = { e.kitType or e.type, e.x, e.y, e.rot, st }
     end

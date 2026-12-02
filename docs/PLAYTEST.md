@@ -48,7 +48,25 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: faster seeds, farming in Level 2 (D109–D111)
+## Newest: the smelting rebalance, the Core cap, ruins drawn at random (D112, D113)
+
+- **Drills are slower** (iron, copper and salt 10×, stone 4×, coal the same) and **furnaces 5×**, but a furnace costs
+  only 6 Stone. Expect to build several drills and furnaces. A plate costs the same Coal as before.
+- **Each ore tile under a drill adds 25%**, so the Electric Drill (3×3) is the fastest. **Ore wears down**: fresh ore
+  mines at 125%, slowing to 75% after about 30 items a tile (far ore 150% to 100%). The glints twinkle and fade as it
+  wears. Level 0 keeps the old speeds.
+- **The Core holds 100 of each item.** At 100 the belt backs up and the machine rests ("Resting: Core full") without
+  burning Coal; spend some and it starts again. Kits aren't capped.
+- **Every level has a World Tree.** Level 2's Old Fountain is now its own (optional) ruin; Level 2 also has the
+  Apothecary and one ruin drawn at random from Level 1's (and the Pump House).
+- Improving the Water Wheel gives 4 more Power Poles and a second Electric Drill.
+- Fixed: a level with 5+ points now counts as won the moment the World Tree is restored. The golden butterfly is
+  bigger and glows.
+
+What to look at: how long does Level 1 take now, and how many drills and furnaces did you end up with? Do you notice the
+ore wearing down?
+
+## Faster seeds, farming in Level 2 (D109–D111)
 
 - **Greenhouses grow a Pip or Sprout Seed every 4 s** (8 s at night). Farms are faster still: a Pip plant ripens in
   20 s, a Sprout in 30 s, so a 2×4 farm with a Harvester makes about 48 Pip or 32 Sprout Seeds a minute.

@@ -37,7 +37,7 @@ The first real level: the core loop with three-ingredient research, ruins, the f
 
 | Place | Restored | Improved |
 |---|---|---|
-| Old Water Wheel | 6 power; gives 4 Power Poles and an Electric Drill (D89) | 12 power |
+| Old Water Wheel | 6 power; gives 4 Power Poles and an Electric Drill (D89) | 12 power; 4 more Power Poles and another Electric Drill |
 | Old Greenhouse | a Pip Seed into the Core every 3 s | every 1.5 s |
 | Old Observatory | the Core researches twice as fast | three times |
 | World Tree Sapling | required to win; glows at night | |

@@ -559,7 +559,7 @@ local function attempt(level, seed)
         for y = y0, y0 + size - 1 do
           for x = x0, x0 + size - 1 do World.setTile(w, x, y, GRASS); World.setWithered(w, x, y, false) end
         end
-        w.ruins[#w.ruins + 1] = { kind = rs.kind, x = x0, y = y0, visible = rs.visible, size = size }
+        w.ruins[#w.ruins + 1] = { kind = rs.kind, x = x0, y = y0, visible = rs.visible, size = size, scale = rs.scale }
         break
       end
     end
@@ -748,8 +748,16 @@ end
 
 --- Generate a valid map for `level` from `seed`.
 -- Returns the world; world.seed is the seed actually used, world.attempts how many tries.
-function M.generate(level, seed)
+--- `ruins`: the map's ruin list (D113: the level's own plus any drawn at random,
+-- src/game/ruinpool.lua); by default the level's own, with their cost scale.
+function M.generate(level, seed, ruins)
   if level.map.layout then return M.fromLayout(level) end
+  if ruins or level.map.randomRuins then
+    local map = {}
+    for k, v in pairs(level.map) do map[k] = v end
+    map.ruins = ruins or require("src.game.ruinpool").spec(level, {})
+    level = setmetatable({ map = map }, { __index = level })
+  end
   for i = 0, 63 do
     local s = (i == 0) and seed or Rng.hash(seed, i)
     local w = attempt(level, s)
