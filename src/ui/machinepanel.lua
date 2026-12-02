@@ -30,6 +30,7 @@ local STATUS = {
   working = { "Working", "leaf" }, starved = { "Waiting for input", "sun" },
   blocked = { "Output full", "red" }, nofuel = { "No Coal in the Core", "red" },
   nopower = { "No power", "red" },
+  corefull = { "Resting: Core full", "teal" },   -- D112: the Core holds 100 of each
   noore = { "No ore under it", "red" }, idle = { "Idle", "stone" },
   noresearch = { "No research queued", "sun" },
   norecipe = { "Pick what to make", "sun" },

@@ -170,12 +170,39 @@ end
 
 function M.kitCount(f, type) return f.kits[type] or 0 end
 
+--- The Core holds at most CAP of each item (D112, playtest #8). Belts, machines,
+-- hand-mining and harvesting stop at it (a full Core backs the belt up, and the
+-- machines rest without burning Coal). Building kits aren't capped. What you put
+-- back by hand (a removed building's contents, a chest or machine emptied) may go
+-- over, so nothing is ever lost. An accepted Request's item is still taken when the
+-- Core is full: the Archivist takes it (f.reqWant, set by the play state).
+M.CAP = 100
+
+--- Can the Core take one more `id` from a belt or a machine?
+function M.coreAccepts(f, id)
+  if id:match("^kit:") then return true end
+  if M.count(f, id) < M.CAP then return true end
+  return f.reqWant ~= nil and (f.reqWant[id] or 0) > 0
+end
+
+--- Room for `id` in the Core (math.huge for kits).
+function M.room(f, id)
+  if id:match("^kit:") then return math.huge end
+  return math.max(0, M.CAP - M.count(f, id))
+end
+
 --- Something arrives at the Core: kits ("kit:<building>") go to the kit store.
-function M.receive(f, id)
+-- `byHand`: put back by hand, so it may go over the cap.
+function M.receive(f, id, byHand)
   f.delivered = f.delivered or {}
   f.delivered[id] = (f.delivered[id] or 0) + 1      -- belted/spat into the Core (for goals)
   local kit = id:match("^kit:(.+)$")
-  if kit then f.kits[kit] = (f.kits[kit] or 0) + 1 else M.addItem(f, id, 1) end
+  if kit then f.kits[kit] = (f.kits[kit] or 0) + 1; return end
+  if not byHand and M.count(f, id) >= M.CAP and f.reqWant and (f.reqWant[id] or 0) > 0 then
+    f.reqWant[id] = f.reqWant[id] - 1               -- the Archivist takes it for the Request
+    return
+  end
+  M.addItem(f, id, 1)
 end
 
 --- Everything a building holds (belt items, chest contents, machine buffers),

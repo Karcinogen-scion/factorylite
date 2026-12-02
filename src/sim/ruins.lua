@@ -130,7 +130,7 @@ function M.update(f, dt)
     local d, st = DEFS[e.ruin], e.stage or 0
     if d.seeds and d.seeds[st] then
       e.seedT = (e.seedT or 0) + dt
-      if e.seedT >= d.seeds[st] then e.seedT = e.seedT - d.seeds[st]; Factory.addItem(f, "pip_seed", 1) end
+      if e.seedT >= d.seeds[st] then e.seedT = e.seedT - d.seeds[st]; if Factory.room(f, "pip_seed") > 0 then Factory.addItem(f, "pip_seed", 1) end end
     end
     if d.research and d.research[st] then rate = math.max(rate, d.research[st]) end
     if d.makes and d.makes.time[st] then           -- the Apothecary brews into the Core (D86)

@@ -87,7 +87,7 @@ function M.place(f, type, x, y, rot, opts)
   local keep
   if old then
     keep = { rot = old.rot, recipe = old.recipe, reach = old.reach, items = old.items }
-    for _, id in ipairs(Factory.contents(old)) do Factory.receive(f, id) end
+    for _, id in ipairs(Factory.contents(old)) do Factory.receive(f, id, true) end
     Factory.removeEntity(f, old)
     local k = Factory.kind(old)
     f.kits[k] = (f.kits[k] or 0) + 1
@@ -103,7 +103,7 @@ end
 --- Remove a building and return its kit to the Core (D43). The Core can't be removed.
 function M.deconstruct(f, e)
   if not e or e.type == "core" or BUILDINGS[e.type].ruin then return false end
-  for _, id in ipairs(Factory.contents(e)) do Factory.receive(f, id) end   -- nothing is lost
+  for _, id in ipairs(Factory.contents(e)) do Factory.receive(f, id, true) end   -- nothing is lost (may go over the cap)
   Factory.removeEntity(f, e)
   local k = Factory.kind(e)
   f.kits[k] = (f.kits[k] or 0) + 1

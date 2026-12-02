@@ -721,6 +721,12 @@ end
 
 --- A on a ripe plant picks it: its seeds go to the Core (D65: A interacts; no Harvest tool).
 function S.harvestAt(x, y)
+  local t0 = Farm.tile(S.factory, x, y)
+  local want = t0 and t0.crop and (Farm.CROPS[t0.crop.id] or Farm.CROPS.pip).seed
+  if want and Factory.room(S.factory, want) <= 0 then          -- D112: the Core holds 100 of each
+    Builder.say(S.builder, "The Core is full of " .. require("data.items")[want].name)
+    return true
+  end
   local seed, n = Farm.harvest(S.factory, x, y)
   if not seed then return false end
   Factory.addItem(S.factory, seed, n)
@@ -806,6 +812,11 @@ function S.updateMining(input, dt, tx, ty)
   if not m then return end
   if not input:down("confirm") or Builder.handType(S.builder) or m.tx ~= tx or m.ty ~= ty then
     S.mining = nil
+    return
+  end
+  if Factory.room(S.factory, m.item) <= 0 then     -- D112: the Core holds 100 of each
+    S.mining = nil
+    Builder.say(S.builder, "The Core is full of " .. require("data.items")[m.item].name)
     return
   end
   m.t = m.t + dt * (S.factory.tempo or 1)          -- D101: slower at night, with the music
@@ -1308,6 +1319,8 @@ function S.updateVictory(dt)
   for _, e in pairs(f.entities) do
     if e.status == "working" and Factory.def(e.type).power then electric = electric + 1 end
   end
+  local got, req, accepted = Victory.requestProgress(v, f.delivered or {})   -- D112: a full Core still takes
+  f.reqWant = (accepted and req) and { [req.item] = req.n - got } or nil      -- an accepted Request's item
   S.vpGains({ Victory.tickClean(v, dt, working, f.smog), Victory.tickRequests(v, f.delivered or {}),
               Victory.tickDecor(v, S.decorCount()), Victory.tickGreening(v, regrown),
               Victory.tickCleanPower(v, dt, electric, f.coalBurned or 0),
@@ -2233,9 +2246,10 @@ local function drawCoreItems(fonts)
   for _, id in ipairs({ "iron_ore", "iron_plate", "coal", "stone" }) do
     Icons.item(id, x, 2)
     love.graphics.setFont(fonts.mini)
-    local s = tostring(Factory.count(S.factory, id))
+    local n = Factory.count(S.factory, id)
+    local s = tostring(n)
     love.graphics.setColor(C("ink", 0)); love.graphics.print(s, x + 11, 5)
-    love.graphics.setColor(C("cream", 3)); love.graphics.print(s, x + 10, 4)
+    love.graphics.setColor(n >= Factory.CAP and C("leaf", 4) or C("cream", 3)); love.graphics.print(s, x + 10, 4)   -- (full: D112)
     x = x + 14 + fonts.mini:getWidth(s) + 4
   end
 end

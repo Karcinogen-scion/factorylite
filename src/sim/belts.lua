@@ -103,6 +103,7 @@ local function putAt(f, x, y, id, fromSide, p)
     if n.rot == fromSide then return false end          -- head-on: can't enter
     return M.accept(f, n, id, fromSide, p or 0)
   elseif n.type == "core" then
+    if not Factory.coreAccepts(f, id) then return false end   -- D112: a full Core backs the belt up
     Factory.receive(f, id)
     return true
   elseif Factory.def(n.type).ruin then                  -- D80: only what its current stage needs (D92: Landmarks too)
@@ -156,6 +157,7 @@ local function deliver(f, e, it, overshoot)
     end
     return false
   elseif n.type == "core" then
+    if not Factory.coreAccepts(f, it.id) then return false end
     Factory.receive(f, it.id)
     return true
   elseif Factory.def(n.type).ruin then

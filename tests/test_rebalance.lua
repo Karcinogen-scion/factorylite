@@ -130,4 +130,41 @@ T["a drill wears its richest tile first, and the wear is saved"] = function(t)
   t.eq(World.minedAt(g.world, 2, 2), World.minedAt(f.world, 2, 2))
 end
 
+T["the Core holds 100 of each: a full Core backs the belt up and the machine rests"] = function(t)
+  local Belts = require("src.sim.belts")
+  local f = setup({ coal = 100, iron_plate = 99, iron_ore = 30 })
+  t.eq(Factory.CAP, 100)
+  t.ok(Factory.coreAccepts(f, "iron_plate")); t.eq(Factory.room(f, "iron_plate"), 1)
+  local fur = Build.place(f, "stone_furnace", 10, 9, 1)     -- spout east into the Core at x = 12
+  Machines.setRecipe(f, fur, "iron_plate"); Machines.loadFromCore(f, fur)
+  run(f, 60)
+  t.eq(Factory.count(f, "iron_plate"), 100, "stops at 100")
+  t.eq(fur.status, "corefull", "resting, not broken")
+  local coal = Factory.count(f, "coal")
+  run(f, 30)
+  t.eq(Factory.count(f, "coal"), coal, "a resting machine burns no Coal")
+  -- spend some: it starts again
+  Factory.takeItem(f, "iron_plate", 30)
+  run(f, 25)
+  t.ok(Factory.count(f, "iron_plate") > 70, "back to work")
+  -- building kits aren't capped; things put back by hand may go over
+  for _ = 1, 150 do Factory.receive(f, "kit:conveyor") end
+  t.eq(f.kits.conveyor, 150)
+  Factory.addItem(f, "stone", 100)
+  Factory.receive(f, "stone", true)
+  t.eq(Factory.count(f, "stone"), 101, "by hand: over the cap")
+  t.eq(Factory.coreAccepts(f, "stone"), false)
+end
+
+T["an accepted Request's item is still taken when the Core is full (the Archivist has it)"] = function(t)
+  local f = setup({ iron_plate = 100 })
+  t.eq(Factory.coreAccepts(f, "iron_plate"), false)
+  f.reqWant = { iron_plate = 2 }
+  t.ok(Factory.coreAccepts(f, "iron_plate"))
+  Factory.receive(f, "iron_plate"); Factory.receive(f, "iron_plate")
+  t.eq(Factory.count(f, "iron_plate"), 100, "not stored")
+  t.eq(f.delivered.iron_plate, 2, "but counted for the Request")
+  t.eq(Factory.coreAccepts(f, "iron_plate"), false, "the Request has what it needs")
+end
+
 return T

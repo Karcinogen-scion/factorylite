@@ -252,7 +252,8 @@ local function spitOne(f, e, id, events)
         local intoUs = (dst.rot + 2) % 4 == front    -- belt points back at the spout
         if not intoUs then ok = Belts.accept(f, dst, id, (front + 2) % 4) end
       elseif dst.type == "core" then
-        Factory.receive(f, id); ok = true
+        if Factory.coreAccepts(f, id) then Factory.receive(f, id); ok = true
+        else e.coreFull = true end                -- D112: resting, not broken
       elseif BUILDINGS[dst.type].ruin then           -- a ruin or a Landmark
         ok = require("src.sim.ruins").accept(f, dst, id)
       elseif dst.type == "chest" then
@@ -348,7 +349,7 @@ local function updateOne(f, e, dt, events)
     elseif total(e.inbuf) == 0 and (e.shots or 0) == 0 then e.status = "starved"
     else e.status = "idle" end
   elseif total(e.outbuf) >= M.OUT_CAP then
-    e.status = e.type == "flower_bed" and "idle" or "blocked"   -- a full Flower Bed just waits (D91)
+    e.status = e.type == "flower_bed" and "idle" or (e.coreFull and "corefull" or "blocked")   -- (D91, D112)
   else
     local time, output, outN, inputs = M.cycle(f, e)
     e.wantsPower = nil
@@ -391,6 +392,7 @@ local function updateOne(f, e, dt, events)
     e.spitT = 0
     for id, n in pairs(e.outbuf) do
       if n > 0 and spitOne(f, e, id, events) then
+        e.coreFull = nil
         e.outbuf[id] = n - 1
         e.spitT = M.SPIT_INTERVAL
         break
@@ -449,7 +451,7 @@ function M.takeOutput(f, e)
   init(e)
   local moved = 0
   for id, n in pairs(e.outbuf) do
-    for _ = 1, n do Factory.receive(f, id) end
+    for _ = 1, n do Factory.receive(f, id, true) end      -- (by hand: may go over the cap)
     moved = moved + n
     e.outbuf[id] = 0
   end

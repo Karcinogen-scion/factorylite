@@ -60,7 +60,7 @@ end
 --- Move all of `id` from the chest to the Core. Returns how many moved.
 function M.takeOut(f, e, id)
   local n = (e.store and e.store[id]) or 0
-  for _ = 1, n do Factory.receive(f, id) end
+  for _ = 1, n do Factory.receive(f, id, true) end         -- (by hand: may go over the cap, D112)
   if e.store then e.store[id] = nil end
   return n
 end

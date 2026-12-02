@@ -326,7 +326,7 @@ function M.drawBadges(f, t, left, top, right, bottom)
   local blink = math.floor(t * 2) % 2 == 0
   for _, e in pairs(f.entities) do
     local st = e.status
-    if st and st ~= "working" and st ~= "idle" then
+    if st and st ~= "working" and st ~= "idle" and st ~= "corefull" then   -- (resting is fine, D112)
       local px, py, sw, sh = e.x * 16, e.y * 16, e.w * 16, e.h * 16
       if px + sw > left and px < right and py + sh > top and py < bottom then
         local bx, by = px + sw - 10, py - 3
