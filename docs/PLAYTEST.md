@@ -48,7 +48,20 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - Things you haven't unlocked no longer show in menus.
 - **Music:** a longer song with a second section, a night arrangement that fades in at dusk, and 5 versions of every instrument.
 
-## Newest: playtest #7 fixes and the building menus (D107, D108)
+## Newest: faster seeds, farming in Level 2 (D109–D111)
+
+- **Greenhouses grow a Pip or Sprout Seed every 4 s** (8 s at night). Farms are faster still: a Pip plant ripens in
+  20 s, a Sprout in 30 s, so a 2×4 farm with a Harvester makes about 48 Pip or 32 Sprout Seeds a minute.
+- **Farming is Level 2's now**: Cultivation, Irrigation, the Harvester, Water Pumps, Pipes and Beehives. Level 1 has
+  Greenhouses and Flower Beds, and its tips point you at Bramble Hedges instead of Cultivation.
+- The Old Greenhouse ruin gives a Pip Seed every 3 s (1.5 s improved).
+- **The melody** is half as loud and plays about 40% of the time.
+- **Ruins remember being found**, so the "found a ruin" scene doesn't play again after you load.
+- **Bloom Sprinklers** come from the **Regrowth** research (Level 2), after Copper and Gears and Minerals.
+
+What to look at: does Level 2 move along now? Is a farm worth the trouble next to a Greenhouse?
+
+## Playtest #7 fixes and the building menus (D107, D108)
 
 - **Building menus have tabs** (L1/R1), like the player menu. **Overview** shows what a machine makes and how fast ("every 1.6 s · 37 a minute"), its progress, what's inside and its fuel. **Load** lets you choose how many to put in (left/right: 1, 5, Fill; A) and take the output out. **Recipe** lists each choice with its time. Y still fills and X still takes out from any tab.
 - **Chests** have **Contents** and **Put in** tabs: put things in from the Core (1, 10, 50 or All). Any machine pulls what it needs from a chest touching its back, so **a chest behind a Pebble Thrower keeps it stocked**.

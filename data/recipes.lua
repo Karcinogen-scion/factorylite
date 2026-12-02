@@ -45,9 +45,9 @@ local R = {
     { id = "blue_flower", inputs = {}, output = "blue_flower", time = 20.0 },
   },
   greenhouse = {
-    { id = "pip_seed", inputs = {}, output = "pip_seed", time = 15.0 },   -- by day; twice as long at night
+    { id = "pip_seed", inputs = {}, output = "pip_seed", time = 4.0 },    -- by day; twice as long at night (playtest #8: was 15)
     -- Level 2 (D70): slowly, from Minerals; Grass Seeds from Pip Seeds
-    { id = "sprout_seed", inputs = { minerals = 1 }, output = "sprout_seed", time = 40.0,
+    { id = "sprout_seed", inputs = { minerals = 1 }, output = "sprout_seed", time = 4.0,    -- (playtest #8: was 40)
       requires = function(f) return f.unlocked ~= nil and f.unlocked.sprout_seed == true end },
     { id = "grass_seed", inputs = { pip_seed = 1 }, output = "grass_seed", time = 15.0,
       requires = function(f) return f.unlocked ~= nil and f.unlocked.grass_seed == true end },

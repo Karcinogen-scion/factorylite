@@ -44,7 +44,7 @@ T["till grass or sand; nothing gets built on farmland"] = function(t)
   t.ok(Build.place(f, "chest", 5, 15, 0))
 end
 
-T["a Pip plant grows only on wet farmland, ripens in 60 s and gives 3 seeds"] = function(t)
+T["a Pip plant grows only on wet farmland, ripens in 20 s and gives 3 seeds"] = function(t)
   local f = setup({ pip_seed = 1 })
   Farm.till(f, 5, 15)
   t.ok(Farm.plant(f, 5, 15, "pip")); t.eq(Factory.count(f, "pip_seed"), 0, "planting uses a seed")
@@ -52,23 +52,23 @@ T["a Pip plant grows only on wet farmland, ripens in 60 s and gives 3 seeds"] = 
   run(f, 30)
   t.eq(Farm.tile(f, 5, 15).crop.t, 0, "dry: no growth")
   t.ok(Farm.water(f, 5, 15, function() return true end))
-  run(f, 31); t.eq(Farm.stage(Farm.tile(f, 5, 15).crop), 1, "young at the halfway mark")
-  run(f, 30); t.ok(Farm.ripe(Farm.tile(f, 5, 15).crop))
+  run(f, 11); t.eq(Farm.stage(Farm.tile(f, 5, 15).crop), 1, "young at the halfway mark")
+  run(f, 10); t.ok(Farm.ripe(Farm.tile(f, 5, 15).crop))
   local seed, n = Farm.harvest(f, 5, 15)
   t.eq(seed, "pip_seed"); t.eq(n, 3)
   t.eq(Farm.tile(f, 5, 15).wet, false, "harvesting dries the tile")
   t.eq(Farm.tile(f, 5, 15).crop, nil)
 end
 
-T["the Greenhouse grows a seed every 15 s by day, every 30 s at night"] = function(t)
+T["the Greenhouse grows a seed every 4 s by day, every 8 s at night (playtest #8)"] = function(t)
   local f = setup({})
   local g = Build.place(f, "greenhouse", 10, 10, 1)
   g.recipe = "pip_seed"
   f.dark = 0
-  run(f, 15.2); t.eq(g.outbuf.pip_seed, 1)
+  run(f, 4.2); t.eq(g.outbuf.pip_seed, 1)
   f.dark = 1
-  run(f, 15); t.eq(g.outbuf.pip_seed, 1, "half speed at night")
-  run(f, 15.5); t.eq(g.outbuf.pip_seed, 2)
+  run(f, 4); t.eq(g.outbuf.pip_seed, 1, "half speed at night")
+  run(f, 4.2); t.eq(g.outbuf.pip_seed, 2)
 end
 
 T["a pump on the shore fills its pipes; the Core connected to them lets you water by hand"] = function(t)
@@ -181,9 +181,9 @@ T["Level 2: Sprouts grow only in wet, fertilized soil; harvesting uses the Miner
   t.ok(Farm.fertilize(f, 5, 5))
   t.eq(Factory.count(f, "minerals"), 1)
   t.ok(Farm.plant(f, 5, 5, "sprout"))
-  run(f, 60)
-  t.eq(Farm.ripe(Farm.tile(f, 5, 5).crop), false, "not after 60 s")
-  run(f, 31)
+  run(f, 20)
+  t.eq(Farm.ripe(Farm.tile(f, 5, 5).crop), false, "not after 20 s")
+  run(f, 11)
   local seed, n = Farm.harvest(f, 5, 5)
   t.eq(seed, "sprout_seed"); t.eq(n, 3)
   t.eq(Farm.tile(f, 5, 5).fert, nil, "the Minerals are used up")

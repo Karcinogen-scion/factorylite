@@ -31,9 +31,9 @@ return {
       { name = "Rebuild", needs = { dirt = 40, stone_brick = 20, pip_seed = 10 } },
       { name = "Improve", needs = { dirt = 80, grassland_sample = 20 } },
     },
-    seeds = { [2] = 12, [3] = 6 },                 -- a Pip Seed into the Core every this many seconds
-    perk = { [2] = "Grows a Pip Seed every 12 s, straight into the Core.",
-             [3] = "A Pip Seed every 6 s." },
+    seeds = { [2] = 3, [3] = 1.5 },                -- a Pip Seed into the Core every this many seconds
+    perk = { [2] = "Grows a Pip Seed every 3 s, straight into the Core.",   -- (playtest #8: Greenhouses take 4 s now)
+             [3] = "A Pip Seed every 1.5 s." },
   },
   -- D85: first found in Level 2 (any level's map can place any ruin)
   pump_house = {

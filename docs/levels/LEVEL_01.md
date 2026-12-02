@@ -17,15 +17,15 @@ The first real level: the core loop with three-ingredient research, ruins, the f
 
 ## Winning
 - **Victory Points:** Bronze 5 (wins the level), Silver 8, Gold 11.
-- **Sources:** Endless Research; ruins (1 each, +1 for all); the World Tree Landmark (2); a clean factory (2); Hold
+- **Sources:** Endless Research; ruins (1 each, +1 for all); the World Tree Landmark (required to win, no points, D107); a clean factory (2); Hold
   the Line (1, not on Relaxed); the Archivist's Requests (40 Iron Plates, 40 Stone Bricks, 60 Dirt, 30 Pip Seeds,
-  15 Grassland Samples, in order); decorations (value 20); pollinators; a rare visitor.
+  15 Grassland Samples, in order); decorations (value 20); a rare visitor. (Pollinators moved to Level 2 with farming, D111.)
 
 ## Research
 - **Grassland Sample** = Pip Seed + Dirt + Stone Brick, in a Fabricator; belted into the Core, which spends one a
   second on what's queued.
-- Nodes: Cultivation, Irrigation, Harvester, Lamps, Bramble Hedges, Pebble Thrower, Drone Tune-up, then Endless
-  Research (each level 1.5× the last, a Victory Point each).
+- Nodes: Lamps, Bramble Hedges, Pebble Thrower, Drone Tune-up, then Endless Research (each level 1.5× the last, a
+  Victory Point each). **No farming** (D111): Greenhouses grow the Pip Seeds; farms come in Level 2.
 - **Dirt** from a Stone Crusher; **Stone Brick** from a furnace set to Stone Brick.
 
 ## The map (generator guarantees)
@@ -38,14 +38,14 @@ The first real level: the core loop with three-ingredient research, ruins, the f
 | Place | Restored | Improved |
 |---|---|---|
 | Old Water Wheel | 6 power; gives 4 Power Poles and an Electric Drill (D89) | 12 power |
-| Old Greenhouse | a Pip Seed into the Core every 12 s | every 6 s |
+| Old Greenhouse | a Pip Seed into the Core every 3 s | every 1.5 s |
 | Old Observatory | the Core researches twice as fast | three times |
-| World Tree Sapling | 2 Victory Points; glows at night | |
+| World Tree Sapling | required to win; glows at night | |
 
 ## Start, night and threats
 - Start: 20 Coal and nothing else (D64). Late afternoon: night falls about 4 minutes in.
 - Weather from the start (D90). Smoglings at night on Standard and Wild.
 
 ## Sprig's tips (guidance on)
-Automate Coal → build a Stone Crusher → a Grassland Sample into the Core → research Cultivation → a first Victory
+Automate Coal → build a Stone Crusher → a Grassland Sample into the Core → research Bramble Hedges → a first Victory
 Point → the first night. Level 0 teaches the basics, so Level 1's tips start at what's new.

@@ -51,16 +51,16 @@ T["research is spent in the Core, one sample a second (D80)"] = function(t)
   f.research = Research.new(1, nil, { noVictory = true })
   f.coreResearch = true
   Factory.addItem(f, "grassland_sample", 12)
-  t.ok(Research.enqueue(f.research, "cultivation"))
-  local cost = Research.cost(f.research, "cultivation")
+  t.ok(Research.enqueue(f.research, "lamps"))
+  local cost = Research.cost(f.research, "lamps")
   local evs = run(f, cost - 0.5)
-  t.ok(not Research.has(f.research, "cultivation"), "not yet")
+  t.ok(not Research.has(f.research, "lamps"), "not yet")
   evs = run(f, 1)
-  t.ok(Research.has(f.research, "cultivation"), "done after " .. cost .. " s")
+  t.ok(Research.has(f.research, "lamps"), "done after " .. cost .. " s")
   t.eq(Factory.count(f, "grassland_sample"), 12 - cost)
   local got
   for _, e in ipairs(evs) do if e.kind == "research" then got = e.tech end end
-  t.eq(got, "cultivation")
+  t.eq(got, "lamps")
 end
 
 T["research pauses without samples and doesn't touch Pip Seeds"] = function(t)
@@ -143,17 +143,18 @@ T["ruins: the old greenhouse grows seeds; the observatory speeds research"] = fu
   f.research = Research.new(1, nil, { noVictory = true })
   local g = ruinAt(f, "old_greenhouse"); g.stage = 2
   local o = Factory.add(f, "ruin", 30, 10, 0); o.ruin, o.stage, o.got = "observatory", 2, {}
-  run(f, 12.1)
+  run(f, 3.1)
   t.eq(Factory.count(f, "pip_seed"), 1)
   t.eq(f.research.coreRate, 2)
 end
 
 T["ruins survive a save"] = function(t)
   local f, w = setup()
-  local e = ruinAt(f, "observatory"); e.stage = 1; e.got = { stone_brick = 7 }; e.found = true
+  local e = ruinAt(f, "observatory"); e.stage = 1; e.got = { stone_brick = 7 }; e.found = true; e.met = true
   local f2 = Factory.restore(w, Factory.serialize(f))
   local back = Ruins.list(f2)[1]
   t.eq(back.ruin, "observatory"); t.eq(back.stage, 1); t.eq(back.got.stone_brick, 7); t.ok(back.found)
+  t.ok(back.met, "Sprig remembers meeting it: no 'found a ruin' scene after loading (playtest #8)")
 end
 
 T["Victory Points: sources, medals as a score"] = function(t)

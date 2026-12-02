@@ -53,12 +53,12 @@ The original pillars stay (built for the pocket, smooth as a drone, readable at 
 |---|---|---|---|
 | **Endless Research** | 1 each | Once a level's tree is done, a repeatable node appears; each repeat costs 1.5× the last | 1, 2, Freeplay |
 | **Ruins** | 1 each, +1 for all | Restore a ruin (§6) | 1, 2, Freeplay |
-| **Landmark** | 2 | Restore the level's Landmark, all three stages (§7) | 1, 2, Freeplay |
+| **Landmark** | — | Restore the level's Landmark, all three stages (§7). **Required to win**, no points (D107) | 1, 2, Freeplay |
 | **Clean Factory** | 2 | No smog for 5 minutes while 10 machines work | 1, 2, Freeplay |
 | **Hold the Line** | 1 | 3 nights in a row without losing a building (not on Relaxed) | 1, 2, Freeplay |
 | **Archivist's Requests** | 1 each | Belt what the Archivist asks for into the Core; the next one follows. Freeplay's never end, each a little bigger (D93) | 1, 2, Freeplay |
 | **Decorations** | 1 | Reach the level's decoration value (Level 1: 20, Level 2: 25, Freeplay: 25); see §12 | 1, 2, Freeplay |
-| **Pollinators** | 1 | 3 Beehives, each near a blooming Flower Bed and 8 farm tiles (D92) | 1, 2, Freeplay |
+| **Pollinators** | 1 | 3 Beehives, each near a blooming Flower Bed and 8 farm tiles (D92) | 2, Freeplay (D111) |
 | **A Rare Visitor** | 1 | Once decorations reach the target or 50 tiles are regrown, a golden butterfly appears out in the land. Find it (D92) | 1, 2, Freeplay |
 | **Greening** | 1 per tier | Regrow 50, 150 and 300 tiles of withered ground | 2, Freeplay |
 | **Kill Hearts** | 1 each | Kill a Blight Heart with a Remedy (§8, D104) | 2, Freeplay |
@@ -95,7 +95,7 @@ The original pillars stay (built for the pocket, smooth as a drone, readable at 
 | Ruin | Where | Restored | Improved |
 |---|---|---|---|
 | **Old Water Wheel** | Level 1 (visible), Level 2 | Makes 6 power; gives **4 Power Poles and an Electric Drill** (D89) | 12 power |
-| **Old Greenhouse** | Level 1 | A Pip Seed into the Core every 12 s | every 6 s |
+| **Old Greenhouse** | Level 1 | A Pip Seed into the Core every 3 s | every 1.5 s |
 | **Old Observatory** | Levels 1 and 2 | The Core researches twice as fast | three times |
 | **Old Pump House** | Level 2 (visible) | Keeps farmland within 6 tiles watered | within 9 |
 | **Old Apothecary** | Level 2 | **Brews Remedies** (§8) | twice as fast |

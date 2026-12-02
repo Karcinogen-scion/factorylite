@@ -10,13 +10,15 @@ local Factory = require("src.sim.factory")
 
 local M = {}
 
-M.GROW = 60            -- seconds from planting to ripe (full speed day and night)
+M.GROW = 20            -- seconds from planting to ripe (full speed day and night; playtest #8: was 60)
 M.YIELD = 3            -- seeds from a ripe Pip plant
 M.WATER_PER_TILE = 5   -- water used to wet one tile (by hand or by an Irrigator)
 M.CROPS = {
-  pip = { seed = "pip_seed", yield = 3, grow = 60 },
+  -- playtest #8 (D111): farms stay ahead of a 4 s Greenhouse: a 2x4 farm with a
+  -- Harvester makes about 48 Pip Seeds or 32 Sprout Seeds a minute
+  pip = { seed = "pip_seed", yield = 3, grow = 20 },
   -- Level 2 (D70): its own plant; it grows only in wet, FERTILIZED soil
-  sprout = { seed = "sprout_seed", yield = 3, grow = 90, fert = true },
+  sprout = { seed = "sprout_seed", yield = 3, grow = 30, fert = true },
 }
 M.MINERALS_PER_TILE = 1   -- Minerals used to fertilize one tile
 

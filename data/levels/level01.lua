@@ -43,7 +43,7 @@ return {
   -- D79/D80: Victory Points. Bronze wins the level; medals are the score.
   victory = {
     target = { 5, 8, 11 },
-    sources = { "research", "ruins", "landmark", "clean", "hold", "requests", "decor", "pollinators", "visitor" },
+    sources = { "research", "ruins", "landmark", "clean", "hold", "requests", "decor", "visitor" },   -- (Pollinators: Level 2, with farming)
     requests = {                  -- the Archivist's Requests, belted into the Core, in order
       { item = "iron_plate", n = 40 }, { item = "stone_brick", n = 40 }, { item = "dirt", n = 60 },
       { item = "pip_seed", n = 30 }, { item = "grassland_sample", n = 15 },
@@ -92,13 +92,13 @@ return {
     { id = "sample", text = "Send a Grassland Sample to the Core", check = "coreGot", arg = "grassland_sample",
       tip = { "[directive] Press A on a Fabricator and choose Grassland Sample.",
               "[directive] Feed it Pip Seeds, Dirt and Stone Bricks, and point its front into the Core." } },
-    { id = "cultivation", text = "Research Cultivation", check = "researched", arg = "cultivation",
+    { id = "hedges", text = "Research Bramble Hedges", check = "researched", arg = "bramble_hedge",
       tip = { "[directive] The Core spends one Grassland Sample per second on research.",
-              "[directive] Press X to open the menu, then use R1 to scroll to the Research tab. Pick Cultivation and press A to queue it.",
-              "[excited] Farming! I'm a seed-drone. This is what I was made for." } },
+              "[directive] Press X to open the menu, then use R1 to scroll to the Research tab. Pick Bramble Hedges and press A to queue it.",
+              "[curious] A wall of thorns the Blight can't creep through. I'd like a few of those before dark." } },
     { id = "points", text = "Earn a Victory Point", check = "vp", arg = 1,
-      tip = { "[directive] The panel at the top left counts Victory Points. Five Victory Points win the level.",
-              "[directive] Press Start, then choose Victory Points, to see every way to earn them." } },
+      tip = { "[directive] The panel at the top left counts Victory Points. To win, earn five and restore the World Tree.",
+              "[directive] Press X, then use R1 to scroll to the Victory tab, to see every way to earn them." } },
     { id = "night", text = "See your first night", check = "night" },
   },
 }

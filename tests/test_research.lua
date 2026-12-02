@@ -47,18 +47,18 @@ end
 
 local function feed(f, n) Factory.addItem(f, "pip_seed", n) end
 
-T["Level 1 tree: eight techs to research; Level 2 techs stay hidden"] = function(t)
+T["Level 1 tree: no farming (playtest #8); Level 2 techs stay hidden"] = function(t)
   local r = Research.new(1)
   t.eq(Research.state(r, "pip_seed"), "done", "Pip Seed is known from the start")
   t.eq(Research.state(r, "bramble_hedge"), "available")
   t.eq(Research.state(r, "pebble_thrower"), "locked", "needs Hedges")
-  t.eq(Research.state(r, "cultivation"), "available")
-  t.eq(Research.state(r, "victory_1"), "locked", "Victory needs Cultivation (D63), not the side techs")
+  t.eq(Research.state(r, "cultivation"), "capped", "farming is Level 2's")
+  t.eq(Research.state(r, "victory_1"), "available", "Victory needs nothing but samples")
   t.eq(Research.state(r, "long_suction"), "capped")
   local ok, why = Research.enqueue(r, "long_suction")
   t.eq(ok, false); t.eq(why, "Level 2")
   local vis = table.concat(Research.visible(r), ",")
-  t.eq(vis, "bramble_hedge,cultivation,drone_tuneup,harvesting,irrigation,lamps,pebble_thrower,pip_seed,victory_1",
+  t.eq(vis, "bramble_hedge,drone_tuneup,lamps,pebble_thrower,pip_seed,victory_1",
        "Level 2 techs don't show")
 end
 
@@ -67,8 +67,8 @@ T["queueing a tech queues its missing prerequisites first"] = oldCosts(function(
   t.ok(Research.enqueue(r, "pebble_thrower"))
   t.eq(table.concat(r.queue, ","), "bramble_hedge,pebble_thrower")
   t.ok(Research.enqueue(r, "victory_1"))
-  t.eq(Research.queuePos(r, "victory_1"), 4, "after Cultivation, which it needs")
-  t.eq(Research.seedsNeeded(r), 5 + 10 + 5 + 60)
+  t.eq(Research.queuePos(r, "victory_1"), 3)
+  t.eq(Research.seedsNeeded(r), 5 + 10 + 60)
   local ok, why = Research.enqueue(r, "victory_1")
   t.eq(ok, false); t.eq(why, "Already queued")
 end)

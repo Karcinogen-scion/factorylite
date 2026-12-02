@@ -94,6 +94,10 @@ return {
       tip = { "[directive] A Stone Crusher grinds Stone and Iron Ore into Minerals.",
               "[curious] Two ingredients... how do I get both in?",
               "[directive] Run two Conveyor Belts side by side into its back, one for each ingredient." } },
+    { id = "cultivation", text = "Research Cultivation", check = "researched", arg = "cultivation",
+      tip = { "[directive] Research Cultivation to till, water and plant farms.",
+              "[directive] A farm grows far more seeds than a Greenhouse. It needs water: a Water Pump on the shore, then Pipes.",
+              "[excited] Farming! I'm a seed-drone. This is what I was made for." } },
     { id = "sprouts", text = "Grow Sprout Seeds", check = "coreHas", arg = { "sprout_seed", 3 },
       tip = { "[directive] Set a Greenhouse to Sprout Seed and feed it Minerals.",
               "[directive] Sprouts only grow on farmland that's watered and fertilized.",
@@ -112,6 +116,6 @@ return {
               "[directive] Place it on top of a Burner Drill. The Burner Drill goes back to the Hotbar." } },
     { id = "points", text = "Earn six Victory Points", check = "vp", arg = 6,
       tip = { "[happy] Greening the land counts toward Victory Points here!",
-              "[directive] Press Start, then choose Victory Points, to see every way to earn them." } },
+              "[directive] Press X, then use R1 to scroll to the Victory tab, to see every way to earn them." } },
   },
 }

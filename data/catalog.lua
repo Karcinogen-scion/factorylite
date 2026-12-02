@@ -15,13 +15,13 @@ return {
   { id = "lamp", level = 1 },
   { id = "bramble_hedge", level = 1 },
   { id = "pebble_thrower", level = 1 },
-  { id = "water_pump", level = 1 },
-  { id = "pipe", level = 1 },
-  { id = "pipe_ug", level = 1 },
-  { id = "irrigator", level = 1 },
-  { id = "harvester", level = 1 },
+  { id = "water_pump", level = 2 },        -- playtest #8: farming is Level 2's
+  { id = "pipe", level = 2 },
+  { id = "pipe_ug", level = 2 },
+  { id = "irrigator", level = 2 },
+  { id = "harvester", level = 2 },
   { id = "flower_bed", level = 1 },        -- D91: decorations, from the start of Level 1
-  { id = "beehive", level = 1 },           -- D92
+  { id = "beehive", level = 2 },           -- D92 (playtest #8: with farming, in Level 2)
   { id = "fence", level = 1 },
   { id = "stone_path", level = 1 },
   { id = "bench", level = 1 },

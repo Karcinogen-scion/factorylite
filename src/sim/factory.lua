@@ -251,7 +251,7 @@ function M.serialize(f)
     if e.type ~= "core" then
       local st = { items = e.items, store = e.store, inbuf = e.inbuf, outbuf = e.outbuf,
                    progress = e.progress, recipe = e.recipe, fuel = e.fuel, hp = e.hp, shots = e.shots,
-                   water = e.water, reach = e.reach, ruin = e.ruin, stage = e.stage, got = e.got, found = e.found, brewT = e.brewT,
+                   water = e.water, reach = e.reach, ruin = e.ruin, stage = e.stage, got = e.got, found = e.found, met = e.met, brewT = e.brewT,
                    charge = e.charge, paint = e.paint }
       ents[#ents + 1] = { e.kitType or e.type, e.x, e.y, e.rot, st }
     end
@@ -280,6 +280,7 @@ function M.restore(world, data)
       local e = M.add(f, r[1], r[2], r[3], r[4])
       local st = r[5] or {}
       for k, v in pairs(st) do e[k] = v end
+      if e.ruin and e.met == nil and (e.stage or 0) > 0 then e.met = true end   -- (older saves: you've been there)
       -- saves from before the selectors (D70) have no recipe: those machines keep running
       -- their old (first) recipe
       if BUILDINGS[r[1]].selector and st.recipe == nil then e.recipe = nil end

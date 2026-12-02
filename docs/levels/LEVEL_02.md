@@ -25,13 +25,14 @@ earns land back from the Blight, and switches to water and wind.
 
 ## Winning
 - **Victory Points:** Bronze 6, Silver 10, Gold 14.
-- **Sources:** Endless Research; ruins; the Old Fountain Landmark (2); **greening** (50, 150, 300 tiles regrown);
+- **Sources:** Endless Research; ruins; the Old Fountain Landmark (required to win, no points, D107); **greening** (50, 150, 300 tiles regrown);
   **Hearts killed** (D86, D104); a clean factory; **clean power** (D92); Hold the Line; the Archivist's Requests (60 Copper
   Plates, 60 Minerals, 40 Sprout Seeds, 20 Riverbank Samples, 20 Grass Seeds); decorations (value 25); pollinators; a
   rare visitor.
 
 ## Research
-- **Grassland Samples** at first (Logistics II, Copper and Gears, Minerals, Salting, Electricity), then **Riverbank
+- **Grassland Samples** at first (**Cultivation, Irrigation, Harvester** (farming starts here, D111), Logistics II,
+  Copper and Gears, Minerals, Salting, Electricity), then **Riverbank
   Samples** (Sprout Seed + Stone Brick + Minerals) for the rest: Long Suction, Growth, Regrowth, Brick Furnace, Geared
   Drill, Fast Belt, Wind Power, Drill Speed, Furnace Speed, Research Speed; then Endless Research.
 - **Electricity (D89):** Power Poles and the Electric Drill. **Wind Power:** Wind Turbines and Batteries.
@@ -52,11 +53,12 @@ earns land back from the Blight, and switches to water and wind.
 | Old Water Wheel | 6 power; 4 Power Poles and an Electric Drill | 12 power |
 | Old Observatory | the Core researches twice as fast | three times |
 | Old Apothecary | brews a Remedy every 40 s from 10 Salt, 10 Minerals, 5 Riverbank Samples | every 20 s |
-| Old Fountain | 2 Victory Points | |
+| Old Fountain | required to win | |
 
 ## Start
 20 Coal. The same start time as Level 1. Weather and night threats as everywhere.
 
 ## Sprig's tips (guidance on)
-Mine Iron Ore → smelt → grow Pip Seeds → research Logistics II → smelt Copper → make Minerals → grow Sprout Seeds →
+Mine Iron Ore → smelt → grow Pip Seeds → research Logistics II → smelt Copper → make Minerals → research Cultivation →
+grow Sprout Seeds →
 research Regrowth → regrow 10 tiles → build a Geared Drill → six Victory Points. Only what's new in Level 2 gets a tip.
