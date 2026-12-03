@@ -91,6 +91,25 @@ M.pages = {
       "[curious] Drones... like me? That's easy. I'm a seed-drone!",
     },
   },
+  -- D113: Level 2 may draw a Level 1 ruin at random; these are its pages there
+  seed_trays = {
+    date = "2136-08-19", title = "19 August 2136 · Old Greenhouse",
+    lines = {
+      "[directive] Document scanned. Name unreadable. A planting log, kept in pencil.",
+      "[page:19 August 2136] Year 3. Nothing comes up in the trays any more. Same soil, same water, same seed as last spring.",
+      "[page:19 August 2136] Two trays took under the old glass at the far end. The rest just sit there, waiting for something we can't give them.",
+      "[curious] My seeds grow here. What do they have that theirs didn't?",
+    },
+  },
+  thin_air = {
+    date = "2137-03-02", title = "2 March 2137 · Old Observatory",
+    lines = {
+      "[directive] Document scanned. Name unreadable. Columns of numbers run down the margin.",
+      "[page:2 March 2137] Year 4. The air readings dropped again. They told us Strain Nine would stop once the sky was clean. The sky has been clean for three years.",
+      "[page:2 March 2137] The stars are very bright now. I wish I could enjoy them.",
+      "[worried] It's still going? Even after the sky was clean?",
+    },
+  },
   going_south = {
     date = "2140-05-14", title = "14 May 2140 · Old Fountain",
     lines = {
@@ -127,7 +146,7 @@ M.levels = {
   -- D113: the Fountain, the Apothecary and the World Tree are always there; the Pump
   -- House or the Water Wheel give their page if the level draws them
   [2] = { pump_house = "pumps_off", water_wheel = "smoke", apothecary = "recipe", world_tree = "gone_dark",
-          old_fountain = "going_south" },
+          old_fountain = "going_south", old_greenhouse = "seed_trays", observatory = "thin_air" },
 }
 
 M.default = { old_greenhouse = "trial", water_wheel = "blue_sky", observatory = "lantern", world_tree = "planting_tag",

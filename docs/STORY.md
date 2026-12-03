@@ -166,10 +166,13 @@ Level 1 (Act I): the Archivist wakes Sprig and won't say where everyone is. Page
 scientist's trial), the **Old Water Wheel** (the miller, Year 1), the **Old Observatory** (the astronomer: the tree
 still glows; Tree of Life crews), the **World Tree Sapling** (its planting tag: *wake the Vault*).
 
-Level 2 (Act I): Copper Creek, where the Blight came earlier. Pages: the **Old Pump House** (the farmer, Year 3), the
-**Old Apothecary** (Year 5: the recipe that kills a Heart; it was *built* to hold on), the **Old Water Wheel** (a letter from the mill, Year 2: smoke feeds it),
-the **Old Observatory** (the tree goes dark; "if the drones ever come"), the **Old Fountain** ("We are going south, to
-the Vault"; the Archivist: "That record is not available to you."). **A lost Sprig Drone** near a Heart, with its
+Level 2 (Act I): Copper Creek, where the Blight came earlier. It always has the **Old Apothecary** (Year 5: the recipe
+that kills a Heart; it was *built* to hold on), the **Old Fountain** ("We are going south, to the Vault"; the
+Archivist: "That record is not available to you.") and the **World Tree Sapling** (the tree goes dark; "if the drones
+ever come"). One more place is drawn at random (D113), with its own Level 2 page: the **Old Pump House** (the farmer,
+Year 3), the **Old Water Wheel** (a letter from the mill, Year 2: smoke feeds it), the **Old Greenhouse** (19 August
+2136, Year 3: nothing comes up in the trays any more) or the **Old Observatory** (2 March 2137, Year 4: the air
+readings keep dropping; "the sky has been clean for three years"). **A lost Sprig Drone** near a Heart, with its
 experiment log (11 August 2297: it tried to drown the Heart; the log stops mid-word); back at the Core, the Archivist:
 "The data gathered is useful."
 

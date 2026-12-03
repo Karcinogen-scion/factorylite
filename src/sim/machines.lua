@@ -156,7 +156,7 @@ function M.fuelScale(f, e)
   if e.type == "stone_furnace" then return 1 / M.FURNACE_SLOW end
   return 1
 end
-M.FURNACE_SLOW = 5      -- furnaces are 5x slower than before (Level 0 keeps the old speed)
+M.FURNACE_SLOW = 10 / 3 -- furnaces are this much slower than before (Level 0 keeps the old speed)
 
 --- A drill has made one `item`: the richest tile of it under the drill wears a little.
 function M.wear(f, e, item)

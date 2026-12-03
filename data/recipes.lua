@@ -6,15 +6,16 @@ local R = {
   burner_drill = {
     -- drills don't take inputs: they mine the ore under them. Seconds per item at 100%
     -- (four ore tiles at richness 1). Playtest #8 (D112): iron, copper and salt 10x
-    -- slower, stone 4x, coal the same. Level 0 keeps the old 2 s for all (classicSpeeds).
-    mine = { time = 2.0, byItem = { iron_ore = 20, copper_ore = 20, salt_rock = 20, stone = 8, coal = 2 } },
+    -- slower, stone 4x, coal the same; playtest #9: then 50% faster (not coal).
+    -- Level 0 keeps the old 2 s for all (classicSpeeds).
+    mine = { time = 2.0, byItem = { iron_ore = 40 / 3, copper_ore = 40 / 3, salt_rock = 40 / 3, stone = 16 / 3, coal = 2 } },
   },
-  -- (playtest #8: 5x slower, was 2 s; Level 0 keeps 2 s)
+  -- (playtest #8: 5x slower, was 2 s; playtest #9: 50% faster again, 6.7 s; Level 0 keeps 2 s)
   stone_furnace = {
-    { id = "iron_plate", inputs = { iron_ore = 1 }, output = "iron_plate", time = 10.0 },
-    { id = "stone_brick", inputs = { stone = 2 }, output = "stone_brick", time = 10.0 },   -- D80
+    { id = "iron_plate", inputs = { iron_ore = 1 }, output = "iron_plate", time = 20 / 3 },
+    { id = "stone_brick", inputs = { stone = 2 }, output = "stone_brick", time = 20 / 3 },   -- D80
     -- Level 2: once Copper and Gears is researched
-    { id = "copper_plate", inputs = { copper_ore = 1 }, output = "copper_plate", time = 10.0,
+    { id = "copper_plate", inputs = { copper_ore = 1 }, output = "copper_plate", time = 20 / 3,
       requires = function(f) return f.unlocked ~= nil and f.unlocked.copper_plate == true end },
   },
   -- Level 2 (D70): two ingredients for Minerals (the fertilizer), salt rock for Salt

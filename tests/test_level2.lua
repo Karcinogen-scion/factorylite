@@ -86,7 +86,8 @@ T["a ruin costs more in a later level; the Fountain counts toward decorations"] 
   -- Level 2's pages: the World Tree's is its own; a Level 1 ruin drawn here gives none
   local J = require("data.journal")
   t.eq(J.pageFor(2, "world_tree"), "gone_dark")
-  t.eq(J.pageFor(2, "old_greenhouse"), nil, "no repeat of Level 1's page")
+  t.eq(J.pageFor(2, "old_greenhouse"), "seed_trays", "its own Level 2 page, not Level 1's again")
+  t.eq(J.pageFor(2, "observatory"), "thin_air")
   t.eq(J.pageFor(2, "water_wheel"), "smoke")
 end
 

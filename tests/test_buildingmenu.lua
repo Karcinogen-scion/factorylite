@@ -103,8 +103,7 @@ T["the speed the menu shows is how fast it really works"] = function(t)
   local _, perMin = MP.rate(time, n, Machines.speed(f, fur))
   t.ok(math.abs(made - 60 / secs) <= 1.5, ("made %d in a minute; the menu says every %s s (%s)"):format(made, secs, perMin))
   f.furnaceMul = 2
-  t.eq(MP.rate(time, n, Machines.speed(f, fur)), ("Every %s s"):format(secs / 2 == math.floor(secs / 2) and ("%d"):format(secs / 2) or ("%.1f"):format(secs / 2)),
-       "upgrades show in the speed")
+  t.eq(MP.rate(time, n, Machines.speed(f, fur)), (MP.rate(time / 2, n, 1)), "upgrades show in the speed")
 end
 
 T["chests: put things in from the Core, and a machine behind pulls from them"] = function(t)

@@ -17,10 +17,10 @@ local function setup(items, ore)
 end
 local function run(f, s) for _ = 1, math.floor(s * 60 + 0.5) do Sim.advance(f, 1 / 60) end end
 
-T["drill speeds per ore: iron 10x slower, stone 4x, coal the same"] = function(t)
+T["drill speeds per ore: iron 6.7x slower, stone 2.7x, coal the same (playtest #9)"] = function(t)
   local f = setup()
-  t.eq(Machines.mineTime(f, "iron_ore"), 20); t.eq(Machines.mineTime(f, "copper_ore"), 20)
-  t.eq(Machines.mineTime(f, "salt_rock"), 20); t.eq(Machines.mineTime(f, "stone"), 8)
+  t.near(Machines.mineTime(f, "iron_ore"), 13.333, 0.01); t.near(Machines.mineTime(f, "copper_ore"), 13.333, 0.01)
+  t.near(Machines.mineTime(f, "salt_rock"), 13.333, 0.01); t.near(Machines.mineTime(f, "stone"), 5.333, 0.01)
   t.eq(Machines.mineTime(f, "coal"), 2)
   f.classic = true
   t.eq(Machines.mineTime(f, "iron_ore"), 2, "Level 0 keeps the old speed")
@@ -46,14 +46,14 @@ T["25% per ore tile, times its richness: an Electric Drill on 9 fresh tiles runs
   t.near(r, 0.8125, 1e-9)
 end
 
-T["a furnace takes 10 s a plate; a furnace kit costs 6 Stone"] = function(t)
+T["a furnace takes 6.7 s a plate; a furnace kit costs 6 Stone"] = function(t)
   t.eq(require("data.buildings").stone_furnace.kit.stone, 6)
   local f = setup({ coal = 100, iron_ore = 10 })
   local fur = Build.place(f, "stone_furnace", 20, 10, 1)
   local chest = Build.place(f, "chest", 22, 10, 0)
   Machines.setRecipe(f, fur, "iron_plate"); Machines.loadFromCore(f, fur)
-  run(f, 9.5); t.eq(chest.store.iron_plate, nil, "not yet")
-  run(f, 1); t.eq(chest.store.iron_plate, 1)
+  run(f, 6.4); t.eq(chest.store.iron_plate, nil, "not yet")
+  run(f, 0.6); t.eq(chest.store.iron_plate, 1)
 end
 
 T["fuel is used per item: a plate costs the Coal it did before (about 0.4)"] = function(t)
@@ -63,10 +63,10 @@ T["fuel is used per item: a plate costs the Coal it did before (about 0.4)"] = f
   local chest = Build.place(f, "chest", 22, 10, 0)
   Machines.setRecipe(f, fur, "iron_plate"); Machines.loadFromCore(f, fur)
   local coal0 = Factory.count(f, "coal")
-  run(f, 100.5)
+  run(f, 67)
   local plates = chest.store.iron_plate or 0
-  local used = coal0 - Factory.count(f, "coal") + (fur.fuel > 0 and 0 or 0)
-  t.eq(plates, 10, "10 plates in 100 s")
+  local used = coal0 - Factory.count(f, "coal")
+  t.eq(plates, 10, "10 plates in 67 s")
   t.ok(used >= 2 and used <= 3, ("furnace: about 0.2 Coal a plate, %d Coal for %d"):format(used, plates))
   -- a drill: 0.2 Coal an ore at 100%
   local g = setup({ coal = 100 })
@@ -74,8 +74,8 @@ T["fuel is used per item: a plate costs the Coal it did before (about 0.4)"] = f
   Build.place(g, "burner_drill", 2, 2, 1)
   local ch = Build.place(g, "chest", 4, 2, 0)
   local c0 = Factory.count(g, "coal")
-  run(g, 200.5)
-  t.eq(ch.store.iron_ore, 10, "1 ore every 20 s at 100%")
+  run(g, 134)
+  t.eq(ch.store.iron_ore, 10, "1 ore every 13.3 s at 100%")
   local u = c0 - Factory.count(g, "coal")
   t.ok(u >= 2 and u <= 3, "drill: about 0.2 Coal an ore, used " .. u)
 end
@@ -119,7 +119,7 @@ T["a drill wears its richest tile first, and the wear is saved"] = function(t)
   local f = setup()
   local d = Build.place(f, "burner_drill", 2, 2, 1)
   local ch = Build.place(f, "chest", 4, 2, 0)
-  run(f, 4 * 16.5)                                          -- about 4 ore at 125%
+  run(f, 4 * 11)                                            -- about 4 ore at 125%
   local n = ch.store.iron_ore or 0
   t.ok(n >= 3, "mined " .. n)
   local worn = 0

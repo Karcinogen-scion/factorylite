@@ -48,7 +48,7 @@ end
 -- `w.richBands` (tests) moves the far line: { _, far }.
 M.RICH_START, M.RICH_FLOOR = 1.25, 0.75
 M.RICH_FAR_START, M.RICH_FAR_FLOOR = 1.5, 1.0
-M.RICH_FAR = 28
+M.RICH_FAR = 42          -- (playtest #9: was 28)
 M.WEAR, M.WEAR_VAR = 30, 7
 M.RICH_BANDS = { 16, M.RICH_FAR }        -- (kept for older callers; only the far line counts)
 

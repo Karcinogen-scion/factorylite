@@ -13,8 +13,10 @@ earns land back from the Blight, and switches to water and wind.
   Archivist answers with the next target instead.
 - **Journal pages:** the **Old Pump House** (21 April 2136, Year 3: turning the pumps off to starve it; "It doesn't
   drink"), the **Old Water Wheel** (3 November 2135, Year 2: the smoke feeds it), the **Old Apothecary** (9 February
-  2138, Year 5: the recipe that kills a Heart; "it was built to hold on to carbon and never let go"), the **Old Observatory**
-  (3 November 2161: the tree has gone dark; "If the drones ever come, I hope someone tells them what they are."), the
+  2138, Year 5: the recipe that kills a Heart; "it was built to hold on to carbon and never let go"), the **World Tree
+  Sapling** (3 November 2161: the tree has gone dark; "If the drones ever come, I hope someone tells them what they
+  are."), the drawn place's page (the Old Greenhouse: 19 August 2136, nothing comes up in the trays; the Old
+  Observatory: 2 March 2137, the air readings keep dropping), the
   **Old Fountain** (14 May 2140: "We are going south, to the Vault." The Archivist: "That record is not available to
   you.").
 

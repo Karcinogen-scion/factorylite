@@ -50,15 +50,16 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 
 ## Newest: the smelting rebalance, the Core cap, ruins drawn at random (D112, D113)
 
-- **Drills are slower** (iron, copper and salt 10×, stone 4×, coal the same) and **furnaces 5×**, but a furnace costs
-  only 6 Stone. Expect to build several drills and furnaces. A plate costs the same Coal as before.
+- **Drills are slower** (iron, copper and salt 6.7×, stone 2.7×, coal the same) and **furnaces 3.3×**, but a furnace
+  costs only 6 Stone. (Playtest #9: 50% faster than the first try.) Expect to build several drills and furnaces. A plate costs the same Coal as before.
 - **Each ore tile under a drill adds 25%**, so the Electric Drill (3×3) is the fastest. **Ore wears down**: fresh ore
-  mines at 125%, slowing to 75% after about 30 items a tile (far ore 150% to 100%). The glints twinkle and fade as it
+  mines at 125%, slowing to 75% after about 30 items a tile (ore more than 42 tiles from the Core: 150% to 100%). The glints twinkle and fade as it
   wears. Level 0 keeps the old speeds.
 - **The Core holds 100 of each item.** At 100 the belt backs up and the machine rests ("Resting: Core full") without
   burning Coal; spend some and it starts again. Kits aren't capped.
 - **Every level has a World Tree.** Level 2's Old Fountain is now its own (optional) ruin; Level 2 also has the
   Apothecary and one ruin drawn at random from Level 1's (and the Pump House).
+- If Level 2 draws the Old Greenhouse or the Old Observatory, each has a new journal page of its own.
 - Improving the Water Wheel gives 4 more Power Poles and a second Electric Drill.
 - Fixed: a level with 5+ points now counts as won the moment the World Tree is restored. The golden butterfly is
   bigger and glows.
