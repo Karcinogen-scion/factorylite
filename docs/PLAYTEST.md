@@ -53,7 +53,7 @@ Everything Level 1 needs is in: flight, building, belts and machines, the soundt
 - **Drills are slower** (iron, copper and salt 6.7×, stone 2.7×, coal the same) and **furnaces 3.3×**, but a furnace
   costs only 6 Stone. (Playtest #9: 50% faster than the first try.) Expect to build several drills and furnaces. A plate costs the same Coal as before.
 - **Each ore tile under a drill adds 25%**, so the Electric Drill (3×3) is the fastest. **Ore wears down**: fresh ore
-  mines at 125%, slowing to 75% after about 30 items a tile (ore more than 42 tiles from the Core: 150% to 100%). The glints twinkle and fade as it
+  mines at 125%, slowing to 75% after about 30 items a tile (ore more than 28 tiles from the Core: 150% to 100%). The glints twinkle and fade as it
   wears. Level 0 keeps the old speeds.
 - **The Core holds 100 of each item.** At 100 the belt backs up and the machine rests ("Resting: Core full") without
   burning Coal; spend some and it starts again. Kits aren't capped.

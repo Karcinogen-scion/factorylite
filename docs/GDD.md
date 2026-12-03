@@ -118,7 +118,7 @@ world (O12).
 - **Fuel (D42):** coal burners draw Coal straight from the Core. **Power (D89)** travels only along Power Poles; electric
   machines use it instead of Coal, with no smog.
 - **Ore (D69, D112):** each ore tile under a drill adds 25% of its base speed (iron, copper, salt 13.3 s an item; stone
-  5.3 s; coal 2 s), times the tile's **richness**: 1.25 fresh, wearing down to 0.75 after 30 ± 7 items (more than 42
+  5.3 s; coal 2 s), times the tile's **richness**: 1.25 fresh, wearing down to 0.75 after 30 ± 7 items (more than 28
   tiles from the Core: 1.5 to 1.0), then staying there. Twinkling glints show how fresh it is. It never runs out.
 - **Furnaces** take 6.7 s a plate (D112). Fuel is used **per item made**. Level 0 keeps the old, faster speeds.
 - **Status at a glance:** badges for starved, blocked, no fuel, no power; idle machines stop their particles and fall
